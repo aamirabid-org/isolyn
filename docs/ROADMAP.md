@@ -5,7 +5,7 @@ One permanent codebase. Benchmark and test as features land. Dates are estimates
 | Milestone | Scope | Exit condition |
 |---|---|---|
 | M0 / week 1 | Foundation | Owner reviews docs, name and license; toolchain and Linux test host identified |
-| M1 / weeks 2-3 | Wasmtime engine | Registered WASI command executes; deadline, memory, output and capability tests pass |
+| M1 / weeks 2-3 | Wasmtime engine | Complete. Registered WASI execution and its deadline, memory, output and capability checks passed on Linux AMD64 and ARM64. |
 | M2 / weeks 4-5 | gVisor | Verified Linux backend; compatible artifact contract and cleanup tests |
 | M3 / weeks 6-7 | Policy and admission | Fail-closed selection, cancellation, bounded concurrency and negative tests |
 | M4 / weeks 8-9 | CLI and local API | Same contract across interfaces; loopback default; no public exposure |
@@ -23,8 +23,8 @@ Check Rust and Cargo availability. Initialize a single library crate with a CLI 
 | Complete locally | Artifact registration and request bounds, memory admission, output capture, trap handling, cancellation signaling, cleanup and concurrent executor separation. Stable Rust 1.100.1 on arm64 macOS passed formatting, Clippy, compilation and 13 tests. |
 | Complete locally | Matched direct Wasmtime echo measurements for warm and cold execution, compilation, registration and concurrent throughput. Raw samples and reproduction commands are in the [benchmark record](BENCHMARKS.md). |
 | Complete locally | WASI host-call, resource-boundary, dependency advisory and license metadata reviews. See the [M1 security review](M1_SECURITY.md). |
-| Prepared | GitHub Actions runs standard checks and the resource-limited adversarial suite on AMD64 and ARM64, plus a dedicated AMD64 matched benchmark with raw results and runner metadata. |
-| Pending hosted verification | After the workflow is pushed, verify that all four gated tests pass on both architectures. They cover guest epoch interruption, in-flight cancellation with an active peer, memory growth and capability denials. |
-| Pending evidence | Record the hosted Linux test results and preserve the matched benchmark artifact in the benchmark record. |
+| Verified on Linux AMD64 | Formatting, Clippy, compilation and all 13 standard tests passed. All four gated adversarial tests passed in the separate container job. [Standard job](https://github.com/aamirabid-org/isolyn/actions/runs/48619052300/job/149411968460), [adversarial job](https://github.com/aamirabid-org/isolyn/actions/runs/48619052300/job/149411968210) |
+| Verified on Linux ARM64 | Formatting, Clippy, compilation and all 13 standard tests passed. All four gated adversarial tests passed in the separate container job. [Standard job](https://github.com/aamirabid-org/isolyn/actions/runs/48619052300/job/149411968686), [adversarial job](https://github.com/aamirabid-org/isolyn/actions/runs/48619052300/job/149411968402) |
+| Verified on Linux AMD64 | The matched echo benchmark passed. Its 978 raw measurements reproduce the CI summary. Raw samples, runner metadata and limits on interpretation are in the [benchmark record](BENCHMARKS.md#matched-linux-echo-baseline). |
 
-M1 remains open pending Linux verification.
+M1 was approved for closure on December 10, 2026. All five jobs passed in [GitHub Actions run 48619052300](https://github.com/aamirabid-org/isolyn/actions/runs/48619052300) for implementation commit `9f79b61`. The adversarial suite verified guest epoch interruption, active cancellation with a concurrent peer, memory growth limits and capability denials. The in-process backend still has no hard host RSS or native-code deadline guarantee.
