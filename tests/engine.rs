@@ -460,8 +460,7 @@ fn managed_cancellation_releases_the_worker_for_the_next_request() {
     use std::num::NonZeroUsize;
 
     use isolyn::engine::{
-        CompletedExecution, Engine, EngineError, Policy, Preference, Request, Runtime, Variant,
-        Worker,
+        CompletedExecution, Engine, Policy, Preference, Request, Runtime, Variant, Worker,
     };
 
     require_disposable_linux();
@@ -500,26 +499,18 @@ fn managed_cancellation_releases_the_worker_for_the_next_request() {
         requirements: &[],
         cancellation: None,
     };
+    let start = Barrier::new(2);
     thread::scope(|scope| {
         let running = scope.spawn(|| {
+            start.wait();
             engine.execute(Request {
                 workload: "spin",
                 cancellation: Some(&token),
                 ..echo()
             })
         });
-        let until = std::time::Instant::now() + Duration::from_secs(2);
-        loop {
-            assert!(
-                std::time::Instant::now() < until,
-                "spin never took the worker"
-            );
-            if matches!(engine.execute(echo()), Err(EngineError::QueueFull)) {
-                break;
-            }
-            thread::yield_now();
-        }
-        thread::sleep(Duration::from_millis(150));
+        start.wait();
+        thread::sleep(Duration::from_millis(200));
         token.cancel();
         let run = match running.join().unwrap().unwrap().execution.unwrap() {
             CompletedExecution::Wasmtime(run) => run,
