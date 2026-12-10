@@ -118,6 +118,28 @@ fn native_workload_cgroup_throttles_cpu_under_host_pressure() {
             group.display(),
             after.trim()
         );
+
+        // The guest and two host spinners demand about three CPUs against a
+        // one-CPU quota. Usage over a sustained window must stay within the
+        // quota, allowing two periods for window and period misalignment.
+        let start = Instant::now();
+        let first = fs::read_to_string(group.join("cpu.stat")).unwrap();
+        thread::sleep(Duration::from_secs(1));
+        let last = fs::read_to_string(group.join("cpu.stat")).unwrap();
+        let window = u64::try_from(start.elapsed().as_micros()).unwrap();
+        let delta = |name| counter(&last, name) - counter(&first, name);
+        let (used, periods, throttled) = (
+            delta("usage_usec"),
+            delta("nr_periods"),
+            delta("nr_throttled"),
+        );
+        eprintln!(
+            "sustained CPU pressure: window_usec={window} usage_usec={used} \
+             periods={periods} throttled_periods={throttled} throttled_usec={}",
+            delta("throttled_usec")
+        );
+        assert!(used <= window + 200_000, "usage exceeded quota");
+        assert!(throttled >= 5 && throttled * 2 >= periods);
         finish_probe(child);
         cancel.cancel();
         cancelled(run.join().unwrap(), b'C');
