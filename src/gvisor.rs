@@ -51,7 +51,16 @@ pub enum GvisorError {
     UnsupportedRequirement(Requirement),
     Io(io::Error),
     Runtime(&'static str),
-    CleanupFailed { original: Outcome },
+    RuntimeCommand {
+        action: &'static str,
+        status: std::process::ExitStatus,
+        stderr: String,
+    },
+    CleanupFailed {
+        original: Outcome,
+        cause: Box<GvisorError>,
+        execution_error: Option<Box<GvisorError>>,
+    },
     Quarantined,
 }
 
@@ -72,9 +81,14 @@ impl std::fmt::Display for GvisorError {
             Self::UnsupportedRequirement(required) => {
                 write!(f, "unsupported native requirement {required:?}")
             }
-            Self::CleanupFailed { original } => write!(
+            Self::RuntimeCommand { action, status, .. } => {
+                write!(f, "runsc {action} failed ({status})")
+            }
+            Self::CleanupFailed {
+                original, cause, ..
+            } => write!(
                 f,
-                "native cleanup could not be confirmed after {original:?}"
+                "native cleanup could not be confirmed after {original:?} ({cause})"
             ),
             Self::Quarantined => f.write_str("native executor is quarantined after failed cleanup"),
         }
@@ -197,7 +211,7 @@ impl GvisorExecutor {
             )
             .map_err(|error| match error {
                 RunError::Start(error) => error,
-                RunError::CleanupFailed { original } => GvisorError::CleanupFailed { original },
+                RunError::CleanupFailed { cause, .. } => cause,
             })?;
         Ok(NativeExecution {
             artifact_digest: *digest,

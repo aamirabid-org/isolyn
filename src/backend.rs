@@ -98,7 +98,7 @@ pub(crate) struct Invocation<'a> {
 #[derive(Debug)]
 pub(crate) enum RunError<E> {
     Start(E),
-    CleanupFailed { original: Outcome },
+    CleanupFailed { original: Outcome, cause: E },
 }
 
 pub(crate) struct RunResult<E> {

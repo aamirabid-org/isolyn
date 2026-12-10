@@ -1,0 +1,47 @@
+Delegation: /sys/fs/cgroup//system.slice/isolyn-native-48630499888-1.service
+cpu memory pids
+
+running 5 tests
+test native_active_cancellation_stops_work_and_cleans_up ... FAILED
+test native_cgroup_bounds_memory_and_recovers_after_oom ... FAILED
+test native_filesystem_and_host_loopback_are_denied ... FAILED
+test registered_native_echo_runs_and_cleans_up ... FAILED
+test wasm_and_native_echo_share_result_semantics ... FAILED
+
+failures:
+
+---- native_active_cancellation_stops_work_and_cleans_up stdout ----
+
+thread 'native_active_cancellation_stops_work_and_cleans_up' (5961) panicked at tests/gvisor.rs:145:14:
+called `Result::unwrap()` on an `Err` value: CleanupFailed { original: Cancelled }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- native_cgroup_bounds_memory_and_recovers_after_oom stdout ----
+
+thread 'native_cgroup_bounds_memory_and_recovers_after_oom' (6020) panicked at tests/gvisor.rs:122:10:
+called `Result::unwrap()` on an `Err` value: CleanupFailed { original: ResourceExhausted }
+
+---- native_filesystem_and_host_loopback_are_denied stdout ----
+
+thread 'native_filesystem_and_host_loopback_are_denied' (6078) panicked at tests/gvisor.rs:109:14:
+called `Result::unwrap()` on an `Err` value: CleanupFailed { original: InfrastructureError }
+
+---- registered_native_echo_runs_and_cleans_up stdout ----
+
+thread 'registered_native_echo_runs_and_cleans_up' (6138) panicked at tests/gvisor.rs:62:10:
+called `Result::unwrap()` on an `Err` value: CleanupFailed { original: InfrastructureError }
+
+---- wasm_and_native_echo_share_result_semantics stdout ----
+
+thread 'wasm_and_native_echo_share_result_semantics' (6197) panicked at tests/gvisor.rs:173:10:
+called `Result::unwrap()` on an `Err` value: CleanupFailed { original: InfrastructureError }
+
+
+failures:
+    native_active_cancellation_stops_work_and_cleans_up
+    native_cgroup_bounds_memory_and_recovers_after_oom
+    native_filesystem_and_host_loopback_are_denied
+    registered_native_echo_runs_and_cleans_up
+    wasm_and_native_echo_share_result_semantics
+
+test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.37s

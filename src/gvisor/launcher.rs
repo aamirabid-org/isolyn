@@ -100,15 +100,21 @@ impl Launcher {
         drop(command);
         match process::wait(&mut child, monitor, || Ok(())) {
             Ok(status) if status.success() => {}
-            Ok(_) => return Err(GvisorError::Runtime("runsc create failed").into()),
+            Ok(status) => {
+                let mut stderr = Vec::new();
+                let mut budget = 4096;
+                process::drain(&mut streams.stderr, &mut stderr, &mut budget)?;
+                return Err(process::command_error("create", status, &stderr).into());
+            }
             Err(error) => return Err(process::finish_aborted(&mut child, error)),
         }
 
-        let (status, state) =
-            process::control(self.command(bundle, "state").arg(id), monitor, || Ok(()))?;
-        if !status.success() {
-            return Err(GvisorError::Runtime("runsc state failed").into());
-        }
+        let state = process::control(
+            self.command(bundle, "state").arg(id),
+            "state",
+            monitor,
+            || Ok(()),
+        )?;
         let state: Value = json_response(&state)?;
         let pid = state["pid"]
             .as_u64()
@@ -120,19 +126,18 @@ impl Launcher {
         checks::controls(cgroup, memory)?;
         checks::verify_sentry(cgroup, pid)?;
 
-        let (status, _) = process::control(self.command(bundle, "start").arg(id), monitor, || {
-            streams.pump(true)
-        })?;
-        if !status.success() {
-            return Err(GvisorError::Runtime("runsc start failed").into());
-        }
-        let (status, report) =
-            process::control(self.command(bundle, "wait").arg(id), monitor, || {
-                streams.pump(true)
-            })?;
-        if !status.success() {
-            return Err(GvisorError::Runtime("runsc wait failed").into());
-        }
+        process::control(
+            self.command(bundle, "start").arg(id),
+            "start",
+            monitor,
+            || streams.pump(true),
+        )?;
+        let report = process::control(
+            self.command(bundle, "wait").arg(id),
+            "wait",
+            monitor,
+            || streams.pump(true),
+        )?;
         let report: Value = json_response(&report)?;
         if report["id"].as_str() != Some(id) {
             return Err(
@@ -163,27 +168,24 @@ impl Launcher {
         // Even if signalling fails, ask the pinned runtime to clean up, then
         // require independent evidence of both runtime deletion and removal.
         let kill = checks::kill(cgroup, Instant::now() + Duration::from_secs(2));
-        let (status, _) = process::control(
+        process::control(
             self.command(bundle, "delete").args(["--force", id]),
+            "delete",
             &monitor,
             || streams.pump(false),
         )?;
-        if !status.success() || cgroup.try_exists()? || !checks::empty(cgroup)? {
-            return Err(GvisorError::Runtime(
-                "native workload state or cgroup remained after delete",
-            )
-            .into());
+        if cgroup.try_exists()? || !checks::empty(cgroup)? {
+            return Err(
+                GvisorError::Runtime("native workload cgroup remained after delete").into(),
+            );
         }
-        let (status, state) = process::control(
-            self.command(bundle, "list").arg("--format=json"),
+        let state = process::control(
+            self.command(bundle, "list").arg("--quiet"),
+            "list",
             &monitor,
             || streams.pump(false),
         )?;
-        let state = json_response(&state)?;
-        if !status.success() || !matches!(state, Value::Null | Value::Array(_)) {
-            return Err(GvisorError::Runtime("runsc did not confirm runtime cleanup").into());
-        }
-        if state.as_array().is_some_and(|states| !states.is_empty()) {
+        if !state.is_empty() {
             return Err(GvisorError::Runtime("runsc retained native runtime state").into());
         }
         kill?;
@@ -261,11 +263,13 @@ impl RuntimeBackend for Launcher {
         }
         let memory = invocation.limits.memory_bytes;
         if let Err(error) = materialize(&bundle, elf, &cgroup, memory) {
-            if bundle.close().is_err() {
+            if let Err(cleanup) = bundle.close() {
                 self.quarantined = true;
-                return Err(RunError::CleanupFailed {
-                    original: Outcome::InfrastructureError,
-                });
+                return Err(cleanup_failed(
+                    Outcome::InfrastructureError,
+                    cleanup.into(),
+                    Some(error),
+                ));
             }
             return Err(RunError::Start(error));
         }
@@ -291,20 +295,46 @@ impl RuntimeBackend for Launcher {
             (Ok(code), _) => (Outcome::GuestFailed, Some(code), None),
         };
 
-        if self
-            .cleanup(bundle.path(), id, &cgroup, &mut streams)
-            .is_err()
-            || unreaped
-        {
+        let cleanup = self.cleanup(bundle.path(), id, &cgroup, &mut streams);
+        let cleanup = cleanup.and_then(|()| {
+            if unreaped {
+                Err(GvisorError::Runtime("runsc execution command could not be reaped").into())
+            } else {
+                Ok(())
+            }
+        });
+        if let Err(error) = cleanup {
             self.quarantined = true;
             let _retained = bundle.keep();
-            return Err(RunError::CleanupFailed { original: outcome });
+            let cause = match error {
+                Abort::Failure(error) => error,
+                Abort::Interrupted(_) => GvisorError::Runtime("native cleanup deadline exceeded"),
+                Abort::Unreaped(_) => {
+                    GvisorError::Runtime("runsc cleanup command could not be reaped")
+                }
+            };
+            return Err(cleanup_failed(outcome, cause, diagnostic));
         }
-        if bundle.close().is_err() {
+        if let Err(error) = bundle.close() {
             self.quarantined = true;
-            return Err(RunError::CleanupFailed { original: outcome });
+            return Err(cleanup_failed(outcome, error.into(), diagnostic));
         }
         Ok(streams.result(outcome, code, diagnostic))
+    }
+}
+
+fn cleanup_failed(
+    original: Outcome,
+    cause: GvisorError,
+    execution_error: Option<GvisorError>,
+) -> RunError<GvisorError> {
+    RunError::CleanupFailed {
+        original,
+        cause: GvisorError::CleanupFailed {
+            original,
+            cause: Box::new(cause),
+            execution_error: execution_error.map(Box::new),
+        },
     }
 }
 

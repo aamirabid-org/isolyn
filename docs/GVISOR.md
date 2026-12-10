@@ -25,7 +25,7 @@ Input is at most 1 MiB. The launcher services pipes without blocking and retains
 
 ## Native verification
 
-No native workloads have run for this slice. The development host is macOS ARM64.
+The development host is macOS ARM64. Native verification runs on a dedicated disposable Linux AMD64 worker.
 
 ### Hosted AMD64 feasibility
 
@@ -35,7 +35,9 @@ The [manual workflow](../.github/workflows/gvisor-native.yml) runs only from `ma
 
 The hosted runner uses a short-lived repository token for checkout and its own credential to publish logs and artifacts. Checkout credentials are not persisted and neither credential is passed to the privileged verifier. The private worker network and fixed OCI profile limit what the test workloads can reach. The job is intended for repository-controlled fixtures and trusted source from `main`.
 
-The hosted pilot has not run yet. Dispatch requires approval and confirmation that the run fits within included Actions usage or separately approved costs. If the runner cannot delegate the controllers, provide writable `cgroup.kill`, create the namespaces, or boot pinned `runsc` under `systrap`, keep the corresponding gate closed. A fallback is a fresh x86_64 Ubuntu 24.04 VM with two vCPUs, 8 GiB RAM, 20 GiB disk, a unified cgroup v2 hierarchy with `cgroup.kill`, and operator-approved root access. Keep production routes and credentials off that VM.
+The first hosted pilot passed kernel and privilege preflight, release integrity verification and cgroup delegation. All five tests reported unconfirmed cleanup and the job stopped before benchmarking. The runner result does not establish successful native execution. [Run 48630499888](https://github.com/aamirabid-org/isolyn/actions/runs/48630499888) · [Artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48630499888/artifacts/16448531306) · [Runner metadata](benchmarks/m2-native-linux-amd64-48630499888-environment.txt) · [Failure log](benchmarks/m2-native-linux-amd64-48630499888-verification.log)
+
+If the runner cannot delegate the controllers, provide writable `cgroup.kill`, create the namespaces, or boot pinned `runsc` under `systrap`, keep the corresponding gate closed. A fallback is a fresh x86_64 Ubuntu 24.04 VM with two vCPUs, 8 GiB RAM, 20 GiB disk, a unified cgroup v2 hierarchy with `cgroup.kill`, and operator-approved root access. Keep production routes and credentials off that VM.
 
 ### Test coverage
 
@@ -51,6 +53,6 @@ ISOLYN_NATIVE_FIXTURE=/path/to/native-echo \
 cargo test --release --locked --test gvisor -- --ignored --test-threads=1
 ```
 
-The suite checks binary echo, retained output bounds, host file and loopback denial, a cgroup OOM event, an active deadline, cancellation, completed cleanup and reuse, and matching WASI/native echo result semantics. Its controlled loopback listener is on the worker side of the sandbox boundary. It uses no public service to test denial. Kernel-level resource and isolation results remain pending until the suite runs.
+The suite checks binary echo, retained output bounds, host file and loopback denial, a cgroup OOM event, an active deadline, cancellation, completed cleanup and reuse, and matching WASI/native echo result semantics. Its controlled loopback listener is on the worker side of the sandbox boundary. It uses no public service to test denial. The failed pilot did not establish that the profile meets its kernel-level resource and isolation requirements.
 
 The manual workflow also records a [matched direct `runsc` benchmark](BENCHMARKS.md#prepared-native-runsc-baseline). It publishes runner metadata, the test log and any completed benchmark data as a workflow artifact.

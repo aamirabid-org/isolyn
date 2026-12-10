@@ -131,8 +131,38 @@ fn capture_bounds_both_streams_and_timeout_reaps_a_control_process() {
         deadline: Instant::now() + Duration::from_millis(100),
         cancellation: None,
     };
-    let result = process::control(Command::new("/bin/sleep").arg("10"), &monitor, || Ok(()));
+    let result = process::control(
+        Command::new("/bin/sleep").arg("10"),
+        "sleep",
+        &monitor,
+        || Ok(()),
+    );
     assert!(matches!(result, Err(Abort::Interrupted(Outcome::TimedOut))));
+}
+
+#[test]
+fn failed_control_command_reports_bounded_stderr() {
+    let monitor = Monitor {
+        deadline: Instant::now() + Duration::from_secs(2),
+        cancellation: None,
+    };
+    let err = process::control(
+        Command::new("/bin/sh").args(["-c", "printf '%05000d' 0 >&2; exit 7"]),
+        "test",
+        &monitor,
+        || Ok(()),
+    );
+    let Err(Abort::Failure(GvisorError::RuntimeCommand {
+        action,
+        status,
+        stderr,
+    })) = err
+    else {
+        panic!("expected a command error");
+    };
+    assert_eq!(action, "test");
+    assert_eq!(status.code(), Some(7));
+    assert_eq!(stderr, "0".repeat(4096));
 }
 
 #[test]

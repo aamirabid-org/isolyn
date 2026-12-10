@@ -115,12 +115,16 @@ impl RuntimeBackend for WasmtimeBackend {
             interruption(deadline, cancellation),
         );
         if worker.finish().is_err() {
-            return Err(RunError::CleanupFailed { original: outcome });
+            return Err(RunError::CleanupFailed {
+                original: outcome,
+                cause: std::io::Error::other("deadline worker panicked"),
+            });
         }
         drop(store);
-        let mut output = output
-            .lock()
-            .map_err(|_| RunError::CleanupFailed { original: outcome })?;
+        let mut output = output.lock().map_err(|_| RunError::CleanupFailed {
+            original: outcome,
+            cause: std::io::Error::other("output capture lock is poisoned"),
+        })?;
 
         Ok(RunResult {
             outcome,

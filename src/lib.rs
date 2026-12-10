@@ -293,7 +293,9 @@ impl Executor {
             )
             .map_err(|error| match error {
                 RunError::Start(error) => ExecutionError::DeadlineWorker(error),
-                RunError::CleanupFailed { original } => ExecutionError::CleanupFailed { original },
+                RunError::CleanupFailed { original, .. } => {
+                    ExecutionError::CleanupFailed { original }
+                }
             })?;
         Ok(Execution {
             artifact_digest: artifact.digest,
