@@ -19,8 +19,11 @@ Test automatic and explicit selection against operator restrictions, exact guara
 M3 exits when policy decisions fail closed, all queues and in-flight counts remain within their declared bounds, cancellation releases capacity only after confirmed cleanup, and both existing backend profiles still pass their regression suites. [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Execution contract](EXECUTION_CONTRACT.md)
 
 
+## Checkpoint verification
+
+Managed cancellation passed in gated Linux AMD64 and ARM64 suites. Managed selection passed on the hosted native AMD64 worker. [Linux CI](https://github.com/aamirabid-org/isolyn/actions/runs/48664177819) · [Native CI](https://github.com/aamirabid-org/isolyn/actions/runs/48663732481)
+
 ## Outstanding verification
 
-- Run the new managed cancellation regression in the gated Linux AMD64 and ARM64 suites. Run the managed selection conformance test on the existing hosted gVisor worker.
 - Exercise native CPU bandwidth throttling through observable cgroup counters and PID cap enforcement through host-task pressure. The existing CPU and PID evidence consists of controller readbacks. The cgroup PID controller limits host tasks and does not by itself establish a guest-visible process limit.
 - Verify native concurrency on a disposable AMD64 worker, including independent cgroups, separate streams, cancellation of one active peer, and cleanup and reuse for both. Measure native concurrent throughput separately if collected.

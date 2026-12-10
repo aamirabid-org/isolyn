@@ -30,3 +30,11 @@ Use disposable Linux test environments without credentials. Review dependencies 
 | Unmeasured guarantees | The native workload cgroup excludes the worker and trusted ancillary processes. The hosted verifier has a separate service-wide cap. M2 does not provide shared admission, a hard Wasmtime host RSS limit, or a production multi-tenant security assurance. |
 
 [M1 security review](M1_SECURITY.md) · [Native verification record](GVISOR.md#passing-hosted-verification)
+
+## Managed execution
+
+The managed registry accepts only operator-defined bindings to prepared artifact digests. An explicit runtime request goes through the same policy and capability checks as automatic selection. Sandbox-local networking requires operator opt-in, and host filesystem access is denied. The selector exposes reason codes without including guest input or output.
+
+The bounded queue and worker pool limit retained requests and in-flight executions per engine. They do not cap memory owned by callers before submission, trusted runtime supervisor costs or resource use from separate engine instances. Queued work retains its selected runtime and original deadline. Unconfirmed cleanup removes the executor from admission and keeps its capacity charged. There is no automatic recovery across process restarts.
+
+Active CPU and PID enforcement tests and simultaneous native workload isolation remain open. CPU and PID readbacks establish the configured host cgroup values. They do not establish a guest-visible process limit or measured throttling under load.

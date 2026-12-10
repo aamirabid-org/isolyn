@@ -57,8 +57,10 @@ The managed engine now binds immutable prepared variants, explains deterministic
 | Verification | Status |
 |---|---|
 | Local selection and admission | Covers capability rejection, explicit preferences, immutable digest binding, queue saturation, expiry and cancellation, successful wake-up and quarantine accounting. |
-| Hosted regression | The existing workflows include managed cancellation and cross-runtime selection tests. M3 hosted execution is pending. |
+| Hosted regression | Passed 25 standard Linux AMD64 tests, 26 on ARM64, and all five gated Wasmtime tests on each. All six gated native AMD64 tests passed. [Linux CI](https://github.com/aamirabid-org/isolyn/actions/runs/48664177819) · [Native CI](https://github.com/aamirabid-org/isolyn/actions/runs/48663732481) |
 | Native CPU and PID enforcement | Controller values have been read back. Active throttling and PID exhaustion tests remain open. |
 | Native concurrency | Overlap, state separation, peer cancellation and cleanup remain open. |
 
-[Execution contract](EXECUTION_CONTRACT.md#m3-managed-execution) · [M3 implementation plan](M3_PLAN.md)
+The first Linux run failed in the new cancellation test on both architectures. Its echo probe could acquire the only idle worker before the spin request, which then had no queue slot. Revision `9c0f0f1` starts the spin workload without that competing probe. The gated test verifies active cancellation from the guest's ready marker and confirms that the worker subsequently runs echo. [Initial CI](https://github.com/aamirabid-org/isolyn/actions/runs/48663202388) · [Passing replay](https://github.com/aamirabid-org/isolyn/actions/runs/48664177819)
+
+M3 remains open for active CPU and PID enforcement and native concurrency evidence. [Execution contract](EXECUTION_CONTRACT.md#m3-managed-execution) · [M3 implementation plan](M3_PLAN.md)

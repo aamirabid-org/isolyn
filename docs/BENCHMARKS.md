@@ -255,3 +255,12 @@ cargo bench --bench echo --locked --offline --quiet -- --managed > managed.csv
 cargo bench --bench echo --locked --offline --quiet > matched.csv
 python3 benches/summarize.py matched.csv
 ```
+
+
+### Hosted Linux managed regression
+
+The hosted Linux AMD64 run on `9c0f0f1` used the same 300-pair uncontended harness. Managed latency was 66.470 / 215.014 / 1039.855 µs at p50 / p95 / p99. The standalone checked path measured 64.623 / 153.721 / 1067.958 µs. The median paired difference was +1.269 µs. The unchanged matched Wasmtime benchmark also completed, and its 978 sample rows reproduce the CI summary. Its median concurrent throughput was 14,508.0 runs/s through the standalone Isolyn executor and 14,858.6 runs/s through direct Wasmtime. The hosted measurements cover the reported runner and harness conditions. [Linux CI artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48664177819/artifacts/16465140406) · [Raw managed samples](benchmarks/m3-managed-linux-amd64.csv) · [Raw Wasmtime samples](benchmarks/m3-matched-wasmtime-linux-amd64.csv) · [Runner metadata](benchmarks/m3-wasmtime-linux-amd64-environment.txt)
+
+### Hosted native regression
+
+The M3 native workflow repeated the existing per-backend benchmark on `0af1f84`. Over 12 fresh-sandbox pairs, the standalone native Isolyn executor measured 101.594 / 132.601 / 132.601 ms at p50 / p95 / p99. Direct runsc through the same launcher measured 104.400 / 129.520 / 129.520 ms. The median difference was −2.805 ms (−2.69%). This run exercises the native execution path used in M2. The managed selection and admission measurements above are separate. [Native CI artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48663732481/artifacts/16462878454) · [Raw native timings](benchmarks/m3-native-linux-amd64.csv) · [Runner metadata](benchmarks/m3-native-linux-amd64-environment.txt)

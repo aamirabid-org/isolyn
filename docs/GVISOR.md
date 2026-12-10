@@ -55,6 +55,10 @@ The lifecycle log records 28 native executions from the test suite. Every job cg
 
 The final acceptance run on test revision `61f05c1` passed the five native tests again in 10.99 seconds. The worker connected to listeners at 127.0.0.1 and 192.0.2.2. The guest's TCP connection failed for both destinations. The second address was assigned only inside the worker's private network namespace. The log records 29 executions. Every workload cgroup was empty after termination and absent after runtime deletion, and no `null-netns` mount appeared under scratch. The OOM event and benchmark were reproduced. [Final run](https://github.com/aamirabid-org/isolyn/actions/runs/48650505408) · [Artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48650505408/artifacts/16457432392) · [Verification log](benchmarks/m2-native-linux-amd64-48650505408-verification.log) · [Runner metadata](benchmarks/m2-native-linux-amd64-48650505408-environment.txt)
 
+### M3 managed conformance
+
+Hosted AMD64 ran six native tests on implementation `0af1f84`. The managed test selected the operator's preferred native variant, returned its guest exit code 42, rejected an explicit native request for total network denial, and selected the compatible Wasmtime variant for that same requirement under automatic selection. All existing native tests and the matched direct runsc benchmark passed. [Native CI](https://github.com/aamirabid-org/isolyn/actions/runs/48663732481) · [CI artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48663732481/artifacts/16462878454) · [Verification log](benchmarks/m3-native-linux-amd64-verification.log)
+
 ### Test coverage
 
 The opt-in suite can also run on an approved disposable AMD64 Linux worker with the verified release and prepared private directories. Run the suite in a dedicated private network namespace with loopback up and no external interfaces. The hosted script verifies this boundary before assigning the non-loopback test address temporarily to loopback. Both listeners have positive worker-side reachability checks. The fixture requires guest connections to both endpoints to fail. The probe uses no public network.
