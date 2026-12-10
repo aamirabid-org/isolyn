@@ -19,7 +19,7 @@ The runtime files and their directory trees must be root-owned and protected fro
 
 The job root is read-only, with no host mounts or inherited guest environment, empty capabilities, and a non-root workload UID. The launcher disables host Unix sockets and FIFOs, uses `--network=none`, and requests a fresh empty network namespace for every gofer. That allows sandbox-local loopback and denies external networking. Requests for a total network denial reject this profile. [gVisor network modes](https://gvisor.dev/docs/user_guide/networking/#disabling-external-networking)
 
-Before `start`, the launcher requires the expected `created` state, reads back memory, swap, CPU and PID controls, confirms the Sentry is in the workload subtree, and checks access to `cgroup.kill`. Memory is cgroup-accounted, with per-job limits from 64 to 256 MiB, zero swap, one CPU of bandwidth, and at most 128 host tasks under the measured cgroup. The supervisor and CLI control commands have separate host costs. Backend enforcement on an actual host, including placement of the gofer, still needs Linux verification.
+Before `start`, the launcher requires the expected `created` state, reads back memory, swap, CPU and PID controls, confirms the Sentry is in the workload subtree, and checks access to `cgroup.kill`. Memory is cgroup-accounted, with per-job limits from 64 to 256 MiB, zero swap, one CPU of bandwidth, and at most 128 host tasks under the measured cgroup. The supervisor and CLI control commands have separate host costs. The hosted run observed the Sentry, gofer and systrap processes in the workload cgroup. The runsc fd-parking helper runs in the supervisor cgroup.
 
 Input is at most 1 MiB. The launcher services pipes without blocking and retains up to 64 KiB across both guest output streams. The Sentry is created with `--no-root-container`, and each sandbox receives exactly one workload subcontainer. The launcher rechecks the cgroup profile and Sentry membership before workload start. The Sentry stays alive after a fast workload exit, so `runsc wait` can return the workload status even when the wait command starts later. The two OCI bundles contain only Isolyn-generated settings, including the runsc subcontainer annotations. [Pinned create flags](https://github.com/google/gvisor/blob/release-20261207.1/runsc/cmd/create.go) · [Pinned wait implementation](https://github.com/google/gvisor/blob/release-20261207.1/runsc/boot/loader.go#L2253-L2319)
 
@@ -31,7 +31,7 @@ The development host is macOS ARM64. Native verification runs on a dedicated dis
 
 ### Hosted AMD64 feasibility
 
-A dedicated standard GitHub-hosted `ubuntu-24.04` AMD64 job is feasible in principle. This label gets a fresh VM with passwordless sudo. Systrap uses Linux seccomp rather than nested hardware virtualization, and Ubuntu 24.04 documents the `DelegateSubgroup` setting needed for a process-free cgroup parent. These facts do not establish that the pinned runtime can boot and enforce the profile on the runner's actual kernel. [GitHub-hosted runner privileges and billing](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) · [gVisor platforms](https://gvisor.dev/docs/architecture_guide/intro/) · [Ubuntu 24.04 cgroup delegation](https://manpages.ubuntu.com/manpages/noble/man5/systemd.resource-control.5.html)
+A dedicated standard GitHub-hosted `ubuntu-24.04` AMD64 job verified this profile on Linux 7.0.0-1020-azure. This label gets a fresh VM with passwordless sudo. Systrap uses Linux seccomp rather than nested hardware virtualization, and Ubuntu 24.04 documents the `DelegateSubgroup` setting needed for a process-free cgroup parent. [GitHub-hosted runner privileges and billing](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) · [gVisor platforms](https://gvisor.dev/docs/architecture_guide/intro/) · [Ubuntu 24.04 cgroup delegation](https://manpages.ubuntu.com/manpages/noble/man5/systemd.resource-control.5.html)
 
 The [manual workflow](../.github/workflows/gvisor-native.yml) runs only from `main`. It builds as the runner user, checks the official archive checksum, stages root-owned files under `/run`, and invokes the test binaries in a bounded transient root service. The service clears the job environment, uses a private network namespace, and delegates only its own cgroup subtree. It verifies CPU, memory and PID controllers and access to `cgroup.kill` before admitting tests. The existing launcher then verifies CPU, memory, swap and PID limits on each guest cgroup before `start`. The workflow does not configure Docker, change the global kernel settings or install a persistent service.
 
@@ -43,22 +43,39 @@ The diagnostic retry reproduced the five failures. Cancellation and the cgroup O
 
 The mount diagnostic run found an `nsfs` bind mount at `<bundle>/state/null-netns` in every failing case. It remained in the worker mount namespace after the workload cgroup was emptied and then deleted. The pinned release defaults its shared root to the per-job runtime root and pins an empty network namespace there for reuse by future gofers. The launcher selects `--gofer-network-namespace=new` so the gofer still gets an empty network namespace, without a shared bind mount to remove. The diagnostic run also observed the trusted fd-parking helper in the supervisor cgroup during active cancellation. It was gone after cgroup termination. [Run 48640670712](https://github.com/aamirabid-org/isolyn/actions/runs/48640670712) · [Artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48640670712/artifacts/16453682654) · [Runner metadata](benchmarks/m2-native-linux-amd64-48640670712-environment.txt) · [Mount and process log](benchmarks/m2-native-linux-amd64-48640670712-verification.log) · [Pinned namespace implementation](https://github.com/google/gvisor/blob/release-20261207.1/runsc/container/null_netns.go)
 
+The first process-free sandbox run cleared the scratch mount failure but stopped before workload execution. Isolyn had expected EOF on the create command's diagnostic pipes. The pinned runtime keeps donated stdio descriptors in the process-free Sentry until teardown. Isolyn now uses the direct child's exit status for sandbox creation, while still requiring complete output from commands that return structured data. One startup failure also exceeded the cgroup kill confirmation budget and quarantined the executor. [Run 48643136178](https://github.com/aamirabid-org/isolyn/actions/runs/48643136178) · [Artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48643136178/artifacts/16454009947) · [Runner metadata](benchmarks/m2-native-linux-amd64-48643136178-environment.txt) · [Failure log](benchmarks/m2-native-linux-amd64-48643136178-verification.log) · [Pinned stdio donation](https://github.com/google/gvisor/blob/release-20261207.1/runsc/sandbox/sandbox.go#L1562-L1630)
+
 If the runner cannot delegate the controllers, provide writable `cgroup.kill`, create the namespaces, or boot pinned `runsc` under `systrap`, keep the corresponding gate closed. A fallback is a fresh x86_64 Ubuntu 24.04 VM with two vCPUs, 8 GiB RAM, 20 GiB disk, a unified cgroup v2 hierarchy with `cgroup.kill`, and operator-approved root access. Keep production routes and credentials off that VM.
+
+### Passing hosted verification
+
+Run 48644320868 tested implementation `24710d4` with pinned runsc `20261207.1`. All five native tests passed in 11.82 seconds. The short-lived regression exercised 18 exits across six explicit exit codes with exact stdout and stderr, then verified guest signal classification. The other fixture paths checked host filesystem and host loopback denial, an active deadline, cancellation, output truncation and executor reuse, a cgroup OOM kill, and WASI/native echo conformance. [Run](https://github.com/aamirabid-org/isolyn/actions/runs/48644320868) · [Artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48644320868/artifacts/16454792243) · [Verification log](benchmarks/m2-native-linux-amd64-48644320868-verification.log) · [Runner metadata](benchmarks/m2-native-linux-amd64-environment.txt)
+
+The lifecycle log records 28 native executions from the test suite. Every job cgroup was empty after termination and missing after runtime deletion. No scratch namespace pin appeared in the worker mount table, and no fd-parking helper was observed after runtime deletion. The memory test recorded `oom_kill 1` and subsequently reused the executor. The matched benchmark ran separately with diagnostics disabled. The cgroup checks read back the CPU, PID, memory and swap settings. The OOM fixture actively exercised the memory cap. CPU saturation, PID exhaustion and native concurrency were outside this verification run. This evidence covers the pinned release and reported hosted AMD64 kernel. [Matched benchmark](BENCHMARKS.md#matched-native-runsc-baseline)
+
+The final acceptance run on test revision `61f05c1` passed the five native tests again in 10.99 seconds. The worker connected to listeners at 127.0.0.1 and 192.0.2.2. The guest's TCP connection failed for both destinations. The second address was assigned only inside the worker's private network namespace. The log records 29 executions. Every workload cgroup was empty after termination and absent after runtime deletion, and no `null-netns` mount appeared under scratch. The OOM event and benchmark were reproduced. [Final run](https://github.com/aamirabid-org/isolyn/actions/runs/48650505408) · [Artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48650505408/artifacts/16457432392) · [Verification log](benchmarks/m2-native-linux-amd64-48650505408-verification.log) · [Runner metadata](benchmarks/m2-native-linux-amd64-48650505408-environment.txt)
 
 ### Test coverage
 
-The opt-in suite can also run on an approved disposable AMD64 Linux worker with the verified release and prepared private directories. The environment variables are operator settings.
+The opt-in suite can also run on an approved disposable AMD64 Linux worker with the verified release and prepared private directories. Run the suite in a dedicated private network namespace with loopback up and no external interfaces. The hosted script verifies this boundary before assigning the non-loopback test address temporarily to loopback. Both listeners have positive worker-side reachability checks. The fixture requires guest connections to both endpoints to fail. The probe uses no public network.
 
 ```sh
 cc -nostdlib -static -no-pie tests/fixtures/native-echo.S -o /path/to/native-echo
-ISOLYN_DISPOSABLE_LINUX=1 \
-ISOLYN_RUNSC_DIR=/path/to/verified-release \
-ISOLYN_GVISOR_SCRATCH=/path/to/private-worker-directory \
-ISOLYN_GVISOR_CGROUP=/sys/fs/cgroup/dedicated-parent \
-ISOLYN_NATIVE_FIXTURE=/path/to/native-echo \
-cargo test --release --locked --test gvisor -- --ignored --test-threads=1
+(
+  set -e
+  test "$(readlink /proc/self/ns/net)" != "$(readlink /proc/1/ns/net)"
+  test "$(ip -o link show | awk -F': ' '{print $2}')" = lo
+  ip addr add 192.0.2.2/32 dev lo scope host
+  trap 'ip addr del 192.0.2.2/32 dev lo' EXIT
+  ISOLYN_DISPOSABLE_LINUX=1 \
+  ISOLYN_RUNSC_DIR=/path/to/verified-release \
+  ISOLYN_GVISOR_SCRATCH=/path/to/private-worker-directory \
+  ISOLYN_GVISOR_CGROUP=/sys/fs/cgroup/dedicated-parent \
+  ISOLYN_NATIVE_FIXTURE=/path/to/native-echo \
+  cargo test --release --locked --test gvisor -- --ignored --test-threads=1
+)
 ```
 
-The suite checks repeated short-lived guest exits with exact status and both output streams, signal termination, binary echo, retained output bounds, host file and loopback denial, a cgroup OOM event, an active deadline, cancellation, completed cleanup and reuse, and matching WASI/native echo result semantics. Its controlled loopback listener is on the worker side of the sandbox boundary. It uses no public service to test denial. The failed pilot did not establish that the profile meets its kernel-level resource and isolation requirements.
+The suite checks repeated short-lived guest exits with exact status and both output streams, signal termination, binary echo, retained output bounds, host file and loopback denial, a cgroup OOM event, an active deadline, cancellation, completed cleanup and reuse, and matching WASI/native echo result semantics. The hosted verification log records the outcomes and host-side cleanup snapshots for this suite.
 
-The manual workflow also records a [matched direct `runsc` benchmark](BENCHMARKS.md#prepared-native-runsc-baseline). It publishes runner metadata, the test log and any completed benchmark data as a workflow artifact.
+The manual workflow also records a [matched direct `runsc` benchmark](BENCHMARKS.md#matched-native-runsc-baseline). It publishes runner metadata, the test log and any completed benchmark data as a workflow artifact.

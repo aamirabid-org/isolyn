@@ -1,0 +1,1559 @@
+Running as unit: isolyn-native-48650505408-1.service; invocation ID: e77ab482128346ed8f599b10abe9939d
+Delegation: /sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service
+cpu memory pids
+
+running 5 tests
+test native_active_cancellation_stops_work_and_cleans_up ... native lifecycle before cgroup kill: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-W3Nd27" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-W3Nd27"
+  cgroup.events: Ok("populated 1\nfrozen 0")
+  cgroup.procs: Ok("5769\n5789\n5805\n5814\n5815")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("21")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5769" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-W3Nd27" mount_ns=Some("mnt:[4026532339]") cwd=Some("/") root=Some("/")
+  "/proc/5769" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="5770" comm="runsc-fd-parkin" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/run/isolyn-native.M8JFIbUS/scratch/isolyn-W3Nd27") root=Some("/")
+  pid="5789" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-W3Nd27" mount_ns=Some("mnt:[4026532339]") cwd=Some("/") root=Some("/")
+  "/proc/5789" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="5805" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-W3Nd27" mount_ns=Some("mnt:[4026532402]") cwd=Some("/root") root=Some("/root")
+  "/proc/5805" mountinfo "368 363 0:29 /isolyn-native.M8JFIbUS/scratch/isolyn-W3Nd27/guest/rootfs / ro,nosuid,nodev master:303 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5814" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-W3Nd27" mount_ns=Some("mnt:[4026532339]") cwd=Some("/") root=Some("/")
+  "/proc/5814" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="5815" comm="exe" state=Some("R (running)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-W3Nd27" mount_ns=Some("mnt:[4026532339]") cwd=Some("/") root=Some("/")
+  "/proc/5815" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+native lifecycle after cgroup kill, before runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-W3Nd27" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-W3Nd27"
+  cgroup.events: Ok("populated 0\nfrozen 0")
+  cgroup.procs: Ok("")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("0")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle after runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-W3Nd27" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-W3Nd27"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before scratch removal: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-W3Nd27" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-W3Nd27"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+ok
+test native_cgroup_bounds_memory_and_recovers_after_oom ... native lifecycle before cgroup kill: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-hgAdgY" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-hgAdgY"
+  cgroup.events: Ok("populated 0\nfrozen 0")
+  cgroup.procs: Ok("")
+  memory.events: Ok("low 0\nhigh 0\nmax 39\noom 1\noom_kill 1\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("0")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle after cgroup kill, before runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-hgAdgY" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-hgAdgY"
+  cgroup.events: Ok("populated 0\nfrozen 0")
+  cgroup.procs: Ok("")
+  memory.events: Ok("low 0\nhigh 0\nmax 39\noom 1\noom_kill 1\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("0")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle after runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-hgAdgY" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-hgAdgY"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before scratch removal: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-hgAdgY" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-hgAdgY"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before cgroup kill: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-bTqBwp" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-bTqBwp"
+  cgroup.events: Ok("populated 1\nfrozen 0")
+  cgroup.procs: Ok("5909\n5931\n5956\n5957")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("15")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5909" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-bTqBwp" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/5909" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="5910" comm="runsc-fd-parkin" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/run/isolyn-native.M8JFIbUS/scratch/isolyn-bTqBwp") root=Some("/")
+  pid="5931" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-bTqBwp" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/5931" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="5956" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-bTqBwp" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/5956" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="5957" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-bTqBwp" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/5957" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+native lifecycle after cgroup kill, before runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-bTqBwp" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-bTqBwp"
+  cgroup.events: Ok("populated 0\nfrozen 0")
+  cgroup.procs: Ok("")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("0")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle after runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-bTqBwp" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-bTqBwp"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before scratch removal: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-bTqBwp" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-bTqBwp"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+ok
+test native_filesystem_and_worker_endpoints_are_denied ... native lifecycle before cgroup kill: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-WamgTX" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-WamgTX"
+  cgroup.events: Ok("populated 1\nfrozen 0")
+  cgroup.procs: Ok("5982\n6003\n6029\n6030")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("15")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5982" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-WamgTX" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/5982" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="5983" comm="runsc-fd-parkin" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/run/isolyn-native.M8JFIbUS/scratch/isolyn-WamgTX") root=Some("/")
+  pid="6003" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-WamgTX" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6003" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6029" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-WamgTX" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6029" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6030" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-WamgTX" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6030" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+native lifecycle after cgroup kill, before runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-WamgTX" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-WamgTX"
+  cgroup.events: Ok("populated 0\nfrozen 0")
+  cgroup.procs: Ok("")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("0")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle after runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-WamgTX" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-WamgTX"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before scratch removal: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-WamgTX" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-WamgTX"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before cgroup kill: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-KqFh62" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-KqFh62"
+  cgroup.events: Ok("populated 1\nfrozen 0")
+  cgroup.procs: Ok("6054\n6075\n6099\n6100")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("15")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="6054" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-KqFh62" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6054" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6055" comm="runsc-fd-parkin" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/run/isolyn-native.M8JFIbUS/scratch/isolyn-KqFh62") root=Some("/")
+  pid="6075" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-KqFh62" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6075" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6099" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-KqFh62" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6099" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6100" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-KqFh62" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6100" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+native lifecycle after cgroup kill, before runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-KqFh62" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-KqFh62"
+  cgroup.events: Ok("populated 0\nfrozen 0")
+  cgroup.procs: Ok("")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("0")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle after runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-KqFh62" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-KqFh62"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before scratch removal: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-KqFh62" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-KqFh62"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+Worker reached 127.0.0.1:33607; guest TCP connection was denied
+native lifecycle before cgroup kill: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-M8S2Z4" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-M8S2Z4"
+  cgroup.events: Ok("populated 1\nfrozen 0")
+  cgroup.procs: Ok("6125\n6147\n6172\n6173")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("15")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="6125" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-M8S2Z4" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6125" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6126" comm="runsc-fd-parkin" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/run/isolyn-native.M8JFIbUS/scratch/isolyn-M8S2Z4") root=Some("/")
+  pid="6147" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-M8S2Z4" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6147" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6172" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-M8S2Z4" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6172" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6173" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-M8S2Z4" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6173" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+native lifecycle after cgroup kill, before runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-M8S2Z4" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-M8S2Z4"
+  cgroup.events: Ok("populated 0\nfrozen 0")
+  cgroup.procs: Ok("")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("0")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle after runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-M8S2Z4" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-M8S2Z4"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before scratch removal: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-M8S2Z4" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-M8S2Z4"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+Worker reached 192.0.2.2:46651; guest TCP connection was denied
+ok
+test registered_native_echo_runs_and_cleans_up ... native lifecycle before cgroup kill: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-AoJ0FD" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-AoJ0FD"
+  cgroup.events: Ok("populated 1\nfrozen 0")
+  cgroup.procs: Ok("6198\n6219\n6243\n6246")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("16")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="6198" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-AoJ0FD" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6198" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6199" comm="runsc-fd-parkin" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/run/isolyn-native.M8JFIbUS/scratch/isolyn-AoJ0FD") root=Some("/")
+  pid="6219" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-AoJ0FD" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6219" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6243" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-AoJ0FD" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6243" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6246" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-AoJ0FD" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6246" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+native lifecycle after cgroup kill, before runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-AoJ0FD" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-AoJ0FD"
+  cgroup.events: Ok("populated 0\nfrozen 0")
+  cgroup.procs: Ok("")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("0")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle after runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-AoJ0FD" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-AoJ0FD"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before scratch removal: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-AoJ0FD" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-AoJ0FD"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before cgroup kill: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-fzCzog" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-fzCzog"
+  cgroup.events: Ok("populated 1\nfrozen 0")
+  cgroup.procs: Ok("6271\n6293\n6317\n6318")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("15")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="6271" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-fzCzog" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6271" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6272" comm="runsc-fd-parkin" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/run/isolyn-native.M8JFIbUS/scratch/isolyn-fzCzog") root=Some("/")
+  pid="6293" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-fzCzog" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6293" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6317" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-fzCzog" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6317" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6318" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-fzCzog" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6318" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+native lifecycle after cgroup kill, before runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-fzCzog" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-fzCzog"
+  cgroup.events: Ok("populated 0\nfrozen 0")
+  cgroup.procs: Ok("")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("0")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle after runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-fzCzog" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-fzCzog"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before scratch removal: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-fzCzog" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-fzCzog"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before cgroup kill: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-zFjOXI" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-zFjOXI"
+  cgroup.events: Ok("populated 1\nfrozen 0")
+  cgroup.procs: Ok("6343\n6366\n6392\n6393")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("15")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="6343" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-zFjOXI" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/6343" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6344" comm="runsc-fd-parkin" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/run/isolyn-native.M8JFIbUS/scratch/isolyn-zFjOXI") root=Some("/")
+  pid="6366" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-zFjOXI" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/6366" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6392" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-zFjOXI" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/6392" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6393" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-zFjOXI" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/6393" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+native lifecycle after cgroup kill, before runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-zFjOXI" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-zFjOXI"
+  cgroup.events: Ok("populated 0\nfrozen 0")
+  cgroup.procs: Ok("")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("0")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle after runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-zFjOXI" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-zFjOXI"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before scratch removal: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-zFjOXI" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-zFjOXI"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before cgroup kill: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-q1n0Yl" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-q1n0Yl"
+  cgroup.events: Ok("populated 1\nfrozen 0")
+  cgroup.procs: Ok("6419\n6439\n6465\n6466")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("15")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="6419" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-q1n0Yl" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/6419" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6420" comm="runsc-fd-parkin" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/run/isolyn-native.M8JFIbUS/scratch/isolyn-q1n0Yl") root=Some("/")
+  pid="6439" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-q1n0Yl" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/6439" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6465" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-q1n0Yl" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/6465" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6466" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-q1n0Yl" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/6466" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+native lifecycle after cgroup kill, before runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-q1n0Yl" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-q1n0Yl"
+  cgroup.events: Ok("populated 0\nfrozen 0")
+  cgroup.procs: Ok("")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("0")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle after runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-q1n0Yl" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-q1n0Yl"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before scratch removal: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-q1n0Yl" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-q1n0Yl"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before cgroup kill: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-yanQ44" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-yanQ44"
+  cgroup.events: Ok("populated 1\nfrozen 0")
+  cgroup.procs: Ok("6490\n6511\n6536\n6537")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("15")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="6490" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-yanQ44" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6490" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6491" comm="runsc-fd-parkin" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/run/isolyn-native.M8JFIbUS/scratch/isolyn-yanQ44") root=Some("/")
+  pid="6511" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-yanQ44" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6511" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6536" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-yanQ44" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6536" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6537" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-yanQ44" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6537" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+native lifecycle after cgroup kill, before runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-yanQ44" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-yanQ44"
+  cgroup.events: Ok("populated 0\nfrozen 0")
+  cgroup.procs: Ok("")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("0")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle after runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-yanQ44" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-yanQ44"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before scratch removal: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-yanQ44" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-yanQ44"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before cgroup kill: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-ZiC67w" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-ZiC67w"
+  cgroup.events: Ok("populated 1\nfrozen 0")
+  cgroup.procs: Ok("6561\n6582\n6607\n6608")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("15")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="6561" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-ZiC67w" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6561" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6562" comm="runsc-fd-parkin" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/run/isolyn-native.M8JFIbUS/scratch/isolyn-ZiC67w") root=Some("/")
+  pid="6582" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-ZiC67w" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6582" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6607" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-ZiC67w" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6607" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6608" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-ZiC67w" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6608" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+native lifecycle after cgroup kill, before runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-ZiC67w" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-ZiC67w"
+  cgroup.events: Ok("populated 0\nfrozen 0")
+  cgroup.procs: Ok("")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("0")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle after runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-ZiC67w" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-ZiC67w"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before scratch removal: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-ZiC67w" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-ZiC67w"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before cgroup kill: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-ik3LwN" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-ik3LwN"
+  cgroup.events: Ok("populated 1\nfrozen 0")
+  cgroup.procs: Ok("6633\n6654\n6679\n6680")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("15")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="6633" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-ik3LwN" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/6633" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6634" comm="runsc-fd-parkin" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/run/isolyn-native.M8JFIbUS/scratch/isolyn-ik3LwN") root=Some("/")
+  pid="6654" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-ik3LwN" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/6654" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6679" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-ik3LwN" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/6679" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6680" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-ik3LwN" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/6680" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+native lifecycle after cgroup kill, before runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-ik3LwN" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-ik3LwN"
+  cgroup.events: Ok("populated 0\nfrozen 0")
+  cgroup.procs: Ok("")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("0")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle after runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-ik3LwN" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-ik3LwN"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before scratch removal: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-ik3LwN" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-ik3LwN"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before cgroup kill: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-l18SvN" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-l18SvN"
+  cgroup.events: Ok("populated 1\nfrozen 0")
+  cgroup.procs: Ok("6704\n6725\n6750\n6751")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("15")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="6704" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-l18SvN" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6704" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6705" comm="runsc-fd-parkin" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/run/isolyn-native.M8JFIbUS/scratch/isolyn-l18SvN") root=Some("/")
+  pid="6725" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-l18SvN" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6725" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6750" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-l18SvN" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6750" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6751" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-l18SvN" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6751" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+native lifecycle after cgroup kill, before runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-l18SvN" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-l18SvN"
+  cgroup.events: Ok("populated 0\nfrozen 0")
+  cgroup.procs: Ok("")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("0")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle after runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-l18SvN" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-l18SvN"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before scratch removal: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-l18SvN" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-l18SvN"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before cgroup kill: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-SNne6r" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-SNne6r"
+  cgroup.events: Ok("populated 1\nfrozen 0")
+  cgroup.procs: Ok("6777\n6796\n6819\n6822")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("15")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="6777" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-SNne6r" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6777" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6778" comm="runsc-fd-parkin" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/run/isolyn-native.M8JFIbUS/scratch/isolyn-SNne6r") root=Some("/")
+  pid="6796" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-SNne6r" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6796" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6819" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-SNne6r" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6819" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6822" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-SNne6r" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6822" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+native lifecycle after cgroup kill, before runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-SNne6r" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-SNne6r"
+  cgroup.events: Ok("populated 0\nfrozen 0")
+  cgroup.procs: Ok("")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("0")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle after runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-SNne6r" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-SNne6r"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before scratch removal: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-SNne6r" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-SNne6r"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before cgroup kill: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-zEcYY6" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-zEcYY6"
+  cgroup.events: Ok("populated 1\nfrozen 0")
+  cgroup.procs: Ok("6846\n6866\n6889\n6891")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("14")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="6846" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-zEcYY6" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6846" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6847" comm="runsc-fd-parkin" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/run/isolyn-native.M8JFIbUS/scratch/isolyn-zEcYY6") root=Some("/")
+  pid="6866" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-zEcYY6" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6866" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6889" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-zEcYY6" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6889" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6891" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-zEcYY6" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6891" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+native lifecycle after cgroup kill, before runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-zEcYY6" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-zEcYY6"
+  cgroup.events: Ok("populated 0\nfrozen 0")
+  cgroup.procs: Ok("")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("1")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle after runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-zEcYY6" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-zEcYY6"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before scratch removal: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-zEcYY6" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-zEcYY6"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before cgroup kill: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-vJIAVy" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-vJIAVy"
+  cgroup.events: Ok("populated 1\nfrozen 0")
+  cgroup.procs: Ok("6915\n6936\n6962\n6963")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("16")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="6915" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-vJIAVy" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6915" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6916" comm="runsc-fd-parkin" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/run/isolyn-native.M8JFIbUS/scratch/isolyn-vJIAVy") root=Some("/")
+  pid="6936" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-vJIAVy" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6936" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6962" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-vJIAVy" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6962" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6963" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-vJIAVy" mount_ns=Some("mnt:[4026532341]") cwd=Some("/") root=Some("/")
+  "/proc/6963" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+native lifecycle after cgroup kill, before runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-vJIAVy" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-vJIAVy"
+  cgroup.events: Ok("populated 0\nfrozen 0")
+  cgroup.procs: Ok("")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("0")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle after runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-vJIAVy" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-vJIAVy"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before scratch removal: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-vJIAVy" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-vJIAVy"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before cgroup kill: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-ETUUZ3" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-ETUUZ3"
+  cgroup.events: Ok("populated 1\nfrozen 0")
+  cgroup.procs: Ok("6987\n7007\n7032\n7033")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("15")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="6987" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-ETUUZ3" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/6987" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="6988" comm="runsc-fd-parkin" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/run/isolyn-native.M8JFIbUS/scratch/isolyn-ETUUZ3") root=Some("/")
+  pid="7007" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-ETUUZ3" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7007" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="7032" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-ETUUZ3" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7032" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="7033" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-ETUUZ3" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7033" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+native lifecycle after cgroup kill, before runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-ETUUZ3" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-ETUUZ3"
+  cgroup.events: Ok("populated 0\nfrozen 0")
+  cgroup.procs: Ok("")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("0")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle after runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-ETUUZ3" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-ETUUZ3"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before scratch removal: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-ETUUZ3" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-ETUUZ3"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before cgroup kill: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-Z8WhUm" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-Z8WhUm"
+  cgroup.events: Ok("populated 1\nfrozen 0")
+  cgroup.procs: Ok("7058\n7078\n7104\n7105")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("15")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="7058" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-Z8WhUm" mount_ns=Some("mnt:[4026532339]") cwd=Some("/") root=Some("/")
+  "/proc/7058" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="7059" comm="runsc-fd-parkin" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/run/isolyn-native.M8JFIbUS/scratch/isolyn-Z8WhUm") root=Some("/")
+  pid="7078" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-Z8WhUm" mount_ns=Some("mnt:[4026532339]") cwd=Some("/") root=Some("/")
+  "/proc/7078" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="7104" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-Z8WhUm" mount_ns=Some("mnt:[4026532339]") cwd=Some("/") root=Some("/")
+  "/proc/7104" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="7105" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-Z8WhUm" mount_ns=Some("mnt:[4026532339]") cwd=Some("/") root=Some("/")
+  "/proc/7105" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+native lifecycle after cgroup kill, before runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-Z8WhUm" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-Z8WhUm"
+  cgroup.events: Ok("populated 0\nfrozen 0")
+  cgroup.procs: Ok("")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("0")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle after runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-Z8WhUm" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-Z8WhUm"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before scratch removal: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-Z8WhUm" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-Z8WhUm"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before cgroup kill: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-mlYlps" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-mlYlps"
+  cgroup.events: Ok("populated 1\nfrozen 0")
+  cgroup.procs: Ok("7129\n7150\n7175\n7176")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("15")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="7129" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-mlYlps" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7129" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="7130" comm="runsc-fd-parkin" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/run/isolyn-native.M8JFIbUS/scratch/isolyn-mlYlps") root=Some("/")
+  pid="7150" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-mlYlps" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7150" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="7175" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-mlYlps" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7175" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="7176" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-mlYlps" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7176" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+native lifecycle after cgroup kill, before runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-mlYlps" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-mlYlps"
+  cgroup.events: Ok("populated 0\nfrozen 0")
+  cgroup.procs: Ok("")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("0")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle after runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-mlYlps" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-mlYlps"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before scratch removal: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-mlYlps" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-mlYlps"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before cgroup kill: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-bIqLuG" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-bIqLuG"
+  cgroup.events: Ok("populated 1\nfrozen 0")
+  cgroup.procs: Ok("7200\n7221\n7247\n7248")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("15")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="7200" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-bIqLuG" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7200" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="7201" comm="runsc-fd-parkin" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/run/isolyn-native.M8JFIbUS/scratch/isolyn-bIqLuG") root=Some("/")
+  pid="7221" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-bIqLuG" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7221" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="7247" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-bIqLuG" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7247" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="7248" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-bIqLuG" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7248" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+native lifecycle after cgroup kill, before runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-bIqLuG" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-bIqLuG"
+  cgroup.events: Ok("populated 0\nfrozen 0")
+  cgroup.procs: Ok("")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("0")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle after runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-bIqLuG" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-bIqLuG"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before scratch removal: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-bIqLuG" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-bIqLuG"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before cgroup kill: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-alfRMG" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-alfRMG"
+  cgroup.events: Ok("populated 1\nfrozen 0")
+  cgroup.procs: Ok("7273\n7294\n7318\n7320")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("15")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="7273" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-alfRMG" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7273" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="7274" comm="runsc-fd-parkin" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/run/isolyn-native.M8JFIbUS/scratch/isolyn-alfRMG") root=Some("/")
+  pid="7294" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-alfRMG" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7294" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="7318" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-alfRMG" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7318" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="7320" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-alfRMG" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7320" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+native lifecycle after cgroup kill, before runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-alfRMG" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-alfRMG"
+  cgroup.events: Ok("populated 0\nfrozen 0")
+  cgroup.procs: Ok("")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("0")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle after runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-alfRMG" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-alfRMG"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before scratch removal: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-alfRMG" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-alfRMG"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before cgroup kill: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-iFMPKW" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-iFMPKW"
+  cgroup.events: Ok("populated 1\nfrozen 0")
+  cgroup.procs: Ok("7344\n7365\n7388\n7391")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("15")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="7344" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-iFMPKW" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7344" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="7345" comm="runsc-fd-parkin" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/run/isolyn-native.M8JFIbUS/scratch/isolyn-iFMPKW") root=Some("/")
+  pid="7365" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-iFMPKW" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7365" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="7388" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-iFMPKW" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7388" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="7391" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-iFMPKW" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7391" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+native lifecycle after cgroup kill, before runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-iFMPKW" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-iFMPKW"
+  cgroup.events: Ok("populated 0\nfrozen 0")
+  cgroup.procs: Ok("")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("0")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle after runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-iFMPKW" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-iFMPKW"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before scratch removal: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-iFMPKW" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-iFMPKW"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before cgroup kill: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-ZzMDZ5" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-ZzMDZ5"
+  cgroup.events: Ok("populated 1\nfrozen 0")
+  cgroup.procs: Ok("7415\n7436\n7460\n7462")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("15")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="7415" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-ZzMDZ5" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7415" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="7416" comm="runsc-fd-parkin" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/run/isolyn-native.M8JFIbUS/scratch/isolyn-ZzMDZ5") root=Some("/")
+  pid="7436" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-ZzMDZ5" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7436" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="7460" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-ZzMDZ5" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7460" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="7462" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-ZzMDZ5" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7462" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+native lifecycle after cgroup kill, before runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-ZzMDZ5" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-ZzMDZ5"
+  cgroup.events: Ok("populated 0\nfrozen 0")
+  cgroup.procs: Ok("")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("0")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle after runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-ZzMDZ5" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-ZzMDZ5"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before scratch removal: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-ZzMDZ5" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-ZzMDZ5"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before cgroup kill: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-gs1Mbg" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-gs1Mbg"
+  cgroup.events: Ok("populated 1\nfrozen 0")
+  cgroup.procs: Ok("7487\n7507\n7533\n7535")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("15")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="7487" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-gs1Mbg" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7487" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="7488" comm="runsc-fd-parkin" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/run/isolyn-native.M8JFIbUS/scratch/isolyn-gs1Mbg") root=Some("/")
+  pid="7507" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-gs1Mbg" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7507" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="7533" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-gs1Mbg" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7533" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="7535" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-gs1Mbg" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7535" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+native lifecycle after cgroup kill, before runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-gs1Mbg" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-gs1Mbg"
+  cgroup.events: Ok("populated 0\nfrozen 0")
+  cgroup.procs: Ok("")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("0")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle after runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-gs1Mbg" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-gs1Mbg"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before scratch removal: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-gs1Mbg" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-gs1Mbg"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before cgroup kill: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-nD7k2X" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-nD7k2X"
+  cgroup.events: Ok("populated 1\nfrozen 0")
+  cgroup.procs: Ok("7559\n7580\n7605\n7607")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("15")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="7559" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-nD7k2X" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7559" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="7560" comm="runsc-fd-parkin" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/run/isolyn-native.M8JFIbUS/scratch/isolyn-nD7k2X") root=Some("/")
+  pid="7580" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-nD7k2X" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7580" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="7605" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-nD7k2X" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7605" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="7607" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-nD7k2X" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7607" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+native lifecycle after cgroup kill, before runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-nD7k2X" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-nD7k2X"
+  cgroup.events: Ok("populated 0\nfrozen 0")
+  cgroup.procs: Ok("")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("0")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle after runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-nD7k2X" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-nD7k2X"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before scratch removal: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-nD7k2X" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-nD7k2X"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before cgroup kill: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-lWnUcy" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-lWnUcy"
+  cgroup.events: Ok("populated 1\nfrozen 0")
+  cgroup.procs: Ok("7632\n7653\n7668\n7679\n7680")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("21")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="7632" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-lWnUcy" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7632" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="7633" comm="runsc-fd-parkin" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/run/isolyn-native.M8JFIbUS/scratch/isolyn-lWnUcy") root=Some("/")
+  pid="7653" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-lWnUcy" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7653" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="7668" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-lWnUcy" mount_ns=Some("mnt:[4026532339]") cwd=Some("/root") root=Some("/root")
+  "/proc/7668" mountinfo "368 363 0:29 /isolyn-native.M8JFIbUS/scratch/isolyn-lWnUcy/guest/rootfs / ro,nosuid,nodev master:303 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="7679" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-lWnUcy" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7679" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="7680" comm="exe" state=Some("R (running)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-lWnUcy" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7680" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+native lifecycle after cgroup kill, before runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-lWnUcy" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-lWnUcy"
+  cgroup.events: Ok("populated 0\nfrozen 0")
+  cgroup.procs: Ok("")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("0")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle after runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-lWnUcy" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-lWnUcy"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before scratch removal: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-lWnUcy" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-lWnUcy"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before cgroup kill: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-UCwicf" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-UCwicf"
+  cgroup.events: Ok("populated 1\nfrozen 0")
+  cgroup.procs: Ok("7705\n7725\n7751\n7753")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("16")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="7705" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-UCwicf" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7705" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="7706" comm="runsc-fd-parkin" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/run/isolyn-native.M8JFIbUS/scratch/isolyn-UCwicf") root=Some("/")
+  pid="7725" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-UCwicf" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7725" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="7751" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-UCwicf" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7751" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="7753" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-UCwicf" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7753" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+native lifecycle after cgroup kill, before runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-UCwicf" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-UCwicf"
+  cgroup.events: Ok("populated 0\nfrozen 0")
+  cgroup.procs: Ok("")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("0")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle after runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-UCwicf" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-UCwicf"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before scratch removal: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-UCwicf" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-UCwicf"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+ok
+test wasm_and_native_echo_share_result_semantics ... native lifecycle before cgroup kill: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-Jkp1YE" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-Jkp1YE"
+  cgroup.events: Ok("populated 1\nfrozen 0")
+  cgroup.procs: Ok("7781\n7801\n7826\n7827")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("15")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="7781" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-Jkp1YE" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7781" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="7784" comm="runsc-fd-parkin" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/run/isolyn-native.M8JFIbUS/scratch/isolyn-Jkp1YE") root=Some("/")
+  pid="7801" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-Jkp1YE" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7801" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="7826" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-Jkp1YE" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7826" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+  pid="7827" comm="exe" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/isolyn-Jkp1YE" mount_ns=Some("mnt:[4026532340]") cwd=Some("/") root=Some("/")
+  "/proc/7827" mountinfo "330 252 0:53 / / ro,nosuid,nodev,noexec,relatime - tmpfs runsc-root rw,uid=65534,gid=65534,inode64"
+native lifecycle after cgroup kill, before runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-Jkp1YE" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-Jkp1YE"
+  cgroup.events: Ok("populated 0\nfrozen 0")
+  cgroup.procs: Ok("")
+  memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+  cpu.max: Ok("100000 100000")
+  pids.current: Ok("0")
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle after runtime delete: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-Jkp1YE" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-Jkp1YE"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+native lifecycle before scratch removal: bundle="/run/isolyn-native.M8JFIbUS/scratch/isolyn-Jkp1YE" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48650505408-1.service/isolyn-Jkp1YE"
+  cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cgroup.procs: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  memory.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  cpu.max: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  pids.current: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+  worker mount namespace: Some("mnt:[4026532337]")
+  "/proc/self" mountinfo "279 250 259:1 / / rw,relatime shared:251 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+  "/proc/self" mountinfo "313 279 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+  pid="5741" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+  pid="5759" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48650505408-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.99s
+
+
+running 1 test
+test gvisor::launcher::tests::matched_runsc_benchmark ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 2.67s
+
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 13.699s
+CPU time consumed: 13.414s
+Memory peak: 1.3M
+Memory swap peak: 0B

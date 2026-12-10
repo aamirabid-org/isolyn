@@ -6,8 +6,8 @@ One permanent codebase. Benchmark and test as features land. Dates are estimates
 |---|---|---|
 | M0 / week 1 | Foundation | Owner reviews docs, name and license; toolchain and Linux test host identified |
 | M1 / weeks 2-3 | Wasmtime engine | Complete. Registered WASI execution and its deadline, memory, output and capability checks passed on Linux AMD64 and ARM64. |
-| M2 / weeks 4-5 | Runtime abstraction and gVisor | Reviewed runtime checkpoint and verified Linux native backend with resource and cleanup tests |
-| M3 / weeks 6-7 | Policy and admission | Fail-closed selection, cancellation, bounded concurrency and negative tests |
+| M2 / weeks 4-5 | Runtime abstraction and gVisor | Complete. Both runtime profiles passed their scoped verification and matched benchmark checks. |
+| M3 / weeks 6-7 | Policy and admission | Fail-closed selection, cancellation, bounded concurrency and negative tests. [Implementation plan](M3_PLAN.md) |
 | M4 / weeks 8-9 | CLI and local API | Same contract across interfaces; loopback default; no public exposure |
 | M5 / weeks 10-11 | Competitive engineering | Reproducible comparisons, dependency review and security regression suite |
 | M6 / week 12 | Experimental v0.1.0 | Examples, documented limitations, release checks and owner approval |
@@ -35,8 +35,16 @@ The runtime checkpoint was approved and pushed as `ba05a81`. All five jobs passe
 
 The matched Wasmtime comparison was repeated against M1 on the development host and on Linux AMD64. The [benchmark record](BENCHMARKS.md#m2-runtime-checkpoint-linux) links both sets of samples and explains the timing differences. No reproducible abstraction regression was established in these comparisons.
 
-## M2 native slice
+## M2 acceptance
 
-The local gVisor implementation accepts registered static Linux AMD64 executables and assembles a fixed OCI bundle for pinned `runsc`. The adapter checks cgroup controllers and read-backs before guest start and treats unconfirmed cleanup as a terminal infrastructure failure. Formatting, Clippy, build and 20 local tests passed on macOS ARM64. The native fixture built as a static AMD64 ELF without being executed. Native runtime verification is in progress on a disposable Linux runner. [Operator contract and verification](GVISOR.md)
+M2 closed on December 11, 2026. This closure covers the Wasmtime profile on Linux AMD64 and ARM64 and the pinned native gVisor systrap profile on dedicated Linux AMD64. The initial native failures and their fixes are preserved alongside the passing runs. [Native verification record](GVISOR.md#native-verification) · [Threat model](THREAT_MODEL.md#verified-m2-boundaries)
 
-The first manual GitHub-hosted AMD64 run passed environment, integrity and cgroup delegation checks. All five native tests failed to confirm cleanup and no benchmark samples were collected. A follow-up run traced cleanup failure to runsc’s persistent gofer network namespace bind mount and confirmed a separate detached Sentry exit-status race. The fixes require a passing hosted rerun before native workload, isolation, resource enforcement, cancellation, cleanup, cross-backend results and the matched direct `runsc` baseline can be accepted. [Hosted feasibility and verification](GVISOR.md#hosted-amd64-feasibility)
+| Criterion | Verified evidence |
+|---|---|
+| Runtime abstraction and existing Wasmtime behavior | The approved checkpoint preserved the blocking API and introduced typed prepared artifacts, exact capability matching and structured results. Final CI passed 21 AMD64 and 22 ARM64 standard tests, plus four gated Wasmtime tests on each architecture. [Final Linux CI](https://github.com/aamirabid-org/isolyn/actions/runs/48649786267) |
+| Immutable native artifacts and fail-closed launcher | Digest and static ELF validation, fixed OCI bundles, pinned runsc integrity, operator-only configuration, unsupported requirements rejected and no host fallback. [Native contract](GVISOR.md) |
+| Native workload, limits and isolation | All five native tests passed. The suite covered host file access, outbound TCP attempts to worker-reachable loopback and non-loopback endpoints, guest deadline and cancellation, output bounds, cgroup OOM and WASI/native conformance. CPU, PID, memory and swap settings were checked by readback. [Final native CI](https://github.com/aamirabid-org/isolyn/actions/runs/48650505408) |
+| Cleanup and failure handling | Eighteen repeated fast exits preserved status and both streams. The signal, cancellation, deadline and OOM paths passed. The acceptance log shows 29 empty workload cgroups before deletion, absent cgroups after deletion, and no pinned scratch namespace mounts. Failed cleanup still quarantines the executor. [Acceptance log](benchmarks/m2-native-linux-amd64-48650505408-verification.log) |
+| Matched benchmarks and engineering checks | Two native runs produced 12 fresh-sandbox pairs each. The raw data reproduce both CI medians and support the reported tails and signed deltas. Final Wasmtime CI produced 978 samples. Formatting, Clippy, build and 22 local standard tests passed on macOS ARM64. [Benchmark record](BENCHMARKS.md#matched-native-runsc-baseline) |
+
+Native ARM64, CPU and PID saturation, and concurrent native throughput remain unmeasured. M3 owns policy selection and shared admission. The native workload resource cap excludes trusted supervisor costs, and the verified profile requires a dedicated root worker. Production hostile multi-tenant use still requires independent security review.

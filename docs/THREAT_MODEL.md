@@ -16,3 +16,17 @@ Treat guest artifacts and input as untrusted. Trust the host operator, kernel, s
 Sandbox escapes, side channels, kernel/runtime vulnerabilities and host-level denial of service remain residual risks. Wasmtime in-process execution shares a host process; it is not equivalent to a VM boundary. gVisor is not a VM guarantee either. Do not describe them as interchangeable security levels.
 
 Use disposable Linux test environments without credentials. Review dependencies and upstream security advisories before releases. Document supported runtime versions and patch policy. Independent security review is required before production hostile multi-tenant claims.
+
+
+## Verified M2 boundaries
+
+| Area | Evidence and limits |
+|---|---|
+| Artifact and request admission | Both executors check digest, format and profile before execution. Native accepts static Linux AMD64 ELF and generates its own OCI configuration. There is no caller-supplied container spec, mount, runtime command or host fallback. |
+| Runtime privileges | The operator controls the root worker, pinned runtime files and delegated cgroup. gVisor uses systrap and a read-only workload root. The test worker runs in a private network namespace with a clean environment. |
+| Host filesystem and network | Wasmtime denies sockets and preopens. gVisor has no host mounts or external networking in its configured profile and allows sandbox-local loopback. The native fixture verified host file denial and outbound TCP denial to worker-reachable loopback and non-loopback endpoints inside the disposable network namespace. Internet routes and public services were outside the test. A request for total network denial is rejected by the native executor. |
+| Resource accounting and interruption | Wasmtime limits guest linear memory and interrupts cooperatively. gVisor checks host cgroup memory, zero swap, CPU and PID controls. The native suite exercised memory enforcement with a cgroup OOM and checked active deadlines and cancellation. CPU and PID ceilings were verified by readback. |
+| Cleanup and failure | Native returns only after verified runtime and cgroup removal and unmounted scratch, or reports an explicit failure and quarantines the executor. An uninterruptible host operation can delay termination confirmation. |
+| Unmeasured guarantees | The native workload cgroup excludes the worker and trusted ancillary processes. The hosted verifier has a separate service-wide cap. M2 does not provide shared admission, a hard Wasmtime host RSS limit, or a production multi-tenant security assurance. |
+
+[M1 security review](M1_SECURITY.md) · [Native verification record](GVISOR.md#passing-hosted-verification)

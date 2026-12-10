@@ -1,13 +1,13 @@
 # Isolyn
 
-Run short-lived WebAssembly modules and Linux workloads through a common execution interface. The engine selects a compatible backend from an explicit policy, rather than requiring callers to manage each runtime themselves.
+Run short-lived WebAssembly modules and static Linux AMD64 executables through a Rust library. Operators register artifacts by digest and run them through the Wasmtime or gVisor executor with explicit limits and capability requirements.
 
 The first release targets developers embedding custom functions in SaaS products and workflow systems. AI code execution is a secondary use case.
 
 ## Status
 
-M1 has a synchronous Rust library for operator-registered WASI Preview 1 commands. The experimental profile, verification commands and outstanding tests are documented in the [execution contract](docs/EXECUTION_CONTRACT.md). Package and trademark clearance is pending.
+M2 is complete. The library supports WASI Preview 1 through Wasmtime and static Linux AMD64 ELF through pinned gVisor systrap. The [execution contract](docs/EXECUTION_CONTRACT.md) describes both profiles. The [roadmap](docs/ROADMAP.md) tracks verified milestones and adaptive selection. Package and trademark clearance is pending.
 
-With stable Rust installed, run the benign echo fixture and rejection tests with `cargo test --locked`. Run the adversarial tests only in a disposable Linux environment.
+With stable Rust installed, run the benign echo fixture and rejection tests with `cargo test --locked`. Run the gated adversarial and native tests only in the documented disposable Linux environments.
 
-Start with [requirements](docs/PRD.md), [architecture](docs/ARCHITECTURE.md) and [threat model](docs/THREAT_MODEL.md). The [roadmap](docs/ROADMAP.md) defines the first implementation slice.
+Start with [requirements](docs/PRD.md), [architecture](docs/ARCHITECTURE.md) and [threat model](docs/THREAT_MODEL.md).

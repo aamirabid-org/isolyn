@@ -140,11 +140,72 @@ Hosted Linux AMD64 repeated the matched echo harness on commit `ba05a814771d6865
 
 The warm Isolyn median rose 2.63 µs (+1.2%) between runs. Its within-run difference from direct Wasmtime moved from −1.04 to +0.98 µs. Cold execution p95 rose on both paths. The cold registration increase largely tracked compilation, which rose 68.6% for Isolyn and 71.3% for the direct control. With one hosted run per revision and no randomized run order across revisions, the cold-tail difference cannot be attributed to the abstraction. The workload produced similar warm latency and throughput.
 
-## Prepared native runsc baseline
+The Linux regression run on `61f05c1` recorded median concurrent batch throughput of 15,297.5 runs/s for Isolyn and 15,396.6 runs/s for direct Wasmtime. The 978 measurements reproduce the workflow summary with `python3 benches/summarize.py docs/benchmarks/m2-final-wasmtime-linux-amd64.csv`. These measurements cover the Wasmtime harness. The native runner used a separate harness and lifecycle. [CI artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48649786267/artifacts/16459275441) · [Raw CSV](benchmarks/m2-final-wasmtime-linux-amd64.csv) · [Runner metadata](benchmarks/m2-final-wasmtime-linux-amd64-environment.txt)
+
+## Matched native runsc baseline
 
 The manual [native verification workflow](../.github/workflows/gvisor-native.yml) prepares a matched benchmark using the static AMD64 echo fixture and pinned `runsc`. It alternates the Isolyn executor and direct invocation through the same launcher. Both paths use the same prepared ELF bytes, generated OCI profile, cgroups, pipe handling, 256-byte payload, and teardown. The direct path omits the public registry lookup, requirement checks and result wrapper. Keeping the launcher in both paths holds the security work constant.
 
-The harness warms each path once, then records 12 paired end-to-end timings. Each measured call starts and deletes a fresh sandbox. Timing excludes the initial open and registration. It includes bundle preparation, runtime startup, workload execution and confirmed cleanup. Each measured call checks the exit code and exact stdout. The workflow produces `matched.csv` and a median summary with the runner metadata. This baseline has not run yet.
+The harness warms each path once, then records 12 paired end-to-end timings. Each measured call starts and deletes a fresh sandbox. Timing excludes the initial open and registration. It includes bundle preparation, runtime startup, workload execution and confirmed cleanup. Each measured call checks the exit code and exact stdout. The December 11, 2026 run used gVisor `20261207.1` with systrap, Rust 1.100.1 and a two-vCPU AMD EPYC 7763 GitHub-hosted AMD64 runner on Linux 7.0.0-1020-azure. Lifecycle diagnostics were disabled for both timed paths. [Run 48644320868](https://github.com/aamirabid-org/isolyn/actions/runs/48644320868) · [Artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48644320868/artifacts/16454792243) · [Raw timings](benchmarks/m2-native-linux-amd64.csv) · [Runner metadata](benchmarks/m2-native-linux-amd64-environment.txt)
+
+| Path | Median | P95 | P99 |
+|---|---:|---:|---:|
+| Isolyn | 122.363 ms | 157.906 ms | 157.906 ms |
+| Direct runsc through the same launcher | 125.671 ms | 147.655 ms | 147.655 ms |
+
+The difference between medians was −3.308 ms (−2.63%) and the median within-pair difference was −3.540 ms. P95 and P99 both select the largest observation by nearest rank. Both tail differences are +10.251 ms (+6.94%). From the recorded timed intervals, 12 divided by summed execution seconds gives 8.06 runs/s for Isolyn and 7.82 runs/s for direct runsc. These are serial rates derived from the samples. Native concurrent and full-job wall-clock throughput remain unmeasured.
+
+The acceptance repeat used the same pinned runtime, kernel version and harness on a two-vCPU AMD EPYC 9V45 runner. The fixture was rebuilt from the approved network-test revision `61f05c1`. The echo path and timed profile were unchanged. Retain the two runs separately because the hosted CPU and fixture binary differ. [Repeat run](https://github.com/aamirabid-org/isolyn/actions/runs/48650505408) · [Artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48650505408/artifacts/16457432392) · [Raw timings](benchmarks/m2-native-linux-amd64-48650505408-matched.csv) · [Runner metadata](benchmarks/m2-native-linux-amd64-48650505408-environment.txt)
+
+| Acceptance repeat | Median | P95 | P99 | Serial sample rate |
+|---|---:|---:|---:|---:|
+| Isolyn | 90.482 ms | 134.157 ms | 134.157 ms | 10.48 runs/s |
+| Direct runsc through the same launcher | 90.807 ms | 107.840 ms | 107.840 ms | 10.74 runs/s |
+
+The repeat's median difference was −0.325 ms (−0.36%) and its median within-pair difference was −0.784 ms. Both tail differences were +26.317 ms (+24.40%). Neither run provides enough observations for a stable tail comparison or a conclusion about abstraction overhead beyond the reported sample differences.
+
+The benchmark covers one static echo artifact, fixed input and limits, a fresh sandbox for every call, and two prior warm-up invocations. The direct path shares the launcher, so this measures the added public executor work within an end-to-end timing. Both paths include the same namespace, cgroup and lifecycle work. Timing excludes process-wide startup, registration, a queue and warm sandbox reuse. Hosted CPU scheduling, setup noise and the small sample limit inference about either path.
+
+Dispatch the native workflow from the reviewed `main` commit. On an operator-prepared AMD64 verification host, use the five `ISOLYN_*` settings in the [native run instructions](GVISOR.md#test-coverage) and set `ISOLYN_NATIVE_BENCHMARK` to the output CSV path.
+
+```sh
+cargo test --release --locked --lib -- --ignored --exact gvisor::launcher::tests::matched_runsc_benchmark --test-threads=1
+```
+
+Recompute the median, nearest-rank tails, median difference, percentage difference, paired difference and serial sample rate from either native CSV.
+
+```sh
+python3 - docs/benchmarks/m2-native-linux-amd64.csv <<'PYTHON'
+import csv
+import math
+import statistics
+import sys
+from collections import defaultdict
+
+samples = defaultdict(dict)
+with open(sys.argv[1], newline="") as source:
+    for row in csv.DictReader(source):
+        trial = int(row["trial"])
+        elapsed = int(row["elapsed_ns"])
+        trials = samples[row["path"]]
+        assert elapsed > 0 and trial not in trials
+        trials[trial] = elapsed
+assert set(samples) == {"isolyn", "direct_runsc"}
+assert all(set(trials) == set(range(1, 13)) for trials in samples.values())
+
+medians = {}
+for path, trials in samples.items():
+    values = sorted(trials.values())
+    medians[path] = statistics.median(values)
+    p95, p99 = (values[math.ceil(q * len(values)) - 1] for q in (0.95, 0.99))
+    print(path, "median/P95/P99 ms", *(x / 1e6 for x in (medians[path], p95, p99)),
+          "serial runs/s", len(values) * 1e9 / sum(values))
+delta = medians["isolyn"] - medians["direct_runsc"]
+paired = [samples["isolyn"][i] - samples["direct_runsc"][i] for i in range(1, 13)]
+print("median difference ms", delta / 1e6, "percent", 100 * delta / medians["direct_runsc"])
+print("median paired difference ms", statistics.median(paired) / 1e6)
+PYTHON
+```
 
 ## Historical M1 library-only echo smoke run
 
