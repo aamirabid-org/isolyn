@@ -59,6 +59,20 @@ The final acceptance run on test revision `61f05c1` passed the five native tests
 
 Hosted AMD64 ran six native tests on implementation `0af1f84`. The managed test selected the operator's preferred native variant, returned its guest exit code 42, rejected an explicit native request for total network denial, and selected the compatible Wasmtime variant for that same requirement under automatic selection. All existing native tests and the matched direct runsc benchmark passed. [Native CI](https://github.com/aamirabid-org/isolyn/actions/runs/48663732481) · [CI artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48663732481/artifacts/16462878454) · [Verification log](benchmarks/m3-native-linux-amd64-verification.log)
 
+### M3 acceptance verification
+
+Run 48670765603 tested revision `f902694` with pinned runsc `20261207.1`. All ten native tests passed in 14.55 seconds, followed by the matched benchmark. Run 48666677742 on `e32afe3` had already passed the same tests, using the earlier CPU check that stopped at the first throttle event. [Acceptance run](https://github.com/aamirabid-org/isolyn/actions/runs/48670765603) · [Artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48670765603/artifacts/16466823038) · [Verification log](benchmarks/m3-native-linux-amd64-48670765603-verification.log) · [Runner metadata](benchmarks/m3-native-linux-amd64-48670765603-environment.txt) · [Earlier run](https://github.com/aamirabid-org/isolyn/actions/runs/48666677742) · [Earlier log](benchmarks/m3-native-linux-amd64-48666677742-verification.log)
+
+| Check | Observed on `f902694` |
+|---|---|
+| CPU bandwidth | The workload cgroup read `cpu.max` as `100000 100000`. The spinning guest and two host spinners in the same cgroup demanded about three CPUs. Over a 1.000 s window the cgroup used 1.004 s of CPU. All 10 periods were throttled, for 0.992 s in total. |
+| PID cap | The active guest's cgroup held 22 host tasks. The probe joined it and forked 105 children to reach `pids.max` 128. The next fork failed with `EAGAIN` and `pids.events max` rose from 0 to 1. After the probe exited, the count returned to 22. |
+| Concurrent workloads | Two workers ran guests in separate cgroups, and both made CPU progress. After the first was cancelled, its cgroup was gone and its streams held only its own tag. The peer cgroup stayed populated and used another 117 ms of CPU before its own cancellation. Both workers then completed a fresh echo with exact output. |
+| Unconfirmed cleanup | A bind mount pinned in private scratch made cleanup fail after cancellation. The managed engine returned `CleanupFailed` with the original `Cancelled` outcome. The selector still listed the native variant, but `execute` returned `CapacityQuarantined`, both before and after the operator removed the mount. |
+| Lifecycle | The log records 37 lifecycle snapshots. Every workload cgroup was absent after runtime deletion, and no `null-netns` mount appeared. |
+
+The PID cap counts host tasks in the workload cgroup. These include the Sentry, gofer and systrap stub processes of the sandbox, which accounted for 15 to 22 tasks in this run. It is a host resource bound. It is not a guest-visible process limit, which this profile does not declare. The CPU quota likewise covers all tasks in the workload cgroup. The trusted supervisor and fd-parking helper run outside it.
+
 ### Test coverage
 
 The opt-in suite can also run on an approved disposable AMD64 Linux worker with the verified release and prepared private directories. Run the suite in a dedicated private mount namespace and a private network namespace with loopback up and no external interfaces. The disposable supervisor needs at least two CPUs of bandwidth and sufficient room for the controlled host task probe. The hosted service uses a two-CPU quota and a 512-task outer limit. The hosted script verifies this boundary before assigning the non-loopback test address temporarily to loopback. Both listeners have positive worker-side reachability checks. The fixture requires guest connections to both endpoints to fail. The probe uses no public network.

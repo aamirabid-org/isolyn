@@ -7,7 +7,7 @@ One permanent codebase. Benchmark and test as features land. Dates are estimates
 | M0 / week 1 | Foundation | Owner reviews docs, name and license; toolchain and Linux test host identified |
 | M1 / weeks 2-3 | Wasmtime engine | Complete. Registered WASI execution and its deadline, memory, output and capability checks passed on Linux AMD64 and ARM64. |
 | M2 / weeks 4-5 | Runtime abstraction and gVisor | Complete. Both runtime profiles passed their scoped verification and matched benchmark checks. |
-| M3 / weeks 6-7 | Policy and admission | Fail-closed selection, cancellation, bounded concurrency and negative tests. [Implementation plan](M3_PLAN.md) |
+| M3 / weeks 6-7 | Policy and admission | Complete. Fail-closed selection, bounded admission, cancellation and cleanup accounting passed with both runtime profiles, including native CPU, PID and concurrency enforcement. [Implementation plan](M3_PLAN.md) |
 | M4 / weeks 8-9 | CLI and local API | Same contract across interfaces; loopback default; no public exposure |
 | M5 / weeks 10-11 | Competitive engineering | Reproducible comparisons, dependency review and security regression suite |
 | M6 / week 12 | Experimental v0.1.0 | Examples, documented limitations, release checks and owner approval |
@@ -58,9 +58,10 @@ The managed engine now binds immutable prepared variants, explains deterministic
 |---|---|
 | Local selection and admission | Covers capability rejection, explicit preferences, immutable digest binding, queue saturation, expiry and cancellation, successful wake-up and quarantine accounting. |
 | Hosted regression | Passed 25 standard Linux AMD64 tests, 26 on ARM64, and all five gated Wasmtime tests on each. All six gated native AMD64 tests passed. [Linux CI](https://github.com/aamirabid-org/isolyn/actions/runs/48664177819) · [Native CI](https://github.com/aamirabid-org/isolyn/actions/runs/48663732481) |
-| Native CPU and PID enforcement | Controller values have been read back. Active throttling and PID exhaustion tests remain open. |
-| Native concurrency | Overlap, state separation, peer cancellation and cleanup remain open. |
+| Native CPU and PID enforcement | Under about three CPUs of demand, the workload stayed at its one-CPU quota and all 10 periods in a one-second window were throttled. Host forks stopped at the 128-task cap with `EAGAIN`. [Acceptance record](GVISOR.md#m3-acceptance-verification) |
+| Native concurrency | Two guests ran in separate cgroups. Cancelling one left the other running, and both workers were reused with exact output. An injected cleanup failure retired the worker and kept capacity charged. [Acceptance record](GVISOR.md#m3-acceptance-verification) |
+| Acceptance regression | On `f902694`, all 26 standard Linux AMD64 tests and 27 ARM64 tests passed, with all five gated Wasmtime tests on each. All ten native AMD64 tests and both benchmarks passed. Formatting, Clippy and 27 standard tests passed on macOS ARM64. [Linux CI](https://github.com/aamirabid-org/isolyn/actions/runs/48670755646) · [Native CI](https://github.com/aamirabid-org/isolyn/actions/runs/48670765603) · [Benchmarks](BENCHMARKS.md#m3-acceptance-regression) |
 
 The first Linux run failed in the new cancellation test on both architectures. Its echo probe could acquire the only idle worker before the spin request, which then had no queue slot. Revision `9c0f0f1` starts the spin workload without that competing probe. The gated test verifies active cancellation from the guest's ready marker and confirms that the worker subsequently runs echo. [Initial CI](https://github.com/aamirabid-org/isolyn/actions/runs/48663202388) · [Passing replay](https://github.com/aamirabid-org/isolyn/actions/runs/48664177819)
 
-M3 remains open for active CPU and PID enforcement and native concurrency evidence. [Execution contract](EXECUTION_CONTRACT.md#m3-managed-execution) · [M3 implementation plan](M3_PLAN.md)
+M3 closed on December 11, 2026, with implementation and test revision `f902694`. The first native pass on `e32afe3` recorded only a single CPU throttle event. The test was strengthened to require sustained enforcement before acceptance. Native concurrent throughput, native ARM64 and limits across separate engine instances remain unmeasured. The PID cap bounds host tasks and does not establish a guest process limit. [Threat model](THREAT_MODEL.md#managed-execution) · [Execution contract](EXECUTION_CONTRACT.md#m3-managed-execution) · [M3 implementation plan](M3_PLAN.md)

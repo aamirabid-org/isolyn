@@ -23,7 +23,8 @@ M3 exits when policy decisions fail closed, all queues and in-flight counts rema
 
 Managed cancellation passed in gated Linux AMD64 and ARM64 suites. Managed selection passed on the hosted native AMD64 worker. [Linux CI](https://github.com/aamirabid-org/isolyn/actions/runs/48664177819) · [Native CI](https://github.com/aamirabid-org/isolyn/actions/runs/48663732481)
 
-## Outstanding verification
+## Acceptance
 
-- Exercise native CPU bandwidth throttling through observable cgroup counters and PID cap enforcement through host-task pressure. The existing CPU and PID evidence consists of controller readbacks. The cgroup PID controller limits host tasks and does not by itself establish a guest-visible process limit.
-- Verify native concurrency on a disposable AMD64 worker, including independent cgroups, separate streams, cancellation of one active peer, and cleanup and reuse for both. Measure native concurrent throughput separately if collected.
+All exit criteria passed on revision `f902694`. The native run measured sustained CPU throttling at the workload quota and host fork rejection at the PID cap. It also covered two simultaneous workloads with peer cancellation, cleanup and reuse, and retained capacity after an injected cleanup failure. The Linux jobs repeated the selection, admission and cancellation suites on AMD64 and ARM64. [Native acceptance record](GVISOR.md#m3-acceptance-verification) · [Linux CI](https://github.com/aamirabid-org/isolyn/actions/runs/48670755646) · [Native CI](https://github.com/aamirabid-org/isolyn/actions/runs/48670765603)
+
+The PID cap counts host tasks, including the sandbox's own processes, and does not establish a guest-visible process limit. Native concurrent throughput was not measured.

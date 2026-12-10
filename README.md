@@ -6,7 +6,7 @@ The first release targets developers embedding custom functions in SaaS products
 
 ## Status
 
-M2 is complete. The library supports WASI Preview 1 through Wasmtime and static Linux AMD64 ELF through pinned gVisor systrap. The [execution contract](docs/EXECUTION_CONTRACT.md) describes both profiles. The [roadmap](docs/ROADMAP.md) tracks verified milestones and adaptive selection. Package and trademark clearance is pending.
+M3 is complete. The library supports WASI Preview 1 through Wasmtime and static Linux AMD64 ELF through pinned gVisor systrap. The [execution contract](docs/EXECUTION_CONTRACT.md) describes both profiles. A managed engine selects among operator-approved variants by policy and admits work through a bounded queue and worker pool. The [roadmap](docs/ROADMAP.md) tracks verified milestones. Package and trademark clearance is pending.
 
 With stable Rust installed, run the benign echo fixture and rejection tests with `cargo test --locked`. Run the gated adversarial and native tests only in the documented disposable Linux environments.
 
