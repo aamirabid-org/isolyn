@@ -48,3 +48,17 @@ M2 closed on December 11, 2026. This closure covers the Wasmtime profile on Linu
 | Matched benchmarks and engineering checks | Two native runs produced 12 fresh-sandbox pairs each. The raw data reproduce both CI medians and support the reported tails and signed deltas. Final Wasmtime CI produced 978 samples. Formatting, Clippy, build and 22 local standard tests passed on macOS ARM64. [Benchmark record](BENCHMARKS.md#matched-native-runsc-baseline) |
 
 Native ARM64, CPU and PID saturation, and concurrent native throughput remain unmeasured. M3 owns policy selection and shared admission. The native workload resource cap excludes trusted supervisor costs, and the verified profile requires a dedicated root worker. Production hostile multi-tenant use still requires independent security review.
+
+
+## M3 implementation
+
+The managed engine now binds immutable prepared variants, explains deterministic selection, and admits work through a bounded queue and worker pool. Operator and caller guarantees apply before selection. A request keeps its selected runtime and submission deadline while waiting. A cleanup failure retires the worker and retains its capacity charge.
+
+| Verification | Status |
+|---|---|
+| Local selection and admission | Covers capability rejection, explicit preferences, immutable digest binding, queue saturation, expiry and cancellation, successful wake-up and quarantine accounting. |
+| Hosted regression | The existing workflows include managed cancellation and cross-runtime selection tests. M3 hosted execution is pending. |
+| Native CPU and PID enforcement | Controller values have been read back. Active throttling and PID exhaustion tests remain open. |
+| Native concurrency | Overlap, state separation, peer cancellation and cleanup remain open. |
+
+[Execution contract](EXECUTION_CONTRACT.md#m3-managed-execution) · [M3 implementation plan](M3_PLAN.md)

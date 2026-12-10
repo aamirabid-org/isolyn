@@ -453,3 +453,87 @@ fn cancelling_an_active_guest_does_not_interrupt_another_executor() {
     assert_eq!(result.outcome, Outcome::Succeeded);
     assert_eq!(result.stdout.bytes, b"fresh");
 }
+
+#[test]
+#[ignore = "requires a disposable Linux environment"]
+fn managed_cancellation_releases_the_worker_for_the_next_request() {
+    use std::num::NonZeroUsize;
+
+    use isolyn::engine::{
+        CompletedExecution, Engine, EngineError, Policy, Preference, Request, Runtime, Variant,
+        Worker,
+    };
+
+    require_disposable_linux();
+    let mut worker = Executor::new().unwrap();
+    let mut digests = Vec::new();
+    for (name, fixture) in [
+        ("spin", include_str!("fixtures/write-then-spin.wat")),
+        ("echo", include_str!("fixtures/echo.wat")),
+    ] {
+        let binary = wat::parse_str(fixture).unwrap();
+        let digest = Sha256::digest(&binary).into();
+        worker.register(name, &binary, digest).unwrap();
+        digests.push((name, digest));
+    }
+    let policy = Policy::new(&[Runtime::Wasmtime], &[], Limits::default(), false).unwrap();
+    let mut engine = Engine::new(policy, vec![Worker::Wasmtime(worker)], NonZeroUsize::MIN, 0);
+    for (name, digest) in digests {
+        engine
+            .register_workload(
+                name,
+                &[Variant {
+                    runtime: Runtime::Wasmtime,
+                    artifact: name,
+                    digest,
+                }],
+            )
+            .unwrap();
+    }
+
+    let token = CancellationToken::default();
+    let echo = || Request {
+        workload: "echo",
+        preference: Preference::Auto,
+        limits: Limits::default(),
+        input: b"fresh".to_vec(),
+        requirements: &[],
+        cancellation: None,
+    };
+    thread::scope(|scope| {
+        let running = scope.spawn(|| {
+            engine.execute(Request {
+                workload: "spin",
+                cancellation: Some(&token),
+                ..echo()
+            })
+        });
+        let until = std::time::Instant::now() + Duration::from_secs(2);
+        loop {
+            assert!(
+                std::time::Instant::now() < until,
+                "spin never took the worker"
+            );
+            if matches!(engine.execute(echo()), Err(EngineError::QueueFull)) {
+                break;
+            }
+            thread::yield_now();
+        }
+        thread::sleep(Duration::from_millis(150));
+        token.cancel();
+        let run = match running.join().unwrap().unwrap().execution.unwrap() {
+            CompletedExecution::Wasmtime(run) => run,
+            #[cfg(unix)]
+            CompletedExecution::Gvisor(_) => panic!("unexpected runtime"),
+        };
+        assert_eq!(run.outcome, Outcome::Cancelled);
+        assert_eq!(run.stdout.bytes, b"ready");
+    });
+    let run = match engine.execute(echo()).unwrap().execution.unwrap() {
+        CompletedExecution::Wasmtime(run) => run,
+        #[cfg(unix)]
+        CompletedExecution::Gvisor(_) => panic!("unexpected runtime"),
+    };
+    assert_eq!(run.outcome, Outcome::Succeeded);
+    assert_eq!(run.stdout.bytes, b"fresh");
+}

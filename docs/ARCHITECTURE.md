@@ -4,8 +4,10 @@ The current implementation is a single Rust library with blocking, backend-speci
 
 ```mermaid
 flowchart TD
-  A[Operator registers an artifact] --> B[Wasmtime Executor]
-  A --> C[gVisorExecutor on Linux AMD64]
+  A[Operator prepares runtime-specific artifacts] --> P[Engine workload registry and policy]
+  P --> Q[Bounded admission]
+  Q --> B[Wasmtime Executor]
+  Q --> C[gVisorExecutor on Linux AMD64]
   B --> D[WASI validation and fresh store]
   C --> E[Static ELF validation and fixed OCI bundles]
   E --> F[Pinned runsc systrap in a delegated cgroup]
@@ -13,9 +15,7 @@ flowchart TD
   F --> G
 ```
 
-The executors use typed prepared artifacts under a private statically dispatched backend interface. WASI modules and static native executables have separate formats and enforcement semantics. Registration and execution remain bound to an explicit executor. CLI and HTTP adapters, adaptive selection, and shared admission are roadmap work.
-
-A future selection layer should consider only registered compatible variants of the same workload and apply operator constraints before admission. Match isolation, access and accounting requirements as explicit predicates. Stop admitting work when cleanup cannot be confirmed. Admission state starts in memory. Structured diagnostics should omit guest input and output by default.
+The executors use typed prepared artifacts under a private statically dispatched backend interface. WASI modules and static native executables have separate formats and enforcement semantics. Operators prepare each artifact in its designated executor. The managed engine binds one logical workload to its approved variants after checking the digests in every worker of the corresponding runtime. The existing blocking executors remain available to embedders.
 
 ## M1 implementation
 
@@ -35,3 +35,10 @@ Each runtime profile declares its artifact format, isolation boundary, memory ac
 The native executor verifies the pinned runsc release and companion binaries, trusted scratch and cgroup v2 delegation. Every job gets a process-free sandbox and one workload subcontainer. The launcher supplies fixed OCI bundles, a read-only workload root and an empty gofer network namespace. The workload runs without host mounts, ambient credentials or Linux capabilities. The Sentry and gofer run under the workload cgroup. Trusted runtime commands and ancillary helpers use supervisor resources.
 
 The launcher checks cgroup membership, memory, swap, CPU and PID controls before guest start. It supervises deadlines, cancellation and bounded streams. Teardown confirms that runtime state and the cgroup are gone and that no scratch mounts remain before removing the bundle. An unconfirmed teardown quarantines the executor. The library expects an operator-controlled root worker and exposes no privileged launcher socket. [Operator contract and verification evidence](GVISOR.md)
+
+
+## Managed selection and admission
+
+The engine evaluates the same exact capability predicates for explicit and automatic requests. The operator defines the permitted runtimes in priority order, the resource ceilings and any mandatory requirements. Automatic selection uses that order only after policy, artifact, guarantee and limit checks. Sandbox-local networking requires operator opt-in. Candidate reasons record the selected runtime, an eligible lower-priority runtime and the first rejection for every excluded runtime.
+
+After selection, an in-memory queue holds requests for their chosen runtime until a worker is available. Worker counts cap per-runtime concurrency and a separate limit caps aggregate in-flight work. Ready requests are served in arrival order among requests whose runtime has an idle worker. Admission never switches runtimes due to queue pressure. The original submission deadline applies throughout. An executor returns to the pool only after the backend confirms cleanup. Unconfirmed cleanup removes the executor and keeps its slot charged for the lifetime of that engine instance. [Execution contract](EXECUTION_CONTRACT.md#m3-managed-execution) · [M3 implementation plan](M3_PLAN.md)

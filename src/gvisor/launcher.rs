@@ -57,6 +57,10 @@ impl Launcher {
         })
     }
 
+    pub(super) fn is_quarantined(&self) -> bool {
+        self.quarantined
+    }
+
     fn command(&self, bundle: &Path, action: &str) -> Command {
         let mut command = Command::new(&self.runsc);
         command

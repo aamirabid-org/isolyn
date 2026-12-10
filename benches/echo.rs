@@ -6,11 +6,16 @@ mod output;
 mod profile;
 
 use std::io::{self, Write};
+use std::num::NonZeroUsize;
 use std::process::Command;
 use std::sync::Barrier;
 use std::thread;
 use std::time::{Duration, Instant};
 
+use isolyn::engine::{
+    CompletedExecution, Engine as ManagedEngine, Policy, Preference, Request, Runtime, Variant,
+    Worker,
+};
 use isolyn::{CancellationToken, CapturedStream, Executor, Limits, Outcome, Sha256Digest};
 use sha2::{Digest, Sha256};
 use wasmtime::{Engine, InstancePre, Module};
@@ -141,7 +146,11 @@ fn main() -> io::Result<()> {
     let digest = Sha256::digest(&wasm).into();
     let mut out = io::stdout().lock();
     let mut args = std::env::args().skip(1);
-    if args.next().as_deref() == Some("--cold-child") {
+    let command = args.next();
+    if command.as_deref() == Some("--managed") {
+        return measure_managed(&mut out, &wasm, digest);
+    }
+    if command.as_deref() == Some("--cold-child") {
         let kind = match args.next().as_deref() {
             Some("isolyn") => Kind::Isolyn,
             Some("wasmtime") => Kind::Wasmtime,
@@ -215,6 +224,76 @@ fn main() -> io::Result<()> {
                 time,
                 WORKERS * RUNS_PER_WORKER,
             )?;
+        }
+    }
+    Ok(())
+}
+
+fn measure_managed(out: &mut impl Write, wasm: &[u8], digest: Sha256Digest) -> io::Result<()> {
+    let limits = Limits::default();
+    let prepare = || {
+        let mut worker = Executor::new().unwrap();
+        worker.register("echo", wasm, digest).unwrap();
+        worker
+    };
+    let mut checked = prepare();
+    let policy = Policy::new(&[Runtime::Wasmtime], &[], limits, false).unwrap();
+    let mut managed = ManagedEngine::new(
+        policy,
+        vec![Worker::Wasmtime(prepare())],
+        NonZeroUsize::MIN,
+        0,
+    );
+    managed
+        .register_workload(
+            "echo",
+            &[Variant {
+                runtime: Runtime::Wasmtime,
+                artifact: "echo",
+                digest,
+            }],
+        )
+        .unwrap();
+    writeln!(out, "path,trial,elapsed_ns")?;
+    for trial in 0..(WARMUP + WARM_SAMPLES) {
+        for use_managed in [trial % 2 == 0, trial % 2 != 0] {
+            let input = INPUT.to_vec();
+            let start = Instant::now();
+            let (path, run) = if use_managed {
+                let report = managed
+                    .execute(Request {
+                        workload: "echo",
+                        preference: Preference::Auto,
+                        input,
+                        limits,
+                        requirements: &[],
+                        cancellation: None,
+                    })
+                    .unwrap();
+                let run = match report.execution.unwrap() {
+                    CompletedExecution::Wasmtime(run) => run,
+                    #[cfg(unix)]
+                    CompletedExecution::Gvisor(_) => panic!("unexpected runtime"),
+                };
+                ("managed", run)
+            } else {
+                (
+                    "checked",
+                    checked
+                        .execute_checked("echo", input, limits, &[], None)
+                        .unwrap(),
+                )
+            };
+            let elapsed = start.elapsed().as_nanos();
+            assert_eq!(run.outcome, Outcome::Succeeded);
+            assert_eq!(run.exit_code, Some(0));
+            assert_eq!(run.stdout.bytes, INPUT);
+            assert!(!run.stdout.truncated);
+            assert!(run.stderr.bytes.is_empty());
+            assert!(!run.stderr.truncated);
+            if trial >= WARMUP {
+                writeln!(out, "{path},{},{elapsed}", trial - WARMUP + 1)?;
+            }
         }
     }
     Ok(())

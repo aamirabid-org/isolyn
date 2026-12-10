@@ -1,7 +1,8 @@
-//! Synchronous execution of operator-registered WASI Preview 1 commands.
+//! Synchronous execution of operator-registered workloads.
 
 mod backend;
 mod deadline;
+pub mod engine;
 #[cfg(unix)]
 pub mod gvisor;
 mod output;
@@ -249,7 +250,29 @@ impl Executor {
         requirements: &[Requirement],
         cancellation: Option<&CancellationToken>,
     ) -> Result<Execution, CheckedExecutionError> {
-        let started = Instant::now();
+        self.execute_checked_at(
+            name,
+            input,
+            limits,
+            requirements,
+            cancellation,
+            Instant::now(),
+        )
+    }
+
+    pub(crate) fn artifact_digest(&self, name: &str) -> Option<Sha256Digest> {
+        self.artifacts.get(name).map(|artifact| artifact.digest)
+    }
+
+    pub(crate) fn execute_checked_at(
+        &mut self,
+        name: &str,
+        input: Vec<u8>,
+        limits: Limits,
+        requirements: &[Requirement],
+        cancellation: Option<&CancellationToken>,
+        started: Instant,
+    ) -> Result<Execution, CheckedExecutionError> {
         let capabilities = self.capabilities();
         if let Some(&requirement) = requirements
             .iter()

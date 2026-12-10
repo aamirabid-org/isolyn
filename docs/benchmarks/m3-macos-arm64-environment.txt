@@ -1,0 +1,23 @@
+Base revision
+ff6e95ccdec2fab09abea9a829247de4512c031b
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+Darwin 27.2.0 arm64
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: aarch64-apple-darwin
+release: 1.100.1
+LLVM version: 23.1.5
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+Source digests
+cce3dfb74762d0a50516d9c5a1772dfa7700884847dbad8421f12f6d15895e74  Cargo.lock
+156c09d49ca54b744c8562e0d702bae3207c7c7c087b5186cdb49aeffc246c1d  benches/echo.rs
+0c59294b23c34bd1306592759ea9542456cb299d495666ed9040db22132f9f45  src/engine.rs
+c42421f74abfa780ee783b060baef201c105b598abfb19c372d6daa1bf3500ba  src/engine/admission.rs
+0a8961ca30d2468d24170803c7ef6b0c027a266525e7b1ab96e7c3750aa9098a  src/lib.rs
+2506cf632c7cd1c1aa77d11689852cec9d8fb9bbdf8567f79535ec5314068b44  src/gvisor.rs
+168364506064b9302874afa95acda586c90e01fce31aa3dc4222fbb17e570439  src/wasmtime_backend.rs
+e0e16aaba6aa01e281e19b6330f2fc3c187e23418ed08333d52b4a25c78f9990  tests/fixtures/echo.wat

@@ -212,3 +212,87 @@ fn wasm_and_native_echo_share_result_semantics() {
     assert_eq!(right.stderr.truncated, left.stderr.truncated);
     assert_clean();
 }
+
+#[test]
+#[ignore = "requires a dedicated disposable AMD64 Linux worker with pinned runsc"]
+fn managed_selection_preserves_guarantees_and_guest_failure() {
+    use std::num::NonZeroUsize;
+
+    use isolyn::engine::{
+        CompletedExecution, Engine, EngineError, Policy, Preference, Request, Runtime, Variant,
+        Worker,
+    };
+    use isolyn::{Access, Requirement};
+
+    let native = native_executor();
+    let native_digest =
+        Sha256::digest(std::fs::read(setting("ISOLYN_NATIVE_FIXTURE")).unwrap()).into();
+    let mut wasm = Executor::new().unwrap();
+    let module = wat::parse_str(include_str!("fixtures/echo.wat")).unwrap();
+    let wasm_digest = Sha256::digest(&module).into();
+    wasm.register("echo", &module, wasm_digest).unwrap();
+    let limits = Limits::default();
+    let policy = Policy::new(&[Runtime::Gvisor, Runtime::Wasmtime], &[], limits, true).unwrap();
+    let mut engine = Engine::new(
+        policy,
+        vec![Worker::Gvisor(native), Worker::Wasmtime(wasm)],
+        NonZeroUsize::MIN,
+        0,
+    );
+    engine
+        .register_workload(
+            "echo",
+            &[
+                Variant {
+                    runtime: Runtime::Gvisor,
+                    artifact: "echo",
+                    digest: native_digest,
+                },
+                Variant {
+                    runtime: Runtime::Wasmtime,
+                    artifact: "echo",
+                    digest: wasm_digest,
+                },
+            ],
+        )
+        .unwrap();
+
+    let request = || Request {
+        workload: "echo",
+        preference: Preference::Auto,
+        input: vec![4, 42],
+        limits,
+        requirements: &[],
+        cancellation: None,
+    };
+    let run = engine.execute(request()).unwrap();
+    assert_eq!(run.decision.selected, Some(Runtime::Gvisor));
+    let CompletedExecution::Gvisor(native) = run.execution.unwrap() else {
+        panic!("guest failure changed runtime")
+    };
+    assert_eq!(native.outcome, Outcome::GuestFailed);
+    assert_eq!(native.exit_code, Some(42));
+    assert_clean();
+
+    let denied = [Requirement::Network(Access::Denied)];
+    let explicit = Request {
+        preference: Preference::Explicit(Runtime::Gvisor),
+        requirements: &denied,
+        ..request()
+    };
+    assert!(matches!(
+        engine.execute(explicit),
+        Err(EngineError::NoEligibleRuntime(_))
+    ));
+    let run = engine
+        .execute(Request {
+            requirements: &denied,
+            ..request()
+        })
+        .unwrap();
+    assert_eq!(run.decision.selected, Some(Runtime::Wasmtime));
+    let CompletedExecution::Wasmtime(wasm) = run.execution.unwrap() else {
+        panic!("network denial changed")
+    };
+    assert_eq!(wasm.stdout.bytes, [4, 42]);
+}

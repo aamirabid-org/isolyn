@@ -37,6 +37,10 @@ const PROFILE: BackendCapabilities = BackendCapabilities {
     max_input_bytes: MAX_INPUT_BYTES,
 };
 
+pub(crate) fn supports_limits(profile: &BackendCapabilities, limits: Limits) -> bool {
+    profile.supports_limits(limits) && limits.memory_bytes >= MIN_MEMORY_BYTES
+}
+
 #[derive(Debug)]
 pub enum GvisorError {
     UnsupportedHost,
@@ -177,12 +181,38 @@ impl GvisorExecutor {
         requirements: &[Requirement],
         cancellation: Option<&CancellationToken>,
     ) -> Result<NativeExecution, GvisorError> {
-        let started = Instant::now();
+        self.execute_checked_at(
+            name,
+            input,
+            limits,
+            requirements,
+            cancellation,
+            Instant::now(),
+        )
+    }
+
+    pub(crate) fn is_quarantined(&self) -> bool {
+        self.backend.is_quarantined()
+    }
+
+    pub(crate) fn artifact_digest(&self, name: &str) -> Option<Sha256Digest> {
+        self.artifacts.get(name).map(|(digest, _)| *digest)
+    }
+
+    pub(crate) fn execute_checked_at(
+        &mut self,
+        name: &str,
+        input: Vec<u8>,
+        limits: Limits,
+        requirements: &[Requirement],
+        cancellation: Option<&CancellationToken>,
+        started: Instant,
+    ) -> Result<NativeExecution, GvisorError> {
         let profile = self.capabilities();
         if let Some(&rejected) = requirements.iter().find(|&&r| !profile.supports(r)) {
             return Err(GvisorError::UnsupportedRequirement(rejected));
         }
-        if !profile.supports_limits(limits) || limits.memory_bytes < MIN_MEMORY_BYTES {
+        if !supports_limits(profile, limits) {
             return Err(GvisorError::InvalidLimits);
         }
         if input.len() > profile.max_input_bytes {

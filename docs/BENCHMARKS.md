@@ -235,3 +235,23 @@ c1ac905370ced6f26efc1decaeebc53f21db2be4d55444a698800724cbd01f3a  Cargo.toml
 c6af6424291323271c749dba3b77db8a802d83995875ff6c7ea9513577ba8c06  benches/echo.rs
 e0e16aaba6aa01e281e19b6330f2fc3c187e23418ed08333d52b4a25c78f9990  tests/fixtures/echo.wat
 ```
+
+
+## M3 managed-admission smoke benchmark
+
+The local macOS ARM64 run compares `engine::Engine::execute` with one idle Wasmtime worker against `Executor::execute_checked`. Both reuse registered copies of the same WASI echo module, allocate the same 256-byte input before timing, use the same limits and check output and cleanup. The harness alternates ordering, warms each path 30 times and records 300 pairs per repetition. Registration, contended queueing and native dispatch are outside this measurement. [Environment and source digests](benchmarks/m3-macos-arm64-environment.txt)
+
+| Repetition | Managed p50 / p95 / p99 in µs | Checked p50 / p95 / p99 in µs | Median paired difference |
+|---|---:|---:|---:|
+| 1 | 76.041 / 119.375 / 152.625 | 76.166 / 111.041 / 159.041 | +0.126 µs |
+| 2 | 62.500 / 97.250 / 140.209 | 62.917 / 93.959 / 128.458 | +0.063 µs |
+
+Percentiles use nearest ranks. The paired difference is the median of managed minus checked for matching trial numbers. The change between repetitions and the tail variation limit what these samples establish about overhead. These are uncontended call measurements on one host. [First raw run](benchmarks/m3-managed-macos-arm64-run1.csv) · [Second raw run](benchmarks/m3-managed-macos-arm64-run2.csv)
+
+The unchanged matched echo mode also ran as a regression check. It recorded warm p50 of 61.92 µs through the standalone Isolyn executor and 60.83 µs through direct Wasmtime. Median concurrent batch throughput was 22,939.5 and 22,869.4 runs/s respectively. This batch comparison used standalone executors. [Matched Wasmtime samples](benchmarks/m3-matched-wasmtime-macos-arm64.csv)
+
+```sh
+cargo bench --bench echo --locked --offline --quiet -- --managed > managed.csv
+cargo bench --bench echo --locked --offline --quiet > matched.csv
+python3 benches/summarize.py matched.csv
+```

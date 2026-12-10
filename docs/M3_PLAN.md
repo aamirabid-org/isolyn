@@ -17,3 +17,10 @@ Retain capacity until execution and cleanup are confirmed. Remove quarantined ex
 Test automatic and explicit selection against operator restrictions, exact guarantee mismatches, unavailable backends and requests with no compatible variant. Verify that runtime failure never causes a second invocation. Exercise queue saturation, expiry while queued, queued and running cancellation, concurrent state separation and cleanup failure. Run conformance on the existing Linux jobs and native workflow.
 
 M3 exits when policy decisions fail closed, all queues and in-flight counts remain within their declared bounds, cancellation releases capacity only after confirmed cleanup, and both existing backend profiles still pass their regression suites. [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Execution contract](EXECUTION_CONTRACT.md)
+
+
+## Outstanding verification
+
+- Run the new managed cancellation regression in the gated Linux AMD64 and ARM64 suites. Run the managed selection conformance test on the existing hosted gVisor worker.
+- Exercise native CPU bandwidth throttling through observable cgroup counters and PID cap enforcement through host-task pressure. The existing CPU and PID evidence consists of controller readbacks. The cgroup PID controller limits host tasks and does not by itself establish a guest-visible process limit.
+- Verify native concurrency on a disposable AMD64 worker, including independent cgroups, separate streams, cancellation of one active peer, and cleanup and reuse for both. Measure native concurrent throughput separately if collected.
