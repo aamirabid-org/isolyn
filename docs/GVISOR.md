@@ -33,7 +33,7 @@ The development host is macOS ARM64. Native verification runs on a dedicated dis
 
 A dedicated standard GitHub-hosted `ubuntu-24.04` AMD64 job verified this profile on Linux 7.0.0-1020-azure. This label gets a fresh VM with passwordless sudo. Systrap uses Linux seccomp rather than nested hardware virtualization, and Ubuntu 24.04 documents the `DelegateSubgroup` setting needed for a process-free cgroup parent. [GitHub-hosted runner privileges and billing](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) · [gVisor platforms](https://gvisor.dev/docs/architecture_guide/intro/) · [Ubuntu 24.04 cgroup delegation](https://manpages.ubuntu.com/manpages/noble/man5/systemd.resource-control.5.html)
 
-The [manual workflow](../.github/workflows/gvisor-native.yml) runs only from `main`. It builds as the runner user, checks the official archive checksum, stages root-owned files under `/run`, and invokes the test binaries in a bounded transient root service. The service clears the job environment, uses a private network namespace, and delegates only its own cgroup subtree. It verifies CPU, memory and PID controllers and access to `cgroup.kill` before admitting tests. The existing launcher then verifies CPU, memory, swap and PID limits on each guest cgroup before `start`. The workflow does not configure Docker, change the global kernel settings or install a persistent service.
+The [manual workflow](../.github/workflows/gvisor-native.yml) runs only from `main`. It builds as the runner user, checks the official archive checksum, stages root-owned files under `/run`, and invokes the test binaries in a bounded transient root service. The service clears the job environment, uses private network and mount namespaces, and delegates only its own cgroup subtree. It verifies CPU, memory and PID controllers and access to `cgroup.kill` before admitting tests. The existing launcher then verifies CPU, memory, swap and PID limits on each guest cgroup before `start`. The workflow does not configure Docker, change the global kernel settings or install a persistent service.
 
 The hosted runner uses a short-lived repository token for checkout and its own credential to publish logs and artifacts. Checkout credentials are not persisted and neither credential is passed to the privileged verifier. The private worker network and fixed OCI profile limit what the test workloads can reach. The job is intended for repository-controlled fixtures and trusted source from `main`.
 
@@ -61,13 +61,15 @@ Hosted AMD64 ran six native tests on implementation `0af1f84`. The managed test 
 
 ### Test coverage
 
-The opt-in suite can also run on an approved disposable AMD64 Linux worker with the verified release and prepared private directories. Run the suite in a dedicated private network namespace with loopback up and no external interfaces. The hosted script verifies this boundary before assigning the non-loopback test address temporarily to loopback. Both listeners have positive worker-side reachability checks. The fixture requires guest connections to both endpoints to fail. The probe uses no public network.
+The opt-in suite can also run on an approved disposable AMD64 Linux worker with the verified release and prepared private directories. Run the suite in a dedicated private mount namespace and a private network namespace with loopback up and no external interfaces. The disposable supervisor needs at least two CPUs of bandwidth and sufficient room for the controlled host task probe. The hosted service uses a two-CPU quota and a 512-task outer limit. The hosted script verifies this boundary before assigning the non-loopback test address temporarily to loopback. Both listeners have positive worker-side reachability checks. The fixture requires guest connections to both endpoints to fail. The probe uses no public network.
 
 ```sh
 cc -nostdlib -static -no-pie tests/fixtures/native-echo.S -o /path/to/native-echo
+cc -O2 -Wall -Wextra -Werror tests/fixtures/cgroup-pressure.c -o /path/to/cgroup-pressure
 (
   set -e
   test "$(readlink /proc/self/ns/net)" != "$(readlink /proc/1/ns/net)"
+  test "$(readlink /proc/self/ns/mnt)" != "$(readlink /proc/1/ns/mnt)"
   test "$(ip -o link show | awk -F': ' '{print $2}')" = lo
   ip addr add 192.0.2.2/32 dev lo scope host
   trap 'ip addr del 192.0.2.2/32 dev lo' EXIT
@@ -76,10 +78,15 @@ cc -nostdlib -static -no-pie tests/fixtures/native-echo.S -o /path/to/native-ech
   ISOLYN_GVISOR_SCRATCH=/path/to/private-worker-directory \
   ISOLYN_GVISOR_CGROUP=/sys/fs/cgroup/dedicated-parent \
   ISOLYN_NATIVE_FIXTURE=/path/to/native-echo \
+  ISOLYN_CGROUP_PRESSURE=/path/to/cgroup-pressure \
   cargo test --release --locked --test gvisor -- --ignored --test-threads=1
 )
 ```
 
 The suite checks repeated short-lived guest exits with exact status and both output streams, signal termination, binary echo, retained output bounds, host file and loopback denial, a cgroup OOM event, an active deadline, cancellation, completed cleanup and reuse, and matching WASI/native echo result semantics. The hosted verification log records the outcomes and host-side cleanup snapshots for this suite.
+
+The cgroup pressure helper is a trusted test binary. It joins the already-created workload cgroup from the supervisor, then creates two CPU workers or attempts bounded host forks. The verifier collects the workload's own CPU bandwidth counters, PID limit, task count and limit events while the tagged single-process guest is active. The PID probe attempts new host tasks after joining, since migration itself can exceed `pids.max`. The helper binary is kept outside the guest root. [Linux cgroup v2 accounting](https://docs.kernel.org/admin-guide/cgroup-v2.html)
+
+The overlap test observes CPU progress in two separate workload cgroups, cancels the first job, and follows the surviving peer before cancelling it separately. The cleanup fault test bind-mounts a controlled file inside private host scratch. It confirms the managed engine retains capacity after the cleanup error and removes the test mount with ordinary unmount in the verifier's private mount namespace.
 
 The manual workflow also records a [matched direct `runsc` benchmark](BENCHMARKS.md#matched-native-runsc-baseline). It publishes runner metadata, the test log and any completed benchmark data as a workflow artifact.
