@@ -220,3 +220,37 @@ pub(super) fn kill(group: &Path, until: Instant) -> Result<(), GvisorError> {
     }
     Ok(())
 }
+
+pub(super) fn ensure_unmounted(bundle: &Path) -> Result<(), GvisorError> {
+    if !cfg!(target_os = "linux") {
+        return Err(GvisorError::UnsupportedHost);
+    }
+    let mountinfo = fs::read("/proc/thread-self/mountinfo")?;
+    if has_mount(&mountinfo, bundle) {
+        return Err(GvisorError::Runtime(
+            "native scratch still contains a mount",
+        ));
+    }
+    Ok(())
+}
+
+pub(super) fn has_mount(mountinfo: &[u8], bundle: &Path) -> bool {
+    let mut escaped = Vec::new();
+    for &byte in bundle.as_os_str().as_encoded_bytes() {
+        match byte {
+            b' ' => escaped.extend_from_slice(br"\040"),
+            b'\t' => escaped.extend_from_slice(br"\011"),
+            b'\n' => escaped.extend_from_slice(br"\012"),
+            b'\\' => escaped.extend_from_slice(br"\134"),
+            byte => escaped.push(byte),
+        }
+    }
+    mountinfo
+        .split(|byte| *byte == b'\n')
+        .filter_map(|line| line.split(|byte| *byte == b' ').nth(4))
+        .any(|target| {
+            target
+                .strip_prefix(escaped.as_slice())
+                .is_some_and(|rest| rest.is_empty() || rest.starts_with(b"/"))
+        })
+}

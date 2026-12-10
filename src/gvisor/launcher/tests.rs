@@ -80,19 +80,44 @@ fn registry_requires_static_amd64_and_verified_digest() {
 
 #[test]
 fn oci_bundle_does_not_admit_caller_configuration() {
-    let spec = oci_config("/isolyn/test", 64 * 1024 * 1024);
+    let spec = workload_config("isolyn-test");
+    let sandbox = sandbox_config("/isolyn/test", 64 * 1024 * 1024);
     assert_eq!(spec["process"]["args"], json!(["/workload"]));
     assert_eq!(spec["process"]["env"], json!([]));
     assert_eq!(spec["process"]["user"]["uid"], 65534);
     assert_eq!(spec["process"]["noNewPrivileges"], true);
     assert_eq!(spec["root"], json!({"path":"rootfs","readonly":true}));
     assert_eq!(spec["mounts"], json!([]));
-    assert!(spec.get("annotations").is_none());
+    assert_eq!(
+        spec["annotations"],
+        json!({"io.kubernetes.cri.container-type": "container", "io.kubernetes.cri.sandbox-id": "isolyn-test"})
+    );
+    assert!(spec["linux"].get("cgroupsPath").is_none());
+    assert!(sandbox.get("process").is_none());
+    assert!(sandbox.get("root").is_none());
+    assert!(sandbox.get("annotations").is_none());
+    assert!(sandbox.get("hooks").is_none());
+    assert_eq!(sandbox["linux"]["cgroupsPath"], "/isolyn/test");
     assert!(spec.get("hooks").is_none());
     assert_eq!(
-        spec["linux"]["resources"]["memory"]["limit"],
-        spec["linux"]["resources"]["memory"]["swap"]
+        sandbox["linux"]["resources"]["memory"]["limit"],
+        sandbox["linux"]["resources"]["memory"]["swap"]
     );
+}
+
+#[test]
+fn scratch_mount_check_rejects_runsc_namespace_pins() {
+    let bundle = Path::new("/run/test worker/isolyn-123");
+    let mountinfo = br"423 412 0:5 net:[4026532343] /run/test\040worker/isolyn-123/state/null-netns rw shared:337 - nsfs nsfs rw";
+    assert!(checks::has_mount(mountinfo, bundle));
+    assert!(!checks::has_mount(
+        mountinfo,
+        Path::new("/run/test worker/isolyn-12")
+    ));
+    assert!(!checks::has_mount(
+        mountinfo,
+        Path::new("/run/other-worker/isolyn-123")
+    ));
 }
 
 #[test]

@@ -68,6 +68,7 @@ impl Launcher {
             .args([
                 "--platform=systrap",
                 "--network=none",
+                "--gofer-network-namespace=new",
                 "--host-uds=none",
                 "--host-fifo=none",
                 "--directfs=false",
@@ -91,25 +92,18 @@ impl Launcher {
         streams: &mut GuestIo<'_>,
         monitor: &Monitor<'_>,
     ) -> Result<i32, Abort> {
-        monitor.check()?;
-        let mut command = self.command(bundle, "create");
-        command.arg("--bundle").arg(bundle).arg(id);
-        streams.attach(&mut command)?;
-        let mut child = command.spawn()?;
-        // Command retains its stdio configuration. Release its copies of the
-        // pipe ends before trying to observe EOF on the guest output streams.
-        drop(command);
-        match process::wait(&mut child, monitor, || Ok(())) {
-            Ok(status) if status.success() => {}
-            Ok(status) => {
-                let mut stderr = Vec::new();
-                let mut budget = 4096;
-                process::drain(&mut streams.stderr, &mut stderr, &mut budget)?;
-                return Err(process::command_error("create", status, &stderr).into());
-            }
-            Err(error) => return Err(process::finish_aborted(&mut child, error)),
-        }
-
+        // Keep the Sentry alive independently of the guest. An independent
+        // runsc wait cannot recover the status of an exited detached Sentry.
+        process::control(
+            self.command(bundle, "create")
+                .arg("--no-root-container")
+                .arg("--bundle")
+                .arg(bundle)
+                .arg(id),
+            "create sandbox",
+            monitor,
+            || Ok(()),
+        )?;
         let state = process::control(
             self.command(bundle, "state").arg(id),
             "state",
@@ -129,18 +123,49 @@ impl Launcher {
 
         process::control(
             self.command(bundle, "start").arg(id),
-            "start",
+            "start sandbox",
             monitor,
-            || streams.pump(true),
+            || Ok(()),
         )?;
+        let guest_bundle = bundle.join("guest");
+        let guest_id = guest_id(id);
+        process::control(
+            self.command(bundle, "create")
+                .arg("--bundle")
+                .arg(&guest_bundle)
+                .arg(&guest_id),
+            "create workload",
+            monitor,
+            || Ok(()),
+        )?;
+        checks::controls(cgroup, memory)?;
+        checks::verify_sentry(cgroup, pid)?;
+
+        monitor.check()?;
+        let mut command = self.command(bundle, "start");
+        command.arg(&guest_id);
+        streams.attach(&mut command)?;
+        let mut child = command.spawn()?;
+        // Command retains its copies of the guest pipe ends.
+        drop(command);
+        match process::wait(&mut child, monitor, || streams.pump(true)) {
+            Ok(status) if status.success() => {}
+            Ok(status) => {
+                streams.pump(false)?;
+                return Err(
+                    process::command_error("start workload", status, &streams.err.bytes).into(),
+                );
+            }
+            Err(error) => return Err(process::finish_aborted(&mut child, error)),
+        }
         let report = process::control(
-            self.command(bundle, "wait").arg(id),
+            self.command(bundle, "wait").arg(&guest_id),
             "wait",
             monitor,
             || streams.pump(true),
         )?;
         let report: Value = json_response(&report)?;
-        if report["id"].as_str() != Some(id) {
+        if report["id"].as_str() != Some(&guest_id) {
             return Err(
                 GvisorError::Runtime("runsc wait returned a different container ID").into(),
             );
@@ -171,13 +196,22 @@ impl Launcher {
         diagnostics::snapshot("before cgroup kill", bundle, cgroup);
         let kill = checks::kill(cgroup, Instant::now() + Duration::from_secs(2));
         diagnostics::snapshot("after cgroup kill, before runtime delete", bundle, cgroup);
-        process::control(
-            self.command(bundle, "delete").args(["--force", id]),
-            "delete",
+        let guest_delete = process::control(
+            self.command(bundle, "delete")
+                .args(["--force", &guest_id(id)]),
+            "delete workload",
             &monitor,
             || streams.pump(false),
-        )?;
+        );
+        let sandbox_delete = process::control(
+            self.command(bundle, "delete").args(["--force", id]),
+            "delete sandbox",
+            &monitor,
+            || streams.pump(false),
+        );
         diagnostics::snapshot("after runtime delete", bundle, cgroup);
+        guest_delete?;
+        sandbox_delete?;
         if cgroup.try_exists()? || !checks::empty(cgroup)? {
             return Err(
                 GvisorError::Runtime("native workload cgroup remained after delete").into(),
@@ -266,7 +300,7 @@ impl RuntimeBackend for Launcher {
             )));
         }
         let memory = invocation.limits.memory_bytes;
-        if let Err(error) = materialize(&bundle, elf, &cgroup, memory) {
+        if let Err(error) = materialize(&bundle, id, elf, &cgroup, memory) {
             if let Err(cleanup) = bundle.close() {
                 self.quarantined = true;
                 return Err(cleanup_failed(
@@ -320,6 +354,11 @@ impl RuntimeBackend for Launcher {
             return Err(cleanup_failed(outcome, cause, diagnostic));
         }
         diagnostics::snapshot("before scratch removal", bundle.path(), &cgroup);
+        if let Err(error) = checks::ensure_unmounted(bundle.path()) {
+            self.quarantined = true;
+            let _retained = bundle.keep();
+            return Err(cleanup_failed(outcome, error, diagnostic));
+        }
         let bundle_path = bundle.path().to_owned();
         if let Err(error) = bundle.close() {
             diagnostics::snapshot("scratch removal failed", &bundle_path, &cgroup);
@@ -345,8 +384,13 @@ fn cleanup_failed(
     }
 }
 
+fn guest_id(sandbox_id: &str) -> String {
+    format!("{sandbox_id}-workload")
+}
+
 fn materialize(
     bundle: &TempDir,
+    id: &str,
     elf: &[u8],
     cgroup: &Path,
     memory: usize,
@@ -360,18 +404,23 @@ fn materialize(
     let path = relative
         .to_str()
         .ok_or(GvisorError::Configuration("cgroup path must be UTF-8"))?;
-    let rootfs = bundle.path().join("rootfs");
+    let sandbox = sandbox_config(path, memory);
+    fs::write(bundle.path().join("config.json"), sandbox.to_string())?;
+
+    let guest = bundle.path().join("guest");
+    fs::create_dir(&guest)?;
+    let rootfs = guest.join("rootfs");
     fs::create_dir(&rootfs)?;
     fs::set_permissions(&rootfs, fs::Permissions::from_mode(0o755))?;
     let entry = rootfs.join("workload");
     fs::write(&entry, elf)?;
     fs::set_permissions(&entry, fs::Permissions::from_mode(0o555))?;
-    let config = oci_config(path, memory);
-    fs::write(bundle.path().join("config.json"), config.to_string())?;
+    let config = workload_config(id);
+    fs::write(guest.join("config.json"), config.to_string())?;
     Ok(())
 }
 
-fn oci_config(cgroup: &str, memory: usize) -> Value {
+fn workload_config(sandbox_id: &str) -> Value {
     json!({
         "ociVersion": "1.1.0",
         "root": {"path": "rootfs", "readonly": true},
@@ -380,6 +429,20 @@ fn oci_config(cgroup: &str, memory: usize) -> Value {
             "user": {"uid": 65534, "gid": 65534}, "noNewPrivileges": true,
             "capabilities": {"bounding": [], "effective": [], "inheritable": [], "permitted": [], "ambient": []}
         },
+        "mounts": [],
+        "linux": {
+            "namespaces": [{"type":"pid"},{"type":"mount"},{"type":"ipc"},{"type":"uts"},{"type":"network"}]
+        },
+        "annotations": {
+            "io.kubernetes.cri.container-type": "container",
+            "io.kubernetes.cri.sandbox-id": sandbox_id
+        }
+    })
+}
+
+fn sandbox_config(cgroup: &str, memory: usize) -> Value {
+    json!({
+        "ociVersion": "1.1.0",
         "mounts": [],
         "linux": {
             "cgroupsPath": cgroup,

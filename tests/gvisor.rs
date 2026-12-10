@@ -66,6 +66,29 @@ fn registered_native_echo_runs_and_cleans_up() {
     assert!(echo.stderr.bytes.is_empty());
     assert_clean();
 
+    for code in [0, 1, 42, 127, 128, 255].into_iter().cycle().take(18) {
+        let result = executor
+            .execute_checked("echo", vec![4, code], limits, &[], None)
+            .unwrap();
+        let expected = if code == 0 {
+            Outcome::Succeeded
+        } else {
+            Outcome::GuestFailed
+        };
+        assert_eq!(result.outcome, expected, "{result:?}");
+        assert_eq!(result.exit_code, Some(i32::from(code)));
+        assert_eq!(result.stdout.bytes, b"out");
+        assert_eq!(result.stderr.bytes, b"err");
+        assert_clean();
+    }
+
+    let signal = executor
+        .execute_checked("echo", vec![5], limits, &[], None)
+        .unwrap();
+    assert_eq!(signal.outcome, Outcome::GuestFailed, "{signal:?}");
+    assert_eq!(signal.exit_code, Some(128 + 4));
+    assert_clean();
+
     let limits = Limits {
         timeout: Duration::from_secs(5),
         ..limits

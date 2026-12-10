@@ -18,6 +18,10 @@ _start:
     je check_host_loopback
     cmpb $3,bytes(%rip)
     je exhaust_memory
+    cmpb $4,bytes(%rip)
+    je short_exit
+    cmpb $5,bytes(%rip)
+    je illegal_instruction
     mov %rax,%rdx
     mov $1,%edi
 write:
@@ -89,6 +93,27 @@ touch_page:
     jb touch_page
     # Reaching here means the workload was not stopped at its cgroup limit.
     jmp failure
+short_exit:
+    cmp $2,%rax
+    jne failure
+    mov $1,%eax
+    mov $1,%edi
+    lea short_out(%rip),%rsi
+    mov $3,%edx
+    syscall
+    cmp $3,%rax
+    jne failure
+    mov $1,%eax
+    mov $2,%edi
+    lea short_err(%rip),%rsi
+    mov $3,%edx
+    syscall
+    cmp $3,%rax
+    jne failure
+    movzbl bytes+1(%rip),%edi
+    jmp exit
+illegal_instruction:
+    ud2
 done:
     js failure
     xor %edi,%edi
@@ -101,6 +126,10 @@ exit:
 .section .rodata
 ready:
     .ascii "ready"
+short_out:
+    .ascii "out"
+short_err:
+    .ascii "err"
 host_file:
     .asciz "/etc/passwd"
 .section .data
