@@ -21,3 +21,9 @@ The backend reports supported capabilities, availability and limit semantics. Po
 For Wasmtime, use fresh stores, no inherited WASI environment or preopened directories, bounded streams, memory limiting and interruption. A guest linear-memory cap is not a host RSS cap. Compilation and host calls need separate bounds. For gVisor, use a verified runsc configuration with restricted mounts, network disabled, bounded cgroups and a supervisor that can terminate the entire workload. Do not expose a privileged runtime socket to callers.
 
 Use in-memory admission and execution state initially. Do not promise durable recovery. Track cleanup failures and stop admitting work when resource accounting is unreliable. Use structured logs without input/output contents by default.
+
+## M1 implementation
+
+The library compiles at operator registration and keeps a prelinked Wasmtime instance template. Each invocation uses an independent store and a deadline worker. Exclusive access to the executor ensures an epoch increment can affect only the active invocation on that engine. The worker is joined before the executor admits another invocation. A shared retention budget caps captured stdout and stderr. The library links Wasmtime and wasmtime-wasi at 48.0.11 from the 48 LTS line, with the full resolution checked into `Cargo.lock`.
+
+The draft treats deadlines as end-to-end, while epoch interruption applies to guest execution. The M1 profile rejects `poll_oneoff` to avoid guest-controlled host sleeps. A hard deadline for native host work and a separate compilation budget remain open. Memory requests bound linear memory, with separate engine limits on tables and individual random requests. Hard host-level bounds require an externally supervised process boundary. See the [M1 security review](M1_SECURITY.md).

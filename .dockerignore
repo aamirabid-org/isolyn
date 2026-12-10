@@ -1,0 +1,12 @@
+**
+!Dockerfile.test
+!Cargo.toml
+!Cargo.lock
+!src/
+!src/**/*.rs
+!tests/
+!tests/**/*.rs
+!tests/fixtures/
+!tests/fixtures/*.wat
+!benches/
+!benches/*.rs

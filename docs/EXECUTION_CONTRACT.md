@@ -13,3 +13,29 @@ Lifecycle: accepted -> running -> terminating (when needed) -> terminal. Termina
 Return execution ID, selected backend, status, exit code when available, bounded stdout/stderr, truncation flags, queue and execution durations, and available resource metrics with units. Missing metrics are absent, not zero. No automatic retries of guest execution.
 
 Backend interface: capabilities, execute, cancel/terminate and cleanup confirmation. Define concrete Rust types during M1 rather than freeze speculative traits now.
+
+## M1 library profile
+
+`Executor::register` accepts a binary module and an operator-supplied SHA-256 digest. Registration verifies the digest and validates the command and imports before saving a compiled artifact under an immutable name. Each artifact can contain up to 16 MiB of Wasm. Names contain 1–128 bytes. One executor admits at most 64 artifacts and 64 MiB of accepted Wasm source. Failed registrations consume no budget. Registration reports time spent in Wasmtime validation and compilation. It runs outside the execution deadline, with no enforced compiler time or resident-memory budget.
+
+| Limit | M1 behavior |
+|---|---|
+| Input | At most 1 MiB |
+| Deadline | At most 3 seconds from the library call. Wasmtime epoch interruption covers guest instantiation and execution. The store checks deadlines before and after host calls, and output checks between write chunks. WASI polling is rejected at registration. Synchronous native code or operating system work can overrun the deadline. |
+| Memory | At most 64 MiB of one 32-bit guest linear memory. The store also limits tables to one with at most 16,384 elements. This is a guest allocation policy. Host RSS includes compiled code, store and runtime overhead, and transient host allocations. |
+| Output | At most 64 KiB retained across stdout and stderr in write order. Excess bytes are discarded while writes continue to report success. Each stream has its own truncation flag. |
+
+These are the default limits and hard ceilings of the profile. The execution timeout must be positive. Input and output may be empty. The only backend is in-process Wasmtime. Each call creates a fresh store with in-memory stdio, without inherited arguments, environment, preopens or sockets. TCP, UDP and name lookup are explicitly disabled. WASI clocks and randomness remain available, with a 64 KiB cap on each random request.
+
+Execution is synchronous and exclusive per executor. Independent executors can run concurrently with separate engines, epochs and guest stores. Call from a synchronous or blocking thread outside async task execution. The synchronous WASI adapter can panic when entered directly from a Tokio task. The call joins the deadline worker and drops the guest store before returning. A result includes the artifact digest, outcome, optional exit code, captured streams and total elapsed time. Rejections use Rust errors.
+
+`execute_cancellable` takes a one-way `CancellationToken`. The deadline worker checks the token at intervals of up to 2 ms, subject to scheduling, and advances the engine epoch when cancelled. Host call boundaries and output writes check the token independently. A cancellation observed before classification returns `Cancelled` with available output and no exit code. If the deadline has also elapsed, `TimedOut` takes precedence. Cancellation after classification leaves the terminal outcome intact. The library profile has no queue, execution IDs, cross-executor admission, resource metrics or transport.
+
+Run local verification with `cargo fmt --all -- --check`, `cargo clippy --locked --all-targets -- -D warnings`, `cargo build --locked` and `cargo test --locked`. [GitHub Actions](../.github/workflows/ci.yml) runs the standard and adversarial suites on separate hosted Linux AMD64 and ARM64 runners. The existing Docker launcher can also reproduce the adversarial job on a disposable Linux host or VM without credentials or production access.
+
+```sh
+sh scripts/verify-linux.sh linux/amd64 adversarial
+# On an ARM64 Linux host, use linux/arm64.
+```
+
+The launcher sets the Linux opt-in only in the adversarial container. The container runs as an unprivileged user with networking disabled, a read-only filesystem and CPU, memory and PID limits. A 30-second watchdog has a five-second kill grace period. The four tests cover infinite-loop interruption, cancellation alongside an active peer, memory growth and capability denials. Keep the ignored-test and environment gates enabled.
