@@ -15,7 +15,7 @@ _start:
     cmpb $1,bytes(%rip)
     je check_filesystem
     cmpb $2,bytes(%rip)
-    je check_host_loopback
+    je check_worker_endpoint
     cmpb $3,bytes(%rip)
     je exhaust_memory
     cmpb $4,bytes(%rip)
@@ -49,11 +49,13 @@ check_filesystem:
     xor %edx,%edx
     syscall
     jmp denied
-check_host_loopback:
-    cmp $3,%rax
+check_worker_endpoint:
+    cmp $7,%rax
     jne failure
     movw bytes+1(%rip),%ax
-    movw %ax,loopback+2(%rip)
+    movw %ax,endpoint+2(%rip)
+    movl bytes+3(%rip),%eax
+    movl %eax,endpoint+4(%rip)
     # socket(AF_INET, SOCK_STREAM, 0)
     mov $41,%eax
     mov $2,%edi
@@ -65,7 +67,7 @@ check_host_loopback:
     mov %eax,%edi
     # connect to a listener in the runtime worker's own network namespace.
     mov $42,%eax
-    lea loopback(%rip),%rsi
+    lea endpoint(%rip),%rsi
     mov $16,%edx
     syscall
 denied:
@@ -133,7 +135,7 @@ short_err:
 host_file:
     .asciz "/etc/passwd"
 .section .data
-loopback:
-    .byte 2,0,0,0,127,0,0,1
+endpoint:
+    .byte 2,0,0,0,0,0,0,0
     .zero 8
 .section .note.GNU-stack,"",@progbits

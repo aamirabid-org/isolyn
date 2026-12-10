@@ -36,6 +36,11 @@ export ISOLYN_NATIVE_FIXTURE="$stage/echo"
 export ISOLYN_NATIVE_BENCHMARK="$stage/matched.csv"
 export TOKIO_WORKER_THREADS=2
 
+# This address is reachable only inside the verifier's private namespace.
+ip addr add 192.0.2.2/32 dev lo scope host
+trap 'ip addr del 192.0.2.2/32 dev lo' EXIT
 ISOLYN_NATIVE_DIAGNOSTICS=1 "$stage/native-tests" --ignored --nocapture --test-threads=1
+ip addr del 192.0.2.2/32 dev lo
+trap - EXIT
 "$stage/native-bench" --ignored --exact gvisor::launcher::tests::matched_runsc_benchmark --test-threads=1
 test -s "$ISOLYN_NATIVE_BENCHMARK"

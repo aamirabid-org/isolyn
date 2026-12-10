@@ -116,23 +116,32 @@ fn registered_native_echo_runs_and_cleans_up() {
 
 #[test]
 #[ignore = "requires a dedicated disposable AMD64 Linux worker with pinned runsc"]
-fn native_filesystem_and_host_loopback_are_denied() {
+fn native_filesystem_and_worker_endpoints_are_denied() {
     let mut executor = native_executor();
     assert!(Path::new("/etc/passwd").is_file());
-    let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
-    let endpoint = listener.local_addr().unwrap();
-    let probe = TcpStream::connect(endpoint).unwrap();
-    let (accepted, _) = listener.accept().unwrap();
-    drop((probe, accepted));
-    let [high, low] = endpoint.port().to_be_bytes();
+    let file_probe = executor
+        .execute_checked("echo", vec![1], native_limits(), &[], None)
+        .unwrap();
+    assert_eq!(file_probe.outcome, Outcome::Succeeded, "{file_probe:?}");
+    assert_eq!(file_probe.exit_code, Some(0));
+    assert_clean();
 
-    for input in [vec![1], vec![2, high, low]] {
+    for address in [Ipv4Addr::LOCALHOST, Ipv4Addr::new(192, 0, 2, 2)] {
+        let listener = TcpListener::bind((address, 0)).unwrap();
+        let endpoint = listener.local_addr().unwrap();
+        let probe = TcpStream::connect_timeout(&endpoint, Duration::from_secs(1)).unwrap();
+        let (accepted, _) = listener.accept().unwrap();
+        drop((probe, accepted));
+        let mut input = vec![2];
+        input.extend_from_slice(&endpoint.port().to_be_bytes());
+        input.extend_from_slice(&address.octets());
         let result = executor
             .execute_checked("echo", input, native_limits(), &[], None)
             .unwrap();
-        assert_eq!(result.outcome, Outcome::Succeeded, "{result:?}");
+        assert_eq!(result.outcome, Outcome::Succeeded, "{endpoint}: {result:?}");
         assert_eq!(result.exit_code, Some(0));
         assert_clean();
+        eprintln!("Worker reached {endpoint}; guest TCP connection was denied");
     }
 }
 
