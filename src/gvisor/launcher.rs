@@ -94,15 +94,13 @@ impl Launcher {
     ) -> Result<i32, Abort> {
         // Keep the Sentry alive independently of the guest. An independent
         // runsc wait cannot recover the status of an exited detached Sentry.
-        process::control(
+        process::create_sandbox(
             self.command(bundle, "create")
                 .arg("--no-root-container")
                 .arg("--bundle")
                 .arg(bundle)
                 .arg(id),
-            "create sandbox",
             monitor,
-            || Ok(()),
         )?;
         let state = process::control(
             self.command(bundle, "state").arg(id),

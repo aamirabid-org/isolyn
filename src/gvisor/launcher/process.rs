@@ -113,7 +113,24 @@ pub(super) fn control(
     command: &mut Command,
     action: &'static str,
     monitor: &Monitor<'_>,
+    pump: impl FnMut() -> Result<(), Abort>,
+) -> Result<Vec<u8>, Abort> {
+    run_control(command, action, monitor, pump, true)
+}
+
+pub(super) fn create_sandbox(command: &mut Command, monitor: &Monitor<'_>) -> Result<(), Abort> {
+    // runsc donates copies of stdio to the process-free Sentry. The direct
+    // create child has exited when its diagnostics are read, but the Sentry
+    // retains those copies until teardown. There is no response to parse.
+    run_control(command, "create sandbox", monitor, || Ok(()), false).map(|_| ())
+}
+
+fn run_control(
+    command: &mut Command,
+    action: &'static str,
+    monitor: &Monitor<'_>,
     mut pump: impl FnMut() -> Result<(), Abort>,
+    require_closed_pipes: bool,
 ) -> Result<Vec<u8>, Abort> {
     monitor.check()?;
     let mut child = command
@@ -146,7 +163,7 @@ pub(super) fn control(
         };
         let status = wait(&mut child, monitor, &mut pump)?;
         pump()?;
-        if stdout.is_some() || stderr.is_some() {
+        if require_closed_pipes && (stdout.is_some() || stderr.is_some()) {
             return Err(super::GvisorError::Runtime("runsc control pipe did not close").into());
         }
         if !status.success() {
