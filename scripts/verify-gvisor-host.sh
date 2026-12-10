@@ -36,6 +36,6 @@ export ISOLYN_NATIVE_FIXTURE="$stage/echo"
 export ISOLYN_NATIVE_BENCHMARK="$stage/matched.csv"
 export TOKIO_WORKER_THREADS=2
 
-"$stage/native-tests" --ignored --test-threads=1
+ISOLYN_NATIVE_DIAGNOSTICS=1 "$stage/native-tests" --ignored --nocapture --test-threads=1
 "$stage/native-bench" --ignored --exact gvisor::launcher::tests::matched_runsc_benchmark --test-threads=1
 test -s "$ISOLYN_NATIVE_BENCHMARK"

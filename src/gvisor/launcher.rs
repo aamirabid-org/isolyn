@@ -1,4 +1,5 @@
 mod checks;
+mod diagnostics;
 mod process;
 
 use std::fs;
@@ -167,13 +168,16 @@ impl Launcher {
         };
         // Even if signalling fails, ask the pinned runtime to clean up, then
         // require independent evidence of both runtime deletion and removal.
+        diagnostics::snapshot("before cgroup kill", bundle, cgroup);
         let kill = checks::kill(cgroup, Instant::now() + Duration::from_secs(2));
+        diagnostics::snapshot("after cgroup kill, before runtime delete", bundle, cgroup);
         process::control(
             self.command(bundle, "delete").args(["--force", id]),
             "delete",
             &monitor,
             || streams.pump(false),
         )?;
+        diagnostics::snapshot("after runtime delete", bundle, cgroup);
         if cgroup.try_exists()? || !checks::empty(cgroup)? {
             return Err(
                 GvisorError::Runtime("native workload cgroup remained after delete").into(),
@@ -315,7 +319,10 @@ impl RuntimeBackend for Launcher {
             };
             return Err(cleanup_failed(outcome, cause, diagnostic));
         }
+        diagnostics::snapshot("before scratch removal", bundle.path(), &cgroup);
+        let bundle_path = bundle.path().to_owned();
         if let Err(error) = bundle.close() {
+            diagnostics::snapshot("scratch removal failed", &bundle_path, &cgroup);
             self.quarantined = true;
             return Err(cleanup_failed(outcome, error.into(), diagnostic));
         }

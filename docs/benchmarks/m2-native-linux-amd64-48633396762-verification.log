@@ -1,0 +1,47 @@
+Delegation: /sys/fs/cgroup//system.slice/isolyn-native-48633396762-1.service
+cpu memory pids
+
+running 5 tests
+test native_active_cancellation_stops_work_and_cleans_up ... FAILED
+test native_cgroup_bounds_memory_and_recovers_after_oom ... FAILED
+test native_filesystem_and_host_loopback_are_denied ... FAILED
+test registered_native_echo_runs_and_cleans_up ... FAILED
+test wasm_and_native_echo_share_result_semantics ... FAILED
+
+failures:
+
+---- native_active_cancellation_stops_work_and_cleans_up stdout ----
+
+thread 'native_active_cancellation_stops_work_and_cleans_up' (5804) panicked at tests/gvisor.rs:145:14:
+called `Result::unwrap()` on an `Err` value: CleanupFailed { original: Cancelled, cause: Io(Custom { kind: ResourceBusy, error: PathError { path: "/run/isolyn-native.U8xig5xO/scratch/isolyn-K4KyAE", err: Os { code: 16, kind: ResourceBusy, message: "Device or resource busy" } } }), execution_error: None }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- native_cgroup_bounds_memory_and_recovers_after_oom stdout ----
+
+thread 'native_cgroup_bounds_memory_and_recovers_after_oom' (5864) panicked at tests/gvisor.rs:122:10:
+called `Result::unwrap()` on an `Err` value: CleanupFailed { original: ResourceExhausted, cause: Io(Custom { kind: ResourceBusy, error: PathError { path: "/run/isolyn-native.U8xig5xO/scratch/isolyn-G4UrKy", err: Os { code: 16, kind: ResourceBusy, message: "Device or resource busy" } } }), execution_error: None }
+
+---- native_filesystem_and_host_loopback_are_denied stdout ----
+
+thread 'native_filesystem_and_host_loopback_are_denied' (5920) panicked at tests/gvisor.rs:109:14:
+called `Result::unwrap()` on an `Err` value: CleanupFailed { original: InfrastructureError, cause: Io(Custom { kind: ResourceBusy, error: PathError { path: "/run/isolyn-native.U8xig5xO/scratch/isolyn-7Wizrr", err: Os { code: 16, kind: ResourceBusy, message: "Device or resource busy" } } }), execution_error: Some(RuntimeCommand { action: "wait", status: ExitStatus(unix_wait_status(32768)), stderr: "waiting on container \"isolyn-7Wizrr\": sandbox no longer running and its exit status is unavailable\n" }) }
+
+---- registered_native_echo_runs_and_cleans_up stdout ----
+
+thread 'registered_native_echo_runs_and_cleans_up' (5978) panicked at tests/gvisor.rs:62:10:
+called `Result::unwrap()` on an `Err` value: CleanupFailed { original: InfrastructureError, cause: Io(Custom { kind: ResourceBusy, error: PathError { path: "/run/isolyn-native.U8xig5xO/scratch/isolyn-4ymn0W", err: Os { code: 16, kind: ResourceBusy, message: "Device or resource busy" } } }), execution_error: Some(RuntimeCommand { action: "wait", status: ExitStatus(unix_wait_status(32768)), stderr: "waiting on container \"isolyn-4ymn0W\": sandbox no longer running and its exit status is unavailable\n" }) }
+
+---- wasm_and_native_echo_share_result_semantics stdout ----
+
+thread 'wasm_and_native_echo_share_result_semantics' (6036) panicked at tests/gvisor.rs:173:10:
+called `Result::unwrap()` on an `Err` value: CleanupFailed { original: InfrastructureError, cause: Io(Custom { kind: ResourceBusy, error: PathError { path: "/run/isolyn-native.U8xig5xO/scratch/isolyn-QM9POm", err: Os { code: 16, kind: ResourceBusy, message: "Device or resource busy" } } }), execution_error: Some(RuntimeCommand { action: "wait", status: ExitStatus(unix_wait_status(32768)), stderr: "waiting on container \"isolyn-QM9POm\": sandbox no longer running and its exit status is unavailable\n" }) }
+
+
+failures:
+    native_active_cancellation_stops_work_and_cleans_up
+    native_cgroup_bounds_memory_and_recovers_after_oom
+    native_filesystem_and_host_loopback_are_denied
+    registered_native_echo_runs_and_cleans_up
+    wasm_and_native_echo_share_result_semantics
+
+test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.11s
