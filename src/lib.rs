@@ -1,8 +1,10 @@
 //! Synchronous execution of operator-registered WASI Preview 1 commands.
 
+mod backend;
 mod deadline;
 mod output;
 mod profile;
+mod wasmtime_backend;
 
 use std::collections::HashMap;
 use std::error::Error;
@@ -11,13 +13,13 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
+pub use backend::{
+    Access, ArtifactKind, BackendCapabilities, Interruption, IsolationBoundary, MemoryAccounting,
+    Requirement,
+};
+use backend::{Invocation, RunError, RuntimeBackend};
 use sha2::{Digest, Sha256};
-use wasmtime::{Engine, InstancePre, Linker, Module, Trap};
-use wasmtime_wasi::I32Exit;
-
-use deadline::DeadlineWorker;
-use output::Output;
-use profile::State;
+use wasmtime_backend::{WASMTIME_LIMITS, WasmtimeBackend};
 
 pub type Sha256Digest = [u8; 32];
 
@@ -59,11 +61,7 @@ pub struct Limits {
 
 impl Default for Limits {
     fn default() -> Self {
-        Self {
-            timeout: Duration::from_secs(3),
-            memory_bytes: 64 * 1024 * 1024,
-            output_bytes: 64 * 1024,
-        }
+        WASMTIME_LIMITS
     }
 }
 
@@ -104,6 +102,32 @@ impl fmt::Display for ExecutionError {
 
 impl Error for ExecutionError {}
 
+#[derive(Debug)]
+pub enum CheckedExecutionError {
+    UnsupportedRequirement(Requirement),
+    Execution(ExecutionError),
+}
+
+impl fmt::Display for CheckedExecutionError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::UnsupportedRequirement(requirement) => {
+                write!(f, "the runtime profile does not support {requirement:?}")
+            }
+            Self::Execution(error) => error.fmt(f),
+        }
+    }
+}
+
+impl Error for CheckedExecutionError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        match self {
+            Self::UnsupportedRequirement(_) => None,
+            Self::Execution(error) => Some(error),
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Outcome {
     Succeeded,
@@ -127,7 +151,7 @@ pub struct Execution {
 
 struct Artifact {
     digest: Sha256Digest,
-    instance: InstancePre<State>,
+    prepared: <WasmtimeBackend as RuntimeBackend>::Prepared,
 }
 
 #[derive(Debug)]
@@ -138,22 +162,22 @@ pub struct Registration {
 
 /// A registry and Wasmtime engine. Each execution holds exclusive access to the engine.
 pub struct Executor {
-    engine: Engine,
-    linker: Linker<State>,
+    backend: WasmtimeBackend,
     artifacts: HashMap<String, Artifact>,
     registered_bytes: usize,
 }
 
 impl Executor {
     pub fn new() -> Result<Self, ExecutionError> {
-        let engine = profile::engine().map_err(ExecutionError::Runtime)?;
-        let linker = profile::linker(&engine).map_err(ExecutionError::Runtime)?;
         Ok(Self {
-            engine,
-            linker,
+            backend: WasmtimeBackend::new().map_err(ExecutionError::Runtime)?,
             artifacts: HashMap::new(),
             registered_bytes: 0,
         })
+    }
+
+    pub fn capabilities(&self) -> &BackendCapabilities {
+        self.backend.capabilities()
     }
 
     /// Verify, compile and link a local binary module supplied by the operator.
@@ -183,16 +207,14 @@ impl Executor {
         if digest != expected_digest {
             return Err(ExecutionError::DigestMismatch);
         }
-        let started = Instant::now();
-        let module = Module::from_binary(&self.engine, wasm)
-            .map_err(|_| ExecutionError::InvalidArtifact("invalid or unsupported Wasm binary"))?;
-        let compilation = started.elapsed();
-        let instance =
-            profile::prelink(&self.linker, &module).map_err(ExecutionError::InvalidArtifact)?;
+        let (prepared, registration) = self
+            .backend
+            .prepare(ArtifactKind::WasiPreview1, wasm)
+            .map_err(ExecutionError::InvalidArtifact)?;
         self.artifacts
-            .insert(name.to_owned(), Artifact { digest, instance });
+            .insert(name.to_owned(), Artifact { digest, prepared });
         self.registered_bytes += wasm.len();
-        Ok(Registration { compilation })
+        Ok(registration)
     }
 
     pub fn execute(
@@ -201,7 +223,7 @@ impl Executor {
         input: Vec<u8>,
         limits: Limits,
     ) -> Result<Execution, ExecutionError> {
-        self.run(name, input, limits, None)
+        self.run(name, input, limits, None, Instant::now())
     }
 
     /// Execute with a cancellation signal. Cancellation is observed at guest
@@ -213,7 +235,28 @@ impl Executor {
         limits: Limits,
         cancellation: &CancellationToken,
     ) -> Result<Execution, ExecutionError> {
-        self.run(name, input, limits, Some(cancellation))
+        self.run(name, input, limits, Some(cancellation), Instant::now())
+    }
+
+    /// Run only if the registered runtime satisfies every requested guarantee.
+    pub fn execute_checked(
+        &mut self,
+        name: &str,
+        input: Vec<u8>,
+        limits: Limits,
+        requirements: &[Requirement],
+        cancellation: Option<&CancellationToken>,
+    ) -> Result<Execution, CheckedExecutionError> {
+        let started = Instant::now();
+        let capabilities = self.capabilities();
+        if let Some(&requirement) = requirements
+            .iter()
+            .find(|&&requirement| !capabilities.supports(requirement))
+        {
+            return Err(CheckedExecutionError::UnsupportedRequirement(requirement));
+        }
+        self.run(name, input, limits, cancellation, started)
+            .map_err(CheckedExecutionError::Execution)
     }
 
     fn run(
@@ -222,118 +265,42 @@ impl Executor {
         input: Vec<u8>,
         limits: Limits,
         cancellation: Option<&CancellationToken>,
+        started: Instant,
     ) -> Result<Execution, ExecutionError> {
-        let started = Instant::now();
-        let ceiling = Limits::default();
-        if limits.timeout.is_zero()
-            || limits.timeout > ceiling.timeout
-            || limits.memory_bytes > ceiling.memory_bytes
-            || limits.output_bytes > ceiling.output_bytes
-        {
+        let capabilities = self.capabilities();
+        if !capabilities.supports_limits(limits) {
             return Err(ExecutionError::InvalidLimits);
         }
-        if input.len() > MAX_INPUT_BYTES {
+        if input.len() > capabilities.max_input_bytes {
             return Err(ExecutionError::InputTooLarge);
         }
         let artifact = self
             .artifacts
             .get(name)
             .ok_or(ExecutionError::UnknownArtifact)?;
-        let deadline = started + limits.timeout;
-        if let Some(outcome) = interruption(deadline, cancellation) {
-            return Ok(Execution {
-                artifact_digest: artifact.digest,
-                outcome,
-                exit_code: None,
-                stdout: CapturedStream::default(),
-                stderr: CapturedStream::default(),
-                elapsed: started.elapsed(),
-                infrastructure_error: None,
-            });
-        }
-        let output = Output::new(limits.output_bytes);
-        let mut store = profile::store(
-            &self.engine,
-            input,
-            &output,
-            limits.memory_bytes,
-            deadline,
-            cancellation,
-        );
-        let worker = DeadlineWorker::start(&self.engine, deadline, cancellation)
-            .map_err(ExecutionError::DeadlineWorker)?;
-        let result = if interruption(deadline, cancellation).is_some() {
-            Err(Trap::Interrupt.into())
-        } else {
-            artifact
-                .instance
-                .instantiate(&mut store)
-                .and_then(|instance| {
-                    instance
-                        .get_typed_func::<(), ()>(&mut store, "_start")?
-                        .call(&mut store, ())
-                })
-        };
-        let (outcome, exit_code, infrastructure_error) = classify(
-            result,
-            store.data().denied,
-            interruption(deadline, cancellation),
-        );
-        if worker.finish().is_err() {
-            return Err(ExecutionError::CleanupFailed { original: outcome });
-        }
-        drop(store);
-        let mut output = output
-            .lock()
-            .map_err(|_| ExecutionError::CleanupFailed { original: outcome })?;
-
+        let result = self
+            .backend
+            .execute(
+                &artifact.prepared,
+                Invocation {
+                    input,
+                    limits,
+                    deadline: started + limits.timeout,
+                    cancellation,
+                },
+            )
+            .map_err(|error| match error {
+                RunError::Start(error) => ExecutionError::DeadlineWorker(error),
+                RunError::CleanupFailed { original } => ExecutionError::CleanupFailed { original },
+            })?;
         Ok(Execution {
             artifact_digest: artifact.digest,
-            outcome,
-            exit_code,
-            stdout: std::mem::take(&mut output.stdout),
-            stderr: std::mem::take(&mut output.stderr),
+            outcome: result.outcome,
+            exit_code: result.exit_code,
+            stdout: result.stdout,
+            stderr: result.stderr,
             elapsed: started.elapsed(),
-            infrastructure_error,
+            infrastructure_error: result.infrastructure_error,
         })
-    }
-}
-
-fn interruption(deadline: Instant, cancellation: Option<&CancellationToken>) -> Option<Outcome> {
-    if Instant::now() >= deadline {
-        Some(Outcome::TimedOut)
-    } else if cancellation.is_some_and(CancellationToken::is_cancelled) {
-        Some(Outcome::Cancelled)
-    } else {
-        None
-    }
-}
-
-fn classify(
-    result: wasmtime::Result<()>,
-    exhausted: bool,
-    interruption: Option<Outcome>,
-) -> (Outcome, Option<i32>, Option<wasmtime::Error>) {
-    if let Some(outcome) = interruption {
-        return (outcome, None, None);
-    }
-    if exhausted {
-        return (Outcome::ResourceExhausted, None, None);
-    }
-    let Err(error) = result else {
-        return (Outcome::Succeeded, Some(0), None);
-    };
-    if let Some(exit) = error.downcast_ref::<I32Exit>() {
-        let outcome = if exit.0 == 0 {
-            Outcome::Succeeded
-        } else {
-            Outcome::GuestFailed
-        };
-        return (outcome, Some(exit.0), None);
-    }
-    match error.downcast_ref::<Trap>() {
-        Some(Trap::Interrupt) => (Outcome::TimedOut, None, None),
-        Some(_) => (Outcome::GuestFailed, None, None),
-        None => (Outcome::InfrastructureError, None, Some(error)),
     }
 }

@@ -72,6 +72,56 @@ cfc3719c7f5006cd8f84d9cb9055c1e90a776e9a21f3c481f75b76924cadcd2a  docs/benchmark
 b70e9bf3e01d16381e6db09e267e4fdaa76f1cd9c15fa0ba3c96cc3119f470b7  docs/benchmarks/m1-matched-linux-amd64-environment.txt
 ```
 
+## M2 runtime checkpoint comparison
+
+Built the unchanged matched harness from commit `9f79b61b87974f63e11934b390cc01086b8d8c38` and the local M2 checkpoint using separate Cargo target directories. Both used the Cargo bench profile, Rust/Cargo 1.100.1, Wasmtime/wasmtime-wasi 48.0.11, and macOS arm64 27.2.1 (26B131) on a MacBookPro18,3 with an Apple M1 Pro, 10 cores and 32 GB RAM. Ran the two prebuilt executables in M1/M2, M2/M1, M1/M2 order, with the direct Wasmtime control in every run. No build overlapped the timed trials. The [combined raw CSV](benchmarks/m2-runtime-checkpoint-macos-arm64.csv) contains 5,868 measurements tagged by revision and trial.
+
+| Measurement, p50 / p95 / p99 unless noted | M1 Isolyn | M2 Isolyn |
+|---|---:|---:|
+| Warm execution, µs | 68.71 / 108.38 / 136.88 | 64.62 / 101.04 / 126.33 |
+| Cold execution, µs | 333.00 / 420.25 / 722.21 | 300.12 / 366.71 / 702.38 |
+| Cold first run, µs | 1,420.75 / 1,750.58 / 1,859.17 | 1,328.17 / 1,613.12 / 2,298.92 |
+| Cold registration, µs | 861.96 / 1,061.21 / 1,249.42 | 803.92 / 1,019.42 / 1,128.12 |
+| Cold compilation, µs | 857.79 / 1,052.17 / 1,242.42 | 795.62 / 1,007.17 / 1,088.54 |
+| Median concurrent throughput, runs/s | 22,060.5 | 22,783.1 |
+
+Percentiles pool the three trials per revision using nearest rank. Isolyn warm p50 moved −5.9%, while the direct control moved −5.5% from 68.17 to 64.42 µs. The Isolyn cold first-run p99 rose 23.7%, and the direct control's rose 21.1%. These p99s are the maxima of 90 first-run samples per path. This comparison did not isolate a runtime-abstraction regression. The observed cold-tail increase and workload scope warrant retaining the samples. M2 Linux performance remains unmeasured.
+
+To reproduce, use the same Rust toolchain in the checkout containing the M2 candidate. Extract the M1 sources, build each executable independently, and run the binaries in the order above.
+
+```sh
+work=$(mktemp -d)
+mkdir "$work/m1"
+git archive 9f79b61 | tar -x -C "$work/m1"
+cargo +1.100.1 fetch --locked
+CARGO_TARGET_DIR="$work/target-m1" cargo +1.100.1 bench --manifest-path "$work/m1/Cargo.toml" \
+  --bench echo --locked --offline --no-run --message-format=json > "$work/m1.json"
+CARGO_TARGET_DIR="$work/target-m2" cargo +1.100.1 bench --bench echo --locked --offline \
+  --no-run --message-format=json > "$work/m2.json"
+for revision in m1 m2; do
+  python3 -c 'import json, sys; print(next(x["executable"] for line in sys.stdin if (x := json.loads(line)).get("target", {}).get("kind") == ["bench"]))' \
+    < "$work/$revision.json" > "$work/$revision.path"
+done
+"$(cat "$work/m1.path")" > "$work/m1-1.csv"
+"$(cat "$work/m2.path")" > "$work/m2-1.csv"
+"$(cat "$work/m2.path")" > "$work/m2-2.csv"
+"$(cat "$work/m1.path")" > "$work/m1-2.csv"
+"$(cat "$work/m1.path")" > "$work/m1-3.csv"
+"$(cat "$work/m2.path")" > "$work/m2-3.csv"
+```
+
+The SHA-256 digests identify the benchmark data and M2 source snapshot.
+
+```text
+237eb484754a22b49cd9bbc1dab94ef624491e5b6f7d7cb688f22ff73cdc822c  docs/benchmarks/m2-runtime-checkpoint-macos-arm64.csv
+91b8de7e39916bd3195eac4a106ddd2974be4e84dc5592fe34136f989ae73f30  Cargo.lock
+56c0d716704f4e32db5630edbcf3eddef5805979b8fc711fe39b367bc2d97320  src/lib.rs
+a66ab5233a8638ef725c5b550846af213feae5210cb2ae141f1f7f0d5387530b  src/backend.rs
+c8e23ba8a8ae714274335e5a83a8e861812bdde5bfa09b2745c76614240123d5  src/backend/tests.rs
+a73dc5ad23d43fe7790604412fa9f7af1b2104c76f92ee50bd2c6f2015723ca4  src/wasmtime_backend.rs
+37b9234d29735608bfde3acba9bfc71a14557ae3afa3a0f3100b77c685bac79c  benches/echo.rs
+```
+
 ## Historical M1 library-only echo smoke run
 
 The December 10, 2026 run used an Apple M1 Pro (10 cores, 32 GB RAM, MacBookPro18,3) on arm64 macOS 27.2.1 (26B131), Rust and Cargo 1.100.1, and Wasmtime and wasmtime-wasi 48.0.11. It used the Cargo bench profile and the default M1 limits. Each call echoed 256 bytes through a fresh store. The already registered module was reused for 20 warm-up calls and 100 sequential samples. Execution elapsed includes store setup, guest execution, output capture and cleanup. The registration sample includes digest verification, compilation and prelinking after engine initialization.

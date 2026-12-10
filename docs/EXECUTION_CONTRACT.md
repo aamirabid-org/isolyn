@@ -12,7 +12,7 @@ Lifecycle: accepted -> running -> terminating (when needed) -> terminal. Termina
 
 Return execution ID, selected backend, status, exit code when available, bounded stdout/stderr, truncation flags, queue and execution durations, and available resource metrics with units. Missing metrics are absent, not zero. No automatic retries of guest execution.
 
-Backend interface: capabilities, execute, cancel/terminate and cleanup confirmation. Define concrete Rust types during M1 rather than freeze speculative traits now.
+The private M2 backend interface covers capability declarations, typed artifact preparation, and execution with an absolute deadline, validated resource limits and an optional cancellation token. A result follows termination and cleanup. An explicit cleanup failure carries the original outcome.
 
 ## M1 library profile
 
@@ -39,3 +39,9 @@ sh scripts/verify-linux.sh linux/amd64 adversarial
 ```
 
 The launcher sets the Linux opt-in only in the adversarial container. The container runs as an unprivileged user with networking disabled, a read-only filesystem and CPU, memory and PID limits. A 30-second watchdog has a five-second kill grace period. The four tests cover infinite-loop interruption, cancellation alongside an active peer, memory growth and capability denials. Keep the ignored-test and environment gates enabled.
+
+## M2 checked execution
+
+`Executor::capabilities` returns the active profile. `Executor::execute_checked` runs only if every supplied `Requirement` matches that profile. Numeric limits are still validated against the declared ceilings. Network and host filesystem requests are exact policy predicates. The checked path rejects access requirements that exceed the profile and would also reject a profile that grants access where a caller requires denial.
+
+The available profile accepts WASI Preview 1, provides in-process Wasm isolation, bounds guest linear memory, and interrupts cooperatively. Network and host filesystem access are denied. Requests for an OCI bundle, gVisor, host RSS, workload cgroup memory or supervisor-enforced interruption fail before guest execution. The existing `register`, `execute` and `execute_cancellable` paths keep their M1 signatures and behavior.

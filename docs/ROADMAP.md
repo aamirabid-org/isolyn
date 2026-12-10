@@ -6,7 +6,7 @@ One permanent codebase. Benchmark and test as features land. Dates are estimates
 |---|---|---|
 | M0 / week 1 | Foundation | Owner reviews docs, name and license; toolchain and Linux test host identified |
 | M1 / weeks 2-3 | Wasmtime engine | Complete. Registered WASI execution and its deadline, memory, output and capability checks passed on Linux AMD64 and ARM64. |
-| M2 / weeks 4-5 | gVisor | Verified Linux backend; compatible artifact contract and cleanup tests |
+| M2 / weeks 4-5 | Runtime abstraction and gVisor | Reviewed runtime checkpoint and verified Linux native backend with resource and cleanup tests |
 | M3 / weeks 6-7 | Policy and admission | Fail-closed selection, cancellation, bounded concurrency and negative tests |
 | M4 / weeks 8-9 | CLI and local API | Same contract across interfaces; loopback default; no public exposure |
 | M5 / weeks 10-11 | Competitive engineering | Reproducible comparisons, dependency review and security regression suite |
@@ -28,3 +28,9 @@ Check Rust and Cargo availability. Initialize a single library crate with a CLI 
 | Verified on Linux AMD64 | The matched echo benchmark passed. Its 978 raw measurements reproduce the CI summary. Raw samples, runner metadata and limits on interpretation are in the [benchmark record](BENCHMARKS.md#matched-linux-echo-baseline). |
 
 M1 was approved for closure on December 10, 2026. All five jobs passed in [GitHub Actions run 48619052300](https://github.com/aamirabid-org/isolyn/actions/runs/48619052300) for implementation commit `9f79b61`. The adversarial suite verified guest epoch interruption, active cancellation with a concurrent peer, memory growth limits and capability denials. The in-process backend still has no hard host RSS or native-code deadline guarantee.
+
+## M2 first checkpoint
+
+The runtime boundary, Wasmtime migration, checked capability predicates and conformance tests are ready for review. Formatting, build, Clippy and 15 tests passed on macOS ARM64. The four existing adversarial tests remain gated for disposable Linux and have not run against the M2 changes.
+
+The matched Wasmtime comparison was repeated against the closed M1 implementation on the same development host. The [benchmark record](BENCHMARKS.md#m2-runtime-checkpoint-comparison) includes the raw samples and tail latency caveats. The [backend ADR](adr/0002-runtime-backend.md#proposed-gvisor-integration) proposes the native lifecycle and the Linux, privileges and cgroup prerequisites. Native implementation and host provisioning await review.
