@@ -22,6 +22,8 @@ _start:
     je short_exit
     cmpb $5,bytes(%rip)
     je illegal_instruction
+    cmpb $6,bytes(%rip)
+    je tagged_spin
     mov %rax,%rdx
     mov $1,%edi
 write:
@@ -114,6 +116,22 @@ short_exit:
     jne failure
     movzbl bytes+1(%rip),%edi
     jmp exit
+tagged_spin:
+    cmp $2,%rax
+    jne failure
+    mov $1,%eax
+    mov $1,%edi
+    lea bytes+1(%rip),%rsi
+    mov $1,%edx
+    syscall
+    cmp $1,%rax
+    jne failure
+    mov $1,%eax
+    mov $2,%edi
+    syscall
+    cmp $1,%rax
+    jne failure
+    jmp spin
 illegal_instruction:
     ud2
 done:

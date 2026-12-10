@@ -264,3 +264,44 @@ fn queued_execution_uses_its_original_start_and_returns_capacity() {
         Outcome::Succeeded
     );
 }
+
+#[test]
+fn queued_cancellation_wins_when_capacity_returns() {
+    let engine = engine(1, 1, 1);
+    let lease = engine
+        .acquire(
+            Runtime::Wasmtime,
+            Instant::now() + Duration::from_secs(1),
+            None,
+        )
+        .unwrap();
+    let cancel = CancellationToken::default();
+    thread::scope(|scope| {
+        let waiting = scope.spawn(|| {
+            engine.execute(Request {
+                cancellation: Some(&cancel),
+                ..request()
+            })
+        });
+        let until = Instant::now() + Duration::from_secs(2);
+        while engine.lock_admission().queued() == 0 {
+            assert!(Instant::now() < until, "request never queued");
+            thread::sleep(Duration::from_millis(1));
+        }
+        cancel.cancel();
+        lease.recycle();
+        assert!(matches!(
+            waiting.join().unwrap(),
+            Err(EngineError::Cancelled)
+        ));
+    });
+    assert_eq!(engine.lock_admission().queued(), 0);
+    assert!(matches!(
+        engine.acquire(Runtime::Wasmtime, Instant::now(), Some(&cancel)),
+        Err(EngineError::TimedOut)
+    ));
+    assert_eq!(
+        completed(engine.execute(request()).unwrap()).stdout.bytes,
+        b"hello"
+    );
+}

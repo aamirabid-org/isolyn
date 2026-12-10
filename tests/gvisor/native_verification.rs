@@ -1,0 +1,344 @@
+use std::fs;
+use std::process::{Child, Command, Stdio};
+use std::time::Instant;
+
+use isolyn::gvisor::NativeExecution;
+
+use super::*;
+
+fn wait_for<T>(description: &str, mut observe: impl FnMut() -> Option<T>) -> T {
+    let deadline = Instant::now() + Duration::from_secs(3);
+    loop {
+        if let Some(value) = observe() {
+            return value;
+        }
+        assert!(Instant::now() < deadline, "did not observe {description}");
+        thread::sleep(Duration::from_millis(10));
+    }
+}
+
+fn counter(contents: &str, name: &str) -> u64 {
+    contents
+        .lines()
+        .filter_map(|line| line.split_once(' '))
+        .find_map(|(key, value)| (key == name).then(|| value.parse().unwrap()))
+        .unwrap_or_else(|| panic!("missing {name} in {contents:?}"))
+}
+
+fn sample(group: &Path, file: &str) -> String {
+    let value = fs::read_to_string(group.join(file)).unwrap();
+    eprintln!("cgroup {} {file}: {:?}", group.display(), value.trim());
+    value
+}
+
+fn active_group(other: Option<&Path>) -> PathBuf {
+    let parent = setting("ISOLYN_GVISOR_CGROUP");
+    let group = wait_for("new populated workload cgroup", || {
+        fs::read_dir(&parent)
+            .unwrap()
+            .filter_map(Result::ok)
+            .filter(|entry| entry.file_name().as_encoded_bytes().starts_with(b"isolyn-"))
+            .map(|entry| entry.path())
+            .filter(|group| Some(group.as_path()) != other)
+            .find(|group| {
+                fs::read_to_string(group.join("cgroup.events"))
+                    .is_ok_and(|events| counter(&events, "populated") == 1)
+            })
+    });
+    // Let the spinning guest enter its application phase before adding pressure.
+    let initial = usage(&group);
+    wait_for("workload cgroup CPU progress", || {
+        (usage(&group) >= initial + 150_000).then_some(())
+    });
+    group
+}
+
+fn usage(group: &Path) -> u64 {
+    counter(
+        &fs::read_to_string(group.join("cpu.stat")).unwrap(),
+        "usage_usec",
+    )
+}
+
+fn spin(worker: &mut GvisorExecutor, tag: u8, cancel: &CancellationToken) -> NativeExecution {
+    worker
+        .execute_checked("echo", vec![6, tag], native_limits(), &[], Some(cancel))
+        .unwrap()
+}
+
+fn cancelled(result: NativeExecution, tag: u8) {
+    assert_eq!(result.outcome, Outcome::Cancelled, "{result:?}");
+    assert_eq!(result.exit_code, None);
+    assert_eq!(result.stdout.bytes, [tag]);
+    assert_eq!(result.stderr.bytes, [tag]);
+    assert!(!result.stdout.truncated && !result.stderr.truncated);
+}
+
+fn probe(mode: &str, group: &Path) -> Child {
+    Command::new(setting("ISOLYN_CGROUP_PRESSURE"))
+        .env_clear()
+        .env("ISOLYN_DISPOSABLE_LINUX", "1")
+        .arg(mode)
+        .arg(group.join("cgroup.procs"))
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap()
+}
+
+fn finish_probe(mut child: Child) {
+    drop(child.stdin.take());
+    let output = child.wait_with_output().unwrap();
+    eprintln!(
+        "host pressure probe: {}",
+        String::from_utf8_lossy(&output.stdout).trim()
+    );
+    assert!(output.status.success(), "{output:?}");
+}
+
+#[test]
+#[ignore = "requires a dedicated disposable AMD64 Linux worker with pinned runsc"]
+fn native_workload_cgroup_throttles_cpu_under_host_pressure() {
+    let mut worker = native_executor();
+    let cancel = CancellationToken::default();
+    thread::scope(|scope| {
+        let run = scope.spawn(|| spin(&mut worker, b'C', &cancel));
+        let group = active_group(None);
+        assert_eq!(sample(&group, "cpu.max").trim(), "100000 100000");
+        let before = sample(&group, "cpu.stat");
+        let child = probe("cpu", &group);
+        let after = wait_for("CPU throttle counters to increase", || {
+            let stats = fs::read_to_string(group.join("cpu.stat")).unwrap();
+            (counter(&stats, "nr_throttled") > counter(&before, "nr_throttled")
+                && counter(&stats, "throttled_usec") > counter(&before, "throttled_usec"))
+            .then_some(stats)
+        });
+        eprintln!(
+            "cgroup {} cpu.stat after pressure: {:?}",
+            group.display(),
+            after.trim()
+        );
+        finish_probe(child);
+        cancel.cancel();
+        cancelled(run.join().unwrap(), b'C');
+    });
+    assert_clean();
+}
+
+#[test]
+#[ignore = "requires a dedicated disposable AMD64 Linux worker with pinned runsc"]
+fn native_workload_cgroup_rejects_host_forks_at_pid_cap() {
+    let mut worker = native_executor();
+    let cancel = CancellationToken::default();
+    thread::scope(|scope| {
+        let run = scope.spawn(|| spin(&mut worker, b'P', &cancel));
+        let group = active_group(None);
+        assert_eq!(sample(&group, "pids.max").trim(), "128");
+        let before = sample(&group, "pids.events");
+        sample(&group, "pids.current");
+        let child = probe("pids", &group);
+        wait_for("PID limit event from host fork", || {
+            let events = fs::read_to_string(group.join("pids.events")).unwrap();
+            (counter(&events, "max") > counter(&before, "max")).then_some(())
+        });
+        sample(&group, "pids.events");
+        assert_eq!(sample(&group, "pids.current").trim(), "128");
+        finish_probe(child);
+        assert!(
+            sample(&group, "pids.current")
+                .trim()
+                .parse::<u64>()
+                .unwrap()
+                < 128
+        );
+        cancel.cancel();
+        cancelled(run.join().unwrap(), b'P');
+    });
+    assert_clean();
+}
+
+#[test]
+#[ignore = "requires a dedicated disposable AMD64 Linux worker with pinned runsc"]
+fn simultaneous_native_workers_keep_peer_cancellation_and_cleanup_separate() {
+    let mut left = native_executor();
+    let mut right = native_executor();
+    let cancel_left = CancellationToken::default();
+    let cancel_right = CancellationToken::default();
+    thread::scope(|scope| {
+        let first = scope.spawn(|| spin(&mut left, b'A', &cancel_left));
+        let left_group = active_group(None);
+        let second = scope.spawn(|| spin(&mut right, b'B', &cancel_right));
+        let right_group = active_group(Some(&left_group));
+        let left_usage = usage(&left_group);
+        let right_usage = usage(&right_group);
+        wait_for("simultaneous workload CPU progress", || {
+            (usage(&left_group) > left_usage + 20_000 && usage(&right_group) > right_usage + 20_000)
+                .then_some(())
+        });
+        sample(&left_group, "cpu.stat");
+        sample(&right_group, "cpu.stat");
+        eprintln!(
+            "simultaneous native groups: {} and {}",
+            left_group.display(),
+            right_group.display()
+        );
+
+        cancel_left.cancel();
+        cancelled(first.join().unwrap(), b'A');
+        assert!(!left_group.exists());
+        assert_eq!(
+            counter(&sample(&right_group, "cgroup.events"), "populated"),
+            1
+        );
+        let remaining = usage(&right_group);
+        wait_for("uncancelled peer CPU progress", || {
+            (usage(&right_group) > remaining + 20_000).then_some(())
+        });
+        sample(&right_group, "cpu.stat");
+        cancel_right.cancel();
+        cancelled(second.join().unwrap(), b'B');
+        assert!(!right_group.exists());
+    });
+    assert_clean();
+
+    for worker in [&mut left, &mut right] {
+        let result = worker
+            .execute_checked("echo", b"fresh".to_vec(), native_limits(), &[], None)
+            .unwrap();
+        assert_eq!(result.outcome, Outcome::Succeeded, "{result:?}");
+        assert_eq!(result.stdout.bytes, b"fresh");
+        assert!(result.stderr.bytes.is_empty());
+        assert_clean();
+    }
+}
+
+#[cfg(target_os = "linux")]
+struct ScratchPin(PathBuf);
+
+#[cfg(target_os = "linux")]
+impl ScratchPin {
+    fn mount(path: PathBuf) -> Self {
+        assert_ne!(
+            fs::read_link("/proc/self/ns/mnt").unwrap(),
+            fs::read_link("/proc/1/ns/mnt").unwrap()
+        );
+        fs::write(&path, b"").unwrap();
+        assert!(
+            Command::new("/bin/mount")
+                .args(["--bind", "/dev/null"])
+                .arg(&path)
+                .status()
+                .unwrap()
+                .success()
+        );
+        Self(path)
+    }
+
+    fn remove(mut self) {
+        assert!(
+            Command::new("/bin/umount")
+                .arg(&self.0)
+                .status()
+                .unwrap()
+                .success()
+        );
+        self.0.clear();
+    }
+}
+
+#[cfg(target_os = "linux")]
+impl Drop for ScratchPin {
+    fn drop(&mut self) {
+        if !self.0.as_os_str().is_empty() {
+            let _ = Command::new("/bin/umount").arg(&self.0).status();
+        }
+    }
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+#[ignore = "requires a dedicated disposable AMD64 Linux worker with pinned runsc"]
+fn managed_native_cleanup_failure_retires_worker_and_retains_global_capacity() {
+    use std::num::NonZeroUsize;
+
+    use isolyn::engine::{
+        BackendError, CandidateStatus, Engine, EngineError, Policy, Preference, Request, Runtime,
+        Variant, Worker,
+    };
+    use isolyn::gvisor::GvisorError;
+
+    let workers = vec![
+        Worker::Gvisor(native_executor()),
+        Worker::Gvisor(native_executor()),
+    ];
+    let limits = native_limits();
+    let policy = Policy::new(&[Runtime::Gvisor], &[], limits, true).unwrap();
+    let mut engine = Engine::new(policy, workers, NonZeroUsize::MIN, 1);
+    engine
+        .register_workload(
+            "echo",
+            &[Variant {
+                runtime: Runtime::Gvisor,
+                artifact: "echo",
+                digest: Sha256::digest(fs::read(setting("ISOLYN_NATIVE_FIXTURE")).unwrap()).into(),
+            }],
+        )
+        .unwrap();
+
+    let request = || Request {
+        workload: "echo",
+        preference: Preference::Auto,
+        input: b"fresh".to_vec(),
+        limits,
+        requirements: &[],
+        cancellation: None,
+    };
+    let cancel = CancellationToken::default();
+    thread::scope(|scope| {
+        let run = scope.spawn(|| {
+            engine.execute(Request {
+                input: vec![6, b'Q'],
+                cancellation: Some(&cancel),
+                ..request()
+            })
+        });
+        let group = active_group(None);
+        let bundle = setting("ISOLYN_GVISOR_SCRATCH").join(group.file_name().unwrap());
+        let pin = ScratchPin::mount(bundle.join("verification-pin"));
+        cancel.cancel();
+
+        let report = run.join().unwrap().unwrap();
+        let Err(BackendError::Gvisor(GvisorError::CleanupFailed {
+            original, cause, ..
+        })) = report.execution
+        else {
+            panic!("unconfirmed cleanup did not surface as an error")
+        };
+        assert_eq!(original, Outcome::Cancelled);
+        assert!(matches!(
+            *cause,
+            GvisorError::Runtime("native scratch still contains a mount")
+        ));
+        assert!(!group.exists());
+        assert!(bundle.join("verification-pin").exists());
+        assert_eq!(
+            engine.select(&request()).unwrap().candidates[1].status,
+            CandidateStatus::Selected
+        );
+        assert!(matches!(
+            engine.execute(request()),
+            Err(EngineError::CapacityQuarantined)
+        ));
+
+        pin.remove();
+        fs::remove_dir_all(&bundle).unwrap();
+        assert_clean();
+        assert!(matches!(
+            engine.execute(request()),
+            Err(EngineError::CapacityQuarantined)
+        ));
+        eprintln!(
+            "native cleanup fault: {original:?}, {cause}; worker retired with capacity retained after operator cleanup"
+        );
+    });
+}

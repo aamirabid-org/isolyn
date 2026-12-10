@@ -1,5 +1,8 @@
 #![cfg(unix)]
 
+#[path = "gvisor/native_verification.rs"]
+mod native_verification;
+
 use std::net::{Ipv4Addr, TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
 use std::thread;
@@ -219,10 +222,10 @@ fn managed_selection_preserves_guarantees_and_guest_failure() {
     use std::num::NonZeroUsize;
 
     use isolyn::engine::{
-        CompletedExecution, Engine, EngineError, Policy, Preference, Request, Runtime, Variant,
-        Worker,
+        CandidateStatus, CompletedExecution, Engine, EngineError, Policy, Preference, Request,
+        Runtime, Variant, Worker,
     };
-    use isolyn::{Access, Requirement};
+    use isolyn::{Access, ArtifactKind, IsolationBoundary, MemoryAccounting, Requirement};
 
     let native = native_executor();
     let native_digest =
@@ -265,6 +268,43 @@ fn managed_selection_preserves_guarantees_and_guest_failure() {
         requirements: &[],
         cancellation: None,
     };
+    for _ in 0..16 {
+        let decision = engine.select(&request()).unwrap();
+        assert_eq!(decision.selected, Some(Runtime::Gvisor));
+        assert_eq!(
+            decision.candidates[0].status,
+            CandidateStatus::LowerPriority
+        );
+        assert_eq!(decision.candidates[1].status, CandidateStatus::Selected);
+    }
+    let incompatible = [
+        Requirement::Isolation(IsolationBoundary::GvisorSandbox),
+        Requirement::Memory(MemoryAccounting::GuestLinearMemory),
+    ];
+    let decision = engine
+        .select(&Request {
+            requirements: &incompatible,
+            ..request()
+        })
+        .unwrap();
+    assert_eq!(decision.selected, None);
+    for (candidate, reason) in decision.candidates.iter().zip(incompatible) {
+        assert_eq!(candidate.status, CandidateStatus::Unsupported(reason));
+    }
+    let unsupported = [Requirement::Artifact(ArtifactKind::OciBundle)];
+    for candidate in engine
+        .select(&Request {
+            requirements: &unsupported,
+            ..request()
+        })
+        .unwrap()
+        .candidates
+    {
+        assert_eq!(
+            candidate.status,
+            CandidateStatus::Unsupported(unsupported[0])
+        );
+    }
     let run = engine.execute(request()).unwrap();
     assert_eq!(run.decision.selected, Some(Runtime::Gvisor));
     let CompletedExecution::Gvisor(native) = run.execution.unwrap() else {

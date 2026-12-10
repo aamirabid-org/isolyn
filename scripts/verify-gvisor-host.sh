@@ -6,6 +6,7 @@ test "$(id -u)" = 0
 test "$(uname -m)" = x86_64
 test "$(stat -fc %T /sys/fs/cgroup)" = cgroup2fs
 test "$(readlink /proc/self/ns/net)" != "$(readlink /proc/1/ns/net)"
+test "$(readlink /proc/self/ns/mnt)" != "$(readlink /proc/1/ns/mnt)"
 test "$(ip -o link show | awk -F': ' '{print $2}')" = lo
 
 IFS=: read -r hierarchy controllers subgroup < /proc/self/cgroup
@@ -33,6 +34,7 @@ export ISOLYN_RUNSC_DIR="$stage/release"
 export ISOLYN_GVISOR_SCRATCH="$stage/scratch"
 export ISOLYN_GVISOR_CGROUP="$cgroup"
 export ISOLYN_NATIVE_FIXTURE="$stage/echo"
+export ISOLYN_CGROUP_PRESSURE="$stage/cgroup-pressure"
 export ISOLYN_NATIVE_BENCHMARK="$stage/matched.csv"
 export TOKIO_WORKER_THREADS=2
 
