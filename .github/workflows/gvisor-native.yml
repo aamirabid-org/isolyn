@@ -1,0 +1,117 @@
+name: Native gVisor verification
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - name: Preflight hosted kernel and privileges
+        shell: bash
+        run: |
+          out="$RUNNER_TEMP/isolyn-native-results"
+          mkdir -p "$out"
+          sudo -n true
+          test "$(uname -m)" = x86_64
+          test "$(stat -fc %T /sys/fs/cgroup)" = cgroup2fs
+          grep -qw trap /proc/sys/kernel/seccomp/actions_avail
+          {
+            git rev-parse HEAD
+            uname -srm
+            lscpu
+            systemd --version
+            cat /sys/fs/cgroup/cgroup.controllers
+          } | tee "$out/environment.txt"
+      - name: Build native verification binaries
+        shell: bash
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal
+          rustc +1.100.1 -vV >> "$RUNNER_TEMP/isolyn-native-results/environment.txt"
+          sha256sum Cargo.lock >> "$RUNNER_TEMP/isolyn-native-results/environment.txt"
+          cargo +1.100.1 fetch --locked
+          cargo +1.100.1 test --release --locked --offline --lib --test gvisor \
+            --no-run --message-format=json > "$RUNNER_TEMP/isolyn-native-build.json"
+          cc -nostdlib -static -no-pie tests/fixtures/native-echo.S -o "$RUNNER_TEMP/isolyn-native-echo"
+      - name: Verify and stage the pinned release
+        shell: bash
+        run: |
+          work=$(mktemp -d "$RUNNER_TEMP/isolyn-native.XXXXXXXX")
+          curl --fail --silent --show-error --location --max-time 120 \
+            https://storage.googleapis.com/gvisor/releases/release/20261207.1/x86_64/gvisor.tar.bz2 \
+            --output "$work/runsc.tar.bz2"
+          printf '%s  %s\n' \
+            '76c12315dd379cca1b1f387ea0138e2375c7431e5889ce1c5c18d4f4e16156c30bca52404a90fab341deafd9b3e317e7d2b731919e285b5ad260a80f9fdf1f44' \
+            "$work/runsc.tar.bz2" | sha512sum --check
+          tar -xjf "$work/runsc.tar.bz2" -C "$work" runsc gvisor-bin
+          stage=$(sudo -n mktemp -d /run/isolyn-native.XXXXXXXX)
+          sudo -n chmod 0755 "$stage"
+          sudo -n install -d -m 0755 "$stage/release/gvisor-bin"
+          sudo -n install -d -m 0700 "$stage/scratch"
+          sudo -n install -m 0555 "$work/runsc" "$stage/release/runsc"
+          sudo -n install -m 0555 "$work"/gvisor-bin/* "$stage/release/gvisor-bin/"
+          sudo -n install -m 0444 "$RUNNER_TEMP/isolyn-native-echo" "$stage/echo"
+          sudo -n install -m 0555 scripts/verify-gvisor-host.sh "$stage/verify"
+          python3 - "$RUNNER_TEMP/isolyn-native-build.json" "$stage" <<'PY'
+          import json
+          import subprocess
+          import sys
+
+          expected = {("test", "gvisor"): "native-tests", ("lib", "isolyn"): "native-bench"}
+          with open(sys.argv[1]) as messages:
+              for line in messages:
+                  item = json.loads(line)
+                  if item.get("reason") != "compiler-artifact" or not item.get("executable"):
+                      continue
+                  target = item["target"]
+                  key = (target["kind"][0], target["name"])
+                  if key in expected and item["profile"]["test"]:
+                      destination = f"{sys.argv[2]}/{expected.pop(key)}"
+                      subprocess.run(
+                          ["sudo", "-n", "install", "-m", "0500", item["executable"], destination],
+                          check=True,
+                      )
+          if expected:
+              raise SystemExit(f"missing verification binaries: {expected}")
+          PY
+          printf 'ISOLYN_NATIVE_STAGE=%s\n' "$stage" >> "$GITHUB_ENV"
+      - name: Run native tests and benchmark in a delegated service
+        shell: bash
+        run: |
+          out="$RUNNER_TEMP/isolyn-native-results"
+          sudo -n systemd-run --wait --pipe --collect \
+            --unit="isolyn-native-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            --slice=system.slice \
+            --property=Type=exec --property=Delegate=yes --property=DelegateSubgroup=supervisor \
+            --property=PrivateNetwork=yes --property=KillMode=control-group \
+            --property=CPUQuota=200% --property=MemoryMax=2G --property=TasksMax=512 \
+            --property=RuntimeMaxSec=5min --property=TimeoutStopSec=15s \
+            /usr/bin/env -i PATH=/usr/bin:/bin "$ISOLYN_NATIVE_STAGE/verify" "$ISOLYN_NATIVE_STAGE" \
+            | tee "$out/verification.log"
+          sudo -n cat "$ISOLYN_NATIVE_STAGE/matched.csv" > "$out/matched.csv"
+          python3 - "$out/matched.csv" <<'PY' | tee "$out/summary.txt"
+          import csv
+          import statistics
+          import sys
+
+          with open(sys.argv[1]) as data:
+              rows = list(csv.DictReader(data))
+          assert len(rows) == 24
+          for path in ("isolyn", "direct_runsc"):
+              samples = {int(r["trial"]): int(r["elapsed_ns"]) for r in rows if r["path"] == path}
+              assert set(samples) == set(range(1, 13)) and min(samples.values()) > 0
+              print(f"{path}: median {statistics.median(samples.values()) / 1e6:.3f} ms over 12 fresh sandboxes")
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: gvisor-native-amd64-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/isolyn-native-results/
+          if-no-files-found: warn

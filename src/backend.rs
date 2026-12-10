@@ -7,6 +7,7 @@ use crate::{CancellationToken, CapturedStream, Limits, Outcome, Registration};
 pub enum ArtifactKind {
     WasiPreview1,
     OciBundle,
+    LinuxStaticElf,
 }
 
 /// Boundary provided by the selected runtime profile.
@@ -35,6 +36,8 @@ pub enum Interruption {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Access {
     Denied,
+    /// Only networking within a single sandbox is available.
+    SandboxLocal,
     Allowed,
 }
 

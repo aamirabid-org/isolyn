@@ -85,7 +85,7 @@ Built the unchanged matched harness from commit `9f79b61b87974f63e11934b390cc010
 | Cold compilation, µs | 857.79 / 1,052.17 / 1,242.42 | 795.62 / 1,007.17 / 1,088.54 |
 | Median concurrent throughput, runs/s | 22,060.5 | 22,783.1 |
 
-Percentiles pool the three trials per revision using nearest rank. Isolyn warm p50 moved −5.9%, while the direct control moved −5.5% from 68.17 to 64.42 µs. The Isolyn cold first-run p99 rose 23.7%, and the direct control's rose 21.1%. These p99s are the maxima of 90 first-run samples per path. This comparison did not isolate a runtime-abstraction regression. The observed cold-tail increase and workload scope warrant retaining the samples. M2 Linux performance remains unmeasured.
+Percentiles pool the three trials per revision using nearest rank. Isolyn warm p50 moved −5.9%, while the direct control moved −5.5% from 68.17 to 64.42 µs. The Isolyn cold first-run p99 rose 23.7%, and the direct control's rose 21.1%. These p99s are the maxima of 90 first-run samples per path. This comparison did not isolate a runtime-abstraction regression. The observed cold-tail increase and workload scope warrant retaining the samples.
 
 To reproduce, use the same Rust toolchain in the checkout containing the M2 candidate. Extract the M1 sources, build each executable independently, and run the binaries in the order above.
 
@@ -121,6 +121,30 @@ c8e23ba8a8ae714274335e5a83a8e861812bdde5bfa09b2745c76614240123d5  src/backend/te
 a73dc5ad23d43fe7790604412fa9f7af1b2104c76f92ee50bd2c6f2015723ca4  src/wasmtime_backend.rs
 37b9234d29735608bfde3acba9bfc71a14557ae3afa3a0f3100b77c685bac79c  benches/echo.rs
 ```
+
+## M2 runtime checkpoint Linux
+
+Hosted Linux AMD64 repeated the matched echo harness on commit `ba05a814771d6865b97898ffb511df429c0b3ad4`. Both M1 and M2 used two AMD EPYC 7763 vCPUs, Rust/Cargo 1.100.1 and the same locked Wasmtime dependencies on separate hosted runners. The 978 measurement rows reproduce the GitHub artifact summary exactly. [CI job](https://github.com/aamirabid-org/isolyn/actions/runs/48623367863/job/149427351183) · [Original artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48623367863/artifacts/16444796901) · [Raw CSV](benchmarks/m2-checkpoint-linux-amd64.csv) · [Runner metadata](benchmarks/m2-checkpoint-linux-amd64-environment.txt)
+
+| Measure | M1 Isolyn / direct Wasmtime | M2 Isolyn / direct Wasmtime |
+|---|---:|---:|
+| Warm p50, µs | 221.22 / 222.27 | 223.85 / 222.87 |
+| Warm p95, µs | 375.54 / 409.42 | 378.38 / 366.27 |
+| Warm p99, µs | 1,057.67 / 1,165.07 | 1,091.46 / 1,099.35 |
+| Cold execution p50, µs | 606.57 / 652.46 | 642.32 / 660.59 |
+| Cold execution p95, µs | 2,184.29 / 3,646.29 | 2,984.39 / 4,286.04 |
+| Cold execution p99, µs | 3,899.05 / 5,811.62 | 3,723.58 / 4,335.32 |
+| Cold registration p50, µs | 927.71 / 894.96 | 1,555.01 / 1,529.82 |
+| Cold compilation p50, µs | 913.17 / 890.17 | 1,540.07 / 1,525.21 |
+| Median concurrent throughput, runs/s | 5,902.7 / 5,935.6 | 5,904.5 / 5,810.4 |
+
+The warm Isolyn median rose 2.63 µs (+1.2%) between runs. Its within-run difference from direct Wasmtime moved from −1.04 to +0.98 µs. Cold execution p95 rose on both paths. The cold registration increase largely tracked compilation, which rose 68.6% for Isolyn and 71.3% for the direct control. With one hosted run per revision and no randomized run order across revisions, the cold-tail difference cannot be attributed to the abstraction. The workload produced similar warm latency and throughput.
+
+## Prepared native runsc baseline
+
+The manual [native verification workflow](../.github/workflows/gvisor-native.yml) prepares a matched benchmark using the static AMD64 echo fixture and pinned `runsc`. It alternates the Isolyn executor and direct invocation through the same launcher. Both paths use the same prepared ELF bytes, generated OCI profile, cgroups, pipe handling, 256-byte payload, and teardown. The direct path omits the public registry lookup, requirement checks and result wrapper. Keeping the launcher in both paths holds the security work constant.
+
+The harness warms each path once, then records 12 paired end-to-end timings. Each measured call starts and deletes a fresh sandbox. Timing excludes the initial open and registration. It includes bundle preparation, runtime startup, workload execution and confirmed cleanup. Each measured call checks the exit code and exact stdout. The workflow produces `matched.csv` and a median summary with the runner metadata. This baseline has not run yet.
 
 ## Historical M1 library-only echo smoke run
 

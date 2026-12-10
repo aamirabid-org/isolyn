@@ -31,6 +31,12 @@ M1 was approved for closure on December 10, 2026. All five jobs passed in [GitHu
 
 ## M2 first checkpoint
 
-The runtime boundary, Wasmtime migration, checked capability predicates and conformance tests are ready for review. Formatting, build, Clippy and 15 tests passed on macOS ARM64. The four existing adversarial tests remain gated for disposable Linux and have not run against the M2 changes.
+The runtime checkpoint was approved and pushed as `ba05a81`. All five jobs passed in [GitHub Actions run 48623367863](https://github.com/aamirabid-org/isolyn/actions/runs/48623367863). The standard suite passed 15 tests on each of Linux AMD64 and ARM64, and the separate adversarial jobs passed all four gated tests on each architecture.
 
-The matched Wasmtime comparison was repeated against the closed M1 implementation on the same development host. The [benchmark record](BENCHMARKS.md#m2-runtime-checkpoint-comparison) includes the raw samples and tail latency caveats. The [backend ADR](adr/0002-runtime-backend.md#proposed-gvisor-integration) proposes the native lifecycle and the Linux, privileges and cgroup prerequisites. Native implementation and host provisioning await review.
+The matched Wasmtime comparison was repeated against M1 on the development host and on Linux AMD64. The [benchmark record](BENCHMARKS.md#m2-runtime-checkpoint-linux) links both sets of samples and explains the timing differences. No reproducible abstraction regression was established in these comparisons.
+
+## M2 native slice
+
+The local gVisor implementation accepts registered static Linux AMD64 executables and assembles a fixed OCI bundle for pinned `runsc`. The adapter checks cgroup controllers and read-backs before guest start and treats unconfirmed cleanup as a terminal infrastructure failure. Formatting, Clippy, build and 20 local tests passed on macOS ARM64. The native fixture built as a static AMD64 ELF without being executed. Native runtime verification still requires a suitable disposable Linux worker. [Operator contract and verification](GVISOR.md)
+
+A manual GitHub-hosted AMD64 workflow is prepared for approval. The dedicated VM and transient delegated service avoid persistent host configuration changes. Native execution, adversarial checks, cgroup enforcement, cancellation, cleanup, cross-backend results and the matched direct `runsc` baseline remain pending. [Hosted feasibility and verification](GVISOR.md#hosted-amd64-feasibility)

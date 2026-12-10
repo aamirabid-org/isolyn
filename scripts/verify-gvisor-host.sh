@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+stage=${1:?expected the root-owned verification stage}
+test "$(id -u)" = 0
+test "$(uname -m)" = x86_64
+test "$(stat -fc %T /sys/fs/cgroup)" = cgroup2fs
+test "$(readlink /proc/self/ns/net)" != "$(readlink /proc/1/ns/net)"
+test "$(ip -o link show | awk -F': ' '{print $2}')" = lo
+
+IFS=: read -r hierarchy controllers subgroup < /proc/self/cgroup
+test "$hierarchy" = 0
+test -z "$controllers"
+case "$subgroup" in
+    /system.slice/isolyn-native-*.service/supervisor) ;;
+    *) echo "Expected a dedicated delegated verification service" >&2; exit 1 ;;
+esac
+cgroup="/sys/fs/cgroup/${subgroup%/supervisor}"
+test -z "$(cat "$cgroup/cgroup.procs")"
+for controller in cpu memory pids; do
+    grep -qw "$controller" "$cgroup/cgroup.controllers"
+done
+printf '+cpu +memory +pids\n' > "$cgroup/cgroup.subtree_control"
+for controller in cpu memory pids; do
+    grep -qw "$controller" "$cgroup/cgroup.subtree_control"
+done
+test -w "$cgroup/cgroup.kill"
+printf 'Delegation: %s\n' "$cgroup"
+cat "$cgroup/cgroup.subtree_control"
+
+export ISOLYN_DISPOSABLE_LINUX=1
+export ISOLYN_RUNSC_DIR="$stage/release"
+export ISOLYN_GVISOR_SCRATCH="$stage/scratch"
+export ISOLYN_GVISOR_CGROUP="$cgroup"
+export ISOLYN_NATIVE_FIXTURE="$stage/echo"
+export ISOLYN_NATIVE_BENCHMARK="$stage/matched.csv"
+export TOKIO_WORKER_THREADS=2
+
+"$stage/native-tests" --ignored --test-threads=1
+"$stage/native-bench" --ignored --exact gvisor::launcher::tests::matched_runsc_benchmark --test-threads=1
+test -s "$ISOLYN_NATIVE_BENCHMARK"

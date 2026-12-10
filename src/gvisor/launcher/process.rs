@@ -1,0 +1,160 @@
+use std::io::{self, Read, Write};
+use std::os::fd::AsRawFd;
+use std::process::{Child, Command, ExitStatus, Stdio};
+use std::thread;
+use std::time::{Duration, Instant};
+
+use super::{Abort, Monitor};
+
+const POLL: Duration = Duration::from_millis(2);
+
+pub(super) fn nonblocking(stream: &impl AsRawFd) -> io::Result<()> {
+    let fd = stream.as_raw_fd();
+    // SAFETY: The caller owns a live descriptor. fcntl does not retain it.
+    let flags = unsafe { libc::fcntl(fd, libc::F_GETFL) };
+    if flags < 0 || unsafe { libc::fcntl(fd, libc::F_SETFL, flags | libc::O_NONBLOCK) } < 0 {
+        return Err(io::Error::last_os_error());
+    }
+    Ok(())
+}
+
+pub(super) fn drain(
+    stream: &mut Option<impl Read>,
+    target: &mut Vec<u8>,
+    remaining: &mut usize,
+) -> io::Result<bool> {
+    let mut buffer = [0; 4096];
+    let mut discarded = false;
+    for _ in 0..16 {
+        let Some(reader) = stream else { break };
+        match reader.read(&mut buffer) {
+            Ok(0) => {
+                *stream = None;
+                break;
+            }
+            Ok(len) => {
+                let keep = len.min(*remaining);
+                target.extend_from_slice(&buffer[..keep]);
+                *remaining -= keep;
+                discarded |= keep != len;
+            }
+            Err(e)
+                if matches!(
+                    e.kind(),
+                    io::ErrorKind::WouldBlock | io::ErrorKind::Interrupted
+                ) =>
+            {
+                break;
+            }
+            Err(e) => return Err(e),
+        }
+    }
+    Ok(discarded)
+}
+
+pub(super) fn feed(stream: &mut Option<impl Write>, input: &mut &[u8]) -> io::Result<()> {
+    if input.is_empty() {
+        *stream = None;
+    }
+    if let Some(writer) = stream {
+        match writer.write(&input[..input.len().min(8192)]) {
+            Ok(len) => *input = &input[len..],
+            Err(e) if e.kind() == io::ErrorKind::BrokenPipe => *stream = None,
+            Err(e)
+                if matches!(
+                    e.kind(),
+                    io::ErrorKind::WouldBlock | io::ErrorKind::Interrupted
+                ) => {}
+            Err(e) => return Err(e),
+        }
+    }
+    if input.is_empty() {
+        *stream = None;
+    }
+    Ok(())
+}
+
+pub(super) fn wait(
+    child: &mut Child,
+    monitor: &Monitor<'_>,
+    mut pump: impl FnMut() -> Result<(), Abort>,
+) -> Result<ExitStatus, Abort> {
+    loop {
+        monitor.check()?;
+        pump()?;
+        if let Some(status) = child.try_wait()? {
+            return Ok(status);
+        }
+        thread::sleep(POLL.min(monitor.deadline.saturating_duration_since(Instant::now())));
+    }
+}
+
+fn reap(child: &mut Child) -> io::Result<()> {
+    if child.try_wait()?.is_some() {
+        return Ok(());
+    }
+    let kill = child.kill();
+    let until = Instant::now() + Duration::from_secs(1);
+    loop {
+        if child.try_wait()?.is_some() {
+            return Ok(());
+        }
+        kill.as_ref().map_err(|e| io::Error::from(e.kind()))?;
+        if Instant::now() >= until {
+            return Err(io::Error::other(
+                "runsc control process could not be reaped",
+            ));
+        }
+        thread::sleep(POLL);
+    }
+}
+
+pub(super) fn control(
+    command: &mut Command,
+    monitor: &Monitor<'_>,
+    mut pump: impl FnMut() -> Result<(), Abort>,
+) -> Result<(ExitStatus, Vec<u8>), Abort> {
+    monitor.check()?;
+    let mut child = command
+        .stdin(Stdio::null())
+        .stderr(Stdio::null())
+        .stdout(Stdio::piped())
+        .spawn()?;
+    let result: Result<(ExitStatus, Vec<u8>), Abort> = (|| {
+        let mut stdout = child.stdout.take();
+        let mut data = Vec::new();
+        let mut budget = 16 * 1024;
+        if let Some(stream) = &stdout {
+            nonblocking(stream)?;
+        }
+        let mut pump = || {
+            if drain(&mut stdout, &mut data, &mut budget)? {
+                return Err(super::GvisorError::Runtime(
+                    "runsc control response exceeded its limit",
+                )
+                .into());
+            }
+            pump()
+        };
+        let status = wait(&mut child, monitor, &mut pump)?;
+        pump()?;
+        if stdout.is_some() {
+            return Err(super::GvisorError::Runtime("runsc control pipe did not close").into());
+        }
+        Ok((status, data))
+    })();
+    if let Err(error) = &result
+        && reap(&mut child).is_err()
+    {
+        return Err(Abort::Unreaped(error.outcome()));
+    }
+    result
+}
+
+pub(super) fn finish_aborted(child: &mut Child, original: Abort) -> Abort {
+    if reap(child).is_err() {
+        Abort::Unreaped(original.outcome())
+    } else {
+        original
+    }
+}

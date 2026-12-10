@@ -2,6 +2,8 @@
 
 mod backend;
 mod deadline;
+#[cfg(unix)]
+pub mod gvisor;
 mod output;
 mod profile;
 mod wasmtime_backend;
