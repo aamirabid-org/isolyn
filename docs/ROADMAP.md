@@ -8,7 +8,7 @@ One permanent codebase. Benchmark and test as features land. Dates are estimates
 | M1 / weeks 2-3 | Wasmtime engine | Complete. Registered WASI execution and its deadline, memory, output and capability checks passed on Linux AMD64 and ARM64. |
 | M2 / weeks 4-5 | Runtime abstraction and gVisor | Complete. Both runtime profiles passed their scoped verification and matched benchmark checks. |
 | M3 / weeks 6-7 | Policy and admission | Complete. Fail-closed selection, bounded admission, cancellation and cleanup accounting passed with both runtime profiles, including native CPU, PID and concurrency enforcement. [Implementation plan](M3_PLAN.md) |
-| M4 / weeks 8-9 | CLI and local API | Same contract across interfaces; loopback default; no public exposure |
+| M4 / weeks 8-9 | CLI and local API | Same contract across interfaces; loopback default; no public exposure. [Proposed plan](M4_PLAN.md) |
 | M5 / weeks 10-11 | Competitive engineering | Reproducible comparisons, dependency review and security regression suite |
 | M6 / week 12 | Experimental v0.1.0 | Examples, documented limitations, release checks and owner approval |
 
