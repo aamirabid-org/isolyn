@@ -33,6 +33,13 @@ jobs:
           cargo +1.100.1 build --release --features cli --locked
           (cd examples/workloads && cargo +1.100.1 build --release --locked --target wasm32-wasip1)
           sh examples/workloads/make-config.sh examples/workloads/target/wasm32-wasip1/release
+      - name: Admission contention
+        env:
+          SEED: ${{ inputs.seed }}
+        run: |
+          python3 benches/admission.py --binary target/release/isolyn \
+            --config examples/workloads/target/wasm32-wasip1/release/isolyn.toml \
+            --seconds 30 --seed "$SEED" --out "$RUNNER_TEMP/soak/admission"
       - name: Soak
         env:
           DURATION: ${{ inputs.duration }}
