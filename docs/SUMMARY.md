@@ -44,6 +44,7 @@
 - [Roadmap](ROADMAP.md)
 - [Documentation index](README.md)
 - [Development records](M6_PLAN.md)
+  - [M7 plan](M7_PLAN.md)
   - [M7 CI and repository governance](M7_CI_GOVERNANCE.md)
   - [M6 acceptance report](M6_ACCEPTANCE.md)
   - [v0.1.0 release checklist](RELEASE_CHECKLIST.md)

@@ -11,7 +11,7 @@ One permanent codebase. Benchmark and test as features land. Dates are estimates
 | M4 / weeks 8-9 | CLI and local API | Complete. The library, CLI and loopback HTTP API passed shared conformance and negative-path tests with both runtime profiles, and the service overhead was measured. [Implementation plan](M4_PLAN.md) |
 | M5 / weeks 10-11 | Competitive engineering | Complete; accepted on 2026-12-11. [Acceptance record](#m5-acceptance) · [Plan](M5_PLAN.md) · [Competitive comparison](M5_COMPETITIVE.md) · [Security matrix](SECURITY_VERIFICATION.md) |
 | M6 / week 12 | Experimental v0.1.0 | Complete; closed on 2026-12-12. 0.1.0 is published on GitHub (pre-release) and crates.io from release revision `e58625d`. [Acceptance report](M6_ACCEPTANCE.md) · [Plan](M6_PLAN.md) · [Release checklist](RELEASE_CHECKLIST.md) |
-| M7 | Public launch and adoption | In progress. The plan was approved as the planning baseline, and L0 was authorised, on 2026-12-12. Priority 0 (CI and repository governance) is closed: see [M7 CI governance](M7_CI_GOVERNANCE.md). Announcements wait for gate L4. |
+| M7 | Public launch and adoption | In progress. The [plan](M7_PLAN.md) was approved as the planning baseline, and L0 was authorised, on 2026-12-12. Priority 0 (CI and repository governance) is closed: see [M7 CI governance](M7_CI_GOVERNANCE.md). Announcements wait for gate L4. |
 
 ## After v0.1.0
 

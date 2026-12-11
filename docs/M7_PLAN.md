@@ -1,11 +1,15 @@
-# M7 plan: public launch and adoption (proposal, revision 2)
+# M7 plan: public launch and adoption (revision 2)
 
-Status: revision 2, prepared on 2026-12-12 after the owner's review of revision 1. The scope, workstreams, budget and governance were accepted subject to 15 amendments, all included here. L0 decisions already made are recorded in §14.
+Status: **approved; in progress.** The owner approved revision 2 as the final planning baseline on 2026-12-12 and authorised L0 the same day. Priority 0, CI and repository governance, closed on 2026-12-12 ([M7 CI governance](M7_CI_GOVERNANCE.md)). Revision 2 was committed unchanged in `4eb2b0b`; only this status block and the title have changed since.
 
-Nothing here is authorised yet:
-- Work starts only after M6 formally closes and the owner gives final L0 authorisation of this revision.
-- Until then: no implementation, no commit of this plan, no Discussions, no DNS change, no website deploy, no announcement.
-- The v0.1.0 release revision `e58625d` and the `v0.1.0` tag are never modified.
+Gates L1, L3, L2, L4 and L5 remain owner approval gates, in that order. The owner's clarifications for implementation are part of the plan:
+- preserve legacy URL fragments and anchors;
+- preserve appropriate HTTP 404 behaviour;
+- avoid double-counting overlapping traffic windows;
+- avoid duplicate adoption counts when integrations progress to repeat usage;
+- keep Wasmtime and gVisor guarantees explicitly distinct.
+
+The release revision `e58625d`, the `v0.1.0` tag and the published artefacts are never modified. No announcement before L4, no new engine features or runtimes, no M8 implementation, and no new spending.
 
 ## 1. Scope
 
