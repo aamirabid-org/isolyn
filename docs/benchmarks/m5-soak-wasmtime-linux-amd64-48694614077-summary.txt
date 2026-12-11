@@ -1,0 +1,19 @@
+requests: 37200 at 20.0/s, seed 1, exit code 0
+  load    csv        succeeded            14414
+  load    deadline   timed_out            3628
+  load    disconnect disconnected         3500
+  load    invalid    invalid_request      1759
+  load    primes     succeeded            5399
+  load    route      succeeded            7300
+  warmup  csv        succeeded            488
+  warmup  deadline   timed_out            114
+  warmup  disconnect disconnected         119
+  warmup  invalid    invalid_request      58
+  warmup  primes     succeeded            191
+  warmup  route      succeeded            230
+rss KiB: baseline idle 23880, load start 23944, load end 24020 (+0.3%), peak 63104, final idle 24020
+threads: baseline 3, final 3; fds: baseline 16, final 16
+cpu: 411.2 s for 34241 executions (12.0 s per 1,000)
+max in_flight 2, max queued 0
+disconnects 3619, cancellations in the service log 3619
+service results: -/-/invalid_request=1817, csv-to-json/succeeded/-=14902, order-router/succeeded/-=7530, primes/cancelled/-=3619, primes/succeeded/-=5590, primes/timed_out/-=3742

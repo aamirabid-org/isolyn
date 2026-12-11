@@ -7,7 +7,8 @@ Summaries are recomputed by:
 - `benches/summarize_service.py` for the service overhead samples;
 - the native workflow's inline summary for the native matched samples;
 - `benches/summarize_native.py` for the native service and concurrency samples;
-- `benches/regression.py` for the regression gate and its baseline.
+- `benches/regression.py` for the regression gate and its baseline;
+- `benches/soak.py` writes the soak summary itself from its samples and requests.
 
 Earlier files without a run ID predate the naming rule. Their run is identified in the document that cites them.
 
@@ -67,3 +68,7 @@ Earlier files without a run ID predate the naming rule. Their run is identified 
 | [`m5-regression-baseline.json`](m5-regression-baseline.json) | M5 | Regression gate baseline ratios per CPU model | Linux AMD64 (hosted) | six runs, listed in the file | [BENCHMARKS.md](../BENCHMARKS.md) |
 | [`m5-regression-injected-linux-amd64-48696709767.txt`](m5-regression-injected-linux-amd64-48696709767.txt) | M5 | Regression gate output with injected slowdowns (throwaway branch) | Linux AMD64 (hosted) | [48696709767](https://github.com/aamirabid-org/isolyn/actions/runs/48696709767) | [BENCHMARKS.md](../BENCHMARKS.md) |
 | [`m5-regression-linux-amd64-48696702561.txt`](m5-regression-linux-amd64-48696702561.txt) | M5 | Regression gate output, first gated run on main | Linux AMD64 (hosted) | [48696702561](https://github.com/aamirabid-org/isolyn/actions/runs/48696702561) | [BENCHMARKS.md](../BENCHMARKS.md) |
+| [`m5-soak-wasmtime-linux-amd64-48694614077-environment.txt`](m5-soak-wasmtime-linux-amd64-48694614077-environment.txt) | M5 | Runner and toolchain metadata | Linux AMD64 (hosted) | [48694614077](https://github.com/aamirabid-org/isolyn/actions/runs/48694614077) | [BENCHMARKS.md](../BENCHMARKS.md) |
+| [`m5-soak-wasmtime-linux-amd64-48694614077-requests.csv.gz`](m5-soak-wasmtime-linux-amd64-48694614077-requests.csv.gz) | M5 | Per-request results of the 30-minute Wasmtime soak (gzip) | Linux AMD64 (hosted) | [48694614077](https://github.com/aamirabid-org/isolyn/actions/runs/48694614077) | [BENCHMARKS.md](../BENCHMARKS.md) |
+| [`m5-soak-wasmtime-linux-amd64-48694614077-samples.csv`](m5-soak-wasmtime-linux-amd64-48694614077-samples.csv) | M5 | RSS, threads, descriptors, CPU and admission every 10 s | Linux AMD64 (hosted) | [48694614077](https://github.com/aamirabid-org/isolyn/actions/runs/48694614077) | [BENCHMARKS.md](../BENCHMARKS.md) |
+| [`m5-soak-wasmtime-linux-amd64-48694614077-summary.txt`](m5-soak-wasmtime-linux-amd64-48694614077-summary.txt) | M5 | Soak summary | Linux AMD64 (hosted) | [48694614077](https://github.com/aamirabid-org/isolyn/actions/runs/48694614077) | [BENCHMARKS.md](../BENCHMARKS.md) |

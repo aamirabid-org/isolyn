@@ -357,3 +357,37 @@ locally on that artifact reproduces the same output
 The first run's +58.7% fell in the review band and the repeat's +46.3% in
 the warning band. The gate counts the smaller of the two, which is how a
 single noisy sample is kept from escalating a result.
+
+## M5 Wasmtime service soak
+
+`benches/soak.py` ran `isolyn serve` with the three example workloads as
+WASI modules for 30 minutes of measured load at 20 requests per second
+(seed 1), after a 60-second warm-up, on commit `5343d79` (AMD EPYC 9V45,
+2 vCPUs). Configuration: two Wasmtime workers, two in flight, two queued.
+The mix was 40% CSV conversion, 20% order routing, 15% prime sieves, 10%
+requests that hit a 50 ms deadline, 10% clients that disconnect after 50 ms,
+and 5% malformed requests.
+
+| Measure | Result |
+| --- | --- |
+| Requests | 37,200; every one ended as expected for its kind |
+| Disconnects | 3,619, each matched by a cancellation in the service log |
+| RSS, idle before load / after load | 23,880 KiB / 24,020 KiB |
+| RSS during load | median 24,016 KiB; first-half median 23,996, second-half 24,016; fitted trend −795 KiB per hour |
+| RSS peak | 63,104 KiB during load, back to idle afterwards |
+| Threads, descriptors (idle before / after) | 3 / 3, 16 / 16 |
+| CPU | 12.0 s per 1,000 executions |
+| Shutdown | clean, exit 0 |
+
+RSS grew 0.3% from the start to the end of the load, below the 5%
+investigation threshold. The peak is transient: it comes from instances of
+concurrent executions and is released when they finish. So there is no
+allocator retention, cache growth or warm-up effect left to explain, and no
+leak.
+
+[Run 48694614077](https://github.com/aamirabid-org/isolyn/actions/runs/48694614077) ·
+[Artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48694614077/artifacts/16479284973) ·
+[Summary](benchmarks/m5-soak-wasmtime-linux-amd64-48694614077-summary.txt) ·
+[Samples](benchmarks/m5-soak-wasmtime-linux-amd64-48694614077-samples.csv) ·
+[Requests (gzip)](benchmarks/m5-soak-wasmtime-linux-amd64-48694614077-requests.csv.gz) ·
+[Runner metadata](benchmarks/m5-soak-wasmtime-linux-amd64-48694614077-environment.txt)
