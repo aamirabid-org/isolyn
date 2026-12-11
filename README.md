@@ -27,7 +27,7 @@ isolation.
 > **⚠ Experimental.** Isolyn has not been independently security reviewed and
 > is not intended for hostile multi-tenant production use. The Wasmtime runtime
 > shares the host process, and gVisor needs a prepared Linux AMD64 worker. Read
-> the [limitations](docs/LIMITATIONS.md), the [threat model](docs/THREAT_MODEL.md)
+> the [limitations](docs/guide/limitations.md), the [threat model](docs/security/threat-model.md)
 > and [SECURITY.md](SECURITY.md) before relying on it.
 
 ![Isolyn architecture: the Rust library, CLI and HTTP service share one contract; the engine checks pinned artifacts, applies policy, admits work through a bounded pool and confirms cleanup; work runs on Wasmtime or in a fresh gVisor sandbox](docs/assets/architecture.svg)
@@ -45,7 +45,7 @@ product, where each function must run with known limits and no access to the hos
 | Bounded computation | Run a calculation whose memory and CPU use grow with the input, under fixed limits |
 | Mixed formats | Run WebAssembly functions and native Linux executables behind one lifecycle, policy and result format |
 
-The [evaluation guide](docs/EVALUATION_GUIDE.md) builds three of these as
+The [evaluation guide](docs/guide/evaluation-guide.md) builds three of these as
 example workloads and calls them from the CLI, HTTP, Python, Node.js and Rust.
 
 Isolyn is a fit when:
@@ -60,7 +60,7 @@ container images, file APIs, arbitrary uploads or remote execution.
 
 | Method | Command | Notes |
 |---|---|---|
-| Prebuilt binary | Download from [GitHub releases](https://github.com/aamirabid-org/isolyn/releases) | Linux AMD64 and ARM64, glibc 2.34 or later. Each release has SHA-256 checksums, SBOMs and build provenance ([details](docs/COMPATIBILITY.md#prebuilt-binaries)). |
+| Prebuilt binary | Download from [GitHub releases](https://github.com/aamirabid-org/isolyn/releases) | Linux AMD64 and ARM64, glibc 2.34 or later. Each release has SHA-256 checksums, SBOMs and build provenance ([details](docs/guide/compatibility.md#prebuilt-binaries)). |
 | crates.io | `cargo install isolyn --locked --features cli` | Compiles locally; needs Rust 1.95 or later |
 | Source | See the quick start below | Rust 1.95 or later |
 
@@ -105,14 +105,14 @@ target/release/isolyn run --config docs/api/examples/isolyn.toml \
   [Python](docs/api/examples/client.py) or [Node.js](docs/api/examples/client.mjs).
 - **Embed the library:** see [examples/embed.rs](examples/embed.rs).
 - **Build your own workloads:** follow the
-  [evaluation guide](docs/EVALUATION_GUIDE.md).
+  [evaluation guide](docs/guide/evaluation-guide.md).
 - **Run native executables under gVisor:** prepare a Linux AMD64 worker as
-  described in [GVISOR.md](docs/GVISOR.md#operator-boundary).
+  described in [GVISOR.md](docs/reference/gvisor.md#operator-boundary).
 
 ## What it guarantees
 
 Each guarantee is enforced per execution and verified by named tests, listed
-in the [security verification matrix](docs/SECURITY_VERIFICATION.md):
+in the [security verification matrix](docs/security/security-verification.md):
 
 - **Deny by default.** No network, no host filesystem and no inherited
   environment unless the operator's policy allows it. A request can narrow
@@ -137,13 +137,13 @@ in the [security verification matrix](docs/SECURITY_VERIFICATION.md):
   runsc release.
 - There is no independent security review yet.
 
-The full list is in [LIMITATIONS.md](docs/LIMITATIONS.md).
+The full list is in [LIMITATIONS.md](docs/guide/limitations.md).
 
 ## How it compares
 
 The competitive evaluation compared Isolyn with Extism, nsjail and OpenSandbox
 on GitHub-hosted runners
-([full comparison](docs/M5_COMPETITIVE.md#49-positioning)):
+([full comparison](docs/performance/m5-competitive.md#49-positioning)):
 
 - **Fresh gVisor execution.** About 96–120 ms per execution over HTTP. This
   was the fastest gVisor-based path measured, and within a few percent of
@@ -156,7 +156,7 @@ on GitHub-hosted runners
 Isolyn is not faster in general: nsjail and every system's reused-instance
 mode were faster. Its isolation boundaries differ from each competitor's, so
 no claim of equal or greater security is made. Methods and raw data are in
-[BENCHMARKS.md](docs/BENCHMARKS.md).
+[BENCHMARKS.md](docs/performance/benchmarks.md).
 
 ## Platforms
 
@@ -167,16 +167,16 @@ no claim of equal or greater security is made. Methods and raw data are in
 | macOS ARM64 | Verified for development, from source | Refused |
 
 Requirements and binary details are in
-[COMPATIBILITY.md](docs/COMPATIBILITY.md).
+[COMPATIBILITY.md](docs/guide/compatibility.md).
 
 ## Documentation
 
 | Start here | Then |
 |---|---|
-| [Evaluation guide](docs/EVALUATION_GUIDE.md): a hands-on tour | [Execution contract](docs/EXECUTION_CONTRACT.md): what a request can ask for |
-| [CLI and HTTP API](docs/API.md) | [Architecture](docs/ARCHITECTURE.md) |
-| [Limitations](docs/LIMITATIONS.md) | [Threat model](docs/THREAT_MODEL.md) and [security verification](docs/SECURITY_VERIFICATION.md) |
-| [Compatibility](docs/COMPATIBILITY.md) | [Benchmarks](docs/BENCHMARKS.md) |
+| [Evaluation guide](docs/guide/evaluation-guide.md): a hands-on tour | [Execution contract](docs/reference/execution-contract.md): what a request can ask for |
+| [CLI and HTTP API](docs/reference/api.md) | [Architecture](docs/architecture/architecture.md) |
+| [Limitations](docs/guide/limitations.md) | [Threat model](docs/security/threat-model.md) and [security verification](docs/security/security-verification.md) |
+| [Compatibility](docs/guide/compatibility.md) | [Benchmarks](docs/performance/benchmarks.md) |
 
 Everything else, including the roadmap and the development records, is in the
 [documentation index](docs/README.md).

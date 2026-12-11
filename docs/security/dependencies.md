@@ -2,7 +2,7 @@
 
 This records what Isolyn depends on, the policy those dependencies are checked
 against, and the review behind each exception. The policy itself is
-[`deny.toml`](../deny.toml); [`.github/workflows/deps.yml`](../.github/workflows/deps.yml)
+[`deny.toml`](../../deny.toml); [`.github/workflows/deps.yml`](../../.github/workflows/deps.yml)
 enforces it.
 
 ## Checks
@@ -91,7 +91,7 @@ Reviewed on 2026-12-11 at `373b6ee` for M6:
 cargo-deny enforces the allow list on every dependency change and weekly, so a
 new licence fails CI until it is reviewed.
 
-The first release candidate ([run 48802212076](benchmarks/m6-release-candidate-48802212076.log)) generated the notices with cargo-about 0.9.3 and `--fail`, so every crate's licence was resolved. Two points from that run:
+The first release candidate ([run 48802212076](../benchmarks/m6-release-candidate-48802212076.log)) generated the notices with cargo-about 0.9.3 and `--fail`, so every crate's licence was resolved. Two points from that run:
 - **The LLVM exception.** cargo-about lists the Wasmtime crates' `Apache-2.0 WITH LLVM-exception` under the Apache-2.0 text. The exception only relaxes Apache-2.0, so that text meets the obligations.
 - **Build-time crates.** The SBOM and the notices also list crates used only at compile time through procedural macros, such as `wast` 35 via `wiggle-macro`. Listing them is conservative.
 
@@ -118,7 +118,7 @@ runsc is not a Cargo dependency. The native workflow downloads release
 `20261207.3`, verifies the archive by SHA-512 before extracting it, and the
 launcher refuses binaries whose SHA-256 does not match the values in
 `src/gvisor/launcher/checks.rs`. The review of `20261207.2` and `20261207.3`
-that led to the current pin is in [GVISOR.md](GVISOR.md#operator-boundary).
+that led to the current pin is in [GVISOR.md](../reference/gvisor.md#operator-boundary).
 
 ## Advisory results
 

@@ -1,10 +1,10 @@
 # M5 competitive comparison
 
-Method, pinned versions and limits: [M5_C1_COMPETITORS.md](M5_C1_COMPETITORS.md)
+Method, pinned versions and limits: [M5_C1_COMPETITORS.md](../records/m5/M5_C1_COMPETITORS.md)
 (approved 2026-12-11; §7 governs statistics, lifecycle phases and
 verification). Results are grouped by isolation class and never combined into
 a single ranking. Every number below comes from hosted GitHub runners; raw
-samples are under [benchmarks/](benchmarks/README.md).
+samples are under [benchmarks/](../benchmarks/README.md).
 
 Status: complete for M5. Tier B (Extism, nsjail, OpenSandbox) has three valid
 sessions each. Tier C is deferred and Tier D is qualitative (§5).
@@ -57,7 +57,7 @@ workload in every session.
 | order-router | extism/reuse | 9.4 / 13.9 / 10.9 | 14 / 25 / 15 | 20 / 38 / 28 |
 
 95% bootstrap intervals for each median, and the full output, are in
-[m5-competitor-extism-summary.txt](benchmarks/m5-competitor-extism-summary.txt).
+[m5-competitor-extism-summary.txt](../benchmarks/m5-competitor-extism-summary.txt).
 The medians' intervals are narrow (typically ±1–3 µs); the spread *between*
 sessions is 29–93% and follows the CPU model, so absolute numbers are
 reported per session, not pooled.
@@ -110,7 +110,7 @@ workloads 222 s; Extism host 355 s and plugin 10 s.
 ### 1.5 Enforcement, observed
 
 Identical in all three sessions
-([s1](benchmarks/m5-competitor-extism-linux-amd64-48702969441-checks.txt)):
+([s1](../benchmarks/m5-competitor-extism-linux-amd64-48702969441-checks.txt)):
 
 | Check | Isolyn | Extism |
 |---|---|---|
@@ -180,10 +180,10 @@ byte-identical across all three paths in every session.
 Excluded, with evidence kept: run
 [48766409159](https://github.com/aamirabid-org/isolyn/actions/runs/48766409159)
 completed but every nsjail execution exited 255
-([checks](benchmarks/m5-competitor-nsjail-linux-amd64-48766409159-invalid-checks.txt)).
+([checks](../benchmarks/m5-competitor-nsjail-linux-amd64-48766409159-invalid-checks.txt)).
 Verbose runs in
 [48768227031](https://github.com/aamirabid-org/isolyn/actions/runs/48768227031)
-([diagnostics](benchmarks/m5-competitor-nsjail-linux-amd64-48768227031-diagnostics.txt))
+([diagnostics](../benchmarks/m5-competitor-nsjail-linux-amd64-48768227031-diagnostics.txt))
 showed nsjail creating the `/proc` mount point after switching to UID 65534,
 which cannot write the root-owned chroot; the harness now creates the mount
 point. That run also recorded three Isolyn samples as failed: the service
@@ -191,7 +191,7 @@ closes a keep-alive connection that sends nothing for 5 s
 (`service.header_timeout_ms`), and the client did not reconnect. The client
 now opens a new connection, outside the timed interval, after 4 s idle.
 Earlier failed setups (48752502543, 48756606955) are in the
-[Actions ledger](ACTIONS_LEDGER.md).
+[Actions ledger](../project/actions-ledger.md).
 
 ### 2.1 Latency (ms, per session)
 
@@ -212,7 +212,7 @@ Earlier failed setups (48752502543, 48756606955) are in the
 
 Paired differences of per-round medians (`isolyn_http` minus `nsjail`), with
 95% bootstrap intervals, are 90–114 ms for every workload in every session,
-none including zero ([summary](benchmarks/m5-competitor-nsjail-summary.txt)).
+none including zero ([summary](../benchmarks/m5-competitor-nsjail-summary.txt)).
 The cross-session spread of medians is 18–20% for `isolyn_http`, 20–38% for
 nsjail and about 5% for `isolyn_cli`.
 
@@ -221,7 +221,7 @@ gVisor sandbox** (≈5 ms against ≈100 ms), consistently and well outside the
 intervals. Almost all of Isolyn's time is gVisor sandbox startup and
 teardown: the service's own reported execution time is within 0.6 ms of the
 client's (medians 115.9/100.0/96.7 ms server against 116.5/100.6/97.2 ms
-client), and the matched runsc baseline in [BENCHMARKS](BENCHMARKS.md)
+client), and the matched runsc baseline in [BENCHMARKS](benchmarks.md)
 measured Isolyn within a few percent of direct runsc through the same
 launcher. `isolyn run` adds a further ≈155–170 ms per call for process start,
 configuration, artifact digests and worker creation; a resident service
@@ -236,9 +236,9 @@ the client-minus-server overhead was 0.50–1.49 ms against a median of
 ### 2.2 Enforcement, observed
 
 Identical in all three sessions
-([s1](benchmarks/m5-competitor-nsjail-linux-amd64-48769633938-checks.txt),
-[s2](benchmarks/m5-competitor-nsjail-linux-amd64-48771418644-checks.txt),
-[s3](benchmarks/m5-competitor-nsjail-linux-amd64-48771424485-checks.txt)):
+([s1](../benchmarks/m5-competitor-nsjail-linux-amd64-48769633938-checks.txt),
+[s2](../benchmarks/m5-competitor-nsjail-linux-amd64-48771418644-checks.txt),
+[s3](../benchmarks/m5-competitor-nsjail-linux-amd64-48771424485-checks.txt)):
 
 | Check | Isolyn (gVisor) | nsjail |
 |---|---|---|
@@ -333,10 +333,10 @@ for 200 ms after the completion event (`ApiGracefulShutdownTimeout`,
 default 200 ms, `EXECD_API_GRACE_SHUTDOWN`), so every command phase in that
 run included those 200 ms. Its enforcement checks are valid and agree with
 the three sessions
-([checks](benchmarks/m5-competitor-opensandbox-linux-amd64-48770097451-excluded-checks.txt),
-[phases](benchmarks/m5-competitor-opensandbox-linux-amd64-48770097451-excluded-phases.csv.gz)).
+([checks](../benchmarks/m5-competitor-opensandbox-linux-amd64-48770097451-excluded-checks.txt),
+[phases](../benchmarks/m5-competitor-opensandbox-linux-amd64-48770097451-excluded-phases.csv.gz)).
 Earlier setup failures (48767970938, 48768688310) and the two cancelled
-sessions (48773417036, 48773422347) are in the [Actions ledger](ACTIONS_LEDGER.md).
+sessions (48773417036, 48773422347) are in the [Actions ledger](../project/actions-ledger.md).
 
 ### 3.1 Latency (ms, per session)
 
@@ -368,7 +368,7 @@ HTTP round trip. Command time ends at `execd`'s completion event (§3.3).
 
 Paired differences of per-round medians, fresh sandbox per execution, with
 95% bootstrap intervals, none including zero
-([summary](benchmarks/m5-competitor-opensandbox-summary.txt)):
+([summary](../benchmarks/m5-competitor-opensandbox-summary.txt)):
 
 - OpenSandbox gVisor fresh minus Isolyn: +493 to +497 ms (s1), +726 to
   +743 ms (s2), +722 to +744 ms (s3) across workloads.
@@ -407,7 +407,7 @@ reused 22–50%.
 Artifact preparation is the one-time image build (1–2 s per session) and is
 not repeated per execution. Isolyn's equivalent split is its lifecycle
 diagnostics (prepare, create, start, wait, delete), reported in the
-[disconnect analysis](M5_NATIVE_DISCONNECT.md); its service-reported time was
+[disconnect analysis](../records/m5/M5_NATIVE_DISCONNECT.md); its service-reported time was
 within 0.6 ms of the client's in every session.
 
 ### 3.3 Completion event versus full event stream
@@ -429,9 +429,9 @@ configurable in `execd`; the default was measured.
 ### 3.4 Enforcement, observed
 
 All findings below reproduced in all four sessions (the three above and the
-excluded run): [s1](benchmarks/m5-competitor-opensandbox-linux-amd64-48773902790-checks.txt),
-[s2](benchmarks/m5-competitor-opensandbox-linux-amd64-48773908355-checks.txt),
-[s3](benchmarks/m5-competitor-opensandbox-linux-amd64-48773914419-checks.txt).
+excluded run): [s1](../benchmarks/m5-competitor-opensandbox-linux-amd64-48773902790-checks.txt),
+[s2](../benchmarks/m5-competitor-opensandbox-linux-amd64-48773908355-checks.txt),
+[s3](../benchmarks/m5-competitor-opensandbox-linux-amd64-48773914419-checks.txt).
 Each is classified as **enforced**, **configuration behaviour** (works as
 configured or documented, but differs from Isolyn's limits),
 **unsupported** (the capability is not available in that configuration) or
@@ -520,7 +520,7 @@ given rather than single values.
 ### 4.3 Isolyn native service, concurrency and overhead
 
 From run [48705306765](https://github.com/aamirabid-org/isolyn/actions/runs/48705306765)
-([BENCHMARKS](BENCHMARKS.md#m5-native-concurrency-and-service-overhead)):
+([BENCHMARKS](benchmarks.md#m5-native-concurrency-and-service-overhead)):
 the HTTP service adds +1.26 ms (persistent connection) and +0.99 ms (new
 connection) to a 75 ms fresh sandbox; two workers on two vCPUs give 16.6
 executions/s against 12.4 with one; the engine is 2.9–3.1% below the direct
@@ -636,7 +636,7 @@ here has the same isolation boundary *and* the same configuration:
 - **Short-lived fresh gVisor execution.** About 96–120 ms per execution over
   HTTP on 2-vCPU hosted runners, the fastest of the gVisor-based paths
   measured, and within a few percent of direct runsc through the same
-  launcher ([BENCHMARKS](BENCHMARKS.md#m5-native-concurrency-and-service-overhead)).
+  launcher ([BENCHMARKS](benchmarks.md#m5-native-concurrency-and-service-overhead)).
 - **Small operational footprint.** One binary and one configuration file;
   ≈12.5 MiB resident and no measurable idle CPU.
 - **Explicit capability and resource enforcement.** Capabilities are denied
@@ -651,7 +651,7 @@ here has the same isolation boundary *and* the same configuration:
   same results across all three (M4 conformance suite).
 - **Low HTTP integration overhead.** +52.83 µs (persistent connection) and
   +107.91 µs (new connection) on Wasmtime
-  ([M4](BENCHMARKS.md#m4-service-overhead)); +1.26 ms and +0.99 ms on a
+  ([M4](benchmarks.md#m4-service-overhead)); +1.26 ms and +0.99 ms on a
   ≈75 ms gVisor execution (§4.3).
 
 Isolyn is not faster in general: nsjail and every reused-instance mode were
@@ -673,8 +673,8 @@ security review has been carried out.
 2026-12-11. microVM execution and performance comparisons move to the
 advanced-runtime milestone (preferably M10) on representative hardware: on
 GitHub-hosted runners a microVM runs only under nested virtualization
-([addendum](M5_C1_TIER_C_ADDENDUM.md), [first KVM probe](benchmarks/m5-kvm-probe-linux-amd64-48700978340.txt),
-[second KVM probe](benchmarks/m5-kvm-probe-linux-amd64-48702063455.txt)).
+([addendum](../records/m5/M5_C1_TIER_C_ADDENDUM.md), [first KVM probe](../benchmarks/m5-kvm-probe-linux-amd64-48700978340.txt),
+[second KVM probe](../benchmarks/m5-kvm-probe-linux-amd64-48702063455.txt)).
 The addendum and probe evidence are kept for that milestone.
 5. Treat Tier C as a separate decision (addendum).
 

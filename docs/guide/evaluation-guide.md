@@ -276,7 +276,7 @@ isolyn: configuration rejected: artifact csv-to-json: sha256 digest mismatch
 isolyn: configuration rejected: artifact sleeper: invalid WASI artifact: unsupported host import
 ```
 
-The configuration keys are listed in the [API reference](API.md#configuration). The example allows two executions at a time and two waiting. This makes saturation easy to reach in [step 10](#10-behaviour-under-load-and-failure).
+The configuration keys are listed in the [API reference](../reference/api.md#configuration). The example allows two executions at a time and two waiting. This makes saturation easy to reach in [step 10](#10-behaviour-under-load-and-failure).
 
 ## 5. Run workloads from the CLI
 
@@ -472,13 +472,13 @@ node import.mjs
 # rejected: 422 no_eligible_runtime: no runtime satisfies the request: wasmtime: memory_bytes 1073741824 exceeds 67108864
 ```
 
-The repository's own [curl, Python and Node.js examples](api/examples/) use the bundled echo workload and run in CI.
+The repository's own [curl, Python and Node.js examples](../api/examples/) use the bundled echo workload and run in CI.
 
 ## 9. Embed the Rust library
 
 The library has no service dependencies. An application creates workers, registers the operator's artifacts in each, binds workloads to them, and calls `Engine::execute` from any thread.
 
-The repository maintains this example as [`examples/embed.rs`](../examples/embed.rs), and CI runs it. It registers the three workloads from section 3, runs two of them on separate threads, cancels a long computation from a third thread, and shows a policy rejection. Run it from your Isolyn clone (`$REPO`) against the artifacts you built:
+The repository maintains this example as [`examples/embed.rs`](../../examples/embed.rs), and CI runs it. It registers the three workloads from section 3, runs two of them on separate threads, cancels a long computation from a third thread, and shows a policy rejection. Run it from your Isolyn clone (`$REPO`) against the artifacts you built:
 
 ```sh
 cd "$REPO"
@@ -615,7 +615,7 @@ The run covers the following:
 
 `verification.log` holds the test output and cleanup snapshots. `environment.txt` and `matched.csv` hold the runner details and raw timings. A run uses about 7 minutes of the Actions allowance.
 
-The workflow runs only the repository's fixtures. Running the workloads from this guide natively would mean building them as static Linux executables and adding them to the workflow. That is planned as the mixed-runtime workload set in [M5](M5_PLAN.md), not something to improvise on a host.
+The workflow runs only the repository's fixtures. Running the workloads from this guide natively would mean building them as static Linux executables and adding them to the workflow. That is planned as the mixed-runtime workload set in [M5](../records/m5/M5_PLAN.md), not something to improvise on a host.
 
 ## 12. Evaluation summary
 
@@ -627,4 +627,4 @@ The workflow runs only the repository's fixtures. Running the workloads from thi
 | Error clarity | Codes are stable, and decisions name the reason for each runtime. At `2fb80da`, `invalid_limits` did not say which limit or the allowed maximum; M5 adds both to the message. At `2fb80da`, `resource_exhausted` did not say which resource; M5 adds `exhausted_limit`. |
 | Developer experience | Base64 streams make raw CLI output hard to read without a helper such as `show.py`. Before M5, each `isolyn run` prepared every configured worker even for a single execution. |
 
-These observations are tracked as recommendations in the [repository review](REPOSITORY_REVIEW.md#prioritized-recommendations).
+These observations are tracked as recommendations in the [repository review](../records/m5/REPOSITORY_REVIEW.md#prioritized-recommendations).

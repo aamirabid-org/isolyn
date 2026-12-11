@@ -20,7 +20,7 @@ cargo bench --bench echo --locked --offline --quiet > matched.csv
 python3 benches/summarize.py matched.csv
 ```
 
-The [Linux verification workflow](../.github/workflows/ci.yml) runs the same harness in a separate AMD64 Ubuntu 24.04 job with Rust 1.100.1. It saves the raw CSV, summary and runner metadata in the `m1-matched-linux-amd64-<attempt>` artifact. The first hosted Linux results are recorded below.
+The [Linux verification workflow](../../.github/workflows/ci.yml) runs the same harness in a separate AMD64 Ubuntu 24.04 job with Rust 1.100.1. It saves the raw CSV, summary and runner metadata in the `m1-matched-linux-amd64-<attempt>` artifact. The first hosted Linux results are recorded below.
 
 | Measure | Isolyn p50 / p95 / p99 | Direct Wasmtime p50 / p95 / p99 |
 |---|---:|---:|
@@ -32,7 +32,7 @@ The [Linux verification workflow](../.github/workflows/ci.yml) runs the same har
 | Cold registration minus compilation, µs | 6.08 / 10.71 / 19.50 | 5.29 / 9.29 / 33.04 |
 | Median concurrent throughput, runs/s | 21,830.0 | 21,385.4 |
 
-The warm execution differences were +0.29 µs (+0.4%), +4.17 µs (+4.5%) and +9.62 µs (+9.8%) at p50, p95 and p99. The cold execution differences were −5.50 µs (−1.7%), −0.75 µs (−0.2%) and −236.58 µs (−27.1%). Each percentage uses the corresponding direct Wasmtime percentile as denominator. These are differences of observed nearest-rank percentiles. With 30 cold samples, p99 is the maximum, and the large cold differences do not establish an advantage. All measured executions returned the expected bytes. [Raw matched samples](benchmarks/m1-matched-macos-arm64.csv)
+The warm execution differences were +0.29 µs (+0.4%), +4.17 µs (+4.5%) and +9.62 µs (+9.8%) at p50, p95 and p99. The cold execution differences were −5.50 µs (−1.7%), −0.75 µs (−0.2%) and −236.58 µs (−27.1%). Each percentage uses the corresponding direct Wasmtime percentile as denominator. These are differences of observed nearest-rank percentiles. With 30 cold samples, p99 is the maximum, and the large cold differences do not establish an advantage. All measured executions returned the expected bytes. [Raw matched samples](../benchmarks/m1-matched-macos-arm64.csv)
 
 The source and measurement SHA-256 digests identify the matched run.
 
@@ -51,7 +51,7 @@ e0e16aaba6aa01e281e19b6330f2fc3c187e23418ed08333d52b4a25c78f9990  tests/fixtures
 
 ## Matched Linux echo baseline
 
-On December 10, 2026, the hosted AMD64 Ubuntu 24.04 benchmark ran against commit `9f79b61b87974f63e11934b390cc01086b8d8c38` using Rust/Cargo 1.100.1 and Wasmtime/wasmtime-wasi 48.0.11. The VM reported two AMD EPYC 7763 vCPUs and about 7.75 GiB of RAM. The downloaded CSV contained 978 measurement rows. The repository summary script reproduced the CI summary exactly. [Benchmark job](https://github.com/aamirabid-org/isolyn/actions/runs/48619052300/job/149411967852), [original CI artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48619052300/artifacts/16438254482), [raw samples](benchmarks/m1-matched-linux-amd64.csv), [runner environment](benchmarks/m1-matched-linux-amd64-environment.txt)
+On December 10, 2026, the hosted AMD64 Ubuntu 24.04 benchmark ran against commit `9f79b61b87974f63e11934b390cc01086b8d8c38` using Rust/Cargo 1.100.1 and Wasmtime/wasmtime-wasi 48.0.11. The VM reported two AMD EPYC 7763 vCPUs and about 7.75 GiB of RAM. The downloaded CSV contained 978 measurement rows. The repository summary script reproduced the CI summary exactly. [Benchmark job](https://github.com/aamirabid-org/isolyn/actions/runs/48619052300/job/149411967852), [original CI artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48619052300/artifacts/16438254482), [raw samples](../benchmarks/m1-matched-linux-amd64.csv), [runner environment](../benchmarks/m1-matched-linux-amd64-environment.txt)
 
 | Measure | Isolyn p50 / p95 / p99 | Direct Wasmtime p50 / p95 / p99 |
 |---|---:|---:|
@@ -74,7 +74,7 @@ b70e9bf3e01d16381e6db09e267e4fdaa76f1cd9c15fa0ba3c96cc3119f470b7  docs/benchmark
 
 ## M2 runtime checkpoint comparison
 
-Built the unchanged matched harness from commit `9f79b61b87974f63e11934b390cc01086b8d8c38` and the local M2 checkpoint using separate Cargo target directories. Both used the Cargo bench profile, Rust/Cargo 1.100.1, Wasmtime/wasmtime-wasi 48.0.11, and macOS arm64 27.2.1 (26B131) on a MacBookPro18,3 with an Apple M1 Pro, 10 cores and 32 GB RAM. Ran the two prebuilt executables in M1/M2, M2/M1, M1/M2 order, with the direct Wasmtime control in every run. No build overlapped the timed trials. The [combined raw CSV](benchmarks/m2-runtime-checkpoint-macos-arm64.csv) contains 5,868 measurements tagged by revision and trial.
+Built the unchanged matched harness from commit `9f79b61b87974f63e11934b390cc01086b8d8c38` and the local M2 checkpoint using separate Cargo target directories. Both used the Cargo bench profile, Rust/Cargo 1.100.1, Wasmtime/wasmtime-wasi 48.0.11, and macOS arm64 27.2.1 (26B131) on a MacBookPro18,3 with an Apple M1 Pro, 10 cores and 32 GB RAM. Ran the two prebuilt executables in M1/M2, M2/M1, M1/M2 order, with the direct Wasmtime control in every run. No build overlapped the timed trials. The [combined raw CSV](../benchmarks/m2-runtime-checkpoint-macos-arm64.csv) contains 5,868 measurements tagged by revision and trial.
 
 | Measurement, p50 / p95 / p99 unless noted | M1 Isolyn | M2 Isolyn |
 |---|---:|---:|
@@ -124,7 +124,7 @@ a73dc5ad23d43fe7790604412fa9f7af1b2104c76f92ee50bd2c6f2015723ca4  src/wasmtime_b
 
 ## M2 runtime checkpoint Linux
 
-Hosted Linux AMD64 repeated the matched echo harness on commit `ba05a814771d6865b97898ffb511df429c0b3ad4`. Both M1 and M2 used two AMD EPYC 7763 vCPUs, Rust/Cargo 1.100.1 and the same locked Wasmtime dependencies on separate hosted runners. The 978 measurement rows reproduce the GitHub artifact summary exactly. [CI job](https://github.com/aamirabid-org/isolyn/actions/runs/48623367863/job/149427351183) · [Original artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48623367863/artifacts/16444796901) · [Raw CSV](benchmarks/m2-checkpoint-linux-amd64.csv) · [Runner metadata](benchmarks/m2-checkpoint-linux-amd64-environment.txt)
+Hosted Linux AMD64 repeated the matched echo harness on commit `ba05a814771d6865b97898ffb511df429c0b3ad4`. Both M1 and M2 used two AMD EPYC 7763 vCPUs, Rust/Cargo 1.100.1 and the same locked Wasmtime dependencies on separate hosted runners. The 978 measurement rows reproduce the GitHub artifact summary exactly. [CI job](https://github.com/aamirabid-org/isolyn/actions/runs/48623367863/job/149427351183) · [Original artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48623367863/artifacts/16444796901) · [Raw CSV](../benchmarks/m2-checkpoint-linux-amd64.csv) · [Runner metadata](../benchmarks/m2-checkpoint-linux-amd64-environment.txt)
 
 | Measure | M1 Isolyn / direct Wasmtime | M2 Isolyn / direct Wasmtime |
 |---|---:|---:|
@@ -140,13 +140,13 @@ Hosted Linux AMD64 repeated the matched echo harness on commit `ba05a814771d6865
 
 The warm Isolyn median rose 2.63 µs (+1.2%) between runs. Its within-run difference from direct Wasmtime moved from −1.04 to +0.98 µs. Cold execution p95 rose on both paths. The cold registration increase largely tracked compilation, which rose 68.6% for Isolyn and 71.3% for the direct control. With one hosted run per revision and no randomized run order across revisions, the cold-tail difference cannot be attributed to the abstraction. The workload produced similar warm latency and throughput.
 
-The Linux regression run on `61f05c1` recorded median concurrent batch throughput of 15,297.5 runs/s for Isolyn and 15,396.6 runs/s for direct Wasmtime. The 978 measurements reproduce the workflow summary with `python3 benches/summarize.py docs/benchmarks/m2-final-wasmtime-linux-amd64.csv`. These measurements cover the Wasmtime harness. The native runner used a separate harness and lifecycle. [CI artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48649786267/artifacts/16459275441) · [Raw CSV](benchmarks/m2-final-wasmtime-linux-amd64.csv) · [Runner metadata](benchmarks/m2-final-wasmtime-linux-amd64-environment.txt)
+The Linux regression run on `61f05c1` recorded median concurrent batch throughput of 15,297.5 runs/s for Isolyn and 15,396.6 runs/s for direct Wasmtime. The 978 measurements reproduce the workflow summary with `python3 benches/summarize.py docs/benchmarks/m2-final-wasmtime-linux-amd64.csv`. These measurements cover the Wasmtime harness. The native runner used a separate harness and lifecycle. [CI artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48649786267/artifacts/16459275441) · [Raw CSV](../benchmarks/m2-final-wasmtime-linux-amd64.csv) · [Runner metadata](../benchmarks/m2-final-wasmtime-linux-amd64-environment.txt)
 
 ## Matched native runsc baseline
 
-The manual [native verification workflow](../.github/workflows/gvisor-native.yml) prepares a matched benchmark using the static AMD64 echo fixture and pinned `runsc`. It alternates the Isolyn executor and direct invocation through the same launcher. Both paths use the same prepared ELF bytes, generated OCI profile, cgroups, pipe handling, 256-byte payload, and teardown. The direct path omits the public registry lookup, requirement checks and result wrapper. Keeping the launcher in both paths holds the security work constant.
+The manual [native verification workflow](../../.github/workflows/gvisor-native.yml) prepares a matched benchmark using the static AMD64 echo fixture and pinned `runsc`. It alternates the Isolyn executor and direct invocation through the same launcher. Both paths use the same prepared ELF bytes, generated OCI profile, cgroups, pipe handling, 256-byte payload, and teardown. The direct path omits the public registry lookup, requirement checks and result wrapper. Keeping the launcher in both paths holds the security work constant.
 
-The harness warms each path once, then records 12 paired end-to-end timings. Each measured call starts and deletes a fresh sandbox. Timing excludes the initial open and registration. It includes bundle preparation, runtime startup, workload execution and confirmed cleanup. Each measured call checks the exit code and exact stdout. The December 11, 2026 run used gVisor `20261207.1` with systrap, Rust 1.100.1 and a two-vCPU AMD EPYC 7763 GitHub-hosted AMD64 runner on Linux 7.0.0-1020-azure. Lifecycle diagnostics were disabled for both timed paths. [Run 48644320868](https://github.com/aamirabid-org/isolyn/actions/runs/48644320868) · [Artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48644320868/artifacts/16454792243) · [Raw timings](benchmarks/m2-native-linux-amd64.csv) · [Runner metadata](benchmarks/m2-native-linux-amd64-environment.txt)
+The harness warms each path once, then records 12 paired end-to-end timings. Each measured call starts and deletes a fresh sandbox. Timing excludes the initial open and registration. It includes bundle preparation, runtime startup, workload execution and confirmed cleanup. Each measured call checks the exit code and exact stdout. The December 11, 2026 run used gVisor `20261207.1` with systrap, Rust 1.100.1 and a two-vCPU AMD EPYC 7763 GitHub-hosted AMD64 runner on Linux 7.0.0-1020-azure. Lifecycle diagnostics were disabled for both timed paths. [Run 48644320868](https://github.com/aamirabid-org/isolyn/actions/runs/48644320868) · [Artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48644320868/artifacts/16454792243) · [Raw timings](../benchmarks/m2-native-linux-amd64.csv) · [Runner metadata](../benchmarks/m2-native-linux-amd64-environment.txt)
 
 | Path | Median | P95 | P99 |
 |---|---:|---:|---:|
@@ -155,7 +155,7 @@ The harness warms each path once, then records 12 paired end-to-end timings. Eac
 
 The difference between medians was −3.308 ms (−2.63%) and the median within-pair difference was −3.540 ms. P95 and P99 both select the largest observation by nearest rank. Both tail differences are +10.251 ms (+6.94%). From the recorded timed intervals, 12 divided by summed execution seconds gives 8.06 runs/s for Isolyn and 7.82 runs/s for direct runsc. These are serial rates derived from the samples. Native concurrent and full-job wall-clock throughput remain unmeasured.
 
-The acceptance repeat used the same pinned runtime, kernel version and harness on a two-vCPU AMD EPYC 9V45 runner. The fixture was rebuilt from the approved network-test revision `61f05c1`. The echo path and timed profile were unchanged. Retain the two runs separately because the hosted CPU and fixture binary differ. [Repeat run](https://github.com/aamirabid-org/isolyn/actions/runs/48650505408) · [Artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48650505408/artifacts/16457432392) · [Raw timings](benchmarks/m2-native-linux-amd64-48650505408-matched.csv) · [Runner metadata](benchmarks/m2-native-linux-amd64-48650505408-environment.txt)
+The acceptance repeat used the same pinned runtime, kernel version and harness on a two-vCPU AMD EPYC 9V45 runner. The fixture was rebuilt from the approved network-test revision `61f05c1`. The echo path and timed profile were unchanged. Retain the two runs separately because the hosted CPU and fixture binary differ. [Repeat run](https://github.com/aamirabid-org/isolyn/actions/runs/48650505408) · [Artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48650505408/artifacts/16457432392) · [Raw timings](../benchmarks/m2-native-linux-amd64-48650505408-matched.csv) · [Runner metadata](../benchmarks/m2-native-linux-amd64-48650505408-environment.txt)
 
 | Acceptance repeat | Median | P95 | P99 | Serial sample rate |
 |---|---:|---:|---:|---:|
@@ -166,7 +166,7 @@ The repeat's median difference was −0.325 ms (−0.36%) and its median within-
 
 The benchmark covers one static echo artifact, fixed input and limits, a fresh sandbox for every call, and two prior warm-up invocations. The direct path shares the launcher, so this measures the added public executor work within an end-to-end timing. Both paths include the same namespace, cgroup and lifecycle work. Timing excludes process-wide startup, registration, a queue and warm sandbox reuse. Hosted CPU scheduling, setup noise and the small sample limit inference about either path.
 
-Dispatch the native workflow from the reviewed `main` commit. On an operator-prepared AMD64 verification host, use the five `ISOLYN_*` settings in the [native run instructions](GVISOR.md#test-coverage) and set `ISOLYN_NATIVE_BENCHMARK` to the output CSV path.
+Dispatch the native workflow from the reviewed `main` commit. On an operator-prepared AMD64 verification host, use the five `ISOLYN_*` settings in the [native run instructions](../reference/gvisor.md#test-coverage) and set `ISOLYN_NATIVE_BENCHMARK` to the output CSV path.
 
 ```sh
 cargo test --release --locked --lib -- --ignored --exact gvisor::launcher::tests::matched_runsc_benchmark --test-threads=1
@@ -223,7 +223,7 @@ cargo bench --bench echo --locked --offline --quiet > echo.csv
 | Execution p95 | 84,708 ns |
 | Execution p99 | 145,083 ns |
 
-Percentiles use nearest rank. All measured calls returned the expected bytes and success status. The command above used the original harness identified by the digests below. The current harness emits the matched format. [Historical raw samples](benchmarks/m1-echo-macos-arm64.csv)
+Percentiles use nearest rank. All measured calls returned the expected bytes and success status. The command above used the original harness identified by the digests below. The current harness emits the matched format. [Historical raw samples](../benchmarks/m1-echo-macos-arm64.csv)
 
 The source SHA-256 digests identify the files used in this run.
 
@@ -239,16 +239,16 @@ e0e16aaba6aa01e281e19b6330f2fc3c187e23418ed08333d52b4a25c78f9990  tests/fixtures
 
 ## M3 managed-admission smoke benchmark
 
-The local macOS ARM64 run compares `engine::Engine::execute` with one idle Wasmtime worker against `Executor::execute_checked`. Both reuse registered copies of the same WASI echo module, allocate the same 256-byte input before timing, use the same limits and check output and cleanup. The harness alternates ordering, warms each path 30 times and records 300 pairs per repetition. Registration, contended queueing and native dispatch are outside this measurement. [Environment and source digests](benchmarks/m3-macos-arm64-environment.txt)
+The local macOS ARM64 run compares `engine::Engine::execute` with one idle Wasmtime worker against `Executor::execute_checked`. Both reuse registered copies of the same WASI echo module, allocate the same 256-byte input before timing, use the same limits and check output and cleanup. The harness alternates ordering, warms each path 30 times and records 300 pairs per repetition. Registration, contended queueing and native dispatch are outside this measurement. [Environment and source digests](../benchmarks/m3-macos-arm64-environment.txt)
 
 | Repetition | Managed p50 / p95 / p99 in µs | Checked p50 / p95 / p99 in µs | Median paired difference |
 |---|---:|---:|---:|
 | 1 | 76.041 / 119.375 / 152.625 | 76.166 / 111.041 / 159.041 | +0.126 µs |
 | 2 | 62.500 / 97.250 / 140.209 | 62.917 / 93.959 / 128.458 | +0.063 µs |
 
-Percentiles use nearest ranks. The paired difference is the median of managed minus checked for matching trial numbers. The change between repetitions and the tail variation limit what these samples establish about overhead. These are uncontended call measurements on one host. [First raw run](benchmarks/m3-managed-macos-arm64-run1.csv) · [Second raw run](benchmarks/m3-managed-macos-arm64-run2.csv)
+Percentiles use nearest ranks. The paired difference is the median of managed minus checked for matching trial numbers. The change between repetitions and the tail variation limit what these samples establish about overhead. These are uncontended call measurements on one host. [First raw run](../benchmarks/m3-managed-macos-arm64-run1.csv) · [Second raw run](../benchmarks/m3-managed-macos-arm64-run2.csv)
 
-The unchanged matched echo mode also ran as a regression check. It recorded warm p50 of 61.92 µs through the standalone Isolyn executor and 60.83 µs through direct Wasmtime. Median concurrent batch throughput was 22,939.5 and 22,869.4 runs/s respectively. This batch comparison used standalone executors. [Matched Wasmtime samples](benchmarks/m3-matched-wasmtime-macos-arm64.csv)
+The unchanged matched echo mode also ran as a regression check. It recorded warm p50 of 61.92 µs through the standalone Isolyn executor and 60.83 µs through direct Wasmtime. Median concurrent batch throughput was 22,939.5 and 22,869.4 runs/s respectively. This batch comparison used standalone executors. [Matched Wasmtime samples](../benchmarks/m3-matched-wasmtime-macos-arm64.csv)
 
 ```sh
 cargo bench --bench echo --locked --offline --quiet -- --managed > managed.csv
@@ -259,17 +259,17 @@ python3 benches/summarize.py matched.csv
 
 ### Hosted Linux managed regression
 
-The hosted Linux AMD64 run on `9c0f0f1` used the same 300-pair uncontended harness. Managed latency was 66.470 / 215.014 / 1039.855 µs at p50 / p95 / p99. The standalone checked path measured 64.623 / 153.721 / 1067.958 µs. The median paired difference was +1.269 µs. The unchanged matched Wasmtime benchmark also completed, and its 978 sample rows reproduce the CI summary. Its median concurrent throughput was 14,508.0 runs/s through the standalone Isolyn executor and 14,858.6 runs/s through direct Wasmtime. The hosted measurements cover the reported runner and harness conditions. [Linux CI artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48664177819/artifacts/16465140406) · [Raw managed samples](benchmarks/m3-managed-linux-amd64.csv) · [Raw Wasmtime samples](benchmarks/m3-matched-wasmtime-linux-amd64.csv) · [Runner metadata](benchmarks/m3-wasmtime-linux-amd64-environment.txt)
+The hosted Linux AMD64 run on `9c0f0f1` used the same 300-pair uncontended harness. Managed latency was 66.470 / 215.014 / 1039.855 µs at p50 / p95 / p99. The standalone checked path measured 64.623 / 153.721 / 1067.958 µs. The median paired difference was +1.269 µs. The unchanged matched Wasmtime benchmark also completed, and its 978 sample rows reproduce the CI summary. Its median concurrent throughput was 14,508.0 runs/s through the standalone Isolyn executor and 14,858.6 runs/s through direct Wasmtime. The hosted measurements cover the reported runner and harness conditions. [Linux CI artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48664177819/artifacts/16465140406) · [Raw managed samples](../benchmarks/m3-managed-linux-amd64.csv) · [Raw Wasmtime samples](../benchmarks/m3-matched-wasmtime-linux-amd64.csv) · [Runner metadata](../benchmarks/m3-wasmtime-linux-amd64-environment.txt)
 
 ### Hosted native regression
 
-The M3 native workflow repeated the existing per-backend benchmark on `0af1f84`. Over 12 fresh-sandbox pairs, the standalone native Isolyn executor measured 101.594 / 132.601 / 132.601 ms at p50 / p95 / p99. Direct runsc through the same launcher measured 104.400 / 129.520 / 129.520 ms. The median difference was −2.805 ms (−2.69%). This run exercises the native execution path used in M2. The managed selection and admission measurements above are separate. [Native CI artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48663732481/artifacts/16462878454) · [Raw native timings](benchmarks/m3-native-linux-amd64.csv) · [Runner metadata](benchmarks/m3-native-linux-amd64-environment.txt)
+The M3 native workflow repeated the existing per-backend benchmark on `0af1f84`. Over 12 fresh-sandbox pairs, the standalone native Isolyn executor measured 101.594 / 132.601 / 132.601 ms at p50 / p95 / p99. Direct runsc through the same launcher measured 104.400 / 129.520 / 129.520 ms. The median difference was −2.805 ms (−2.69%). This run exercises the native execution path used in M2. The managed selection and admission measurements above are separate. [Native CI artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48663732481/artifacts/16462878454) · [Raw native timings](../benchmarks/m3-native-linux-amd64.csv) · [Runner metadata](../benchmarks/m3-native-linux-amd64-environment.txt)
 
 ### M3 acceptance regression
 
-Revision `f902694` repeated both hosted benchmarks. In the managed Wasmtime harness, 300 uncontended pairs measured 106.050 / 146.175 / 210.028 µs through the engine at p50 / p95 / p99. The standalone checked path measured 104.519 / 155.836 / 910.779 µs, and the median paired difference was +1.343 µs. The matched Wasmtime batch recorded median concurrent throughput of 12,657.2 runs/s through the standalone Isolyn executor and 12,543.4 runs/s through direct Wasmtime. [Linux CI](https://github.com/aamirabid-org/isolyn/actions/runs/48670755646) · [CI artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48670755646/artifacts/16465998905) · [Raw managed samples](benchmarks/m3-managed-linux-amd64-48670755646.csv) · [Raw Wasmtime samples](benchmarks/m3-matched-wasmtime-linux-amd64-48670755646.csv) · [Runner metadata](benchmarks/m3-wasmtime-linux-amd64-48670755646-environment.txt)
+Revision `f902694` repeated both hosted benchmarks. In the managed Wasmtime harness, 300 uncontended pairs measured 106.050 / 146.175 / 210.028 µs through the engine at p50 / p95 / p99. The standalone checked path measured 104.519 / 155.836 / 910.779 µs, and the median paired difference was +1.343 µs. The matched Wasmtime batch recorded median concurrent throughput of 12,657.2 runs/s through the standalone Isolyn executor and 12,543.4 runs/s through direct Wasmtime. [Linux CI](https://github.com/aamirabid-org/isolyn/actions/runs/48670755646) · [CI artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48670755646/artifacts/16465998905) · [Raw managed samples](../benchmarks/m3-managed-linux-amd64-48670755646.csv) · [Raw Wasmtime samples](../benchmarks/m3-matched-wasmtime-linux-amd64-48670755646.csv) · [Runner metadata](../benchmarks/m3-wasmtime-linux-amd64-48670755646-environment.txt)
 
-The native acceptance run measured 12 fresh-sandbox pairs. The Isolyn executor measured 106.306 / 115.590 / 115.590 ms at p50 / p95 / p99, and direct runsc measured 108.675 / 115.650 / 115.650 ms. The median difference was −2.370 ms (−2.18%). The earlier run on `e32afe3` measured 127.055 ms and 125.682 ms, a difference of +1.373 ms (+1.09%). The sign changes between runs, so these samples show no consistent launcher overhead in either direction. Native concurrent throughput was not measured. [Native CI artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48670765603/artifacts/16466823038) · [Raw native timings](benchmarks/m3-native-linux-amd64-48670765603-matched.csv) · [Earlier raw timings](benchmarks/m3-native-linux-amd64-48666677742-matched.csv)
+The native acceptance run measured 12 fresh-sandbox pairs. The Isolyn executor measured 106.306 / 115.590 / 115.590 ms at p50 / p95 / p99, and direct runsc measured 108.675 / 115.650 / 115.650 ms. The median difference was −2.370 ms (−2.18%). The earlier run on `e32afe3` measured 127.055 ms and 125.682 ms, a difference of +1.373 ms (+1.09%). The sign changes between runs, so these samples show no consistent launcher overhead in either direction. Native concurrent throughput was not measured. [Native CI artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48670765603/artifacts/16466823038) · [Raw native timings](../benchmarks/m3-native-linux-amd64-48670765603-matched.csv) · [Earlier raw timings](../benchmarks/m3-native-linux-amd64-48666677742-matched.csv)
 
 ## M4 service overhead
 
@@ -283,15 +283,15 @@ Revision `6913fdf` on a hosted Linux AMD64 runner (Intel Xeon 6975P-C, 2 vCPUs):
 | HTTP, persistent connection | 166.74 | 277.21 | 916.81 | +52.83 | 8,532.0 |
 | HTTP, fresh connection | 217.68 | 395.58 | 1,211.83 | +107.91 | 6,547.4 |
 
-The raw samples reproduce these figures. The earlier run on `1696e45` measured median differences of +50.67 µs and +99.03 µs. The service adds about 50 µs per request on a reused connection and about 100 µs with connection setup. The benchmark client and server share two vCPUs, so the throughput figures include client cost and are not a capacity estimate. Native service overhead was not benchmarked. [Linux CI](https://github.com/aamirabid-org/isolyn/actions/runs/48683721810) · [CI artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48683721810/artifacts/16473946927) · [Raw service samples](benchmarks/m4-service-linux-amd64-48683721810.csv) · [Runner metadata](benchmarks/m4-service-linux-amd64-48683721810-environment.txt) · [Earlier run](https://github.com/aamirabid-org/isolyn/actions/runs/48680889937)
+The raw samples reproduce these figures. The earlier run on `1696e45` measured median differences of +50.67 µs and +99.03 µs. The service adds about 50 µs per request on a reused connection and about 100 µs with connection setup. The benchmark client and server share two vCPUs, so the throughput figures include client cost and are not a capacity estimate. Native service overhead was not benchmarked. [Linux CI](https://github.com/aamirabid-org/isolyn/actions/runs/48683721810) · [CI artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48683721810/artifacts/16473946927) · [Raw service samples](../benchmarks/m4-service-linux-amd64-48683721810.csv) · [Runner metadata](../benchmarks/m4-service-linux-amd64-48683721810-environment.txt) · [Earlier run](https://github.com/aamirabid-org/isolyn/actions/runs/48680889937)
 
-The native run on the same revision measured 12 fresh-sandbox pairs. The Isolyn executor measured a median of 118.757 ms and direct runsc 119.928 ms, a median paired difference of −0.485 ms (−0.40%). [Native CI](https://github.com/aamirabid-org/isolyn/actions/runs/48683779409) · [Raw native timings](benchmarks/m4-native-linux-amd64-48683779409-matched.csv)
+The native run on the same revision measured 12 fresh-sandbox pairs. The Isolyn executor measured a median of 118.757 ms and direct runsc 119.928 ms, a median paired difference of −0.485 ms (−0.40%). [Native CI](https://github.com/aamirabid-org/isolyn/actions/runs/48683779409) · [Raw native timings](../benchmarks/m4-native-linux-amd64-48683779409-matched.csv)
 
 
 ## M5 regression gate
 
 Every full Linux CI run compares its benchmark with
-[`m5-regression-baseline.json`](benchmarks/m5-regression-baseline.json)
+[`m5-regression-baseline.json`](../benchmarks/m5-regression-baseline.json)
 (`benches/regression.py`, decision D8). Hosted runners differ in speed, so
 the gate never compares absolute times. It compares four ratios measured
 within one run:
@@ -335,12 +335,12 @@ model.
 
 On commit `fb6f17e`, the first gated run on main recorded every ratio
 within ±7.1% of the baseline and passed ([run 48696702561](https://github.com/aamirabid-org/isolyn/actions/runs/48696702561),
-[gate output](benchmarks/m5-regression-linux-amd64-48696702561.txt)).
+[gate output](../benchmarks/m5-regression-linux-amd64-48696702561.txt)).
 
 A throwaway branch, `demo/d8-injected-slowdown` (commit `615a227`, never
 merged; the branch was deleted in M6, and the commit is kept by the tag
 `evidence/d8-regression-gate-demo` and as a
-[patch](benchmarks/m5-d8-regression-gate-demo-615a227.patch)), added a 40 µs busy wait to `Executor::execute` and a 250 µs busy
+[patch](../benchmarks/m5-d8-regression-gate-demo-615a227.patch)), added a 40 µs busy wait to `Executor::execute` and a 250 µs busy
 wait to the HTTP execute handler. Its CI run measured once, held the result
 as unconfirmed, measured again in the same job, and then:
 
@@ -355,7 +355,7 @@ The benchmark artifact was still uploaded, and `regression.py check` run
 locally on that artifact reproduces the same output
 ([run 48696709767](https://github.com/aamirabid-org/isolyn/actions/runs/48696709767),
 [artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48696709767/artifacts/16480290209),
-[gate output](benchmarks/m5-regression-injected-linux-amd64-48696709767.txt)).
+[gate output](../benchmarks/m5-regression-injected-linux-amd64-48696709767.txt)).
 The first run's +58.7% fell in the review band and the repeat's +46.3% in
 the warning band. The gate counts the smaller of the two, which is how a
 single noisy sample is kept from escalating a result.
@@ -389,10 +389,10 @@ leak.
 
 [Run 48694614077](https://github.com/aamirabid-org/isolyn/actions/runs/48694614077) ·
 [Artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48694614077/artifacts/16479284973) ·
-[Summary](benchmarks/m5-soak-wasmtime-linux-amd64-48694614077-summary.txt) ·
-[Samples](benchmarks/m5-soak-wasmtime-linux-amd64-48694614077-samples.csv) ·
-[Requests (gzip)](benchmarks/m5-soak-wasmtime-linux-amd64-48694614077-requests.csv.gz) ·
-[Runner metadata](benchmarks/m5-soak-wasmtime-linux-amd64-48694614077-environment.txt)
+[Summary](../benchmarks/m5-soak-wasmtime-linux-amd64-48694614077-summary.txt) ·
+[Samples](../benchmarks/m5-soak-wasmtime-linux-amd64-48694614077-samples.csv) ·
+[Requests (gzip)](../benchmarks/m5-soak-wasmtime-linux-amd64-48694614077-requests.csv.gz) ·
+[Runner metadata](../benchmarks/m5-soak-wasmtime-linux-amd64-48694614077-environment.txt)
 
 ## M5 admission contention
 
@@ -418,9 +418,9 @@ vCPUs, so concurrency does not scale linearly. With only two queue slots,
 Poisson bursts are rejected even at half the estimated rate. This is the
 bounded queue working as specified; operators should size `max_queued` and
 expect capacity below `max_in_flight / service time` on small hosts.
-Evidence: [summary](benchmarks/m5-admission-wasmtime-linux-amd64-48751811594-summary.txt),
-[requests](benchmarks/m5-admission-wasmtime-linux-amd64-48751811594-requests.csv.gz),
-[health](benchmarks/m5-admission-wasmtime-linux-amd64-48751811594-health.csv.gz).
+Evidence: [summary](../benchmarks/m5-admission-wasmtime-linux-amd64-48751811594-summary.txt),
+[requests](../benchmarks/m5-admission-wasmtime-linux-amd64-48751811594-requests.csv.gz),
+[health](../benchmarks/m5-admission-wasmtime-linux-amd64-48751811594-health.csv.gz).
 
 ## M5 native service soak
 
@@ -446,16 +446,16 @@ Growth stayed below the 5% investigation threshold and no sandbox state
 leaked. The positive trend is small but, over 15 minutes, cannot be
 distinguished from allocator settling; it is a watch item for a longer native
 soak, not a finding. The 30-minute Wasmtime soak showed a negative trend.
-Evidence: [summary](benchmarks/m5-soak-native-linux-amd64-48751721963-summary.txt),
-[snapshots](benchmarks/m5-soak-native-linux-amd64-48751721963-snapshots.txt),
-[samples](benchmarks/m5-soak-native-linux-amd64-48751721963-samples.csv),
-[requests](benchmarks/m5-soak-native-linux-amd64-48751721963-requests.csv.gz).
+Evidence: [summary](../benchmarks/m5-soak-native-linux-amd64-48751721963-summary.txt),
+[snapshots](../benchmarks/m5-soak-native-linux-amd64-48751721963-snapshots.txt),
+[samples](../benchmarks/m5-soak-native-linux-amd64-48751721963-samples.csv),
+[requests](../benchmarks/m5-soak-native-linux-amd64-48751721963-requests.csv.gz).
 
 ## M5 competitor comparison
 
 Results against Extism, nsjail and OpenSandbox, with methods, raw samples,
 enforcement checks and operational records, are in
-[M5_COMPETITIVE.md](M5_COMPETITIVE.md). They are reported per isolation class
+[M5_COMPETITIVE.md](m5-competitive.md). They are reported per isolation class
 and are not a single ranking. Each system ran in three hosted-runner
 sessions. In summary:
 
@@ -510,9 +510,9 @@ per configuration), so these are indicative rates for one runner, not
 capacity figures. The matched echo pair in the same run recorded 74.57 ms
 (Isolyn) and 75.45 ms (direct runsc) medians over 12 sandboxes.
 
-[Summary](benchmarks/m5-native-linux-amd64-48705306765-summary.txt) ·
-[Service samples](benchmarks/m5-native-linux-amd64-48705306765-service.csv) ·
-[Concurrency samples](benchmarks/m5-native-linux-amd64-48705306765-concurrency.csv) ·
-[Matched samples](benchmarks/m5-native-linux-amd64-48705306765-matched.csv) ·
-[Runner metadata](benchmarks/m5-native-linux-amd64-48705306765-environment.txt) ·
-[Test results](benchmarks/m5-native-linux-amd64-48705306765-results.log)
+[Summary](../benchmarks/m5-native-linux-amd64-48705306765-summary.txt) ·
+[Service samples](../benchmarks/m5-native-linux-amd64-48705306765-service.csv) ·
+[Concurrency samples](../benchmarks/m5-native-linux-amd64-48705306765-concurrency.csv) ·
+[Matched samples](../benchmarks/m5-native-linux-amd64-48705306765-matched.csv) ·
+[Runner metadata](../benchmarks/m5-native-linux-amd64-48705306765-environment.txt) ·
+[Test results](../benchmarks/m5-native-linux-amd64-48705306765-results.log)

@@ -12,8 +12,8 @@ downloaded, installed or executed.
 | [48700978340](https://github.com/aamirabid-org/isolyn/actions/runs/48700978340) | Azure, Xeon Platinum 8573C, a Hyper-V guest | present, `root:kvm 0660` | open denied to the runner user (no change made) |
 | [48702063455](https://github.com/aamirabid-org/isolyn/actions/runs/48702063455) | AWS, Xeon 6975P-C, itself a KVM guest | present, nested `Y` | after a udev rule on the disposable runner: `KVM_GET_API_VERSION` 12, a VM and a vCPU created |
 
-Evidence: [first probe](benchmarks/m5-kvm-probe-linux-amd64-48700978340.txt),
-[second probe](benchmarks/m5-kvm-probe-linux-amd64-48702063455.txt).
+Evidence: [first probe](../../benchmarks/m5-kvm-probe-linux-amd64-48700978340.txt),
+[second probe](../../benchmarks/m5-kvm-probe-linux-amd64-48702063455.txt).
 
 So a microVM can start on a hosted runner, but only as **nested
 virtualization**: the runner is already a VM. Two consequences:
@@ -66,7 +66,7 @@ kept, and results reported per isolation class only.
 
 Standard hosted runners only, within the included allowance; the Actions
 budget stays at $0 with usage blocked rather than billed. Current M5 usage
-is in the [Actions ledger](ACTIONS_LEDGER.md).
+is in the [Actions ledger](../../project/actions-ledger.md).
 
 ## 5. Recommendation
 

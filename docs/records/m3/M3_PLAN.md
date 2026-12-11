@@ -16,7 +16,7 @@ Retain capacity until execution and cleanup are confirmed. Remove quarantined ex
 
 Test automatic and explicit selection against operator restrictions, exact guarantee mismatches, unavailable backends and requests with no compatible variant. Verify that runtime failure never causes a second invocation. Exercise queue saturation, expiry while queued, queued and running cancellation, concurrent state separation and cleanup failure. Run conformance on the existing Linux jobs and native workflow.
 
-M3 exits when policy decisions fail closed, all queues and in-flight counts remain within their declared bounds, cancellation releases capacity only after confirmed cleanup, and both existing backend profiles still pass their regression suites. [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Execution contract](EXECUTION_CONTRACT.md)
+M3 exits when policy decisions fail closed, all queues and in-flight counts remain within their declared bounds, cancellation releases capacity only after confirmed cleanup, and both existing backend profiles still pass their regression suites. [Roadmap](../../project/roadmap.md) · [Architecture](../../architecture/architecture.md) · [Execution contract](../../reference/execution-contract.md)
 
 
 ## Checkpoint verification
@@ -25,6 +25,6 @@ Managed cancellation passed in gated Linux AMD64 and ARM64 suites. Managed selec
 
 ## Acceptance
 
-All exit criteria passed on revision `f902694`. The native run measured sustained CPU throttling at the workload quota and host fork rejection at the PID cap. It also covered two simultaneous workloads with peer cancellation, cleanup and reuse, and retained capacity after an injected cleanup failure. The Linux jobs repeated the selection, admission and cancellation suites on AMD64 and ARM64. [Native acceptance record](GVISOR.md#m3-acceptance-verification) · [Linux CI](https://github.com/aamirabid-org/isolyn/actions/runs/48670755646) · [Native CI](https://github.com/aamirabid-org/isolyn/actions/runs/48670765603)
+All exit criteria passed on revision `f902694`. The native run measured sustained CPU throttling at the workload quota and host fork rejection at the PID cap. It also covered two simultaneous workloads with peer cancellation, cleanup and reuse, and retained capacity after an injected cleanup failure. The Linux jobs repeated the selection, admission and cancellation suites on AMD64 and ARM64. [Native acceptance record](../../reference/gvisor.md#m3-acceptance-verification) · [Linux CI](https://github.com/aamirabid-org/isolyn/actions/runs/48670755646) · [Native CI](https://github.com/aamirabid-org/isolyn/actions/runs/48670765603)
 
 The PID cap counts host tasks, including the sandbox's own processes, and does not establish a guest-visible process limit. Native concurrent throughput was not measured.

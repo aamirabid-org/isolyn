@@ -1,6 +1,6 @@
 # Repository and maintainability review
 
-Reviewed on December 11, 2026, at revision `2fb80da`, after M4 closed. The review covers source code, tests, benchmarks, scripts, CI, documentation, packaging and the hands-on evaluation in the [evaluation guide](EVALUATION_GUIDE.md). Each finding cites the file or measurement behind it. Nothing here has been changed yet. The recommendations are proposals for review.
+Reviewed on December 11, 2026, at revision `2fb80da`, after M4 closed. The review covers source code, tests, benchmarks, scripts, CI, documentation, packaging and the hands-on evaluation in the [evaluation guide](../../guide/evaluation-guide.md). Each finding cites the file or measurement behind it. Nothing here has been changed yet. The recommendations are proposals for review.
 
 ## Summary
 
@@ -74,7 +74,7 @@ isolyn/
 | Dependency type in public API | `Execution::infrastructure_error` is `Option<wasmtime::Error>` (`src/lib.rs:152`). | Each Wasmtime major release, which is monthly, becomes a potential breaking change for Isolyn users. |
 | Per-runtime results | `CompletedExecution` has a variant per runtime with distinct types. The binary re-implements the unification in `report_outcome` and `report_json` (`src/cli/wire.rs:564-600`). The embedding example needed a `let … else` on the runtime. | Shared accessors (outcome, exit code, streams, digest, elapsed) belong in the library. |
 | Fixed runtime count | `Decision::candidates: [Candidate; 2]`, `Engine.profiles: [_; 2]`, and `Policy::new` rejects more than 2 (`src/engine.rs`). | Acceptable for two runtimes. Document that adding a runtime changes the public `Decision` shape. |
-| Digests | Embedders must add `sha2` to compute `Sha256Digest` (see the [guide](EVALUATION_GUIDE.md#9-embed-the-rust-library)). | A small `isolyn::sha256(&[u8])` helper would remove a dependency from every embedder. |
+| Digests | Embedders must add `sha2` to compute `Sha256Digest` (see the [guide](../../guide/evaluation-guide.md#9-embed-the-rust-library)). | A small `isolyn::sha256(&[u8])` helper would remove a dependency from every embedder. |
 
 ### Configuration, errors and observability
 
@@ -171,11 +171,11 @@ P0 items block correctness, security or release. P1 items are meaningful maintai
 | R17 | P2 | Share percentile code between the benchmark summaries. | Duplication. | None | When a third summary appears |
 | R18 | P2 | Add a `rust-toolchain.toml` matching CI's 1.100.1. | Local and CI parity. | It forces a toolchain download for contributors. | Optional |
 
-R4–R11 are proposed as M5 work items in the [M5 plan](M5_PLAN.md#4-maintainability-and-developer-experience). R1, R2, R12 and R13 belong to the [release checklist](RELEASE_CHECKLIST.md).
+R4–R11 are proposed as M5 work items in the [M5 plan](M5_PLAN.md#4-maintainability-and-developer-experience). R1, R2, R12 and R13 belong to the [release checklist](../../project/release-checklist.md).
 
 ## M6 history and content review
 
-Reviewed on 2026-12-11 at `373b6ee`, for O7 and requirement 9 of the [M6 plan](M6_PLAN.md). The review covered all 102 commits on `main` and `demo/d8-injected-slowdown`: every committed file version, commit metadata and messages. History is not rewritten (O7). Each finding below is either fixed in the current tree or recorded as accepted exposure.
+Reviewed on 2026-12-11 at `373b6ee`, for O7 and requirement 9 of the [M6 plan](../m6/M6_PLAN.md). The review covered all 102 commits on `main` and `demo/d8-injected-slowdown`: every committed file version, commit metadata and messages. History is not rewritten (O7). Each finding below is either fixed in the current tree or recorded as accepted exposure.
 
 | Check | Method | Result |
 |---|---|---|
@@ -198,7 +198,7 @@ The tag keeps commit `615a227` reachable, so a public repository exposes it. The
 - has `aamirabid` as author and committer, and no co-author trailer;
 - is never an ancestor of `main`, and CI refuses it.
 
-The same commit is in the repository as a [patch](benchmarks/m5-d8-regression-gate-demo-615a227.patch). If the owner prefers not to expose it, the tag can be deleted before visibility changes without losing the evidence, but the run references in BENCHMARKS would then point at an unreachable commit.
+The same commit is in the repository as a [patch](../../benchmarks/m5-d8-regression-gate-demo-615a227.patch). If the owner prefers not to expose it, the tag can be deleted before visibility changes without losing the evidence, but the run references in BENCHMARKS would then point at an unreachable commit.
 
 The 11 commits after the review (`373b6ee..46f25c5`) were scanned the same way:
 - every commit is authored and committed as `aamirabid`;
@@ -207,6 +207,6 @@ The 11 commits after the review (`373b6ee..46f25c5`) were scanned the same way:
 
 ### Decisions put to the owner at G1
 
-Two decisions were put to the owner at G1, and both were decided (see [M6_PLAN §9](M6_PLAN.md#9-g1-decisions-and-g2-approval-items)):
+Two decisions were put to the owner at G1, and both were decided (see [M6_PLAN §9](../m6/M6_PLAN.md#9-g1-decisions-and-g2-approval-items)):
 - Whether the demonstration branch stays when the repository becomes public.
 - Whether the accepted exposures above are acceptable for a public history. If not, the alternative is to publish a fresh repository, which would break the run and commit references in the evidence.

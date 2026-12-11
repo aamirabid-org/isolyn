@@ -4,61 +4,61 @@
 
 # Getting Started
 
-- [Hands-on evaluation guide](EVALUATION_GUIDE.md)
-- [Platforms and compatibility](COMPATIBILITY.md)
-- [Limitations](LIMITATIONS.md)
+- [Hands-on evaluation guide](guide/evaluation-guide.md)
+- [Platforms and compatibility](guide/compatibility.md)
+- [Limitations](guide/limitations.md)
 - [Getting help](../SUPPORT.md)
 - [Changelog](../CHANGELOG.md)
 
 # API and Configuration
 
-- [Execution contract](EXECUTION_CONTRACT.md)
-- [CLI, HTTP API and configuration](API.md)
-- [gVisor runtime and operator setup](GVISOR.md)
+- [Execution contract](reference/execution-contract.md)
+- [CLI, HTTP API and configuration](reference/api.md)
+- [gVisor runtime and operator setup](reference/gvisor.md)
 
 # Architecture
 
-- [Architecture](ARCHITECTURE.md)
-- [Product requirements](PRD.md)
-- [Decision: foundation](adr/0001-foundation.md)
-- [Decision: runtime backend](adr/0002-runtime-backend.md)
+- [Architecture](architecture/architecture.md)
+- [Product requirements](architecture/prd.md)
+- [Decision: foundation](architecture/adr/0001-foundation.md)
+- [Decision: runtime backend](architecture/adr/0002-runtime-backend.md)
 
 # Security
 
 - [Security policy and reporting](../SECURITY.md)
-- [Threat model](THREAT_MODEL.md)
-- [Security verification matrix](SECURITY_VERIFICATION.md)
-- [M1 security review](M1_SECURITY.md)
-- [Dependencies and supply chain](DEPENDENCIES.md)
+- [Threat model](security/threat-model.md)
+- [Security verification matrix](security/security-verification.md)
+- [M1 security review](security/m1-security.md)
+- [Dependencies and supply chain](security/dependencies.md)
 
 # Performance and Benchmarks
 
-- [Benchmarks](BENCHMARKS.md)
-- [Competitive comparison](M5_COMPETITIVE.md)
+- [Benchmarks](performance/benchmarks.md)
+- [Competitive comparison](performance/m5-competitive.md)
 - [Raw evidence index](benchmarks/README.md)
 
 # Development and Roadmap
 
 - [Contributing](../CONTRIBUTING.md)
 - [Code of conduct](../CODE_OF_CONDUCT.md)
-- [Roadmap](ROADMAP.md)
+- [Roadmap](project/roadmap.md)
 - [Documentation index](README.md)
-- [Development records](M6_PLAN.md)
-  - [M7 plan](M7_PLAN.md)
-  - [M7 CI and repository governance](M7_CI_GOVERNANCE.md)
-  - [M6 acceptance report](M6_ACCEPTANCE.md)
-  - [v0.1.0 release checklist](RELEASE_CHECKLIST.md)
-  - [G2 release candidate report](G2_RELEASE_CANDIDATE.md)
-  - [Draft 0.1.0 release notes](RELEASE_NOTES_v0.1.0.md)
-  - [Website plan](WEBSITE_PLAN.md)
+- [Development records](records/m6/M6_PLAN.md)
+  - [M7 plan](records/m7/M7_PLAN.md)
+  - [M7 CI and repository governance](records/m7/M7_CI_GOVERNANCE.md)
+  - [M6 acceptance report](records/m6/M6_ACCEPTANCE.md)
+  - [v0.1.0 release checklist](project/release-checklist.md)
+  - [G2 release candidate report](records/m6/G2_RELEASE_CANDIDATE.md)
+  - [Draft 0.1.0 release notes](records/m6/RELEASE_NOTES_v0.1.0.md)
+  - [Website plan](project/website-plan.md)
   - [Brand assets](assets/brand/README.md)
-  - [Repository review](REPOSITORY_REVIEW.md)
-  - [Name check](NAME_RESEARCH.md)
-  - [Competitive engineering](COMPETITIVE_ANALYSIS.md)
-  - [GitHub Actions usage](ACTIONS_LEDGER.md)
-  - [M3 plan](M3_PLAN.md)
-  - [M4 plan](M4_PLAN.md)
-  - [M5 plan](M5_PLAN.md)
-  - [M5 competitor proposal](M5_C1_COMPETITORS.md)
-  - [M5 Tier C addendum](M5_C1_TIER_C_ADDENDUM.md)
-  - [M5 native disconnect analysis](M5_NATIVE_DISCONNECT.md)
+  - [Repository review](records/m5/REPOSITORY_REVIEW.md)
+  - [Name check](records/m5/NAME_RESEARCH.md)
+  - [Competitive engineering](architecture/competitive-analysis.md)
+  - [GitHub Actions usage](project/actions-ledger.md)
+  - [M3 plan](records/m3/M3_PLAN.md)
+  - [M4 plan](records/m4/M4_PLAN.md)
+  - [M5 plan](records/m5/M5_PLAN.md)
+  - [M5 competitor proposal](records/m5/M5_C1_COMPETITORS.md)
+  - [M5 Tier C addendum](records/m5/M5_C1_TIER_C_ADDENDUM.md)
+  - [M5 native disconnect analysis](records/m5/M5_NATIVE_DISCONNECT.md)

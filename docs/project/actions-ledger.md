@@ -101,7 +101,7 @@ GitHub's billing summary lags behind completed runs.
 | [48782848076](https://github.com/aamirabid-org/isolyn/actions/runs/48782848076) | Linux verification | `6764833` | push | success (closure regression) | 24 | 6 |
 | [48782848465](https://github.com/aamirabid-org/isolyn/actions/runs/48782848465) | Native gVisor verification | `6764833` | dispatch | success (cleanup fault injection and closure native regression) | 8 | 0 |
 | [48783595128](https://github.com/aamirabid-org/isolyn/actions/runs/48783595128) | Dependency policy | `6764833` | dispatch | success (current advisory database) | 1 | 0 |
-| [48785199509](https://github.com/aamirabid-org/isolyn/actions/runs/48785199509) | Linux verification | `eecdb74` | push | attempt 1: one intermittent ARM64 interface-test failure ([log](benchmarks/m5-linux-arm64-48785199509-slow-clients-failure.log)); attempt 2, failed job only: success | 23 | 14 |
+| [48785199509](https://github.com/aamirabid-org/isolyn/actions/runs/48785199509) | Linux verification | `eecdb74` | push | attempt 1: one intermittent ARM64 interface-test failure ([log](../benchmarks/m5-linux-arm64-48785199509-slow-clients-failure.log)); attempt 2, failed job only: success | 23 | 14 |
 
 **Total:** 1,178 of 1,500 minutes (963 x64, 215 ARM64), runs completed by 2026-12-11 13:07 UTC. The M5 closure allowance of 100 minutes approved on 2026-12-11 covers the last five runs (77 minutes). For a rerun, `scripts/actions-minutes.sh` also lists the jobs carried over from the first attempt; the row above counts each job once.
 
@@ -118,12 +118,12 @@ Cap: 700 minutes and $0, approved on 2026-12-11 (O10). The first row ran after t
 | [48801943689](https://github.com/aamirabid-org/isolyn/actions/runs/48801943689) | Linux verification | `ce78f4f` | push | success (repository readiness; first minimum-Rust and packaged-crate job) | 30 | 9 |
 | [48801943550](https://github.com/aamirabid-org/isolyn/actions/runs/48801943550) | Dependency policy | `ce78f4f` | push | success | 1 | 0 |
 | [48801959058](https://github.com/aamirabid-org/isolyn/actions/runs/48801959058) | Release artefacts | `ce78f4f` | dispatch | failure: `cargo-cyclonedx --version` must be called as `cargo cyclonedx` (fixed in `9696fc0`) | 1 | 0 |
-| [48802212076](https://github.com/aamirabid-org/isolyn/actions/runs/48802212076) | Release artefacts | `9696fc0` | dispatch | success (first release candidate, [evidence](benchmarks/m6-release-candidate-48802212076.log)) | 9 | 5 |
+| [48802212076](https://github.com/aamirabid-org/isolyn/actions/runs/48802212076) | Release artefacts | `9696fc0` | dispatch | success (first release candidate, [evidence](../benchmarks/m6-release-candidate-48802212076.log)) | 9 | 5 |
 | [48804514122](https://github.com/aamirabid-org/isolyn/actions/runs/48804514122) | Linux verification | `36784ac` | push | failure: the documentation site link check found the index page's links one level off (fixed in `29f3564`) | 1 | 0 |
 | [48804532588](https://github.com/aamirabid-org/isolyn/actions/runs/48804532588) | Release artefacts | `36784ac` | dispatch | success (second release candidate) | 10 | 5 |
-| [48804706058](https://github.com/aamirabid-org/isolyn/actions/runs/48804706058) | Linux verification | `29f3564` | push | failure: intermittent ARM64 shutdown-test race ([log](benchmarks/m6-linux-arm64-48804706058-shutdown-race.log)); every other job passed, including the site link check | 29 | 8 |
-| [48805948776](https://github.com/aamirabid-org/isolyn/actions/runs/48805948776) | Install verification | `29f3564` | dispatch | success ([evidence](benchmarks/m6-install-verification-48805948776.log)) | 22 | 7 |
-| [48808080784](https://github.com/aamirabid-org/isolyn/actions/runs/48808080784) | Linux verification | `bde2006` | push | failure: intermittent ARM64 disconnect-test race ([log](benchmarks/m6-linux-arm64-48808080784-disconnect-race.log)); every other job passed | 30 | 7 |
+| [48804706058](https://github.com/aamirabid-org/isolyn/actions/runs/48804706058) | Linux verification | `29f3564` | push | failure: intermittent ARM64 shutdown-test race ([log](../benchmarks/m6-linux-arm64-48804706058-shutdown-race.log)); every other job passed, including the site link check | 29 | 8 |
+| [48805948776](https://github.com/aamirabid-org/isolyn/actions/runs/48805948776) | Install verification | `29f3564` | dispatch | success ([evidence](../benchmarks/m6-install-verification-48805948776.log)) | 22 | 7 |
+| [48808080784](https://github.com/aamirabid-org/isolyn/actions/runs/48808080784) | Linux verification | `bde2006` | push | failure: intermittent ARM64 disconnect-test race ([log](../benchmarks/m6-linux-arm64-48808080784-disconnect-race.log)); every other job passed | 30 | 7 |
 | [48810809248](https://github.com/aamirabid-org/isolyn/actions/runs/48810809248) | Linux verification | `20dc650` | push | success (G1 closing regression) | 31 | 9 |
 | [48813315707](https://github.com/aamirabid-org/isolyn/actions/runs/48813315707) | Native gVisor verification | `20dc650` | dispatch | success (G1 native regression: 17 native and 4 native service tests) | 9 | 0 |
 | [48816150121](https://github.com/aamirabid-org/isolyn/actions/runs/48816150121) | Linux verification | `44c06ed` | push | success (documentation only) | 1 | 0 |
@@ -134,8 +134,8 @@ Cap: 700 minutes and $0, approved on 2026-12-11 (O10). The first row ran after t
 | [48819514297](https://github.com/aamirabid-org/isolyn/actions/runs/48819514297) | Linux verification | `46f25c5` | push | success (documentation only) | 1 | 0 |
 | [48819523840](https://github.com/aamirabid-org/isolyn/actions/runs/48819523840) | Linux verification | `46f25c5` | dispatch | success (G2 candidate: every job, including the publish dry run) | 36 | 7 |
 | [48819530941](https://github.com/aamirabid-org/isolyn/actions/runs/48819530941) | Native gVisor verification | `46f25c5` | dispatch | success (G2 candidate: 17 native and 4 native service tests) | 8 | 0 |
-| [48819539037](https://github.com/aamirabid-org/isolyn/actions/runs/48819539037) | Release artefacts | `46f25c5` | dispatch | success (G2 release candidate, [evidence](benchmarks/m6-release-candidate-48819539037.log)) | 9 | 5 |
-| [48821718316](https://github.com/aamirabid-org/isolyn/actions/runs/48821718316) | Install verification | `46f25c5` | dispatch | success (G2 candidate, [evidence](benchmarks/m6-install-verification-48821718316.log)) | 22 | 5 |
+| [48819539037](https://github.com/aamirabid-org/isolyn/actions/runs/48819539037) | Release artefacts | `46f25c5` | dispatch | success (G2 release candidate, [evidence](../benchmarks/m6-release-candidate-48819539037.log)) | 9 | 5 |
+| [48821718316](https://github.com/aamirabid-org/isolyn/actions/runs/48821718316) | Install verification | `46f25c5` | dispatch | success (G2 candidate, [evidence](../benchmarks/m6-install-verification-48821718316.log)) | 22 | 5 |
 | [48823488041](https://github.com/aamirabid-org/isolyn/actions/runs/48823488041) | Linux verification | `4e31f45` | push | not started: GitHub blocked the job because the account's included December minutes are used up and the budget is $0 | 0 | 0 |
 | [48826059712](https://github.com/aamirabid-org/isolyn/actions/runs/48826059712) | Linux verification | `b9bc404` | push | not started: GitHub billing refused the job (private repository, allowance used up) | 0 | 0 |
 | [48828159740](https://github.com/aamirabid-org/isolyn/actions/runs/48828159740) | Linux verification | `b1f08f9` | push | not started: GitHub billing refused the job (private repository, allowance used up) | 0 | 0 |
@@ -157,15 +157,15 @@ The repository became public on 2026-12-11. Every run from then on reported 0 bi
 | [48843640526](https://github.com/aamirabid-org/isolyn/actions/runs/48843640526) attempt 2 | Linux verification | `e58625d` | push (re-run) | success | 19 | 7 |
 | [48843640540](https://github.com/aamirabid-org/isolyn/actions/runs/48843640540) attempt 2 | Dependency policy | `e58625d` | push (re-run) | success | 1 | 0 |
 | [48843753880](https://github.com/aamirabid-org/isolyn/actions/runs/48843753880) | Linux verification | `e58625d` | dispatch | success (release revision, full scope) | 21 | 6 |
-| [48844182966](https://github.com/aamirabid-org/isolyn/actions/runs/48844182966) | Native gVisor verification | `e58625d` | dispatch | success: 17 native and 4 service tests ([evidence](benchmarks/m6-native-public-48844182966.log)) | 6 | 0 |
+| [48844182966](https://github.com/aamirabid-org/isolyn/actions/runs/48844182966) | Native gVisor verification | `e58625d` | dispatch | success: 17 native and 4 service tests ([evidence](../benchmarks/m6-native-public-48844182966.log)) | 6 | 0 |
 | [48844189844](https://github.com/aamirabid-org/isolyn/actions/runs/48844189844) | Dependency policy | `e58625d` | dispatch | success | 1 | 0 |
 | [48844195296](https://github.com/aamirabid-org/isolyn/actions/runs/48844195296) | Documentation site | `e58625d` | dispatch | success: built, link-checked and deployed | 2 | 0 |
-| [48845756933](https://github.com/aamirabid-org/isolyn/actions/runs/48845756933) | Release artefacts | `e58625d` (`v0.1.0`) | dispatch | success, with build provenance ([evidence](benchmarks/m6-release-48845756933.log)) | 7 | 3 |
-| [48846694220](https://github.com/aamirabid-org/isolyn/actions/runs/48846694220) | Install verification | `e58625d` (`v0.1.0`) | dispatch | success: 8 of 8 ([evidence](benchmarks/m6-install-verification-48846694220.log)) | 13 | 5 |
+| [48845756933](https://github.com/aamirabid-org/isolyn/actions/runs/48845756933) | Release artefacts | `e58625d` (`v0.1.0`) | dispatch | success, with build provenance ([evidence](../benchmarks/m6-release-48845756933.log)) | 7 | 3 |
+| [48846694220](https://github.com/aamirabid-org/isolyn/actions/runs/48846694220) | Install verification | `e58625d` (`v0.1.0`) | dispatch | success: 8 of 8 ([evidence](../benchmarks/m6-install-verification-48846694220.log)) | 13 | 5 |
 | [48860335036](https://github.com/aamirabid-org/isolyn/actions/runs/48860335036) | Linux verification | `c509096` | pull request #1 | success (required checks before landing) | 19 | 7 |
 | [48861570119](https://github.com/aamirabid-org/isolyn/actions/runs/48861570119) | Documentation site | `c509096` | push | success | 2 | 0 |
 | [48861570163](https://github.com/aamirabid-org/isolyn/actions/runs/48861570163) | Linux verification | `c509096` | push | success | 21 | 7 |
-| [48861601019](https://github.com/aamirabid-org/isolyn/actions/runs/48861601019) | Published release verification | `c509096` | dispatch | success: 8 of 8 from crates.io and the public release ([evidence](benchmarks/m6-published-verification-48861601019.log)) | 13 | 5 |
+| [48861601019](https://github.com/aamirabid-org/isolyn/actions/runs/48861601019) | Published release verification | `c509096` | dispatch | success: 8 of 8 from crates.io and the public release ([evidence](../benchmarks/m6-published-verification-48861601019.log)) | 13 | 5 |
 
 The skipped Documentation site push runs on `e58625d` (both attempts) used no minutes.
 

@@ -1,6 +1,6 @@
 # Examples
 
-Maintained versions of the [evaluation guide](../docs/EVALUATION_GUIDE.md) examples. CI builds and runs them.
+Maintained versions of the [evaluation guide](../docs/guide/evaluation-guide.md) examples. CI builds and runs them.
 
 - `workloads/` holds three WASI guest programs: CSV-to-JSON conversion, a prime sieve that exercises memory and time limits, and order-event routing. It is a standalone package built for `wasm32-wasip1`, not part of the Isolyn crate.
 - `workloads/make-config.sh` writes an operator configuration that pins the built artifacts by digest.

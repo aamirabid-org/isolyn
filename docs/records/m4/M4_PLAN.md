@@ -1,6 +1,6 @@
 # M4 interface plan
 
-Status: complete. Approved on December 11, 2026, with decisions D1–D5 and the refinements below. Closed on December 11, 2026, with revision `6913fdf`. [Acceptance record](ROADMAP.md#m4-acceptance)
+Status: complete. Approved on December 11, 2026, with decisions D1–D5 and the refinements below. Closed on December 11, 2026, with revision `6913fdf`. [Acceptance record](../../project/roadmap.md#m4-acceptance)
 
 Approved refinements:
 
@@ -99,4 +99,4 @@ M4 exits when all three interfaces pass the shared conformance suite and the neg
 | D4 | SDK scope | The handover names an SDK, but the PRD and roadmap do not. Keep the Rust library as the SDK and publish the JSON schema of the wire contract. Defer client libraries in other languages until after v0.1.0. |
 | D5 | Argument parsing | Standard-library parsing for three subcommands, adding no dependency. |
 
-[Roadmap](ROADMAP.md) · [Execution contract](EXECUTION_CONTRACT.md) · [Threat model](THREAT_MODEL.md)
+[Roadmap](../../project/roadmap.md) · [Execution contract](../../reference/execution-contract.md) · [Threat model](../../security/threat-model.md)

@@ -29,7 +29,7 @@ Use disposable Linux test environments without credentials. Review dependencies 
 | Cleanup and failure | Native returns only after verified runtime and cgroup removal and unmounted scratch, or reports an explicit failure and quarantines the executor. An uninterruptible host operation can delay termination confirmation. |
 | Unmeasured guarantees | The native workload cgroup excludes the worker and trusted ancillary processes. The hosted verifier has a separate service-wide cap. M2 does not provide shared admission, a hard Wasmtime host RSS limit, or a production multi-tenant security assurance. |
 
-[M1 security review](M1_SECURITY.md) · [Native verification record](GVISOR.md#passing-hosted-verification)
+[M1 security review](m1-security.md) · [Native verification record](../reference/gvisor.md#passing-hosted-verification)
 
 ## Managed execution
 
@@ -37,13 +37,13 @@ The managed registry accepts only operator-defined bindings to prepared artifact
 
 The bounded queue and worker pool limit retained requests and in-flight executions per engine. They do not cap memory owned by callers before submission, trusted runtime supervisor costs or resource use from separate engine instances. Queued work retains its selected runtime and original deadline. Unconfirmed cleanup removes the executor from admission and keeps its capacity charged. There is no automatic recovery across process restarts.
 
-The M3 native acceptance run exercised the workload cgroup under load on hosted AMD64. With about three CPUs of demand, consumption stayed at the one-CPU quota and every period in a one-second window was throttled. Host forks into an active guest's cgroup stopped at 128 tasks with `EAGAIN`. Two simultaneous guests ran in separate cgroups. Cancelling one left the other running, and both workers were reused cleanly. An injected cleanup failure retired the worker and kept its capacity charged. [M3 acceptance verification](GVISOR.md#m3-acceptance-verification)
+The M3 native acceptance run exercised the workload cgroup under load on hosted AMD64. With about three CPUs of demand, consumption stayed at the one-CPU quota and every period in a one-second window was throttled. Host forks into an active guest's cgroup stopped at 128 tasks with `EAGAIN`. Two simultaneous guests ran in separate cgroups. Cancelling one left the other running, and both workers were reused cleanly. An injected cleanup failure retired the worker and kept its capacity charged. [M3 acceptance verification](../reference/gvisor.md#m3-acceptance-verification)
 
 The PID cap bounds host tasks, including gVisor's own sandbox processes. It is not a guest-visible process limit, and the native profile does not declare one. Native concurrent throughput, native ARM64 and saturation from multiple engine instances are unmeasured. The verified native profile still requires a dedicated root worker, and production hostile multi-tenant use still requires independent security review.
 
 ## M5 verification
 
-Every threat row, including the managed-execution and local-service threats, maps to named tests and CI evidence in the [security verification matrix](SECURITY_VERIFICATION.md). A CI check fails if the matrix names a missing test, or if a row has neither a test nor an accepted limitation. M5 added:
+Every threat row, including the managed-execution and local-service threats, maps to named tests and CI evidence in the [security verification matrix](security-verification.md). A CI check fails if the matrix names a missing test, or if a row has neither a test nor an accepted limitation. M5 added:
 
 - Seeded randomized tests for selection, requests, configuration and admission races.
 - Raw-socket HTTP tests.
@@ -53,7 +53,7 @@ Every threat row, including the managed-execution and local-service threats, map
 
 Each injected fault kept the original outcome, retired only the affected worker, kept its capacity charged, and was reported by health while the other worker kept serving.
 
-The competitor comparison does not change this model. Its results are reported per isolation class. No comparison establishes that Isolyn is more secure than another system. [Competitive comparison](M5_COMPETITIVE.md)
+The competitor comparison does not change this model. Its results are reported per isolation class. No comparison establishes that Isolyn is more secure than another system. [Competitive comparison](../performance/m5-competitive.md)
 
 ## Local service
 
@@ -72,4 +72,4 @@ The M4 service trusts local callers and has no authentication. Its controls targ
 
 A local process can still use the API to run any registered workload within operator limits, and can fill the service's capacity. A pipelining client is not detected as disconnected until its deadline. HTTP/2, TLS and authentication are out of scope for M4.
 
-The [security verification matrix](SECURITY_VERIFICATION.md) maps each threat to its controls, implementation, tests, evidence and residual risk.
+The [security verification matrix](security-verification.md) maps each threat to its controls, implementation, tests, evidence and residual risk.

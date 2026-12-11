@@ -17,10 +17,10 @@ The site must not claim anything the documentation does not.
 | Page | Content | Source of truth |
 |---|---|---|
 | Home | Tagline "One interface. Multiple runtimes.", a two-sentence introduction, the experimental notice, the architecture diagram and three calls to action: install, evaluation guide, GitHub | README |
-| Capabilities | The six guarantees, each linked to its tests; the platform matrix; what Isolyn does not do | README, [SECURITY_VERIFICATION](SECURITY_VERIFICATION.md), [LIMITATIONS](LIMITATIONS.md), [COMPATIBILITY](COMPATIBILITY.md) |
-| Architecture | The diagram, the request lifecycle and the two runtime boundaries | [ARCHITECTURE](ARCHITECTURE.md), [EXECUTION_CONTRACT](EXECUTION_CONTRACT.md) |
-| Install | Binaries with checksum and provenance verification, `cargo install`, from source; the quick start | README, [release notes](RELEASE_NOTES_v0.1.0.md) |
-| Benchmarks | The comparison summary with its caveats, linked to the methods and raw data | [M5_COMPETITIVE](M5_COMPETITIVE.md), [BENCHMARKS](BENCHMARKS.md) |
+| Capabilities | The six guarantees, each linked to its tests; the platform matrix; what Isolyn does not do | README, [SECURITY_VERIFICATION](../security/security-verification.md), [LIMITATIONS](../guide/limitations.md), [COMPATIBILITY](../guide/compatibility.md) |
+| Architecture | The diagram, the request lifecycle and the two runtime boundaries | [ARCHITECTURE](../architecture/architecture.md), [EXECUTION_CONTRACT](../reference/execution-contract.md) |
+| Install | Binaries with checksum and provenance verification, `cargo install`, from source; the quick start | README, [release notes](../records/m6/RELEASE_NOTES_v0.1.0.md) |
+| Benchmarks | The comparison summary with its caveats, linked to the methods and raw data | [M5_COMPETITIVE](../performance/m5-competitive.md), [BENCHMARKS](../performance/benchmarks.md) |
 | Documentation | The full mdBook site | `docs/` |
 | Community | GitHub, contributing, code of conduct, security reporting, support | Root community files |
 
@@ -46,7 +46,7 @@ Every page takes its numbers and claims from the linked source. A change to a cl
 | Limits | 1 GB published site, soft 100 GB per month bandwidth, 10-minute deployment timeout | 500 builds per month, 20,000 files, 20-minute build timeout, unlimited bandwidth per Cloudflare's pricing |
 | Accounts | None beyond GitHub | A Cloudflare account and its access to the repository, which needs owner approval |
 | Custom domain | Supported, with HTTPS | Supported, with HTTPS; DNS at Cloudflare is optional |
-| Fit | Already configured: [`pages.yml`](../.github/workflows/pages.yml), pinned actions, job-scoped permissions | Useful only for preview deployments of pull requests, or if the site must exist while the repository is private |
+| Fit | Already configured: [`pages.yml`](../../.github/workflows/pages.yml), pinned actions, job-scoped permissions | Useful only for preview deployments of pull requests, or if the site must exist while the repository is private |
 
 The limits were taken on 2026-12-11 from GitHub's "GitHub Pages limits" and Cloudflare's "Pages limits" documentation. Recheck them before relying on them.
 
@@ -86,4 +86,4 @@ The site uses relative links, so it works at the `github.io/isolyn/` path and at
 
 ## Brand assets
 
-The approved assets are in [`docs/assets/brand/`](assets/brand/README.md), with the favicon in `docs/theme/`. Their use is governed by the [brand licence](../BRAND_LICENSE.md).
+The approved assets are in [`docs/assets/brand/`](../assets/brand/README.md), with the favicon in `docs/theme/`. Their use is governed by the [brand licence](../../BRAND_LICENSE.md).

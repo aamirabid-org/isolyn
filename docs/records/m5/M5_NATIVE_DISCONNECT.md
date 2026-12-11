@@ -11,9 +11,9 @@ running native execution, `/v1/health` still reported `in_flight` 1. The same
 test passed in the runs before and after it, and six times in run
 [48700306392](https://github.com/aamirabid-org/isolyn/actions/runs/48700306392)
 with capacity back in 22–34 ms
-([log](benchmarks/m5-native-disconnect-repeats-linux-amd64-48700306392.log)).
+([log](../../benchmarks/m5-native-disconnect-repeats-linux-amd64-48700306392.log)).
 The failing run predates the diagnostics, so its log
-([excerpt](benchmarks/m5-native-disconnect-failure-linux-amd64-48698071331.log))
+([excerpt](../../benchmarks/m5-native-disconnect-failure-linux-amd64-48698071331.log))
 shows only the assertion.
 
 ## 2. Hypotheses examined
@@ -30,7 +30,7 @@ The decisive evidence came from the startup-cancellation test added in
 [48702067893](https://github.com/aamirabid-org/isolyn/actions/runs/48702067893),
 a cancellation 5 ms after submission ended
 `CleanupFailed { original: Cancelled, cause: "native workload cgroup remained after delete" }`
-([log](benchmarks/m5-native-startup-cancel-failure-linux-amd64-48702067893.log)).
+([log](../../benchmarks/m5-native-startup-cancel-failure-linux-amd64-48702067893.log)).
 The lifecycle diagnostics show the workload cgroup existing with
 `populated 0` and no processes before the cgroup kill, and still present
 after `runsc delete --force`.
@@ -73,7 +73,7 @@ Tests:
   execution. Committed before the correction (`0d2e0d5`), it failed on its
   first iteration in run
   [48703249343](https://github.com/aamirabid-org/isolyn/actions/runs/48703249343)
-  ([log](benchmarks/m5-native-cgroup-orphan-before-fix-linux-amd64-48703249343.log)).
+  ([log](../../benchmarks/m5-native-cgroup-orphan-before-fix-linux-amd64-48703249343.log)).
 - `native_disconnects_throughout_startup_release_capacity_and_spare_peers`
   abandons 120 HTTP requests at 0–119 ms (alternating fragmented and single
   writes), then 40 more while a peer execution runs on the second worker.
@@ -90,7 +90,7 @@ Tests:
 Native run
 [48705306765](https://github.com/aamirabid-org/isolyn/actions/runs/48705306765)
 on `09c738a`
-([result lines](benchmarks/m5-native-linux-amd64-48705306765-results.log)):
+([result lines](../../benchmarks/m5-native-linux-amd64-48705306765-results.log)):
 
 | Check | Result |
 |---|---|
@@ -117,7 +117,7 @@ Linux verification run
 [48773902622](https://github.com/aamirabid-org/isolyn/actions/runs/48773902622)
 on `a8db6bf` failed once in the Wasmtime test
 `http::client_disconnect_cancels_execution_and_returns_capacity_after_cleanup`
-([log](benchmarks/m5-linux-amd64-48773902622-health-slot-failure.log)). The
+([log](../../benchmarks/m5-linux-amd64-48773902622-health-slot-failure.log)). The
 disconnect was detected, the execution was cancelled and capacity was
 released; the follow-up request was rejected with `503` (`queue_full`).
 
@@ -134,7 +134,7 @@ minus those queued). The unit test
 `cli::http::tests::health_counts_an_execution_until_its_service_slot_is_released`
 holds a slot with no engine execution and fails without the correction
 (health reported 0) and passes with it. The integration test that failed is
-unchanged. The [API reference](API.md) states the counting rule. This is a
+unchanged. The [API reference](../../reference/api.md) states the counting rule. This is a
 different mechanism from the native disconnect blocker in §3, which is
 unaffected.
 

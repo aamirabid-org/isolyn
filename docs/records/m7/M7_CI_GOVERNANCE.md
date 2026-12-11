@@ -96,7 +96,7 @@ The validation pull requests ran against `f3d93d0`, before the ruleset switch, a
 - **Direct push after C8.** Commit `4f72738`, a documentation change never pushed to any branch, so no checks existed for it, was pushed directly to `main`. It was **rejected**: "GH013: Repository rule violations found … Required status check "Required checks" is expected." The rule suite records it as `fail`, not `bypass`, and `main` stayed at `f3d93d0`.
 - **Force push and deletion** were not attempted. Attempting a force push would itself go against the no-force-push instruction. Both rules are active in the read-back (§5), with no bypass actors.
 
-This record was itself landed as a documentation-only pull request under the final ruleset; its run is listed in the [ledger](ACTIONS_LEDGER.md#m7-runs).
+This record was itself landed as a documentation-only pull request under the final ruleset; its run is listed in the [ledger](../../project/actions-ledger.md#m7-runs).
 
 ## 5. Final ruleset (read back 2026-12-12)
 
@@ -133,7 +133,7 @@ The same test also failed once on the first attempt of `eecdb74` in M5.
 
 ### 6.2 Baseline before the fix
 
-Validation pull request [#11](https://github.com/aamirabid-org/isolyn/pull/11) was closed without merging. It ran the unmodified test on public runners, directly on the runner, with no retries. Run [48873084372](https://github.com/aamirabid-org/isolyn/actions/runs/48873084372) used 4 CPUs on each architecture: Linux 7.0 AMD64 and ARM64, rustc 1.100.1. The extract is [`m7-http-baseline-48873084372.log`](benchmarks/m7-http-baseline-48873084372.log).
+Validation pull request [#11](https://github.com/aamirabid-org/isolyn/pull/11) was closed without merging. It ran the unmodified test on public runners, directly on the runner, with no retries. Run [48873084372](https://github.com/aamirabid-org/isolyn/actions/runs/48873084372) used 4 CPUs on each architecture: Linux 7.0 AMD64 and ARM64, rustc 1.100.1. The extract is [`m7-http-baseline-48873084372.log`](../../benchmarks/m7-http-baseline-48873084372.log).
 
 | Step | linux/amd64 | linux/arm64 |
 |---|---|---|
@@ -149,7 +149,7 @@ The isolated probe held one connection under a cap of two. Each round exchanged 
 **Confirmed:**
 - The failure reproduces on public runners: 3 in 100 isolated runs on AMD64, and one CI failure on ARM64.
 - Admission and the connection cap behave as specified. Every failure shows one connection more counted against the cap than the test expected. No failure shows a wrong admission decision.
-- A diagnostic copy of the original test ran 200 times per architecture in run [48875744110](https://github.com/aamirabid-org/isolyn/actions/runs/48875744110); see [`m7-http-validation-48875744110.log`](benchmarks/m7-http-validation-48875744110.log). It caught the original failure once, on AMD64.
+- A diagnostic copy of the original test ran 200 times per architecture in run [48875744110](https://github.com/aamirabid-org/isolyn/actions/runs/48875744110); see [`m7-http-validation-48875744110.log`](../../benchmarks/m7-http-validation-48875744110.log). It caught the original failure once, on AMD64.
   - The refused submission met `too_many_connections` 0.2 ms after the slow clients were opened.
   - One attempt 2.7 ms later received `queue_full`.
   - At that moment both executions were still running, and the three slow clients were about 1 s from their deadline.
@@ -179,7 +179,7 @@ The test now opens one keep-alive control connection before the saturated phase.
   - the final health check and the clean stop use new connections;
   - `http_caps_open_connections` separately requires released slots to be reused.
 - **Genuine saturation** is still exercised: the seventh connection must be refused while two executions, three slow clients and an open idle connection hold the cap.
-- **Fault injection.** Each fault was applied alone to the working tree, the fixed test was run once, and the tree was restored. No fault was committed. The run was local on the macOS host, with test code identical to `22f382b`; see [`m7-http-fault-injection-macos-arm64-22f382b.log`](benchmarks/m7-http-fault-injection-macos-arm64-22f382b.log). The fixed test failed on every fault and passed without one:
+- **Fault injection.** Each fault was applied alone to the working tree, the fixed test was run once, and the tree was restored. No fault was committed. The run was local on the macOS host, with test code identical to `22f382b`; see [`m7-http-fault-injection-macos-arm64-22f382b.log`](../../benchmarks/m7-http-fault-injection-macos-arm64-22f382b.log). The fixed test failed on every fault and passed without one:
 
 | Fault | Detected at |
 |---|---|
@@ -207,7 +207,7 @@ PR #12 contains only the test change. The ignored probe, the diagnostic copy and
 
 - The fix removes the dependence on slot-release timing. It does not prove that no other rare timing issue exists. The fixed test passed 180 runs per architecture in 48875744110 (100 alone, 30 within the suite, 50 under contention), against the 3-in-100 AMD64 baseline. That is strong evidence, not proof.
 - The setup and refusal bounds (800 ms and 900 ms after the slow clients connect) are unchanged and still assume a responsive runner.
-- **Resources:** the seven runs of this activity used 188 runner minutes (121 x64, 67 ARM64), each billed 0 ms; see the [ledger](ACTIONS_LEDGER.md#m7-runs).
+- **Resources:** the seven runs of this activity used 188 runner minutes (121 x64, 67 ARM64), each billed 0 ms; see the [ledger](../../project/actions-ledger.md#m7-runs).
 
 ## 7. Priority 0 closure
 

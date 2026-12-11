@@ -31,7 +31,7 @@ Execution is synchronous and exclusive per executor. Independent executors can r
 
 `execute_cancellable` takes a one-way `CancellationToken`. The deadline worker checks the token at intervals of up to 2 ms, subject to scheduling, and advances the engine epoch when cancelled. Host call boundaries and output writes check the token independently. A cancellation observed before classification returns `Cancelled` with available output and no exit code. If the deadline has also elapsed, `TimedOut` takes precedence. Cancellation after classification leaves the terminal outcome intact. The library profile has no queue, execution IDs, cross-executor admission, resource metrics or transport.
 
-Run local verification with `cargo fmt --all -- --check`, `cargo clippy --locked --all-targets -- -D warnings`, `cargo build --locked` and `cargo test --locked`. [GitHub Actions](../.github/workflows/ci.yml) runs the standard and adversarial suites on separate hosted Linux AMD64 and ARM64 runners. The existing Docker launcher can also reproduce the adversarial job on a disposable Linux host or VM without credentials or production access.
+Run local verification with `cargo fmt --all -- --check`, `cargo clippy --locked --all-targets -- -D warnings`, `cargo build --locked` and `cargo test --locked`. [GitHub Actions](../../.github/workflows/ci.yml) runs the standard and adversarial suites on separate hosted Linux AMD64 and ARM64 runners. The existing Docker launcher can also reproduce the adversarial job on a disposable Linux host or VM without credentials or production access.
 
 ```sh
 sh scripts/verify-linux.sh linux/amd64 adversarial
@@ -46,7 +46,7 @@ The launcher sets the Linux opt-in only in the adversarial container. The contai
 
 The Wasmtime profile accepts WASI Preview 1, provides in-process Wasm isolation, bounds guest linear memory, and interrupts cooperatively. Network and host filesystem access are denied. Requests for an OCI bundle, gVisor, host RSS, workload cgroup memory or supervisor-enforced interruption fail before guest execution. The existing `register`, `execute` and `execute_cancellable` paths keep their M1 signatures and behavior.
 
-The native `GvisorExecutor` has its own checked profile for a static Linux AMD64 ELF. It uses workload cgroup memory accounting and supervisor-enforced interruption. Its filesystem profile denies host filesystem access and its network profile allows sandbox-local loopback only. The contract rejects a demand for total network denial, host RSS isolation, or a caller-provided OCI bundle. The operator opens the worker and provides the verified runtime, private scratch and delegated cgroup. [Native operator contract](GVISOR.md)
+The native `GvisorExecutor` has its own checked profile for a static Linux AMD64 ELF. It uses workload cgroup memory accounting and supervisor-enforced interruption. Its filesystem profile denies host filesystem access and its network profile allows sandbox-local loopback only. The contract rejects a demand for total network denial, host RSS isolation, or a caller-provided OCI bundle. The operator opens the worker and provides the verified runtime, private scratch and delegated cgroup. [Native operator contract](gvisor.md)
 
 
 ## M3 managed execution
@@ -59,11 +59,11 @@ Each transferred worker can service one request at a time. The engine also accep
 
 Successful cleanup returns the worker and its global slot. A cleanup failure or unwind retires the worker and keeps capacity charged while live work could remain, including when that charge prevents further admission. Recovering that capacity requires operator remediation and a new engine. Calls block on the submitting thread. Admission limits apply within the engine instance. The native worker and Wasmtime host-resource limitations remain as documented for the individual profiles.
 
-Each native execution runs in its own workload cgroup with a one-CPU bandwidth quota (`cpu.max` `100000 100000`) and a cap of 128 host tasks. Both limits cover every task in that cgroup, including the sandbox's Sentry, gofer and stub processes. The task cap is not a count of guest processes. Neither limit covers the trusted supervisor. [M3 acceptance verification](GVISOR.md#m3-acceptance-verification)
+Each native execution runs in its own workload cgroup with a one-CPU bandwidth quota (`cpu.max` `100000 100000`) and a cap of 128 host tasks. Both limits cover every task in that cgroup, including the sandbox's Sentry, gofer and stub processes. The task cap is not a count of guest processes. Neither limit covers the trusted supervisor. [M3 acceptance verification](gvisor.md#m3-acceptance-verification)
 
 ## M4 interfaces
 
-The `isolyn` binary, built with the `cli` feature, adds `check`, `run` and `serve` over the managed engine. All three build the engine from one operator configuration, and they parse requests and serialize results with the same code. Selection, policy, admission and cancellation remain in the engine. The binary only translates documents and bounds transport resources. [API reference](API.md) · [JSON schema](api/isolyn-v1.schema.json)
+The `isolyn` binary, built with the `cli` feature, adds `check`, `run` and `serve` over the managed engine. All three build the engine from one operator configuration, and they parse requests and serialize results with the same code. Selection, policy, admission and cancellation remain in the engine. The binary only translates documents and bounds transport resources. [API reference](api.md) · [JSON schema](../api/isolyn-v1.schema.json)
 
 - `isolyn check` validates the configuration. It verifies every artifact digest and prepares each artifact in every worker, then exits. Startup bounds the configuration size, worker and admission counts, connection count, artifact count and size, and the prepared bytes summed across workers.
 - `isolyn run` reads one request document, or builds one from flags with input on standard input. It prints the same JSON as the HTTP API. It exits 0 for `succeeded`, 1 for any other terminal outcome, 2 for usage or configuration errors and 3 for a rejection.

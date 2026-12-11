@@ -59,7 +59,7 @@ claim, and in particular:
 - it does not assert legal clearance of the name;
 - it does not claim exclusive authorship of the artwork.
 
-The project's [name research](docs/NAME_RESEARCH.md) records what is known about the name.
+The project's [name research](docs/records/m5/NAME_RESEARCH.md) records what is known about the name.
 
 These permissions may be updated. Use that was allowed when it began remains
 allowed for material already published.

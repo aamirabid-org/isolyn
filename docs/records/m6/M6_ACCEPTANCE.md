@@ -37,7 +37,7 @@ Every run below ran on `e58625d`, on GitHub-hosted public runners, at 0 billable
 | Check | Run | Result |
 |---|---|---|
 | Linux CI, full scope:<br>• standard and adversarial suites on AMD64 and ARM64;<br>• minimum Rust 1.95;<br>• packaged crate and `cargo publish --dry-run`;<br>• matched-echo benchmark and regression gate;<br>• HTTP client examples and workload examples | [48843753880](https://github.com/aamirabid-org/isolyn/actions/runs/48843753880) | All 7 jobs passed |
-| Native gVisor suite:<br>• cancellation during startup, during cgroup creation and while running;<br>• cleanup and cgroup-removal fault injection, with the worker retired and capacity kept charged;<br>• memory and OOM recovery, PID cap, CPU throttling;<br>• filesystem and endpoint denial, credential isolation, peer separation;<br>• runtime release integrity | [48844182966](https://github.com/aamirabid-org/isolyn/actions/runs/48844182966) | 17 native and 4 native HTTP service tests passed, with both native benchmarks ([evidence](benchmarks/m6-native-public-48844182966.log)) |
+| Native gVisor suite:<br>• cancellation during startup, during cgroup creation and while running;<br>• cleanup and cgroup-removal fault injection, with the worker retired and capacity kept charged;<br>• memory and OOM recovery, PID cap, CPU throttling;<br>• filesystem and endpoint denial, credential isolation, peer separation;<br>• runtime release integrity | [48844182966](https://github.com/aamirabid-org/isolyn/actions/runs/48844182966) | 17 native and 4 native HTTP service tests passed, with both native benchmarks ([evidence](../../benchmarks/m6-native-public-48844182966.log)) |
 | Dependency policy (`cargo-deny`, `cargo-audit`) | [48844189844](https://github.com/aamirabid-org/isolyn/actions/runs/48844189844) | Passed |
 | Documentation site build, lychee link check and deployment | [48844195296](https://github.com/aamirabid-org/isolyn/actions/runs/48844195296) | Passed |
 | Push-triggered runs, re-run once the repository was public | Linux [48843640526](https://github.com/aamirabid-org/isolyn/actions/runs/48843640526), dependencies [48843640540](https://github.com/aamirabid-org/isolyn/actions/runs/48843640540) | Passed on attempt 2. Attempt 1 was refused by GitHub billing before any job started (§8). |
@@ -60,11 +60,11 @@ The first runs after the repository became public used a 4 vCPU AMD EPYC 9V74 ru
 | WASI echo, HTTP persistent connection, p50 | 259.0 µs; library 145.5 µs |
 | Static Linux echo, fresh gVisor sandbox, median of 12 | 88.8 ms and 87.3 ms (runsc) |
 
-These compare Isolyn with the runtime it wraps. They are not a comparison with other isolation tools. [Evidence](benchmarks/m6-public-baseline-48843753880.log)
+These compare Isolyn with the runtime it wraps. They are not a comparison with other isolation tools. [Evidence](../../benchmarks/m6-public-baseline-48843753880.log)
 
 ## 3. Release artefacts
 
-Built from the tag by [48845756933](https://github.com/aamirabid-org/isolyn/actions/runs/48845756933) (Release artefacts, on `refs/tags/v0.1.0`, head `e58625d`). [Evidence](benchmarks/m6-release-48845756933.log)
+Built from the tag by [48845756933](https://github.com/aamirabid-org/isolyn/actions/runs/48845756933) (Release artefacts, on `refs/tags/v0.1.0`, head `e58625d`). [Evidence](../../benchmarks/m6-release-48845756933.log)
 
 | File | SHA-256 |
 |---|---|
@@ -97,8 +97,8 @@ Built from the tag by [48845756933](https://github.com/aamirabid-org/isolyn/acti
 
 | Channel | Run | Result |
 |---|---|---|
-| Install matrix on the tag:<br>• README quick start on Ubuntu 22.04, 24.04 and 24.04 ARM64 with Rust 1.95.0;<br>• packaged crate;<br>• release archives from run 48845756933 on Ubuntu 22.04 and 24.04, AMD64 and ARM64 | [48846694220](https://github.com/aamirabid-org/isolyn/actions/runs/48846694220) | 8 of 8 passed ([evidence](benchmarks/m6-install-verification-48846694220.log)) |
-| Published channels only:<br>• `cargo install isolyn --version 0.1.0 --locked --features cli` from crates.io on Ubuntu 22.04, 24.04 and 24.04 ARM64, with the downloaded `.crate` checked against the expected SHA-256 and the packaged CLI, curl, Python and Node.js examples run against `isolyn serve`;<br>• a new project depending on `isolyn = "=0.1.0"` running the packaged embedding example;<br>• archives downloaded from the public release URLs on four runners, with checksum and attestation verified | [48861601019](https://github.com/aamirabid-org/isolyn/actions/runs/48861601019) | 8 of 8 passed ([evidence](benchmarks/m6-published-verification-48861601019.log)) |
+| Install matrix on the tag:<br>• README quick start on Ubuntu 22.04, 24.04 and 24.04 ARM64 with Rust 1.95.0;<br>• packaged crate;<br>• release archives from run 48845756933 on Ubuntu 22.04 and 24.04, AMD64 and ARM64 | [48846694220](https://github.com/aamirabid-org/isolyn/actions/runs/48846694220) | 8 of 8 passed ([evidence](../../benchmarks/m6-install-verification-48846694220.log)) |
+| Published channels only:<br>• `cargo install isolyn --version 0.1.0 --locked --features cli` from crates.io on Ubuntu 22.04, 24.04 and 24.04 ARM64, with the downloaded `.crate` checked against the expected SHA-256 and the packaged CLI, curl, Python and Node.js examples run against `isolyn serve`;<br>• a new project depending on `isolyn = "=0.1.0"` running the packaged embedding example;<br>• archives downloaded from the public release URLs on four runners, with checksum and attestation verified | [48861601019](https://github.com/aamirabid-org/isolyn/actions/runs/48861601019) | 8 of 8 passed ([evidence](../../benchmarks/m6-published-verification-48861601019.log)) |
 
 ### The published crate
 
@@ -164,14 +164,14 @@ Applied with `scripts/apply-public-settings.sh --apply --domain isolyn.dev` afte
 ## 8. Costs and Actions usage
 
 - **Actions:** private runs used 356 of the 700-minute M6 cap at $0. The account's December allowance was exhausted, so later private runs were refused before starting, at $0.
-- **Public runners:** every run after the repository became public reported 0 billable minutes. Their runner time is recorded in the [ledger](ACTIONS_LEDGER.md) for traceability.
+- **Public runners:** every run after the repository became public reported 0 billable minutes. Their runner time is recorded in the [ledger](../../project/actions-ledger.md) for traceability.
 - **Infrastructure:** no paid service was added. The domain is the owner's existing registration.
 - **Net cost of M6 to the project: $0.**
 
 ## 9. Limitations, deferred work and outstanding items
 
-- **The release is experimental.** It has not been independently security reviewed and is not intended for hostile multi-tenant production use. The [limitations](LIMITATIONS.md) page still applies in full.
-- **Name:** the name is retained with the documented trademark limitations ([name check](NAME_RESEARCH.md)).
+- **The release is experimental.** It has not been independently security reviewed and is not intended for hostile multi-tenant production use. The [limitations](../../guide/limitations.md) page still applies in full.
+- **Name:** the name is retained with the documented trademark limitations ([name check](../m5/NAME_RESEARCH.md)).
 - **Deferred engineering (ROADMAP):**
   - P1 persistent Wasmtime deadline timer;
   - P2 compilation cache;

@@ -15,10 +15,10 @@ The local HTTP service binds only to loopback and trusts local callers. It has n
 
 The full model, with what each control is verified against, is in:
 
-- [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md)
-- [docs/EXECUTION_CONTRACT.md](docs/EXECUTION_CONTRACT.md)
-- [docs/GVISOR.md](docs/GVISOR.md)
-- [docs/API.md](docs/API.md#local-exposure)
+- [docs/THREAT_MODEL.md](docs/security/threat-model.md)
+- [docs/EXECUTION_CONTRACT.md](docs/reference/execution-contract.md)
+- [docs/GVISOR.md](docs/reference/gvisor.md)
+- [docs/API.md](docs/reference/api.md#local-exposure)
 
 Run hostile or adversarial workloads only in disposable environments without credentials or production access.
 
@@ -52,8 +52,8 @@ A single maintainer handles reports. These are best-effort targets, not contract
 - An initial assessment within 14 days.
 - Coordinated disclosure: a target of 90 days from the report for a fix and a published GitHub security advisory, or earlier once a fix is released. The reporter is credited unless they prefer otherwise.
 
-Issues that rely on configurations the [threat model](docs/THREAT_MODEL.md) excludes are treated as hardening requests. Those configurations include an untrusted operator or API caller, the service exposed beyond loopback (for example through a proxy), and an unverified backend such as gVisor on ARM64.
+Issues that rely on configurations the [threat model](docs/security/threat-model.md) excludes are treated as hardening requests. Those configurations include an untrusted operator or API caller, the service exposed beyond loopback (for example through a proxy), and an unverified backend such as gVisor on ARM64.
 
 ## Dependencies and runtimes
 
-Wasmtime and runsc versions are pinned. The runsc release archive is pinned by SHA-512 in the native workflow, and CI actions and the build image are pinned by digest. Pinned `cargo-deny` and `cargo-audit` check the lock file for advisories, unmaintained or yanked crates, licenses and sources on every dependency change and weekly. The policy, the license resolutions and each check's results are in [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md).
+Wasmtime and runsc versions are pinned. The runsc release archive is pinned by SHA-512 in the native workflow, and CI actions and the build image are pinned by digest. Pinned `cargo-deny` and `cargo-audit` check the lock file for advisories, unmaintained or yanked crates, licenses and sources on every dependency change and weekly. The policy, the license resolutions and each check's results are in [docs/DEPENDENCIES.md](docs/security/dependencies.md).

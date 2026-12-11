@@ -7,7 +7,7 @@ Each item links to the evidence or the design document behind it.
 
 - **No independent security review.** Isolyn is experimental, and hostile
   multi-tenant production use needs an independent review first
-  ([threat model](THREAT_MODEL.md)).
+  ([threat model](../security/threat-model.md)).
 - **Trusted operator and callers.** The operator, the configuration, the
   artifact registry and the HTTP callers are trusted. Guest artifacts and their
   input are not.
@@ -16,7 +16,7 @@ Each item links to the evidence or the design document behind it.
     work can overrun a deadline.
   - Memory limits apply to the guest's linear memory, not to host RSS.
   - Use gVisor when you need a separate kernel boundary
-    ([execution contract](EXECUTION_CONTRACT.md)).
+    ([execution contract](../reference/execution-contract.md)).
 - **gVisor supervisor costs fall outside the workload's cgroup.** The PID cap
   counts gVisor's own processes. It is not a process limit visible to the
   guest.
@@ -25,7 +25,7 @@ Each item links to the evidence or the design document behind it.
 
 - **gVisor runs on Linux AMD64 only.** It needs a dedicated root worker, the
   pinned runsc release and delegated cgroup v2. ARM64 and macOS refuse it
-  ([compatibility](COMPATIBILITY.md)).
+  ([compatibility](compatibility.md)).
 - **Supported artifacts.** The gVisor runtime runs static executables only, not
   dynamically linked binaries or container images. The Wasmtime runtime runs
   WASI Preview 1 command modules only: no component model, no WASI Preview 2
@@ -39,12 +39,12 @@ Each item links to the evidence or the design document behind it.
   authentication, TLS or HTTP/2.
 - **Pipelining clients.** A client that pipelines requests is not detected as
   disconnected until its deadline (threat L9 in the
-  [security verification matrix](SECURITY_VERIFICATION.md)).
+  [security verification matrix](../security/security-verification.md)).
 
 ## Performance
 
 These figures come from hosted runners, and the details are in the
-[competitive comparison](M5_COMPETITIVE.md#49-positioning):
+[competitive comparison](../performance/m5-competitive.md#49-positioning):
 - **Wasm tails.** Isolyn's p95 and p99 latencies for fresh Wasm instances were
   higher than Extism's, although its medians were lower.
 - **No compilation cache.** Every new process recompiles each module, which
@@ -61,7 +61,7 @@ These figures come from hosted runners, and the details are in the
   admission or resource accounting.
 - **A small memory growth to watch.** In the 15-minute native soak, service RSS
   grew by 108 KiB/h, below the investigation threshold. It is kept as a watch item
-  ([benchmarks](BENCHMARKS.md)).
+  ([benchmarks](../performance/benchmarks.md)).
 
 ## Not in scope
 
@@ -70,4 +70,4 @@ These figures come from hosted runners, and the details are in the
 - distributed scheduling, GPUs or microVMs;
 - public multi-tenant hosting.
 
-The [product requirements](PRD.md) list these as out of scope.
+The [product requirements](../architecture/prd.md) list these as out of scope.

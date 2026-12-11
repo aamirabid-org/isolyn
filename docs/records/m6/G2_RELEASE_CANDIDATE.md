@@ -33,7 +33,7 @@ Applied on 2026-12-11 and read back ([M6_PLAN §8.1](M6_PLAN.md#81-applied-setti
 - the `GITHUB_TOKEN` is read-only by default;
 - Dependabot alerts and security updates on.
 
-Prepared for the moment the repository is public, in [`scripts/apply-public-settings.sh`](../scripts/apply-public-settings.sh):
+Prepared for the moment the repository is public, in [`scripts/apply-public-settings.sh`](../../../scripts/apply-public-settings.sh):
 - the `main` ruleset with seven required checks, no deletion, no force pushes, linear history and an owner bypass;
 - private vulnerability reporting;
 - secret scanning with push protection;
@@ -78,8 +78,8 @@ Every run below is on `46f25c5`.
 | Linux CI on the push (documentation scope, including the site link check) | [48819514297](https://github.com/aamirabid-org/isolyn/actions/runs/48819514297) | Passed |
 | Native gVisor suite | [48819530941](https://github.com/aamirabid-org/isolyn/actions/runs/48819530941) | 17 native and 4 native service tests passed, with the cleanup and disconnect cases |
 | Dependency policy: licences, advisories and sources | [48819328447](https://github.com/aamirabid-org/isolyn/actions/runs/48819328447) | Passed. It ran on `9e050d2`, whose `Cargo.toml` and `Cargo.lock` are identical to `46f25c5`. |
-| Release artefacts | [48819539037](https://github.com/aamirabid-org/isolyn/actions/runs/48819539037) | Passed ([evidence](benchmarks/m6-release-candidate-48819539037.log)) |
-| Clean-environment installation | [48821718316](https://github.com/aamirabid-org/isolyn/actions/runs/48821718316) | All 8 jobs passed ([evidence](benchmarks/m6-install-verification-48821718316.log)) |
+| Release artefacts | [48819539037](https://github.com/aamirabid-org/isolyn/actions/runs/48819539037) | Passed ([evidence](../../benchmarks/m6-release-candidate-48819539037.log)) |
+| Clean-environment installation | [48821718316](https://github.com/aamirabid-org/isolyn/actions/runs/48821718316) | All 8 jobs passed ([evidence](../../benchmarks/m6-install-verification-48821718316.log)) |
 
 The matched-echo gate compared four ratios with the M5 baseline. Every ratio was within −2.5% to +6.0% of the baseline:
 - warm execution 0.993;
@@ -121,7 +121,7 @@ Each tool's SHA-256 is checked before it runs. The output is:
 - one CycloneDX 1.5 SBOM per target, with the `cli` feature (192 and 190 components in the second candidate);
 - one `THIRD_PARTY_LICENSES.txt`, which is also included in each archive.
 
-Every dependency licence is compatible with Apache-2.0 distribution ([DEPENDENCIES](DEPENDENCIES.md#compatibility-with-isolyns-licence)).
+Every dependency licence is compatible with Apache-2.0 distribution ([DEPENDENCIES](../../security/dependencies.md#compatibility-with-isolyns-licence)).
 
 ## 7. Build provenance
 
@@ -142,7 +142,7 @@ The provenance step itself has not yet run, because it cannot run while the repo
 
 ## 8. Clean-environment installation
 
-Run [48821718316](https://github.com/aamirabid-org/isolyn/actions/runs/48821718316) on `46f25c5` passed all 8 jobs ([evidence](benchmarks/m6-install-verification-48821718316.log)).
+Run [48821718316](https://github.com/aamirabid-org/isolyn/actions/runs/48821718316) on `46f25c5` passed all 8 jobs ([evidence](../../benchmarks/m6-install-verification-48821718316.log)).
 
 | Path | Environment | Result |
 |---|---|---|
@@ -165,7 +165,7 @@ The archives come from the candidate revision:
 
 Every CI run builds the site from `docs/SUMMARY.md` with the pinned mdBook v0.5.4, and checks its links with the pinned lychee v0.24.2.
 
-[`pages.yml`](../.github/workflows/pages.yml) deploys it to `https://aamirabid-org.github.io/isolyn/`:
+[`pages.yml`](../../../.github/workflows/pages.yml) deploys it to `https://aamirabid-org.github.io/isolyn/`:
 - on pushes to `main` and on manual dispatch;
 - only when the repository is public, since Pages is not available for private repositories on this plan.
 
@@ -186,13 +186,13 @@ Its deploy job alone holds `pages: write` and `id-token: write`. It has not run 
 
 ## 11. Practical examples
 
-The examples in [`examples/`](../examples/README.md) are maintained versions of the [evaluation guide](EVALUATION_GUIDE.md):
+The examples in [`examples/`](../../../examples/README.md) are maintained versions of the [evaluation guide](../../guide/evaluation-guide.md):
 - a CSV-to-JSON transformation that rejects malformed input;
 - a prime sieve that exercises memory and time limits;
 - an order-event router that decides follow-up actions;
 - `embed.rs`, which embeds the library: parallel runs, cancellation, a policy rejection and capacity reporting.
 
-They were run on the release-candidate tree on 2026-12-11 ([evidence](benchmarks/m6-examples-macos-arm64-c6653d9.log)), and every result matched the documentation:
+They were run on the release-candidate tree on 2026-12-11 ([evidence](../../benchmarks/m6-examples-macos-arm64-c6653d9.log)), and every result matched the documentation:
 - the malformed CSV failed with `row 2: expected 2 fields, found 1`;
 - the cancelled run stopped after about 55 ms;
 - capacity returned to 2 idle workers.
@@ -201,12 +201,12 @@ CI builds and runs them on Linux. CI also runs the HTTP clients in `docs/api/exa
 
 ## 12. Security disclosures and known limitations
 
-- [SECURITY.md](../SECURITY.md) covers:
+- [SECURITY.md](../../../SECURITY.md) covers:
   - private vulnerability reporting, once the repository is public;
   - supported versions: 0.1.x;
   - best-effort targets of 7 days to acknowledge, 14 days to assess and 90 days to disclosure;
   - the security model.
-- [LIMITATIONS.md](LIMITATIONS.md) has the full list. The most important limitations:
+- [LIMITATIONS.md](../../guide/limitations.md) has the full list. The most important limitations:
   - **No independent security review.**
   - **Wasmtime shares the host process.** Interruption is cooperative, and there is no hard limit on host memory.
   - **gVisor runs only on Linux AMD64.** It needs a prepared root worker and the pinned runsc.
@@ -222,7 +222,7 @@ CI builds and runs them on Linux. CI also runs the HTTP clients in `docs/api/exa
 | K9 | **Single maintainer.** | Accepted; the targets are best effort |
 | – | **No independent security review.** | Stated in the README, the release notes and `SECURITY.md` |
 | – | **Dependabot security-update pull requests run the full CI** while the repository is private. | Counted in the ledger; free once the repository is public |
-| P1 | **Per-execution deadline thread.** It adds about 24 µs to the median and widens the tail. | Deferred to after 0.1.0. Needs dedicated security and concurrency regression verification ([roadmap](ROADMAP.md#after-v010)). |
+| P1 | **Per-execution deadline thread.** It adds about 24 µs to the median and widens the tail. | Deferred to after 0.1.0. Needs dedicated security and concurrency regression verification ([roadmap](../../project/roadmap.md#after-v010)). |
 | P2 | **Compilation cache.** | After 0.1.0 |
 | – | **macOS binaries and Apple signing.** | Deferred (G1) |
 | – | **Discussions.** | Reconsider in M7 |
@@ -239,7 +239,7 @@ CI builds and runs them on Linux. CI also runs the HTTP clients in `docs/api/exa
 | A6 | Which commit becomes `v0.1.0` | **Decided 2026-12-11.** Neither `46f25c5` nor `b9bc404`. A final candidate is frozen after the branding assets and contacts arrive, then fully verified (§24). |
 | A7 | The repository description and topics | **Decided and applied 2026-12-11** (§24) |
 
-Details are in [M6_PLAN §9](M6_PLAN.md#9-g1-decisions-and-g2-approval-items) and [NAME_RESEARCH](NAME_RESEARCH.md#refresh-before-g2-m6-2026-12-11).
+Details are in [M6_PLAN §9](M6_PLAN.md#9-g1-decisions-and-g2-approval-items) and [NAME_RESEARCH](../m5/NAME_RESEARCH.md#refresh-before-g2-m6-2026-12-11).
 
 ## 15. Publication sequence
 
@@ -325,7 +325,7 @@ A security problem is handled through `SECURITY.md`:
 | G2 preparation and verification (11 runs, including the replaced `9e050d2` candidate) | 98 |
 | **Total** | **356 of 700** (281 x64, 75 ARM64) |
 
-Every run is in the [ledger](ACTIONS_LEDGER.md#m6-runs).
+Every run is in the [ledger](../../project/actions-ledger.md#m6-runs).
 
 **The account's included minutes for December are used up.** The organisation's billing usage for December 2026, read on 2026-12-11, shows:
 - 1,619 Linux minutes and 451 Linux ARM64 minutes, 2,070 in total, above the 2,000 minutes included with GitHub Free;
@@ -371,7 +371,7 @@ Checked on 2026-12-11:
 
 ## 20. Public history exposure
 
-The [history review](REPOSITORY_REVIEW.md#addendum-for-g2-2026-12-11-at-46f25c5) covers every ref that becomes public. It includes:
+The [history review](../m5/REPOSITORY_REVIEW.md#addendum-for-g2-2026-12-11-at-46f25c5) covers every ref that becomes public. It includes:
 - the evidence tag, which exposes demonstration commit `615a227`: 10 lines of injected sleeps, authored as `aamirabid`, with no trailer;
 - the 11 commits since the G1 review.
 
@@ -394,7 +394,7 @@ The presentation changes on `main`:
 - **README:**
   - the tagline "One interface. Multiple runtimes.";
   - a shorter introduction and a prominent experimental and security notice;
-  - an architecture diagram ([`docs/assets/architecture.svg`](assets/architecture.svg));
+  - an architecture diagram ([`docs/assets/architecture.svg`](../../assets/architecture.svg));
   - a use-case table;
   - an install table: binaries, crates.io, source;
   - the unchanged quick start and verified comparison;
@@ -409,11 +409,11 @@ The presentation changes on `main`:
   - Performance and Benchmarks;
   - Development and Roadmap.
   - Plans, reviews, the ledger and raw evidence sit under a nested "Development records" entry. No file was moved.
-- **Website plan:** [WEBSITE_PLAN.md](WEBSITE_PLAN.md) recommends:
+- **Website plan:** [WEBSITE_PLAN.md](../../project/website-plan.md) recommends:
   - for v0.1.0, the existing mdBook site on GitHub Pages;
   - optionally in M7, a few Astro landing pages.
-- **Brand assets:** [locations and specifications](assets/brand/README.md) for the logo, favicon and social preview. No artwork exists yet.
-- **Identity:** [product identity review](NAME_RESEARCH.md#product-identity-review-2026-12-11-before-g2). It covers the similarly named sandbox projects, rechecked domains and the contact arrangements.
+- **Brand assets:** [locations and specifications](../../assets/brand/README.md) for the logo, favicon and social preview. No artwork exists yet.
+- **Identity:** [product identity review](../m5/NAME_RESEARCH.md#product-identity-review-2026-12-11-before-g2). It covers the similarly named sandbox projects, rechecked domains and the contact arrangements.
 
 ### Effect on the release candidate
 
@@ -479,8 +479,8 @@ The `Cargo.toml` description is unchanged, because it is part of the candidate.
 ### Decisions recorded on 2026-12-11 (presentation acceptance)
 
 - **Presentation.** `b9bc404` is approved. It is not the release revision.
-- **Website.** mdBook on GitHub Pages for v0.1.0. No Astro, separate repository, frontend dependencies or new hosting. A product landing site is deferred to M7. The custom domain is prepared ([WEBSITE_PLAN](WEBSITE_PLAN.md#custom-domain-isolyndev)), pending the owner's registration.
-- **Name.** Isolyn is retained provisionally. The direct database searches are recorded in [NAME_RESEARCH](NAME_RESEARCH.md#direct-trademark-database-searches-2026-12-11):
+- **Website.** mdBook on GitHub Pages for v0.1.0. No Astro, separate repository, frontend dependencies or new hosting. A product landing site is deferred to M7. The custom domain is prepared ([WEBSITE_PLAN](../../project/website-plan.md#custom-domain-isolyndev)), pending the owner's registration.
+- **Name.** Isolyn is retained provisionally. The direct database searches are recorded in [NAME_RESEARCH](../m5/NAME_RESEARCH.md#direct-trademark-database-searches-2026-12-11):
   - the US ISOLYN registration (supplements) was cancelled in 2019;
   - ISOLYNX is a live class 9 registration (data-acquisition hardware);
   - EU, UK and Madrid could not be queried from here.
@@ -495,7 +495,7 @@ The `Cargo.toml` description is unchanged, because it is part of the candidate.
 
 | Input | Owner decision | Where it goes |
 |---|---|---|
-| Logo (light and dark), favicon, social preview | Owner supplies | [Brand assets](assets/brand/README.md) |
+| Logo (light and dark), favicon, social preview | Owner supplies | [Brand assets](../../assets/brand/README.md) |
 | Code of Conduct contact; optional security fallback address | A3 | `CODE_OF_CONDUCT.md`, `SECURITY.md` |
 | Domain registration (optional) | Owner | `apply-public-settings.sh --domain` |
 | Personal email exposure in history | A1 | Confirmation only |

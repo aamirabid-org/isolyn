@@ -4,7 +4,7 @@ Status: revised on December 11, 2026, for review. Decisions D1–D5 are approved
 
 M5 establishes, with reproducible evidence, what Isolyn does well, where it is comparable, and where alternatives perform better. It also turns the threat model into a traceable verification matrix, puts dependency policy into CI, and carries out the review recommendations that make the evidence maintainable. M5 adds no product features. Arbitrary uploads, remote exposure, authentication, TLS, HTTP/2, new runtimes and native ARM64 support remain out of scope.
 
-Inputs: [hands-on evaluation](EVALUATION_GUIDE.md) · [repository review](REPOSITORY_REVIEW.md) · [competitive analysis](COMPETITIVE_ANALYSIS.md) · [threat model](THREAT_MODEL.md) · [benchmark record](BENCHMARKS.md)
+Inputs: [hands-on evaluation](../../guide/evaluation-guide.md) · [repository review](REPOSITORY_REVIEW.md) · [competitive analysis](../../architecture/competitive-analysis.md) · [threat model](../../security/threat-model.md) · [benchmark record](../../performance/benchmarks.md)
 
 ## Ground rules
 
@@ -18,7 +18,7 @@ Inputs: [hands-on evaluation](EVALUATION_GUIDE.md) · [repository review](REPOSI
 
 ### 1.1 Direct runtime baselines (mandatory)
 
-Direct Wasmtime 48.0.11 and direct runsc remain the reference for runtime overhead. The existing matched harnesses (`benches/echo.rs` and the runsc benchmark in the native suite) are extended from echo to the [evaluation workloads](EVALUATION_GUIDE.md#3-write-and-build-the-workloads). Those workloads are data transformation, isolated computation and workflow routing. Each is built both as a WASI module and as a static Linux AMD64 executable (R10), so the same logic runs on both runtimes.
+Direct Wasmtime 48.0.11 and direct runsc remain the reference for runtime overhead. The existing matched harnesses (`benches/echo.rs` and the runsc benchmark in the native suite) are extended from echo to the [evaluation workloads](../../guide/evaluation-guide.md#3-write-and-build-the-workloads). Those workloads are data transformation, isolated computation and workflow routing. Each is built both as a WASI module and as a static Linux AMD64 executable (R10), so the same logic runs on both runtimes.
 
 ### 1.2 Candidate set for product-level comparison
 
@@ -226,4 +226,4 @@ Each slice is committed and verified separately. The native workflow is dispatch
 | D7 | M5 Actions budget of 1,500 job-minutes on standard runners | Needs approval. Larger runners or paid services need a separate request. |
 | D8 | Regression thresholds of 25% (annotation) and 100% (failure) | Recommend. Revisit after three baseline runs. |
 
-[Roadmap](ROADMAP.md) · [Release checklist](RELEASE_CHECKLIST.md) · [M4 plan](M4_PLAN.md)
+[Roadmap](../../project/roadmap.md) · [Release checklist](../../project/release-checklist.md) · [M4 plan](../m4/M4_PLAN.md)

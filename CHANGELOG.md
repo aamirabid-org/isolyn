@@ -11,7 +11,7 @@ schema.
 
 The first release. Isolyn is experimental and is not intended for hostile
 multi-tenant production use. It has not been independently security reviewed.
-The [limitations](docs/LIMITATIONS.md) page lists what it does not do.
+The [limitations](docs/guide/limitations.md) page lists what it does not do.
 
 ### Added
 

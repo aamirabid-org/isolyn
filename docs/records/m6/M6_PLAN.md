@@ -18,10 +18,10 @@ ends with a v0.1.0 release candidate, held for the owner's decision to
 publish.
 
 Inputs:
-- the [release checklist](RELEASE_CHECKLIST.md);
-- the [repository review](REPOSITORY_REVIEW.md) (R1, R12, R13, R16);
-- the [M5 limitations](ROADMAP.md#m5-acceptance);
-- the [competitive comparison](M5_COMPETITIVE.md).
+- the [release checklist](../../project/release-checklist.md);
+- the [repository review](../m5/REPOSITORY_REVIEW.md) (R1, R12, R13, R16);
+- the [M5 limitations](../../project/roadmap.md#m5-acceptance);
+- the [competitive comparison](../../performance/m5-competitive.md).
 
 ## 1. Workstreams
 
@@ -40,7 +40,7 @@ Inputs:
 The work is limited to what release quality needs:
 
 - The timing margin of `http_slow_clients_during_saturation_are_bounded_and_release_everything`, which failed once on ARM64. Make its setup independent of the 1 s header window without weakening any bound it asserts.
-- Investigate the Wasm p95 and p99 tail ([M5_COMPETITIVE §1.3](M5_COMPETITIVE.md#13-tails-an-isolyn-weakness)) before the release text makes any latency statement.
+- Investigate the Wasm p95 and p99 tail ([M5_COMPETITIVE §1.3](../../performance/m5-competitive.md#13-tails-an-isolyn-weakness)) before the release text makes any latency statement.
 
 A compilation cache and warm-sandbox pools are product changes. They are not in M6 unless the owner approves them.
 
@@ -82,14 +82,14 @@ These are local, indicative numbers, not hosted-runner evidence, and the latency
 
 This changes a verified security control, so it waits for owner approval.
 
-*Second ARM64 race (K6).* Run 48804706058 failed `shutdown_cancels_in_flight_work_and_logs_no_guest_data` on ARM64 ([log](benchmarks/m6-linux-arm64-48804706058-shutdown-race.log)):
+*Second ARM64 race (K6).* Run 48804706058 failed `shutdown_cancels_in_flight_work_and_logs_no_guest_data` on ARM64 ([log](../../benchmarks/m6-linux-arm64-48804706058-shutdown-race.log)):
 - Health counts a request as in flight once it is admitted, before a worker is leased.
 - Shutdown arrived in that gap, so the request was cancelled before execution (`code=cancelled`) rather than during it (`outcome=cancelled`).
 - The service behaved correctly; the test stopped too early.
 
 The test now also waits for a Wasmtime worker to be busy, using the health `idle` count. The assertions are unchanged.
 
-Run 48808080784 then failed `client_disconnect_cancels_execution_and_returns_capacity_after_cleanup` on ARM64 for the same reason ([log](benchmarks/m6-linux-arm64-48808080784-disconnect-race.log)). Even after a whole `queue_full` request round trip, the worker had not yet been leased: parallel tests running CPU-bound guests on 2 vCPUs can starve the leasing thread. That test now waits the same way.
+Run 48808080784 then failed `client_disconnect_cancels_execution_and_returns_capacity_after_cleanup` on ARM64 for the same reason ([log](../../benchmarks/m6-linux-arm64-48808080784-disconnect-race.log)). Even after a whole `queue_full` request round trip, the worker had not yet been leased: parallel tests running CPU-bound guests on 2 vCPUs can starve the leasing thread. That test now waits the same way.
 
 The remaining callers of `wait_for_in_flight` need only admission, or assert `timed_out` or `admission_timed_out`, which hold whenever the lease happens.
 
@@ -142,7 +142,7 @@ The install paths are:
 It covers Ubuntu 24.04 and 22.04 on AMD64, Ubuntu 24.04 on ARM64 for
 Wasmtime, and macOS ARM64 for Wasmtime from source. The native install path is
 verified by the existing native workflow following the operator guide in
-[GVISOR.md](GVISOR.md).
+[GVISOR.md](../../reference/gvisor.md).
 
 ### 1.6 Documentation website
 
@@ -174,7 +174,7 @@ No example implies multi-tenant or production hostile use.
 ### 1.8 Launch preparation
 
 - Release notes, a short announcement draft and a limitations summary. Every performance or security statement links to M5 evidence and names its isolation class and runner.
-- No statement of general performance superiority or equivalent security. The comparison wording follows [M5_COMPETITIVE.md §4.9](M5_COMPETITIVE.md#49-positioning).
+- No statement of general performance superiority or equivalent security. The comparison wording follows [M5_COMPETITIVE.md §4.9](../../performance/m5-competitive.md#49-positioning).
 - Where and when to announce is the owner's decision (O9). Nothing is posted without approval.
 
 ### 1.9 Additional requirements (owner, 2026-12-11)
@@ -185,7 +185,7 @@ No example implies multi-tenant or production hostile use.
 | 2 | A professional README and documentation website | §1.6, the README rewrite |
 | 3 | First successful execution within five minutes on a supported, prepared environment | A quick start whose commands CI times on a clean runner, using a prebuilt binary or a source build that is already cached |
 | 4 | SBOM, SHA-256 checksums, third-party licence notices, dependency auditing and build provenance where supported | The release workflow (§1.3). Provenance applies only where the plan supports it (§3). |
-| 5 | The project licence and dependency licence compatibility verified | A licence review recorded in [DEPENDENCIES.md](DEPENDENCIES.md) |
+| 5 | The project licence and dependency licence compatibility verified | A licence review recorded in [DEPENDENCIES.md](../../security/dependencies.md) |
 | 6 | An explicit platform and isolation-backend compatibility matrix | One page, linked from the README |
 | 7 | The intermittent ARM64 test and the Wasm tail latency investigated, without weakening guarantees | §1.1a, with findings recorded |
 | 8 | Installation and examples validated from clean environments | §1.5 and §1.7 |
@@ -214,7 +214,7 @@ The work order is:
 | Item | Proposal |
 |---|---|
 | Money | $0. No purchases, domains or paid services are proposed. The Actions budget stays at $0 with further usage blocked. |
-| Actions while private | A 700 job-minute cap for M6, on standard runners within the included allowance: <ul><li>about 8 full Linux CI runs ≈ 300;</li><li>3 native runs ≈ 35;</li><li>installation verification ≈ 120;</li><li>release workflow trials ≈ 100;</li><li>documentation site and link checks ≈ 40;</li><li>a reserve of ≈ 105 for final regression.</li></ul> Tracked in the [Actions ledger](ACTIONS_LEDGER.md) as in M5. |
+| Actions while private | A 700 job-minute cap for M6, on standard runners within the included allowance: <ul><li>about 8 full Linux CI runs ≈ 300;</li><li>3 native runs ≈ 35;</li><li>installation verification ≈ 120;</li><li>release workflow trials ≈ 100;</li><li>documentation site and link checks ≈ 40;</li><li>a reserve of ≈ 105 for final regression.</li></ul> Tracked in the [Actions ledger](../../project/actions-ledger.md) as in M5. |
 | Actions after the repository is public | Standard GitHub-hosted runners do not count against the allowance for public repositories. The cap would then apply only to work done while private. To be confirmed against GitHub's billing page at that time. |
 | Build provenance | GitHub artifact attestations are expected to be available for public repositories on the current plan. For private repositories they need a higher plan. If the repository stays private, the release ships SHA-256 checksums only, and that is stated. |
 
@@ -235,7 +235,7 @@ The work order is:
 
 ## 5. Acceptance criteria
 
-- Every blocking item in the [release checklist](RELEASE_CHECKLIST.md) is done, or recorded as an owner decision.
+- Every blocking item in the [release checklist](../../project/release-checklist.md) is done, or recorded as an owner decision.
 - The installation workflow passes on every listed platform from source, from the packaged crate and from the draft release binaries.
 - The quick start is tested in CI.
 - The documentation site builds with no broken links.
@@ -255,7 +255,7 @@ The work order is:
 
 | ID | Risk | Impact | Mitigation | Status |
 |---|---|---|---|---|
-| K1 | The name is not cleared (O1) | Rename after publication | No publication before clearance (G2); the name is used in few places | Accepted by the owner at G2, with the documented trademark limitations ([name check](NAME_RESEARCH.md)) |
+| K1 | The name is not cleared (O1) | Rename after publication | No publication before clearance (G2); the name is used in few places | Accepted by the owner at G2, with the documented trademark limitations ([name check](../m5/NAME_RESEARCH.md)) |
 | K2 | Internal instructions, personal data or secrets in history | Exposure when the repository goes public | Full history scan before G1; history is not rewritten, and findings go to the owner | Reviewed: no secrets; three accepted exposures for the owner |
 | K3 | A breaking API change after v0.1.0 | Users hit churn | R16 completed before release (O4); versioning policy | Mitigated: R16 done |
 | K4 | Claims drift from evidence | Misleading the public | Every claim links to evidence; release text is reviewed at G3 | Release notes reviewed and qualified at G2; announcement text moves to M7 gate L4 |
@@ -269,16 +269,16 @@ The work order is:
 
 | Item | State | Evidence |
 |---|---|---|
-| R16 rename (O4) | Done | [CHANGELOG](../CHANGELOG.md#breaking-changes); Linux CI [48794115501](https://github.com/aamirabid-org/isolyn/actions/runs/48794115501) |
-| Agent instruction files (O7) | Done: untracked, ignored, refused by CI | [History review](REPOSITORY_REVIEW.md#m6-history-and-content-review) |
-| History and content review (req. 9) | Done; two decisions for G1 | [History review](REPOSITORY_REVIEW.md#m6-history-and-content-review) |
+| R16 rename (O4) | Done | [CHANGELOG](../../../CHANGELOG.md#breaking-changes); Linux CI [48794115501](https://github.com/aamirabid-org/isolyn/actions/runs/48794115501) |
+| Agent instruction files (O7) | Done: untracked, ignored, refused by CI | [History review](../m5/REPOSITORY_REVIEW.md#m6-history-and-content-review) |
+| History and content review (req. 9) | Done; two decisions for G1 | [History review](../m5/REPOSITORY_REVIEW.md#m6-history-and-content-review) |
 | Community files (O5, O8) | Done: CONTRIBUTING, Contributor Covenant 2.1, SUPPORT, issue and PR templates, SECURITY with private reporting | Repository root, `.github/` |
-| Licence review (req. 5) | Done | [DEPENDENCIES](DEPENDENCIES.md#compatibility-with-isolyns-licence) |
+| Licence review (req. 5) | Done | [DEPENDENCIES](../../security/dependencies.md#compatibility-with-isolyns-licence) |
 | Cargo metadata, `rust-version` 1.95, packaged crate tested | Done | Linux CI [48801943689](https://github.com/aamirabid-org/isolyn/actions/runs/48801943689) |
-| Release workflow: binaries, notices, SBOM, checksums (O2, O3, req. 4) | Two candidates built. The second ([48804532588](https://github.com/aamirabid-org/isolyn/actions/runs/48804532588)) carries the corrected notices and README. Provenance waits for a public repository. | [Run 48802212076](benchmarks/m6-release-candidate-48802212076.log) |
-| README and compatibility matrix (req. 1, 2, 6) | Done | [README](../README.md), [COMPATIBILITY](COMPATIBILITY.md) |
+| Release workflow: binaries, notices, SBOM, checksums (O2, O3, req. 4) | Two candidates built. The second ([48804532588](https://github.com/aamirabid-org/isolyn/actions/runs/48804532588)) carries the corrected notices and README. Provenance waits for a public repository. | [Run 48802212076](../../benchmarks/m6-release-candidate-48802212076.log) |
+| README and compatibility matrix (req. 1, 2, 6) | Done | [README](../../../README.md), [COMPATIBILITY](../../guide/compatibility.md) |
 | Documentation site (O6) | Built and link-checked in CI; Pages deployment waits for a public repository | `scripts/build-docs-site.py`, `docs/SUMMARY.md` |
-| Install verification and quick-start timing (req. 3, 8) | Done:<br>• all 8 jobs passed;<br>• archives meet the five-minute target in seconds;<br>• from source, the first build takes about 6.5 min on 2-vCPU AMD64 and 4.5 min on ARM64, which the README now states | [Run 48805948776](benchmarks/m6-install-verification-48805948776.log) |
+| Install verification and quick-start timing (req. 3, 8) | Done:<br>• all 8 jobs passed;<br>• archives meet the five-minute target in seconds;<br>• from source, the first build takes about 6.5 min on 2-vCPU AMD64 and 4.5 min on ARM64, which the README now states | [Run 48805948776](../../benchmarks/m6-install-verification-48805948776.log) |
 | ARM64 intermittent tests (K6) | Three test races diagnosed and fixed (slow-client setup; shutdown and disconnect before lease); no service defect found | §1.1a |
 | Wasm tail latency (req. 7) | Investigated; change proposed for G1 | §1.1a |
 | G2 preparation | Done. Release candidate `46f25c5` passed:<br>• Linux CI;<br>• the native gVisor suite;<br>• the dependency policy;<br>• the release build;<br>• clean-environment installation.<br><br>The G2 report is ready for the owner. | [G2 report](G2_RELEASE_CANDIDATE.md) |
@@ -326,7 +326,7 @@ Every workflow now declares `permissions: {}` at the top and grants permissions 
 - in `pages.yml`, only the deploy job holds `pages: write` and `id-token: write`.
 
 The settings below are not available on a private repository under GitHub Free.
-- [`scripts/apply-public-settings.sh`](../scripts/apply-public-settings.sh) applies them. It only prints its plan unless it is given `--apply`, and it refuses to apply while the repository is private.
+- [`scripts/apply-public-settings.sh`](../../../scripts/apply-public-settings.sh) applies them. It only prints its plan unless it is given `--apply`, and it refuses to apply while the repository is private.
 - It is to be run immediately after the visibility change, once G2 is authorised. It applies:
   - the `main` ruleset with the required checks above, blocking deletion and force pushes, requiring linear history, with an owner bypass;
   - private vulnerability reporting;
@@ -339,12 +339,12 @@ Not applied, for the owner to consider:
 
 The demonstration branch `demo/d8-injected-slowdown` was deleted on 2026-12-11, after the evidence was preserved:
 - the annotated tag `evidence/d8-regression-gate-demo` keeps commit `615a227`;
-- the patch is in [`benchmarks/m5-d8-regression-gate-demo-615a227.patch`](benchmarks/m5-d8-regression-gate-demo-615a227.patch);
-- its run IDs remain in [BENCHMARKS](BENCHMARKS.md).
+- the patch is in [`benchmarks/m5-d8-regression-gate-demo-615a227.patch`](../../benchmarks/m5-d8-regression-gate-demo-615a227.patch);
+- its run IDs remain in [BENCHMARKS](../../performance/benchmarks.md).
 
 ### 8.2 Decisions that were put to the owner at G1
 - Whether `demo/d8-injected-slowdown` stays public as regression-gate evidence, or is deleted (its run evidence is already recorded).
-- Whether the exposures accepted in the [history review](REPOSITORY_REVIEW.md#m6-history-and-content-review) are acceptable:
+- Whether the exposures accepted in the [history review](../m5/REPOSITORY_REVIEW.md#m6-history-and-content-review) are acceptable:
   - a personal email address in the author field of the GitHub-generated initial commit;
   - two commit trailers naming an AI model.
 - The Code of Conduct enforcement contact. The file currently points to the maintainer's GitHub profile.
@@ -365,12 +365,12 @@ G1 was approved on 2026-12-11 with these decisions:
   - history is not rewritten, and `main` is never force-pushed;
   - the demonstration branch was preserved as evidence and then deleted (§8.1).
 - **Security response targets:** 7, 14 and 90 days. They are best-effort targets, not guarantees, and are worded that way in `SECURITY.md`.
-- **Deadline thread:** deferred until after v0.1.0, as item P1 in the [roadmap](ROADMAP.md#after-v010). The execution security mechanism is unchanged in M6.
+- **Deadline thread:** deferred until after v0.1.0, as item P1 in the [roadmap](../../project/roadmap.md#after-v010). The execution security mechanism is unchanged in M6.
 - **Platforms:**
   - Linux AMD64 and ARM64 binaries;
   - macOS supported from source only;
   - macOS binaries and Apple signing deferred.
-- **Name clearance:** refreshed before G2 ([NAME_RESEARCH](NAME_RESEARCH.md#refresh-before-g2-m6-2026-12-11)). These are preliminary searches, not legal clearance.
+- **Name clearance:** refreshed before G2 ([NAME_RESEARCH](../m5/NAME_RESEARCH.md#refresh-before-g2-m6-2026-12-11)). These are preliminary searches, not legal clearance.
 
 Items that need the owner's explicit decision at G2:
 

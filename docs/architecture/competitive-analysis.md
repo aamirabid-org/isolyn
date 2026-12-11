@@ -25,6 +25,6 @@ Hosted services, such as E2B Cloud, Modal and Daytona's managed service, are not
 
 ## Status
 
-The tiered comparison set, method and acceptance criteria are in the [M5 plan](M5_PLAN.md#1-comparisons). No competitor benchmark has been run, and no performance or security superiority is claimed. No user interviews have been conducted.
+The tiered comparison set, method and acceptance criteria are in the [M5 plan](../records/m5/M5_PLAN.md#1-comparisons). No competitor benchmark has been run, and no performance or security superiority is claimed. No user interviews have been conducted.
 
 The owner selected the name Isolyn. The owner reported an existing GitHub project with the same name, and that the .com and .io domains are unavailable. Package and trademark clearance remains pending.

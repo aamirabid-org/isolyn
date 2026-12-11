@@ -14,8 +14,8 @@ security targets in [SECURITY.md](SECURITY.md).
 Email is answered on the same best-effort basis as issues.
 
 Before opening an issue, check the [documentation](docs/README.md), especially
-the [execution contract](docs/EXECUTION_CONTRACT.md) and the
-[threat model](docs/THREAT_MODEL.md). Many apparent failures are refusals by
+the [execution contract](docs/reference/execution-contract.md) and the
+[threat model](docs/security/threat-model.md). Many apparent failures are refusals by
 design: Isolyn rejects a request it cannot isolate rather than run it with
 weaker guarantees.
 

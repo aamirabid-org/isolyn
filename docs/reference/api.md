@@ -9,7 +9,7 @@ target/release/isolyn run --config isolyn.toml --workload echo < input   # one e
 target/release/isolyn serve --config isolyn.toml        # loopback HTTP API
 ```
 
-The library build does not include the binary or its dependencies. Enable the `cli` feature to build it. [JSON schema](api/isolyn-v1.schema.json) · [Example configuration](api/examples/isolyn.toml) · [Execution contract](EXECUTION_CONTRACT.md#m4-interfaces)
+The library build does not include the binary or its dependencies. Enable the `cli` feature to build it. [JSON schema](../api/isolyn-v1.schema.json) · [Example configuration](../api/examples/isolyn.toml) · [Execution contract](execution-contract.md#m4-interfaces)
 
 ## Configuration
 
@@ -22,7 +22,7 @@ The operator writes one TOML file. Paths are relative to that file. Unknown keys
 | `[limits]` | `timeout_ms`, `memory_bytes`, `output_bytes`: ceilings no request can exceed. |
 | `[defaults]` | The same keys, applied when a request omits a limit. If absent, the ceilings are used. |
 | `[wasmtime]` | `workers` (1–64). |
-| `[gvisor]` | `workers` (1–16), `runsc_dir`, `scratch`, `cgroup_parent`. Linux AMD64 with the [native operator setup](GVISOR.md) only. |
+| `[gvisor]` | `workers` (1–16), `runsc_dir`, `scratch`, `cgroup_parent`. Linux AMD64 with the [native operator setup](gvisor.md) only. |
 | `[service]` | `listen` (loopback address, default `127.0.0.1:7340`), `max_connections` (1–256, default 64), `header_timeout_ms` (default 5000), `body_timeout_ms` (default 10000). |
 | `[[artifacts]]` | `name`, `runtime`, `path`, `sha256` (64 lowercase hex digits). |
 | `[[workloads]]` | `name` and `variants`, a list of artifact names with at most one per runtime. |
@@ -114,4 +114,4 @@ python3 docs/api/examples/client.py
 node docs/api/examples/client.mjs
 ```
 
-The Python client uses only the standard library. The Node.js client uses the built-in `fetch` from Node.js 18 or later. CI runs all three against a release build. [curl](api/examples/curl.sh) · [Python](api/examples/client.py) · [Node.js](api/examples/client.mjs)
+The Python client uses only the standard library. The Node.js client uses the built-in `fetch` from Node.js 18 or later. CI runs all three against a release build. [curl](../api/examples/curl.sh) · [Python](../api/examples/client.py) · [Node.js](../api/examples/client.mjs)
