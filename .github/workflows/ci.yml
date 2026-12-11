@@ -30,7 +30,8 @@ jobs:
       - name: Check the evidence index
         run: python3 scripts/check-benchmark-index.py
       # The documentation site must build, and every link and anchor in it
-      # must resolve. External URLs are not fetched. mdBook publishes no
+      # must resolve, and every address the site served before the M7 move
+      # must still answer. External URLs are not fetched. mdBook publishes no
       # checksum, so its hash was recorded on first download.
       - name: Build the documentation site and check its links
         run: |
@@ -48,6 +49,8 @@ jobs:
           "$RUNNER_TEMP/mdbook" build "$RUNNER_TEMP/site/src"
           "$RUNNER_TEMP/lychee" --offline --include-fragments --no-progress \
             --root-dir "$RUNNER_TEMP/site/book" "$RUNNER_TEMP/site/book/**/*.html"
+          python3 scripts/check-legacy-urls.py "$RUNNER_TEMP/site/book"
+          python3 scripts/check-legacy-urls.py --release v0.1.0
       # Local agent instruction files stay out of the public tree (O7).
       - name: Refuse agent instruction files
         run: |
