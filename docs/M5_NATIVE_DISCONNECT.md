@@ -138,3 +138,10 @@ unchanged. The [API reference](API.md) states the counting rule. This is a
 different mechanism from the native disconnect blocker in §3, which is
 unaffected.
 
+Final regression on `4a94c23`: Linux verification
+[48779079501](https://github.com/aamirabid-org/isolyn/actions/runs/48779079501) passed on AMD64 and ARM64, including the new
+unit test and the integration test that had failed; native verification
+[48779087576](https://github.com/aamirabid-org/isolyn/actions/runs/48779087576) passed 17 of 17 native tests, cancelled 160
+of 160 startup disconnects (release median 28.7 ms, maximum 608 ms) and
+released capacity in 31.7–55.5 ms over the six disconnect repeats.
+
