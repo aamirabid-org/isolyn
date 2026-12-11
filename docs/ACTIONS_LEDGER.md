@@ -106,3 +106,14 @@ GitHub's billing summary lags behind completed runs.
 **Total:** 1,178 of 1,500 minutes (963 x64, 215 ARM64), runs completed by 2026-12-11 13:07 UTC. The M5 closure allowance of 100 minutes approved on 2026-12-11 covers the last five runs (77 minutes). For a rerun, `scripts/actions-minutes.sh` also lists the jobs carried over from the first attempt; the row above counts each job once.
 
 Superseded runs are cancelled once a newer commit carries the same checks, and commits are batched before pushing, to save minutes.
+
+## M6 runs
+
+Cap: 700 minutes and $0, approved on 2026-12-11 (O10). The first row ran after the M5 total above was recorded, so it is counted here.
+
+| Run | Workflow | Commit | Event | Result | x64 min | ARM64 min |
+|---|---|---|---|---|---:|---:|
+| [48788961685](https://github.com/aamirabid-org/isolyn/actions/runs/48788961685) | Linux verification | `2352d4f` | push | success (documentation only) | 1 | 0 |
+| [48794115501](https://github.com/aamirabid-org/isolyn/actions/runs/48794115501) | Linux verification | `373b6ee` | push | success (R16 rename) | 26 | 8 |
+
+**Total:** 35 of 700 minutes (27 x64, 8 ARM64).

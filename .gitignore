@@ -7,3 +7,8 @@
 /examples/workloads/target/
 __pycache__/
 /benches/competitors/**/target/
+
+# Local agent instruction files. They are never committed (O7).
+AGENTS.md
+CLAUDE.md
+START_HERE.md

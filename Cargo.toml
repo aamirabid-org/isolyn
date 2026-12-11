@@ -2,14 +2,21 @@
 name = "isolyn"
 version = "0.1.0"
 edition = "2024"
+rust-version = "1.95"
 license = "Apache-2.0"
-description = "An execution engine for registered workloads"
+description = "Run operator-registered workloads with explicit limits: WASI modules on Wasmtime, or static Linux binaries in a fresh gVisor sandbox per execution"
+repository = "https://github.com/aamirabid-org/isolyn"
+readme = "README.md"
+keywords = ["sandbox", "wasi", "wasmtime", "gvisor", "isolation"]
+categories = ["wasm", "command-line-utilities", "os::linux-apis"]
+# Publication needs owner approval at G2.
 publish = false
 # Ship the code, its tests and the published API contract. Benchmark evidence,
 # CI and agent files stay in the repository only.
 include = [
     "/Cargo.toml",
     "/Cargo.lock",
+    "/CHANGELOG.md",
     "/LICENSE",
     "/README.md",
     "/src/**/*.rs",

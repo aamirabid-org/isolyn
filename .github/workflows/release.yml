@@ -1,0 +1,169 @@
+name: Release artefacts
+
+# Builds a release candidate as private workflow artefacts: Linux binaries,
+# third-party notices, CycloneDX SBOMs and SHA-256 checksums. It never creates
+# a tag, a GitHub Release or a package. Publication needs owner approval (G2).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  notices:
+    name: SBOM and third-party notices
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.generate.outputs.version }}
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.100.1 --profile minimal
+      - name: Install the pinned cargo-about and cargo-cyclonedx
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -sSfLO https://github.com/EmbarkStudios/cargo-about/releases/download/0.9.3/cargo-about-0.9.3-x86_64-unknown-linux-musl.tar.gz
+          curl -sSfLO https://github.com/CycloneDX/cyclonedx-rust-cargo/releases/download/cargo-cyclonedx-0.5.10/cargo-cyclonedx-x86_64-unknown-linux-musl.tar.xz
+          sha256sum -c - <<'EOF'
+          3ad1e94ea1e63d69d1961f4fb15ccbbe9575d906111f96d2cb4dce6df48f71b4  cargo-about-0.9.3-x86_64-unknown-linux-musl.tar.gz
+          528be9dd99ae522c3ee14fb881fd0cbf51767e8f12b74248f437e6a66b1a3c1b  cargo-cyclonedx-x86_64-unknown-linux-musl.tar.xz
+          EOF
+          mkdir tools
+          tar -xzf cargo-about-0.9.3-x86_64-unknown-linux-musl.tar.gz -C tools --strip-components=1 \
+            cargo-about-0.9.3-x86_64-unknown-linux-musl/cargo-about
+          tar -xJf cargo-cyclonedx-x86_64-unknown-linux-musl.tar.xz -C tools --strip-components=1 \
+            cargo-cyclonedx-x86_64-unknown-linux-musl/cargo-cyclonedx
+          echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
+      - id: generate
+        name: Generate the notices and SBOMs
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          out="$RUNNER_TEMP/notices"
+          mkdir -p "$out"
+          cargo-about --version
+          cargo-cyclonedx --version
+          cargo +1.100.1 fetch --locked
+          cargo +1.100.1 about generate --locked --fail --features cli \
+            -c .github/release/about.toml -o "$out/THIRD_PARTY_LICENSES.txt" .github/release/about.hbs
+          test -s "$out/THIRD_PARTY_LICENSES.txt"
+          for target in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu; do
+            name="isolyn-$version-$target.cdx"
+            cargo +1.100.1 cyclonedx --format json --spec-version 1.5 --features cli \
+              --target "$target" --override-filename "$name"
+            python3 -c 'import json, sys; b = json.load(open(sys.argv[1])); print(sys.argv[1], b["specVersion"], len(b.get("components", [])), "components")' "$name.json"
+            mv "$name.json" "$out/"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: notices
+          path: ${{ runner.temp }}/notices
+          retention-days: 30
+          if-no-files-found: error
+
+  build:
+    needs: notices
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Built on Ubuntu 22.04 so the binaries need only glibc 2.35.
+          - target: x86_64-unknown-linux-gnu
+            runner: ubuntu-22.04
+          - target: aarch64-unknown-linux-gnu
+            runner: ubuntu-22.04-arm
+    name: Binary (${{ matrix.target }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.100.1 --profile minimal --target ${{ matrix.target }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: notices
+          path: ${{ runner.temp }}/notices
+      - name: Build, check and package
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+          VERSION: ${{ needs.notices.outputs.version }}
+          CARGO_PROFILE_RELEASE_STRIP: symbols
+        run: |
+          set -euo pipefail
+          cargo +1.100.1 build --release --locked --features cli --target "$TARGET"
+          binary="target/$TARGET/release/isolyn"
+          test "$("$binary" --version)" = "isolyn $VERSION"
+          "$binary" --help > /dev/null
+          file "$binary"
+          ldd --version | head -1
+          objdump -T "$binary" | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1
+          name="isolyn-$VERSION-$TARGET"
+          stage="$RUNNER_TEMP/$name"
+          mkdir "$stage"
+          cp "$binary" LICENSE README.md CHANGELOG.md "$RUNNER_TEMP/notices/THIRD_PARTY_LICENSES.txt" "$stage/"
+          epoch=$(git log -1 --format=%ct)
+          mkdir -p "$RUNNER_TEMP/dist"
+          tar --sort=name --owner=0 --group=0 --numeric-owner --mtime="@$epoch" \
+            -C "$RUNNER_TEMP" -cf - "$name" | gzip -n > "$RUNNER_TEMP/dist/$name.tar.gz"
+          tar -tzvf "$RUNNER_TEMP/dist/$name.tar.gz"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist-${{ matrix.target }}
+          path: ${{ runner.temp }}/dist
+          retention-days: 30
+          if-no-files-found: error
+
+  checksums:
+    needs: [notices, build]
+    name: Checksums
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: dist-*
+          path: candidate
+          merge-multiple: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: notices
+          path: candidate
+      - name: Write SHA256SUMS
+        working-directory: candidate
+        run: |
+          sha256sum -- * > SHA256SUMS
+          cat SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-candidate-${{ needs.notices.outputs.version }}
+          path: candidate
+          retention-days: 30
+          if-no-files-found: error
+
+  # GitHub artifact attestations need a public repository on this plan, so
+  # build provenance is recorded only once the repository is public.
+  provenance:
+    needs: [notices, checksums]
+    if: github.event.repository.visibility == 'public'
+    name: Build provenance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-candidate-${{ needs.notices.outputs.version }}
+          path: candidate
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: candidate/*.tar.gz

@@ -172,3 +172,23 @@ P0 items block correctness, security or release. P1 items are meaningful maintai
 | R18 | P2 | Add a `rust-toolchain.toml` matching CI's 1.100.1. | Local and CI parity. | It forces a toolchain download for contributors. | Optional |
 
 R4–R11 are proposed as M5 work items in the [M5 plan](M5_PLAN.md#4-maintainability-and-developer-experience). R1, R2, R12 and R13 belong to the [release checklist](RELEASE_CHECKLIST.md).
+
+## M6 history and content review
+
+Reviewed on 2026-12-11 at `373b6ee`, for O7 and requirement 9 of the [M6 plan](M6_PLAN.md). The review covered all 102 commits on `main` and `demo/d8-injected-slowdown`: every committed file version, commit metadata and messages. History is not rewritten (O7). Each finding below is either fixed in the current tree or recorded as accepted exposure.
+
+| Check | Method | Result |
+|---|---|---|
+| Credentials and keys | `git grep` over every revision for GitHub, AWS, OpenAI and Slack token prefixes, private-key headers and `password=` or `secret=` assignments | None found |
+| Local paths and addresses | The same scan for `/Users/`, `/home/<user>/` and private IPv4 ranges | Only GitHub runner paths (`/home/runner/work/_temp/...`) in CI evidence. The `192.0.2.2` listener in the gVisor docs is a documentation-range address. |
+| Email addresses in content | Every address-shaped string in every revision | Only `git@github.com` |
+| Commit authors | `git log --all` author and committer fields | 101 commits as `aamirabid`. The GitHub-generated `Initial commit` (`1652c4f`) carries the owner's personal email address in its author field. Accepted exposure. |
+| Agent attribution | Commit messages scanned for co-author trailers and generator lines | Two M3 commits (`f902694`, `8d7d9fc`) carry a `Co-Authored-By` trailer naming an AI model. Later commits have none. Accepted exposure. |
+| Agent instruction files | `AGENTS.md`, `CLAUDE.md` and `START_HERE.md` across history | Present from `130bdf7` and `8d7d9fc`. They contain development instructions and a first-setup prompt, and no credentials. Untracked in M6 and ignored. CI refuses them in the tree and the crate. |
+| Development artefacts | Every path ever added | A root `.DS_Store` was added in `130bdf7` and removed in `926b5a9`; it holds only Finder layout records. Build outputs, `__pycache__` and competitor `target/` directories were never committed. |
+| Large files | Blobs over 300 KB in any revision | None |
+| Branches and tags | `git ls-remote` | `main`, and `demo/d8-injected-slowdown`, which is kept as evidence for the regression gate and refused on `main` by CI. No tags. |
+
+Two decisions are for the owner at G1:
+- Whether the demonstration branch stays when the repository becomes public.
+- Whether the accepted exposures above are acceptable for a public history. If not, the alternative is to publish a fresh repository, which would break the run and commit references in the evidence.

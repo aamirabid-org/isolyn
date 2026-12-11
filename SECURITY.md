@@ -1,6 +1,6 @@
 # Security
 
-Isolyn is experimental and has no released version. No version is supported for production use. It is not intended for hostile multi-tenant execution, and no independent security review has been carried out.
+Isolyn is experimental. No version is supported for production use. It is not intended for hostile multi-tenant execution, and no independent security review has been carried out.
 
 ## Security model
 
@@ -22,20 +22,35 @@ The full model, with what each control is verified against, is in:
 
 Run hostile or adversarial workloads only in disposable environments without credentials or production access.
 
+## Supported versions
+
+| Version | Supported |
+|---|---|
+| Latest 0.1.x release | Security fixes |
+| Earlier releases and unreleased revisions | No |
+
+Isolyn has no release yet. Until 0.1.0 is published, fixes land on `main` only.
+
 ## Reporting a vulnerability
 
-Report suspected vulnerabilities privately to the maintainer, not in a public issue, pull request or discussion. The repository is currently private. Private vulnerability reporting will be enabled before the repository or any release becomes public, and this section will then name that channel.
+Report suspected vulnerabilities through GitHub private vulnerability reporting: open the repository's **Security** tab and choose **Report a vulnerability**. Do not use a public issue, pull request or discussion.
 
 Include:
 
-- The affected revision.
+- The affected version or revision.
 - The runtime and platform.
 - A minimal reproduction.
 - The impact you observed.
 
-Do not include real credentials, customer data or exploit code against systems you do not own.
+Do not include real credentials or customer data. Do not test against systems you do not own.
 
-Response targets, the supported-version policy and the disclosure timeline will be published with the first release. Until then, handling is best effort by a single maintainer.
+A single maintainer handles reports, with these targets:
+
+- Acknowledgement within 7 days.
+- An initial assessment within 14 days.
+- Coordinated disclosure: a fix and a published GitHub security advisory within 90 days of the report, or earlier once a fix is released. The reporter is credited unless they prefer otherwise.
+
+Issues that rely on configurations the [threat model](docs/THREAT_MODEL.md) excludes are treated as hardening requests. Those configurations include an untrusted operator or API caller, the service exposed beyond loopback (for example through a proxy), and an unverified backend such as gVisor on ARM64.
 
 ## Dependencies and runtimes
 

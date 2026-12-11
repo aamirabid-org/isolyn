@@ -27,6 +27,13 @@ jobs:
       # Runs on every change, including evidence-only pushes.
       - name: Check the evidence index
         run: python3 scripts/check-benchmark-index.py
+      # Local agent instruction files stay out of the public tree (O7).
+      - name: Refuse agent instruction files
+        run: |
+          if git ls-files | grep -E '(^|/)(AGENTS|CLAUDE|START_HERE)\.md$'; then
+            echo "::error::agent instruction files must not be committed"
+            exit 1
+          fi
       # The branch demo/d8-injected-slowdown is kept only as evidence for the
       # regression gate. Its commit, or its injected code, must never reach a
       # change under review or main.
@@ -84,6 +91,35 @@ jobs:
           PLATFORM: ${{ matrix.platform }}
           SUITE: ${{ matrix.suite }}
         run: sh scripts/verify-linux.sh "$PLATFORM" "$SUITE"
+
+  # The declared rust-version must build, and the crate as packaged must build
+  # and pass its tests without the rest of the repository.
+  package:
+    needs: scope
+    if: needs.scope.outputs.scope == 'full'
+    name: Minimum Rust and packaged crate (linux/amd64)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.100.1 1.95.0 --profile minimal
+      - name: Check with the declared minimum Rust version
+        shell: bash
+        run: |
+          msrv=$(sed -n 's/^rust-version = "\(.*\)"$/\1/p' Cargo.toml)
+          test "$msrv" = "1.95"
+          cargo +1.95.0 check --locked --all-targets
+          cargo +1.95.0 check --locked --all-targets --features cli
+      - name: Build and test the packaged crate
+        shell: bash
+        run: |
+          cargo +1.100.1 package --locked
+          mkdir "$RUNNER_TEMP/crate"
+          tar -xzf target/package/isolyn-0.1.0.crate -C "$RUNNER_TEMP/crate"
+          cd "$RUNNER_TEMP/crate/isolyn-0.1.0"
+          CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target" cargo +1.100.1 test --locked --features cli
 
   benchmark:
     needs: scope

@@ -67,6 +67,30 @@ Zlib. Packages whose license is not plain MIT or Apache-2.0:
 A binary distribution must carry the notices required by BSD-3-Clause, Zlib
 and Unicode-3.0. Generating them is on the release checklist.
 
+### Compatibility with Isolyn's licence
+
+Reviewed on 2026-12-11 at `373b6ee` for M6:
+- **Isolyn's licence.** Isolyn is licensed under Apache-2.0. `LICENSE` matches the text published at
+  apache.org once whitespace is normalised.
+- **The graph.** It is unchanged since the table above: 206 crates.io packages, all of
+  them licensed permissively.
+- **Compatibility.** Every licence on the allow list can be combined with Apache-2.0
+  in source or binary form:
+  - none is copyleft;
+  - the only copyleft option in the graph, LGPL-2.1-or-later for r-efi, is one
+    alternative of a disjunction and is not chosen.
+- **Obligations.**
+  - The source crate ships no third-party code, so it carries only Isolyn's own licence.
+  - Release binaries statically link the dependencies. They must ship the
+    third-party licence texts and copyright notices, and the release workflow generates
+    them (BSD-3-Clause for encoding_rs, Zlib for foldhash, Unicode-3.0 for the
+    ICU4X packages, MIT and Apache-2.0 for the rest).
+- **runsc.** gVisor is Apache-2.0, but Isolyn never redistributes runsc: operators install
+  the pinned release themselves.
+
+cargo-deny enforces the allow list on every dependency change and weekly, so a
+new licence fails CI until it is reviewed.
+
 ### Duplicate versions
 
 | Crate | Versions | Cause |

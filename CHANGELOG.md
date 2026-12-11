@@ -13,6 +13,11 @@ The first release candidate. It is experimental and not for hostile
 multi-tenant production use. No independent security review has been carried
 out.
 
+### Added
+
+- `isolyn --version` and `isolyn --help`.
+- The package declares `rust-version = "1.95"`. CI builds the crate with Rust 1.95.0, and builds and tests the packaged crate.
+
 ### Breaking changes
 
 The Wasmtime executor types moved from the crate root into the

@@ -1,0 +1,48 @@
+name: Bug report
+description: Something behaves differently from the documentation or the execution contract.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not report security vulnerabilities here. Use private vulnerability reporting (see SECURITY.md).
+        Do not paste credentials, private data or artefacts you may not share.
+  - type: input
+    id: version
+    attributes:
+      label: Isolyn version or revision
+      placeholder: 0.1.0, or a commit hash
+    validations:
+      required: true
+  - type: dropdown
+    id: runtime
+    attributes:
+      label: Runtime
+      options:
+        - Wasmtime (WASI Preview 1)
+        - gVisor (runsc)
+        - Not runtime-specific
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Platform
+      description: Operating system, architecture and kernel. For gVisor, the runsc version.
+      placeholder: Ubuntu 24.04, x86_64, Linux 6.11, runsc 20261207.3
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal reproduction
+      description: Configuration, workload and the request or embedding code that shows the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behaviour
+      description: Include the outcome or error code and any relevant output.
+    validations:
+      required: true

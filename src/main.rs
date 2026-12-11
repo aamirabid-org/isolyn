@@ -20,6 +20,7 @@ use serde_json::{Map, Value, json};
 
 const USAGE: &str = "\
 usage:
+  isolyn --version | --help
   isolyn check --config FILE
   isolyn run --config FILE --request FILE|-
   isolyn run --config FILE --workload NAME [--runtime auto|wasmtime|gvisor]
@@ -124,8 +125,21 @@ fn parse(args: &[String]) -> Result<(PathBuf, Command), String> {
     Ok((config, command))
 }
 
+/// Text for `--version` or `--help` given alone, which print and exit 0.
+fn informational(args: &[String]) -> Option<String> {
+    match args {
+        [flag] if flag == "--version" => Some(format!("isolyn {}", env!("CARGO_PKG_VERSION"))),
+        [flag] if flag == "--help" => Some(USAGE.to_owned()),
+        _ => None,
+    }
+}
+
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    if let Some(text) = informational(&args) {
+        println!("{text}");
+        return ExitCode::SUCCESS;
+    }
     let (path, command) = match parse(&args) {
         Ok(parsed) => parsed,
         Err(message) => {
@@ -306,6 +320,23 @@ mod tests {
                 "requirements": { "network": "denied" },
             })
         );
+    }
+
+    #[test]
+    fn version_and_help_stand_alone() {
+        assert_eq!(
+            informational(&args(&["--version"])),
+            Some(format!("isolyn {}", env!("CARGO_PKG_VERSION")))
+        );
+        assert_eq!(informational(&args(&["--help"])), Some(USAGE.to_owned()));
+        for other in [
+            &[][..],
+            &["--version", "--help"],
+            &["check", "--version"],
+            &["-V"],
+        ] {
+            assert_eq!(informational(&args(other)), None, "{other:?}");
+        }
     }
 
     #[test]
