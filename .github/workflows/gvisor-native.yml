@@ -63,6 +63,10 @@ jobs:
               cargo +1.100.1 build --release --locked --target x86_64-unknown-linux-musl
           )
           sh examples/workloads/make-config.sh examples/workloads/target/wasm32-wasip1/release
+          rustc +1.100.1 -O --edition 2024 --target x86_64-unknown-linux-musl \
+            -C target-feature=+crt-static -C relocation-model=static \
+            tests/fixtures/native-probe.rs -o "$RUNNER_TEMP/isolyn-native-probe"
+          sha256sum "$RUNNER_TEMP/isolyn-native-probe" >> "$RUNNER_TEMP/isolyn-native-results/environment.txt"
           (
             cd examples/workloads/target
             sha256sum wasm32-wasip1/release/*.wasm x86_64-unknown-linux-musl/release/{csv_to_json,primes,order_router}
@@ -92,6 +96,7 @@ jobs:
           sudo -n install -m 0555 "$work/runsc" "$stage/release/runsc"
           sudo -n install -m 0555 "$work"/gvisor-bin/* "$stage/release/gvisor-bin/"
           sudo -n install -m 0444 "$RUNNER_TEMP/isolyn-native-echo" "$stage/echo"
+          sudo -n install -m 0444 "$RUNNER_TEMP/isolyn-native-probe" "$stage/probe"
           sudo -n install -m 0500 "$RUNNER_TEMP/isolyn-cgroup-pressure" "$stage/cgroup-pressure"
           sudo -n install -d -m 0755 "$stage/examples/wasm" "$stage/examples/native"
           sudo -n install -m 0444 examples/workloads/target/wasm32-wasip1/release/{*.wasm,isolyn.toml} "$stage/examples/wasm/"

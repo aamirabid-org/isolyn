@@ -376,6 +376,164 @@ fn native_sandbox_processes_inherit_no_credentials_or_worker_files() {
 }
 
 #[cfg(target_os = "linux")]
+fn native_probe(worker: &mut GvisorExecutor) {
+    let elf = fs::read(setting("ISOLYN_NATIVE_PROBE")).unwrap();
+    worker
+        .register("probe", &elf, Sha256::digest(&elf).into())
+        .unwrap();
+}
+
+/// A native guest reports what it can observe from inside the sandbox. It
+/// sees only its own process, gVisor's kernel identity, no host path in its
+/// mounts, an empty environment and no capabilities. Signalling every other
+/// process finds none, tracing its parent fails, and host paths are absent.
+#[cfg(target_os = "linux")]
+#[test]
+#[ignore = "requires a dedicated disposable AMD64 Linux worker with pinned runsc"]
+fn native_guest_sees_only_its_own_sandbox() {
+    let mut worker = native_executor();
+    native_probe(&mut worker);
+    let result = worker
+        .execute_checked("probe", b"p".to_vec(), native_limits(), &[], None)
+        .unwrap();
+    let report = String::from_utf8_lossy(&result.stdout.bytes).into_owned();
+    eprintln!(
+        "guest view: {:?} exit {:?}\n{report}",
+        result.outcome, result.exit_code
+    );
+    assert_eq!(result.outcome, Outcome::Succeeded, "{result:?}");
+    let values = |key: &str| -> Vec<&str> {
+        report
+            .lines()
+            .filter_map(|line| line.strip_prefix(key)?.strip_prefix(' '))
+            .collect()
+    };
+    let one = |key: &str| {
+        let found = values(key);
+        assert_eq!(found.len(), 1, "{key}: {found:?}");
+        found[0]
+    };
+
+    let processes = values("cmdline");
+    assert!(!processes.is_empty());
+    for process in &processes {
+        assert!(process.ends_with(" /workload"), "{process}");
+    }
+    let host_version = fs::read_to_string("/proc/version").unwrap();
+    assert_ne!(one("version"), host_version.trim());
+    let stage = setting("ISOLYN_GVISOR_SCRATCH");
+    let stage = stage.parent().unwrap().to_str().unwrap();
+    for mount in values("mount") {
+        for host in [stage, "/home/", "isolyn-"] {
+            assert!(!mount.contains(host), "guest mount names {host}: {mount}");
+        }
+    }
+    assert_eq!(one("environ"), "0");
+    let status = values("status");
+    assert!(
+        status.contains(&"Uid: 65534 65534 65534 65534"),
+        "{status:?}"
+    );
+    assert!(status.contains(&"CapEff: 0000000000000000"), "{status:?}");
+    // kill(-1, SIGKILL) fails with ESRCH: there is no other process to signal.
+    assert_eq!(one("kill_all"), "-1 3");
+    let traced: Vec<&str> = one("ptrace_parent").split(' ').collect();
+    assert_eq!(traced[1], "-1", "{traced:?}");
+    for path in values("host_path") {
+        assert!(!path.ends_with(" visible"), "{path}");
+    }
+
+    let again = worker
+        .execute_checked("echo", b"after".to_vec(), native_limits(), &[], None)
+        .unwrap();
+    assert_eq!(again.outcome, Outcome::Succeeded, "{again:?}");
+    assert_clean();
+}
+
+/// A guest writes 1 MiB chunks into every candidate directory. The root is
+/// read-only; memory-backed filesystems are charged to the sandbox's memory
+/// limit; and the host's scratch directory, sampled throughout, never grows
+/// beyond the bundle itself.
+#[cfg(target_os = "linux")]
+#[test]
+#[ignore = "requires a dedicated disposable AMD64 Linux worker with pinned runsc"]
+fn native_guest_writes_are_bounded_by_memory_not_host_scratch() {
+    use std::os::unix::fs::MetadataExt;
+    use std::sync::atomic::{AtomicBool, Ordering};
+
+    fn disk_bytes(path: &Path) -> u64 {
+        let Ok(meta) = fs::symlink_metadata(path) else {
+            return 0; // removed while sampling
+        };
+        let mut total = meta.blocks() * 512;
+        if meta.is_dir()
+            && let Ok(entries) = fs::read_dir(path)
+        {
+            for entry in entries.filter_map(Result::ok) {
+                total += disk_bytes(&entry.path());
+            }
+        }
+        total
+    }
+
+    let mut worker = native_executor();
+    native_probe(&mut worker);
+    let limits = Limits {
+        memory_bytes: 64 * 1024 * 1024,
+        ..native_limits()
+    };
+    let scratch = setting("ISOLYN_GVISOR_SCRATCH");
+    let before = disk_bytes(&scratch);
+    let done = AtomicBool::new(false);
+    let (result, (peak, samples)) = thread::scope(|scope| {
+        let sampler = scope.spawn(|| {
+            let (mut peak, mut samples) = (0, 0);
+            while !done.load(Ordering::Acquire) {
+                peak = disk_bytes(&scratch).max(peak);
+                samples += 1;
+                thread::sleep(Duration::from_millis(5));
+            }
+            (peak, samples)
+        });
+        let result = worker
+            .execute_checked("probe", b"f".to_vec(), limits, &[], None)
+            .unwrap();
+        done.store(true, Ordering::Release);
+        (result, sampler.join().unwrap())
+    });
+    let stdout = String::from_utf8_lossy(&result.stdout.bytes).into_owned();
+    eprintln!(
+        "guest fill: {:?} exit {:?}\n{stdout}host scratch: {before} bytes before, peak {peak} over {samples} samples",
+        result.outcome, result.exit_code
+    );
+    assert!(
+        matches!(
+            result.outcome,
+            Outcome::Succeeded | Outcome::ResourceExhausted
+        ),
+        "{result:?}"
+    );
+    for line in stdout.lines() {
+        let fields: Vec<&str> = line.split(' ').collect();
+        assert_eq!(fields[0], "fill", "{line}");
+        let written: usize = fields[2].parse().unwrap();
+        assert!(written <= limits.memory_bytes, "{line}");
+        assert_ne!(fields[3], "limit", "{line}");
+    }
+    assert!(samples > 0);
+    assert!(
+        peak < before + (16 << 20),
+        "host scratch reached {peak} bytes"
+    );
+
+    let again = worker
+        .execute_checked("echo", b"after".to_vec(), native_limits(), &[], None)
+        .unwrap();
+    assert_eq!(again.outcome, Outcome::Succeeded, "{again:?}");
+    assert_clean();
+}
+
+#[cfg(target_os = "linux")]
 struct ScratchPin(PathBuf);
 
 #[cfg(target_os = "linux")]
