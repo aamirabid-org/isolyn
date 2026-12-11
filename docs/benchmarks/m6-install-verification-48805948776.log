@@ -1,0 +1,63 @@
+Install verification run 48805948776 on 29f3564, 2026-12-11; archives from release run 48804532588 (36784ac).
+https://github.com/aamirabid-org/isolyn/actions/runs/48805948776
+Quick start: README commands with Rust 1.95.0 on fresh 2-vCPU hosted runners, timed from clone to first result.
+Packaged crate: cargo install from the extracted .crate. Archives: SHA256SUMS verified, bundled example run.
+
+== Packaged crate (ubuntu-24.04)
+   Installed package `isolyn v0.1.0 (/tmp/tmp.gI9Br27TyB/isolyn-0.1.0)` (executable `isolyn`)
+isolyn 0.1.0
+{"admission_us":1,"artifact_sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1","decision":{"candidates":[{"runtime":"wasmtime","status":"selected"},{"runtime":"gvisor","status":"disabled_by_policy"}],"selected":"wasmtime"},"elapsed_us":2490,"execution_id":"18f023cbe253c674-1","exit_code":0,"outcome":"succeeded","stderr_base64":"","stderr_truncated":false,"stdout_base64":"ZnJvbSB0aGUgY3JhdGU=","stdout_truncated":false,"workload":"echo"}
+== Quick start (ubuntu-24.04-arm)
+{"admission_us":1,"artifact_sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1","decision":{"candidates":[{"runtime":"wasmtime","status":"selected"},{"runtime":"gvisor","status":"disabled_by_policy"}],"selected":"wasmtime"},"elapsed_us":521,"execution_id":"18f02d75c4ec2015-1","exit_code":0,"outcome":"succeeded","stderr_base64":"","stderr_truncated":false,"stdout_base64":"aGVsbG8sIGlzb2x5bg==","stdout_truncated":false,"workload":"echo"}
+| Runner | vCPUs | Clone | Build | First run | Total |
+| ubuntu-24.04-arm | 2 | 0 s | 258 s | 0 s | 258 s |
+Linux 7.0.0-1020-azure aarch64
+rustc 1.95.0 (59807616e 2026-04-14)
+== Archive (ubuntu-22.04)
+THIRD_PARTY_LICENSES.txt: OK
+isolyn-0.1.0-aarch64-unknown-linux-gnu.cdx.json: OK
+isolyn-0.1.0-aarch64-unknown-linux-gnu.tar.gz: OK
+isolyn-0.1.0-x86_64-unknown-linux-gnu.cdx.json: OK
+isolyn-0.1.0-x86_64-unknown-linux-gnu.tar.gz: OK
+isolyn 0.1.0
+{"admission_us":1,"artifact_sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1","decision":{"candidates":[{"runtime":"wasmtime","status":"selected"},{"runtime":"gvisor","status":"disabled_by_policy"}],"selected":"wasmtime"},"elapsed_us":1037,"execution_id":"18f03ce9fce7533e-1","exit_code":0,"outcome":"succeeded","stderr_base64":"","stderr_truncated":false,"stdout_base64":"ZnJvbSB0aGUgYXJjaGl2ZQ==","stdout_truncated":false,"workload":"echo"}
+ldd (Ubuntu GLIBC 2.35-0ubuntu3.18) 2.35
+== Quick start (ubuntu-22.04)
+{"admission_us":1,"artifact_sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1","decision":{"candidates":[{"runtime":"wasmtime","status":"selected"},{"runtime":"gvisor","status":"disabled_by_policy"}],"selected":"wasmtime"},"elapsed_us":2569,"execution_id":"18f02d7cfe6d699f-1","exit_code":0,"outcome":"succeeded","stderr_base64":"","stderr_truncated":false,"stdout_base64":"aGVsbG8sIGlzb2x5bg==","stdout_truncated":false,"workload":"echo"}
+| Runner | vCPUs | Clone | Build | First run | Total |
+| ubuntu-22.04 | 2 | 1 s | 382 s | 0 s | 383 s |
+Linux 6.8.0-1073-azure x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+== Archive (ubuntu-24.04-arm)
+THIRD_PARTY_LICENSES.txt: OK
+isolyn-0.1.0-aarch64-unknown-linux-gnu.cdx.json: OK
+isolyn-0.1.0-aarch64-unknown-linux-gnu.tar.gz: OK
+isolyn-0.1.0-x86_64-unknown-linux-gnu.cdx.json: OK
+isolyn-0.1.0-x86_64-unknown-linux-gnu.tar.gz: OK
+isolyn 0.1.0
+{"admission_us":2,"artifact_sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1","decision":{"candidates":[{"runtime":"wasmtime","status":"selected"},{"runtime":"gvisor","status":"disabled_by_policy"}],"selected":"wasmtime"},"elapsed_us":911,"execution_id":"18f03dcab54852b5-1","exit_code":0,"outcome":"succeeded","stderr_base64":"","stderr_truncated":false,"stdout_base64":"ZnJvbSB0aGUgYXJjaGl2ZQ==","stdout_truncated":false,"workload":"echo"}
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.12) 2.39
+== Archive (ubuntu-24.04)
+THIRD_PARTY_LICENSES.txt: OK
+isolyn-0.1.0-aarch64-unknown-linux-gnu.cdx.json: OK
+isolyn-0.1.0-aarch64-unknown-linux-gnu.tar.gz: OK
+isolyn-0.1.0-x86_64-unknown-linux-gnu.cdx.json: OK
+isolyn-0.1.0-x86_64-unknown-linux-gnu.tar.gz: OK
+isolyn 0.1.0
+{"admission_us":2,"artifact_sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1","decision":{"candidates":[{"runtime":"wasmtime","status":"selected"},{"runtime":"gvisor","status":"disabled_by_policy"}],"selected":"wasmtime"},"elapsed_us":614,"execution_id":"18f03d28fcf7a57c-1","exit_code":0,"outcome":"succeeded","stderr_base64":"","stderr_truncated":false,"stdout_base64":"ZnJvbSB0aGUgYXJjaGl2ZQ==","stdout_truncated":false,"workload":"echo"}
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.12) 2.39
+== Archive (ubuntu-22.04-arm)
+THIRD_PARTY_LICENSES.txt: OK
+isolyn-0.1.0-aarch64-unknown-linux-gnu.cdx.json: OK
+isolyn-0.1.0-aarch64-unknown-linux-gnu.tar.gz: OK
+isolyn-0.1.0-x86_64-unknown-linux-gnu.cdx.json: OK
+isolyn-0.1.0-x86_64-unknown-linux-gnu.tar.gz: OK
+isolyn 0.1.0
+{"admission_us":2,"artifact_sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1","decision":{"candidates":[{"runtime":"wasmtime","status":"selected"},{"runtime":"gvisor","status":"disabled_by_policy"}],"selected":"wasmtime"},"elapsed_us":2416,"execution_id":"18f03ce99f9192d8-1","exit_code":0,"outcome":"succeeded","stderr_base64":"","stderr_truncated":false,"stdout_base64":"ZnJvbSB0aGUgYXJjaGl2ZQ==","stdout_truncated":false,"workload":"echo"}
+ldd (Ubuntu GLIBC 2.35-0ubuntu3.18) 2.35
+== Quick start (ubuntu-24.04)
+{"admission_us":2,"artifact_sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1","decision":{"candidates":[{"runtime":"wasmtime","status":"selected"},{"runtime":"gvisor","status":"disabled_by_policy"}],"selected":"wasmtime"},"elapsed_us":3353,"execution_id":"18f022640016f868-1","exit_code":0,"outcome":"succeeded","stderr_base64":"","stderr_truncated":false,"stdout_base64":"aGVsbG8sIGlzb2x5bg==","stdout_truncated":false,"workload":"echo"}
+| Runner | vCPUs | Clone | Build | First run | Total |
+| ubuntu-24.04 | 2 | 0 s | 379 s | 0 s | 379 s |
+Linux 7.0.0-1020-azure x86_64
+rustc 1.95.0 (59807616e 2026-04-14)

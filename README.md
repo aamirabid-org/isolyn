@@ -36,6 +36,10 @@ container images, file APIs, arbitrary uploads or remote execution.
 ## Quick start
 
 You need Rust 1.95 or later. Nothing else is required for the Wasmtime runtime.
+The first build compiles Wasmtime. On 2-vCPU GitHub-hosted runners it took
+about 6.5 minutes on AMD64 and 4.5 minutes on ARM64
+([measurement](docs/benchmarks/m6-install-verification-48805948776.log)).
+Later builds are incremental.
 
 ```sh
 git clone https://github.com/aamirabid-org/isolyn

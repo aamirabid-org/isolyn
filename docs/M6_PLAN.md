@@ -82,6 +82,13 @@ These are local, indicative numbers, not hosted-runner evidence, and the latency
 
 This changes a verified security control, so it waits for owner approval.
 
+*Second ARM64 race (K6).* Run 48804706058 failed `shutdown_cancels_in_flight_work_and_logs_no_guest_data` on ARM64 ([log](benchmarks/m6-linux-arm64-48804706058-shutdown-race.log)):
+- Health counts a request as in flight once it is admitted, before a worker is leased.
+- Shutdown arrived in that gap, so the request was cancelled before execution (`code=cancelled`) rather than during it (`outcome=cancelled`).
+- The service behaved correctly; the test stopped too early.
+
+The test now also waits for a Wasmtime worker to be busy, using the health `idle` count. The assertions are unchanged. The other callers of `wait_for_in_flight` need only admission, or expect `timed_out` either way.
+
 ### 1.2 Security disclosure
 
 - Complete `SECURITY.md` (R1):
@@ -248,8 +255,8 @@ The work order is:
 | K2 | Internal instructions, personal data or secrets in history | Exposure when the repository goes public | Full history scan before G1; history is not rewritten, and findings go to the owner | Reviewed: no secrets; three accepted exposures for the owner |
 | K3 | A breaking API change after v0.1.0 | Users hit churn | R16 completed before release (O4); versioning policy | Mitigated: R16 done |
 | K4 | Claims drift from evidence | Misleading the public | Every claim links to evidence; release text is reviewed at G3 | Open |
-| K5 | The Actions cap is exceeded | Blocked runs; no charge, because the budget is $0 | Ledger per run; full CI only where needed | Open |
-| K6 | Intermittent test failure on ARM64 | A noisy release verification | Investigation in §1.1a | Mitigated: setup shortened, failure made explicit; watch further ARM64 runs |
+| K5 | The Actions cap is exceeded | Blocked runs; no charge, because the budget is $0 | Ledger per run; full CI only where needed | Open: 172 of 700 used |
+| K6 | Intermittent test failures on ARM64 | A noisy release verification | Investigation in §1.1a | Mitigated: two timing races fixed in the tests, none in the service; watch further ARM64 runs |
 | K7 | Build provenance unavailable while private | Weaker supply-chain evidence | Checksums and SBOM always; attestations once public, where the plan allows | Open |
 | K8 | A dependency licence incompatible with Apache-2.0 distribution | Distribution blocked | Licence review; cargo-deny licence allow list | Mitigated: all licences compatible |
 | K9 | Single maintainer | Slow security response | A stated best-effort response target in `SECURITY.md` | Accepted |
@@ -264,10 +271,41 @@ The work order is:
 | Community files (O5, O8) | Done: CONTRIBUTING, Contributor Covenant 2.1, SUPPORT, issue and PR templates, SECURITY with private reporting | Repository root, `.github/` |
 | Licence review (req. 5) | Done | [DEPENDENCIES](DEPENDENCIES.md#compatibility-with-isolyns-licence) |
 | Cargo metadata, `rust-version` 1.95, packaged crate tested | Done | Linux CI [48801943689](https://github.com/aamirabid-org/isolyn/actions/runs/48801943689) |
-| Release workflow: binaries, notices, SBOM, checksums (O2, O3, req. 4) | Release candidate built; provenance waits for a public repository | [Run 48802212076](benchmarks/m6-release-candidate-48802212076.log) |
+| Release workflow: binaries, notices, SBOM, checksums (O2, O3, req. 4) | Two candidates built. The second ([48804532588](https://github.com/aamirabid-org/isolyn/actions/runs/48804532588)) carries the corrected notices and README. Provenance waits for a public repository. | [Run 48802212076](benchmarks/m6-release-candidate-48802212076.log) |
 | README and compatibility matrix (req. 1, 2, 6) | Done | [README](../README.md), [COMPATIBILITY](COMPATIBILITY.md) |
 | Documentation site (O6) | Built and link-checked in CI; Pages deployment waits for a public repository | `scripts/build-docs-site.py`, `docs/SUMMARY.md` |
-| Install verification and quick-start timing (req. 3, 8) | Workflow written; first run pending | `.github/workflows/install.yml` |
-| ARM64 intermittent test (K6) | Diagnosed; setup shortened and failure made explicit | §1.1a |
+| Install verification and quick-start timing (req. 3, 8) | Done:<br>• all 8 jobs passed;<br>• archives meet the five-minute target in seconds;<br>• from source, the first build takes about 6.5 min on 2-vCPU AMD64 and 4.5 min on ARM64, which the README now states | [Run 48805948776](benchmarks/m6-install-verification-48805948776.log) |
+| ARM64 intermittent tests (K6) | Two races diagnosed and addressed; the slow-clients test passed on ARM64 in run 48804706058 | §1.1a |
 | Wasm tail latency (req. 7) | Investigated; change proposed for G1 | §1.1a |
 
+
+## 8. Proposed public repository settings (for G1)
+
+Nothing below has been applied. Every item waits for owner approval, and visibility changes only at the gate the owner chooses.
+
+Current state, read on 2026-12-11:
+- The repository is private.
+- On GitHub Free, private repositories cannot have branch protection or rulesets, so `main` has no required checks today.
+- The description and topics claim more than the evidence supports: "adaptive runtime selection", "unified resource management", `ai-infrastructure`, `cloud-native`.
+
+| Area | Proposed setting | Reason |
+|---|---|---|
+| Description | "Run operator-registered workloads with explicit limits: WASI modules on Wasmtime, or static Linux binaries in a fresh gVisor sandbox per execution. Experimental." | Matches the README and `Cargo.toml` |
+| Topics | `sandbox`, `webassembly`, `wasi`, `wasmtime`, `gvisor`, `isolation`, `rust`, `execution-engine` | Remove topics the evidence does not support |
+| Homepage | The GitHub Pages URL, once the site is deployed | O6 |
+| Features | Issues on; Discussions, Projects and Wiki off | Support goes through issues (`SUPPORT.md`) |
+| Merging | Squash and rebase merging allowed, merge commits off, branches deleted after merge | Keeps history linear, as it is now |
+| `main` ruleset | Require the CI checks:<br>• `Change scope`<br>• `standard` and `adversarial` on `linux/amd64` and `linux/arm64`<br>• `Minimum Rust and packaged crate (linux/amd64)`<br>• `Matched echo (linux/amd64)`<br><br>Also:<br>• block force pushes and deletion;<br>• require linear history;<br>• allow the owner to bypass. | Skipped jobs count as passing for documentation-only changes |
+| Security | Private vulnerability reporting (O5), Dependabot alerts, secret scanning with push protection | O5; free for public repositories |
+| Actions | Default `GITHUB_TOKEN` read-only, and approval required for workflows from first-time contributors | Workflows already request only `contents: read`, except the provenance job |
+| Pages | Source: GitHub Actions. A deploy job is added to the site build after approval. | O6 |
+| Release provenance | The `provenance` job in `release.yml` starts producing attestations as soon as the repository is public | K7 |
+
+Decisions for the owner at G1:
+- Whether `demo/d8-injected-slowdown` stays public as regression-gate evidence, or is deleted (its run evidence is already recorded).
+- Whether the exposures accepted in the [history review](REPOSITORY_REVIEW.md#m6-history-and-content-review) are acceptable:
+  - a personal email address in the author field of the GitHub-generated initial commit;
+  - two commit trailers naming an AI model.
+- The Code of Conduct enforcement contact. The file currently points to the maintainer's GitHub profile.
+- The security response targets in `SECURITY.md`: acknowledgement in 7 days, assessment in 14 days, disclosure within 90 days.
+- Whether to replace the per-call Wasmtime deadline thread (§1.1a).

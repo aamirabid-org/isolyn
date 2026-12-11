@@ -842,6 +842,9 @@ fn shutdown_cancels_in_flight_work_and_logs_no_guest_data() {
         let _ = stream.read_to_end(&mut rest);
     });
     server.wait_for_in_flight(1);
+    // Stop only once the guest holds a worker, so shutdown cancels a running
+    // execution rather than one still being admitted.
+    server.wait_for_idle("wasmtime", 1);
     let started = Instant::now();
     let (status, log) = server.stop();
     spinning.join().unwrap();

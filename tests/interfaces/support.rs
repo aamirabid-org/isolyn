@@ -248,6 +248,28 @@ impl Server {
             thread::sleep(Duration::from_millis(5));
         }
     }
+
+    /// Waits until `runtime` has `count` idle workers. A request counts as in
+    /// flight once admitted, but holds a worker only after its runtime is
+    /// selected and a worker leased.
+    pub(crate) fn wait_for_idle(&self, runtime: &str, count: u64) {
+        let until = Instant::now() + Duration::from_secs(5);
+        loop {
+            let health = self.get("/v1/health").1;
+            let idle = health["runtimes"]
+                .as_array()
+                .and_then(|all| all.iter().find(|r| r["runtime"] == runtime))
+                .map(|r| r["idle"].clone());
+            if idle == Some(count.into()) {
+                return;
+            }
+            assert!(
+                Instant::now() < until,
+                "{runtime} never had {count} idle: {health}"
+            );
+            thread::sleep(Duration::from_millis(5));
+        }
+    }
 }
 
 impl Drop for Server {

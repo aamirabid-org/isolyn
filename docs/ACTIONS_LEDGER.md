@@ -119,5 +119,9 @@ Cap: 700 minutes and $0, approved on 2026-12-11 (O10). The first row ran after t
 | [48801943550](https://github.com/aamirabid-org/isolyn/actions/runs/48801943550) | Dependency policy | `ce78f4f` | push | success | 1 | 0 |
 | [48801959058](https://github.com/aamirabid-org/isolyn/actions/runs/48801959058) | Release artefacts | `ce78f4f` | dispatch | failure: `cargo-cyclonedx --version` must be called as `cargo cyclonedx` (fixed in `9696fc0`) | 1 | 0 |
 | [48802212076](https://github.com/aamirabid-org/isolyn/actions/runs/48802212076) | Release artefacts | `9696fc0` | dispatch | success (first release candidate, [evidence](benchmarks/m6-release-candidate-48802212076.log)) | 9 | 5 |
+| [48804514122](https://github.com/aamirabid-org/isolyn/actions/runs/48804514122) | Linux verification | `36784ac` | push | failure: the documentation site link check found the index page's links one level off (fixed in `29f3564`) | 1 | 0 |
+| [48804532588](https://github.com/aamirabid-org/isolyn/actions/runs/48804532588) | Release artefacts | `36784ac` | dispatch | success (second release candidate) | 10 | 5 |
+| [48804706058](https://github.com/aamirabid-org/isolyn/actions/runs/48804706058) | Linux verification | `29f3564` | push | failure: intermittent ARM64 shutdown-test race ([log](benchmarks/m6-linux-arm64-48804706058-shutdown-race.log)); every other job passed, including the site link check | 29 | 8 |
+| [48805948776](https://github.com/aamirabid-org/isolyn/actions/runs/48805948776) | Install verification | `29f3564` | dispatch | success ([evidence](benchmarks/m6-install-verification-48805948776.log)) | 22 | 7 |
 
-**Total:** 90 of 700 minutes (68 x64, 22 ARM64).
+**Total:** 172 of 700 minutes (130 x64, 42 ARM64).

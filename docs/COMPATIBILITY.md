@@ -50,9 +50,9 @@ Nothing has been published yet; publication requires owner approval.
 
 | Archive | Built on | Runtimes in the binary | Status |
 |---|---|---|---|
-| `isolyn-VERSION-x86_64-unknown-linux-gnu.tar.gz` | Ubuntu 22.04 | Wasmtime. gVisor on a prepared host, from the same source the native suite verifies; this archive has not been run under gVisor. | Release candidate. Needs glibc 2.34 or later. The bundled example ran from the archive on the build runner ([run 48802212076](benchmarks/m6-release-candidate-48802212076.log)). |
-| `isolyn-VERSION-aarch64-unknown-linux-gnu.tar.gz` | Ubuntu 22.04 ARM64 | Wasmtime (gVisor is refused) | Release candidate. Needs glibc 2.34 or later. The bundled example ran from the archive on the build runner (same run). |
-| macOS | — | — | Not provided. Evaluated, but not a release blocker (O3). Build from source. |
+| `isolyn-VERSION-x86_64-unknown-linux-gnu.tar.gz` | Ubuntu 22.04 | Wasmtime. gVisor on a prepared host, from the same source the native suite verifies; this archive has not been run under gVisor. | Release candidate. Needs glibc 2.34 or later. Checksums verified and the bundled example run on fresh Ubuntu 22.04 and 24.04 runners ([install run 48805948776](benchmarks/m6-install-verification-48805948776.log)). |
+| `isolyn-VERSION-aarch64-unknown-linux-gnu.tar.gz` | Ubuntu 22.04 ARM64 | Wasmtime (gVisor is refused) | Release candidate. Needs glibc 2.34 or later. Verified the same way on fresh Ubuntu 22.04 and 24.04 ARM64 runners (same install run). |
+| macOS | — | — | Not provided; build from source. See the evaluation below. |
 
 Each archive contains:
 - the binary;
@@ -61,3 +61,16 @@ Each archive contains:
 - a runnable echo example.
 
 Each release also carries a CycloneDX SBOM per target and `SHA256SUMS`.
+
+### macOS evaluation (O3)
+
+Evaluated on 2026-12-11; macOS binaries are not a release blocker.
+
+| Question | Finding |
+|---|---|
+| Does it build and run? | Yes, on macOS ARM64. `cargo build --release --features cli` and the README quick start succeed on the maintainer's host, and the standard tests pass. |
+| Which runtimes? | Wasmtime only; gVisor is refused on macOS. |
+| CI evidence | None. macOS runners bill Actions minutes at a multiple of Linux, so no macOS job runs under the $0 budget. |
+| Distribution | Unsigned binaries downloaded from the web are quarantined by Gatekeeper. A usable macOS binary needs Developer ID signing and notarisation, which needs a paid Apple developer account. That is not approved. |
+
+**Recommendation:** document building from source on macOS for development use. Revisit prebuilt macOS binaries only if signing is approved and a macOS CI job fits the budget.
