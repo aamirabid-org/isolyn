@@ -323,7 +323,16 @@ A security problem is handled through `SECURITY.md`:
 | G2 preparation and verification (11 runs, including the replaced `9e050d2` candidate) | 98 |
 | **Total** | **356 of 700** (281 x64, 75 ARM64) |
 
-Every run is in the [ledger](ACTIONS_LEDGER.md#m6-runs). Commits that only record this report run the documentation scope, about 1 minute each.
+Every run is in the [ledger](ACTIONS_LEDGER.md#m6-runs).
+
+**The account's included minutes for December are used up.** The organisation's billing usage for December 2026, read on 2026-12-11, shows:
+- 1,619 Linux minutes and 451 Linux ARM64 minutes, 2,070 in total, above the 2,000 minutes included with GitHub Free;
+- a net cost of $0.
+
+The allowance covers every repository and milestone in the month, including the M5 runs. Run [48823488041](https://github.com/aamirabid-org/isolyn/actions/runs/48823488041), on the report commit `4e31f45`, was not started. GitHub gave the reason "recent account payments have failed or your spending limit needs to be increased". The $0 budget is working as intended, and no charge was made. Consequences:
+- **No private runs until the allowance resets.** It resets at the start of the next billing month, on 2027-01-01 at 00:00 UTC, and the budget stays at $0.
+- **Documentation commits after `46f25c5` have no CI link check.** The site build passed locally. Their link check runs on the first push after the reset, or after the visibility change.
+- **The workflow steps of §15 need runners.** These are steps 6, 7 and 11, and the step 2 check. Standard runners for public repositories are free and are expected to run after step 3. Whether GitHub still blocks them on the exhausted account has not been verified. If they are blocked, §15 waits for the reset. No spending is raised. Commits that only record this report run the documentation scope, about 1 minute each.
 
 Standard hosted runners on public repositories do not count against the allowance, so the steps after visibility should add nothing to the cap. Billing is to be confirmed on the billing page at that time. No charges were incurred, and none are authorised.
 
