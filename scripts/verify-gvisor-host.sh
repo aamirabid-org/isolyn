@@ -52,7 +52,7 @@ ISOLYN_BIN="$stage/isolyn" "$stage/interface-tests" --ignored native:: --skip na
 # executables, must give the same bytes through the CLI on both runtimes.
 examples="$stage/examples"
 {
-    printf '[policy]\npriority = ["gvisor"]\n\n'
+    printf '[policy]\npriority = ["gvisor"]\nallow_sandbox_loopback = true\n\n'
     printf '[admission]\nmax_in_flight = 1\nmax_queued = 0\n\n'
     printf '[limits]\ntimeout_ms = 10000\nmemory_bytes = 134217728\noutput_bytes = 65536\n\n'
     printf '[gvisor]\nworkers = 1\nrunsc_dir = "%s"\nscratch = "%s"\ncgroup_parent = "%s"\n\n' \

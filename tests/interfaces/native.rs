@@ -236,6 +236,7 @@ fn native_cli_and_http_agree_on_the_shared_cases() {
         format!(
             r#"[policy]
 priority = ["gvisor"]
+allow_sandbox_loopback = true
 
 [admission]
 max_in_flight = 1
@@ -453,7 +454,7 @@ fn native_service_overhead_benchmark() {
     std::fs::write(
         &config,
         format!(
-            "[policy]\npriority = [\"gvisor\"]\n\n[admission]\nmax_in_flight = 1\nmax_queued = 0\n\n\
+            "[policy]\npriority = [\"gvisor\"]\nallow_sandbox_loopback = true\n\n[admission]\nmax_in_flight = 1\nmax_queued = 0\n\n\
              [limits]\ntimeout_ms = 10000\nmemory_bytes = 134217728\noutput_bytes = 65536\n\n\
              [gvisor]\nworkers = 1\nrunsc_dir = {:?}\nscratch = {:?}\ncgroup_parent = {:?}\n\n\
              [service]\nlisten = \"127.0.0.1:0\"\n\n\
