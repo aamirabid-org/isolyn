@@ -214,7 +214,15 @@ impl Launcher {
         diagnostics::snapshot("after runtime delete", bundle, cgroup);
         guest_delete?;
         sandbox_delete?;
-        if cgroup.try_exists()? || !checks::empty(cgroup)? {
+        // runsc creates the workload cgroup early in `create`. A cancellation
+        // that stops `create` before runsc records the sandbox leaves that
+        // cgroup unknown to `delete`. Isolyn owns the path, so it removes the
+        // group itself, but only once it is unpopulated: the kernel refuses to
+        // remove a group that still holds processes or child groups.
+        if cgroup.try_exists()? && checks::empty(cgroup)? {
+            checks::remove_empty_group(cgroup)?;
+        }
+        if cgroup.try_exists()? {
             return Err(
                 GvisorError::Runtime("native workload cgroup remained after delete").into(),
             );

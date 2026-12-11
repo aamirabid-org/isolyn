@@ -1,0 +1,43 @@
+# Run https://github.com/aamirabid-org/isolyn/actions/runs/48703249343 (revision 0d2e0d5): the mechanism test committed before the correction. Unedited log lines from the test's start to its panic, and the suite result.
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:01.3842158Z test native_verification::native_cancellation_while_runsc_creates_the_cgroup_cleans_up ... native lifecycle before cgroup kill: bundle="/var/lib/isolyn-native.bwM3XOuk/scratch/isolyn-TUSUoE" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48703249343-1.service/isolyn-TUSUoE"
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:01.3842863Z   cgroup.events: Ok("populated 0\nfrozen 0")
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:01.3843034Z   cgroup.procs: Ok("")
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:01.3843261Z   memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:01.3843509Z   cpu.max: Ok("max 100000")
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:01.3843646Z   pids.current: Ok("0")
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:01.3843824Z   worker mount namespace: Some("mnt:[4026532337]")
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:01.3844230Z   "/proc/self" mountinfo "231 60 259:1 / / rw,relatime shared:258 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:01.3844773Z   "/proc/self" mountinfo "305 231 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:01.3856758Z   pid="6434" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48703249343-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:01.3859135Z   pid="6466" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48703249343-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:01.3872555Z native lifecycle after cgroup kill, before runtime delete: bundle="/var/lib/isolyn-native.bwM3XOuk/scratch/isolyn-TUSUoE" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48703249343-1.service/isolyn-TUSUoE"
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:01.3873699Z   cgroup.events: Ok("populated 0\nfrozen 0")
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:01.3874028Z   cgroup.procs: Ok("")
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:01.3874430Z   memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:01.3874883Z   cpu.max: Ok("max 100000")
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:01.3875157Z   pids.current: Ok("0")
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:01.3875450Z   worker mount namespace: Some("mnt:[4026532337]")
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:01.3876141Z   "/proc/self" mountinfo "231 60 259:1 / / rw,relatime shared:258 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:01.3877307Z   "/proc/self" mountinfo "305 231 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:01.3881901Z   pid="6434" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48703249343-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:01.3883665Z   pid="6466" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48703249343-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:01.3970799Z native lifecycle after runtime delete: bundle="/var/lib/isolyn-native.bwM3XOuk/scratch/isolyn-TUSUoE" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48703249343-1.service/isolyn-TUSUoE"
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:01.3971704Z   cgroup.events: Ok("populated 0\nfrozen 0")
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:01.3972202Z   cgroup.procs: Ok("")
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:01.3972602Z   memory.events: Ok("low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0")
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:01.3973046Z   cpu.max: Ok("max 100000")
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:01.3973324Z   pids.current: Ok("0")
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:01.3973617Z   worker mount namespace: Some("mnt:[4026532337]")
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:01.3974331Z   "/proc/self" mountinfo "231 60 259:1 / / rw,relatime shared:258 master:1 - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback"
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:01.3975251Z   "/proc/self" mountinfo "305 231 0:29 / /run rw,nosuid,nodev shared:303 master:12 - tmpfs tmpfs rw,size=1624592k,nr_inodes=819200,mode=755,inode64"
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:01.3992764Z   pid="6434" comm="bash" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48703249343-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:01.3993908Z   pid="6466" comm="native-tests" state=Some("S (sleeping)") cgroup="0::/system.slice/isolyn-native-48703249343-1.service/supervisor" mount_ns=Some("mnt:[4026532337]") cwd=Some("/") root=Some("/")
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:01.3994599Z 
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:01.3995221Z thread 'native_verification::native_cancellation_while_runsc_creates_the_cgroup_cleans_up' (7495) panicked at tests/gvisor/native_verification.rs:457:13:
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:01.4018716Z run 0 (cancelled 0ns after the cgroup appeared): CleanupFailed { original: Cancelled, cause: Runtime("native workload cgroup remained after delete"), execution_error: None }
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:01.4019583Z note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:01.4020044Z FAILED
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:01.5901995Z test native_verification::native_guest_sees_only_its_own_sandbox ... native lifecycle before cgroup kill: bundle="/var/lib/isolyn-native.bwM3XOuk/scratch/isolyn-em5RTM" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48703249343-1.service/isolyn-em5RTM"
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:01.5903513Z   cgroup.events: Ok("populated 1\nfrozen 0")
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:01.5903885Z   cgroup.procs: Ok("7517\n7537\n7564\n7565")
+verify	Run native tests and benchmark in a delegated service	2026-12-11T03:11:05.4284072Z test result: FAILED. 8 passed; 9 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.30s

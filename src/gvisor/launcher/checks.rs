@@ -198,6 +198,18 @@ pub(super) fn empty(group: &Path) -> Result<bool, GvisorError> {
     }
 }
 
+/// Removes an unpopulated workload cgroup. A group the kernel refuses to
+/// remove, because it holds processes or child groups, is left in place for
+/// the caller's check to report.
+pub(super) fn remove_empty_group(group: &Path) -> Result<(), GvisorError> {
+    match fs::remove_dir(group) {
+        Ok(()) => Ok(()),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(()),
+        Err(e) if matches!(e.raw_os_error(), Some(libc::EBUSY | libc::ENOTEMPTY)) => Ok(()),
+        Err(e) => Err(e.into()),
+    }
+}
+
 pub(super) fn kill(group: &Path, until: Instant) -> Result<(), GvisorError> {
     if empty(group)? {
         return Ok(());

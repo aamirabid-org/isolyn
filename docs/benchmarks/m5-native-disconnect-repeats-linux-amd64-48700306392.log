@@ -1,0 +1,56 @@
+# Run https://github.com/aamirabid-org/isolyn/actions/runs/48700306392 (revision 5f26f5e): the disconnect test and five diagnostic repeats, all passing. Unedited log lines.
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:13.4266153Z 
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:13.4294975Z 
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:13.4295236Z running 2 tests
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:16.7675842Z test native::native_cli_and_http_agree_on_the_shared_cases ... ok
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:17.3093742Z test native::native_http_matches_cli_and_cancels_on_disconnect ... native disconnect released capacity in 22.477638ms
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:17.5088548Z ok
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:17.5089126Z 
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:17.5089572Z test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 4.08s
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:17.5089982Z 
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:17.5090479Z disconnect repeat 1
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:18.2727440Z test native::native_http_matches_cli_and_cancels_on_disconnect ... native disconnect released capacity in 31.958836ms
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:18.2728903Z native lifecycle before cgroup kill: bundle="/var/lib/isolyn-native.oo8901MV/scratch/isolyn-Lwk3Nv" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48700306392-1.service/isolyn-Lwk3Nv"
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:18.2729492Z   cgroup.events: Ok("populated 1\nfrozen 0")
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:18.2729728Z   cgroup.events: Ok("populated 0\nfrozen 0")
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:18.2730253Z native lifecycle after runtime delete: bundle="/var/lib/isolyn-native.oo8901MV/scratch/isolyn-Lwk3Nv" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48700306392-1.service/isolyn-Lwk3Nv"
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:18.2730861Z   cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:18.2731230Z   cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:18.2742950Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.76s
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:18.2743817Z disconnect repeat 2
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:19.0532176Z test native::native_http_matches_cli_and_cancels_on_disconnect ... native disconnect released capacity in 33.737955ms
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:19.0533474Z native lifecycle before cgroup kill: bundle="/var/lib/isolyn-native.oo8901MV/scratch/isolyn-0hUPwk" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48700306392-1.service/isolyn-0hUPwk"
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:19.0534652Z   cgroup.events: Ok("populated 1\nfrozen 0")
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:19.0536662Z   cgroup.events: Ok("populated 0\nfrozen 0")
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:19.0538382Z native lifecycle after runtime delete: bundle="/var/lib/isolyn-native.oo8901MV/scratch/isolyn-0hUPwk" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48700306392-1.service/isolyn-0hUPwk"
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:19.0544547Z   cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:19.0545312Z   cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:19.0546056Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.78s
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:19.0546682Z disconnect repeat 3
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:19.8260535Z test native::native_http_matches_cli_and_cancels_on_disconnect ... native disconnect released capacity in 33.308615ms
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:19.8261909Z native lifecycle before cgroup kill: bundle="/var/lib/isolyn-native.oo8901MV/scratch/isolyn-JFk7uQ" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48700306392-1.service/isolyn-JFk7uQ"
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:19.8263116Z   cgroup.events: Ok("populated 1\nfrozen 0")
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:19.8263581Z   cgroup.events: Ok("populated 0\nfrozen 0")
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:19.8264420Z native lifecycle after runtime delete: bundle="/var/lib/isolyn-native.oo8901MV/scratch/isolyn-JFk7uQ" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48700306392-1.service/isolyn-JFk7uQ"
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:19.8265399Z   cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:19.8265983Z   cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:19.8266634Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.77s
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:19.8267193Z disconnect repeat 4
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:20.6048973Z test native::native_http_matches_cli_and_cancels_on_disconnect ... native disconnect released capacity in 34.162498ms
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:20.6049967Z native lifecycle before cgroup kill: bundle="/var/lib/isolyn-native.oo8901MV/scratch/isolyn-tAV6y4" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48700306392-1.service/isolyn-tAV6y4"
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:20.6050720Z   cgroup.events: Ok("populated 1\nfrozen 0")
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:20.6051071Z   cgroup.events: Ok("populated 0\nfrozen 0")
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:20.6051836Z native lifecycle after runtime delete: bundle="/var/lib/isolyn-native.oo8901MV/scratch/isolyn-tAV6y4" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48700306392-1.service/isolyn-tAV6y4"
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:20.6053225Z   cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:20.6053737Z   cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:20.6054207Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.78s
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:20.6054910Z disconnect repeat 5
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:21.4119374Z test native::native_http_matches_cli_and_cancels_on_disconnect ... native disconnect released capacity in 31.837778ms
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:21.4120415Z native lifecycle before cgroup kill: bundle="/var/lib/isolyn-native.oo8901MV/scratch/isolyn-Ea90ZP" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48700306392-1.service/isolyn-Ea90ZP"
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:21.4121207Z   cgroup.events: Ok("populated 1\nfrozen 0")
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:21.4121539Z   cgroup.events: Ok("populated 0\nfrozen 0")
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:21.4122300Z native lifecycle after runtime delete: bundle="/var/lib/isolyn-native.oo8901MV/scratch/isolyn-Ea90ZP" cgroup="/sys/fs/cgroup//system.slice/isolyn-native-48700306392-1.service/isolyn-Ea90ZP"
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:21.4123478Z   cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:21.4123984Z   cgroup.events: Err(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:21.4124789Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.81s
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:49:21.8663935Z csv-to-json: same 50-byte output on wasmtime (1211 us) and gvisor (78601 us)

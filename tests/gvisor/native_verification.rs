@@ -459,6 +459,32 @@ fn native_cancellation_while_runsc_creates_the_cgroup_cleans_up() {
         assert_eq!(result.outcome, Outcome::Cancelled, "run {run}: {result:?}");
         assert!(took < Duration::from_secs(3), "run {run}: {took:?}");
         assert_clean();
+        let runsc = fs::canonicalize(setting("ISOLYN_RUNSC_DIR").join("runsc")).unwrap();
+        let survivors: Vec<_> = fs::read_dir("/proc")
+            .unwrap()
+            .filter_map(Result::ok)
+            .filter(|entry| {
+                entry
+                    .file_name()
+                    .as_encoded_bytes()
+                    .iter()
+                    .all(u8::is_ascii_digit)
+            })
+            .filter(|entry| {
+                fs::read_link(entry.path().join("exe")).is_ok_and(|exe| {
+                    exe == runsc
+                        || exe
+                            .as_os_str()
+                            .as_encoded_bytes()
+                            .starts_with(runsc.as_os_str().as_encoded_bytes())
+                })
+            })
+            .map(|entry| entry.file_name())
+            .collect();
+        assert!(
+            survivors.is_empty(),
+            "run {run}: runsc processes remain: {survivors:?}"
+        );
     }
     let peer = worker
         .execute_checked("echo", b"after".to_vec(), native_limits(), &[], None)

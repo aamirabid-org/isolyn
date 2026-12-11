@@ -1,0 +1,22 @@
+# Run https://github.com/aamirabid-org/isolyn/actions/runs/48698071331 (revision 00aa311): the original intermittent failure, before diagnostics were added. Unedited log lines.
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:32:01.0897903Z test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.44s
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:32:01.0898403Z 
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:32:01.0923279Z 
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:32:01.0923952Z running 2 tests
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:32:04.4542326Z test native::native_cli_and_http_agree_on_the_shared_cases ... ok
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:32:14.8970551Z test native::native_http_matches_cli_and_cancels_on_disconnect ... 
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:32:14.8974815Z thread 'native::native_http_matches_cli_and_cancels_on_disconnect' (10254) panicked at tests/interfaces/native.rs:185:9:
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:32:14.8975542Z capacity was not released
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:32:14.8975857Z note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:32:14.8980649Z FAILED
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:32:14.8980809Z 
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:32:14.8980906Z failures:
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:32:14.8981050Z 
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:32:14.8981141Z failures:
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:32:14.8981447Z     native::native_http_matches_cli_and_cancels_on_disconnect
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:32:14.8981781Z 
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:32:14.8982055Z test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 15 filtered out; finished in 13.81s
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:32:14.8982396Z 
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:32:14.9019572Z Finished with result: exit-code
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:32:14.9020068Z Main processes terminated with: code=exited/status=101
+verify	Run native tests and benchmark in a delegated service	2026-12-11T02:32:14.9020436Z Service runtime: 28.279s

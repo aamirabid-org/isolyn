@@ -2,6 +2,23 @@ use super::*;
 use crate::{Access, Requirement};
 use sha2::{Digest, Sha256};
 
+/// Only an empty group is removed; one with children stays for the caller's
+/// existence check to report, and a missing one is not an error.
+#[test]
+fn only_an_empty_workload_group_is_removed() {
+    let root = tempfile::tempdir().unwrap();
+    let empty = root.path().join("isolyn-empty");
+    fs::create_dir(&empty).unwrap();
+    checks::remove_empty_group(&empty).unwrap();
+    assert!(!empty.exists());
+    checks::remove_empty_group(&empty).unwrap();
+
+    let pinned = root.path().join("isolyn-pinned");
+    fs::create_dir_all(pinned.join("child")).unwrap();
+    checks::remove_empty_group(&pinned).unwrap();
+    assert!(pinned.join("child").exists());
+}
+
 #[test]
 #[cfg(not(all(target_os = "linux", target_arch = "x86_64")))]
 fn availability_rejects_other_hosts_before_probing_paths() {
