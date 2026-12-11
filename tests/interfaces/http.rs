@@ -136,6 +136,41 @@ fn http_rejects_non_local_and_non_json_requests() {
     assert!(status.success(), "{log}");
 }
 
+/// An IPv6 loopback listener applies the same Host rule: the bracketed
+/// listener address or `localhost` with its port, and nothing else.
+#[test]
+fn ipv6_loopback_listener_accepts_only_its_own_host() {
+    if std::net::TcpListener::bind("[::1]:0").is_err() {
+        eprintln!("SKIPPED: IPv6 loopback is unavailable on this host");
+        return;
+    }
+    let (_dir, config) = fixture(&Settings {
+        listen: "[::1]:0",
+        ..Settings::default()
+    });
+    let server = Server::start(&config);
+    assert!(server.addr.ip().is_loopback() && server.addr.is_ipv6());
+    let port = server.addr.port();
+    for (host, status) in [
+        (format!("[::1]:{port}"), 200),
+        (format!("localhost:{port}"), 200),
+        (format!("[::1]:{}", port + 1), 421),
+        (format!("::1:{port}"), 421),
+        (format!("127.0.0.1:{port}"), 421),
+        (format!("[::ffff:127.0.0.1]:{port}"), 421),
+        (format!("[0:0:0:0:0:0:0:1]:{port}"), 421),
+    ] {
+        let (actual, head, _) = exchange(
+            server.addr,
+            format!("GET /v1/health HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n")
+                .as_bytes(),
+        );
+        assert_eq!(actual, status, "{host}\n{head}");
+    }
+    let (status, log) = server.stop();
+    assert!(status.success(), "{log}");
+}
+
 #[test]
 fn http_bounds_request_bodies_and_slow_clients() {
     let (_dir, config) = fixture(&Settings {

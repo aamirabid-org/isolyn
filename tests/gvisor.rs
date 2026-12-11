@@ -55,6 +55,65 @@ fn assert_clean() {
     check(&setting("ISOLYN_GVISOR_CGROUP"));
 }
 
+/// Copies the pinned release beside the original. The exact copy opens, which
+/// shows the copy passes the ownership checks. Changing one byte of a companion
+/// binary, or adding an unexpected file, is then refused before anything runs.
+#[test]
+#[ignore = "requires a dedicated disposable AMD64 Linux worker with pinned runsc"]
+fn native_launcher_refuses_a_modified_or_extended_runtime_release() {
+    use isolyn::gvisor::GvisorError;
+    use std::os::unix::fs::DirBuilderExt;
+
+    assert_eq!(std::env::var("ISOLYN_DISPOSABLE_LINUX").as_deref(), Ok("1"));
+    let release = setting("ISOLYN_RUNSC_DIR");
+    let open = |dir: &Path| {
+        GvisorExecutor::open(
+            dir,
+            &setting("ISOLYN_GVISOR_SCRATCH"),
+            &setting("ISOLYN_GVISOR_CGROUP"),
+        )
+        .map(drop)
+    };
+    let copy = tempfile::Builder::new()
+        .prefix("tampered-release")
+        .tempdir_in(release.parent().unwrap())
+        .unwrap();
+    let copy_dir = copy.path().canonicalize().unwrap();
+    std::fs::DirBuilder::new()
+        .mode(0o755)
+        .create(copy_dir.join("gvisor-bin"))
+        .unwrap();
+    std::fs::copy(release.join("runsc"), copy_dir.join("runsc")).unwrap();
+    for entry in std::fs::read_dir(release.join("gvisor-bin")).unwrap() {
+        let entry = entry.unwrap();
+        std::fs::copy(
+            entry.path(),
+            copy_dir.join("gvisor-bin").join(entry.file_name()),
+        )
+        .unwrap();
+    }
+    open(&copy_dir).expect("an exact copy of the pinned release opens");
+
+    let netgofer = copy_dir.join("gvisor-bin/runsc-netgofer");
+    let original = std::fs::read(&netgofer).unwrap();
+    let mut changed = original.clone();
+    let middle = changed.len() / 2;
+    changed[middle] ^= 1;
+    std::fs::write(&netgofer, &changed).unwrap();
+    assert!(matches!(
+        open(&copy_dir),
+        Err(GvisorError::IntegrityMismatch)
+    ));
+
+    std::fs::write(&netgofer, &original).unwrap();
+    open(&copy_dir).unwrap();
+    std::fs::write(copy_dir.join("gvisor-bin/extra"), b"#!/bin/sh\n").unwrap();
+    assert!(matches!(
+        open(&copy_dir),
+        Err(GvisorError::IntegrityMismatch)
+    ));
+}
+
 #[test]
 #[ignore = "requires a dedicated disposable AMD64 Linux worker with pinned runsc"]
 fn registered_native_echo_runs_and_cleans_up() {
