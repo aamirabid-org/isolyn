@@ -78,12 +78,15 @@ Every guarantee above is mapped to named tests in the
 The [benchmarks](https://github.com/aamirabid-org/isolyn/blob/v0.1.0/docs/BENCHMARKS.md)
 record each runner, method and raw result.
 
-Release verification for this commit is pending. When it runs, this section
-lists the run IDs for:
-- Linux CI on AMD64 and ARM64;
-- the native gVisor suite;
-- the release build;
-- the clean-environment installation.
+Release verification on `46f25c5`:
+
+| Check | Run |
+|---|---|
+| Linux CI: standard and adversarial suites on AMD64 and ARM64; minimum Rust; packaged crate | [48819523840](https://github.com/aamirabid-org/isolyn/actions/runs/48819523840) |
+| Native gVisor suite: 17 native and 4 native service tests | [48819530941](https://github.com/aamirabid-org/isolyn/actions/runs/48819530941) |
+| Release candidate build | [48819539037](https://github.com/aamirabid-org/isolyn/actions/runs/48819539037) |
+| Clean-environment installation on Ubuntu 22.04 and 24.04, AMD64 and ARM64 | [48821718316](https://github.com/aamirabid-org/isolyn/actions/runs/48821718316) |
+| Build of these release files from the tag, with provenance | Added at publication (step 7 of the G2 sequence) |
 
 ## Reporting vulnerabilities
 

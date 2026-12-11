@@ -1,0 +1,52 @@
+# M6 install verification at 46f25c59b1c86d749f0e577c63e3a3155b2bed65
+# Run: https://github.com/aamirabid-org/isolyn/actions/runs/48821718316 (Install verification, workflow_dispatch, release_run=48819539037, success)
+# The release run 48819539037 was built from the same commit, 46f25c5.
+# Excerpt: quick-start timings, packaged-crate run, archive checksum verification and runs on Ubuntu 22.04 and 24.04, AMD64 and ARM64.
+
+Packaged crate (ubuntu-24.04)      |     Finished `release` profile [optimized] target(s) in 5m 07s
+Packaged crate (ubuntu-24.04)      | isolyn 0.1.0
+Packaged crate (ubuntu-24.04)      | {"admission_us":2,"artifact_sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1","decision":{"candidates":[{"runtime":"wasmtime","status":"selected"},{"runtime":"gvisor","status":"disabled_by_policy"}],"selected":"wasm
+Archive (ubuntu-22.04)             | THIRD_PARTY_LICENSES.txt: OK
+Archive (ubuntu-22.04)             | isolyn-0.1.0-aarch64-unknown-linux-gnu.cdx.json: OK
+Archive (ubuntu-22.04)             | isolyn-0.1.0-aarch64-unknown-linux-gnu.tar.gz: OK
+Archive (ubuntu-22.04)             | isolyn-0.1.0-x86_64-unknown-linux-gnu.cdx.json: OK
+Archive (ubuntu-22.04)             | isolyn-0.1.0-x86_64-unknown-linux-gnu.tar.gz: OK
+Archive (ubuntu-22.04)             | isolyn 0.1.0
+Archive (ubuntu-22.04)             | {"admission_us":2,"artifact_sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1","decision":{"candidates":[{"runtime":"wasmtime","status":"selected"},{"runtime":"gvisor","status":"disabled_by_policy"}],"selected":"wasm
+Archive (ubuntu-22.04)             | ldd (Ubuntu GLIBC 2.35-0ubuntu3.18) 2.35
+Quick start (ubuntu-24.04-arm)     |     Finished `release` profile [optimized] target(s) in 2m 45s
+Quick start (ubuntu-24.04-arm)     | {"admission_us":1,"artifact_sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1","decision":{"candidates":[{"runtime":"wasmtime","status":"selected"},{"runtime":"gvisor","status":"disabled_by_policy"}],"selected":"wasm
+Quick start (ubuntu-24.04-arm)     | | Runner | vCPUs | Clone | Build | First run | Total |
+Quick start (ubuntu-24.04-arm)     | | ubuntu-24.04-arm | 2 | 1 s | 166 s | 0 s | 167 s |
+Quick start (ubuntu-24.04)         |     Finished `release` profile [optimized] target(s) in 6m 31s
+Quick start (ubuntu-24.04)         | {"admission_us":1,"artifact_sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1","decision":{"candidates":[{"runtime":"wasmtime","status":"selected"},{"runtime":"gvisor","status":"disabled_by_policy"}],"selected":"wasm
+Quick start (ubuntu-24.04)         | | Runner | vCPUs | Clone | Build | First run | Total |
+Quick start (ubuntu-24.04)         | | ubuntu-24.04 | 2 | 1 s | 391 s | 0 s | 392 s |
+Quick start (ubuntu-22.04)         |     Finished `release` profile [optimized] target(s) in 6m 19s
+Quick start (ubuntu-22.04)         | {"admission_us":1,"artifact_sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1","decision":{"candidates":[{"runtime":"wasmtime","status":"selected"},{"runtime":"gvisor","status":"disabled_by_policy"}],"selected":"wasm
+Quick start (ubuntu-22.04)         | | Runner | vCPUs | Clone | Build | First run | Total |
+Quick start (ubuntu-22.04)         | | ubuntu-22.04 | 2 | 1 s | 379 s | 0 s | 380 s |
+Archive (ubuntu-24.04)             | THIRD_PARTY_LICENSES.txt: OK
+Archive (ubuntu-24.04)             | isolyn-0.1.0-aarch64-unknown-linux-gnu.cdx.json: OK
+Archive (ubuntu-24.04)             | isolyn-0.1.0-aarch64-unknown-linux-gnu.tar.gz: OK
+Archive (ubuntu-24.04)             | isolyn-0.1.0-x86_64-unknown-linux-gnu.cdx.json: OK
+Archive (ubuntu-24.04)             | isolyn-0.1.0-x86_64-unknown-linux-gnu.tar.gz: OK
+Archive (ubuntu-24.04)             | isolyn 0.1.0
+Archive (ubuntu-24.04)             | {"admission_us":2,"artifact_sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1","decision":{"candidates":[{"runtime":"wasmtime","status":"selected"},{"runtime":"gvisor","status":"disabled_by_policy"}],"selected":"wasm
+Archive (ubuntu-24.04)             | ldd (Ubuntu GLIBC 2.39-0ubuntu8.12) 2.39
+Archive (ubuntu-24.04-arm)         | THIRD_PARTY_LICENSES.txt: OK
+Archive (ubuntu-24.04-arm)         | isolyn-0.1.0-aarch64-unknown-linux-gnu.cdx.json: OK
+Archive (ubuntu-24.04-arm)         | isolyn-0.1.0-aarch64-unknown-linux-gnu.tar.gz: OK
+Archive (ubuntu-24.04-arm)         | isolyn-0.1.0-x86_64-unknown-linux-gnu.cdx.json: OK
+Archive (ubuntu-24.04-arm)         | isolyn-0.1.0-x86_64-unknown-linux-gnu.tar.gz: OK
+Archive (ubuntu-24.04-arm)         | isolyn 0.1.0
+Archive (ubuntu-24.04-arm)         | {"admission_us":2,"artifact_sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1","decision":{"candidates":[{"runtime":"wasmtime","status":"selected"},{"runtime":"gvisor","status":"disabled_by_policy"}],"selected":"wasm
+Archive (ubuntu-24.04-arm)         | ldd (Ubuntu GLIBC 2.39-0ubuntu8.12) 2.39
+Archive (ubuntu-22.04-arm)         | THIRD_PARTY_LICENSES.txt: OK
+Archive (ubuntu-22.04-arm)         | isolyn-0.1.0-aarch64-unknown-linux-gnu.cdx.json: OK
+Archive (ubuntu-22.04-arm)         | isolyn-0.1.0-aarch64-unknown-linux-gnu.tar.gz: OK
+Archive (ubuntu-22.04-arm)         | isolyn-0.1.0-x86_64-unknown-linux-gnu.cdx.json: OK
+Archive (ubuntu-22.04-arm)         | isolyn-0.1.0-x86_64-unknown-linux-gnu.tar.gz: OK
+Archive (ubuntu-22.04-arm)         | isolyn 0.1.0
+Archive (ubuntu-22.04-arm)         | {"admission_us":1,"artifact_sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1","decision":{"candidates":[{"runtime":"wasmtime","status":"selected"},{"runtime":"gvisor","status":"disabled_by_policy"}],"selected":"wasm
+Archive (ubuntu-22.04-arm)         | ldd (Ubuntu GLIBC 2.35-0ubuntu3.18) 2.35

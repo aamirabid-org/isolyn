@@ -127,5 +127,16 @@ Cap: 700 minutes and $0, approved on 2026-12-11 (O10). The first row ran after t
 | [48810809248](https://github.com/aamirabid-org/isolyn/actions/runs/48810809248) | Linux verification | `20dc650` | push | success (G1 closing regression) | 31 | 9 |
 | [48813315707](https://github.com/aamirabid-org/isolyn/actions/runs/48813315707) | Native gVisor verification | `20dc650` | dispatch | success (G1 native regression: 17 native and 4 native service tests) | 9 | 0 |
 | [48816150121](https://github.com/aamirabid-org/isolyn/actions/runs/48816150121) | Linux verification | `44c06ed` | push | success (documentation only) | 1 | 0 |
+| [48819328447](https://github.com/aamirabid-org/isolyn/actions/runs/48819328447) | Dependency policy | `9e050d2` | push | success | 1 | 0 |
+| [48819328450](https://github.com/aamirabid-org/isolyn/actions/runs/48819328450) | Linux verification | `9e050d2` | push | failure: the site link check found one wrong anchor in the evidence index (fixed in `46f25c5`) | 1 | 0 |
+| [48819343740](https://github.com/aamirabid-org/isolyn/actions/runs/48819343740) | Native gVisor verification | `9e050d2` | dispatch | cancelled: superseded by `46f25c5` | 1 | 0 |
+| [48819351724](https://github.com/aamirabid-org/isolyn/actions/runs/48819351724) | Release artefacts | `9e050d2` | dispatch | cancelled: superseded by `46f25c5` | 1 | 0 |
+| [48819514297](https://github.com/aamirabid-org/isolyn/actions/runs/48819514297) | Linux verification | `46f25c5` | push | success (documentation only) | 1 | 0 |
+| [48819523840](https://github.com/aamirabid-org/isolyn/actions/runs/48819523840) | Linux verification | `46f25c5` | dispatch | success (G2 candidate: every job, including the publish dry run) | 36 | 7 |
+| [48819530941](https://github.com/aamirabid-org/isolyn/actions/runs/48819530941) | Native gVisor verification | `46f25c5` | dispatch | success (G2 candidate: 17 native and 4 native service tests) | 8 | 0 |
+| [48819539037](https://github.com/aamirabid-org/isolyn/actions/runs/48819539037) | Release artefacts | `46f25c5` | dispatch | success (G2 release candidate, [evidence](benchmarks/m6-release-candidate-48819539037.log)) | 9 | 5 |
+| [48821718316](https://github.com/aamirabid-org/isolyn/actions/runs/48821718316) | Install verification | `46f25c5` | dispatch | success (G2 candidate, [evidence](benchmarks/m6-install-verification-48821718316.log)) | 22 | 5 |
 
-**Total:** 259 of 700 minutes (201 x64, 58 ARM64).
+The Documentation site runs on `9e050d2` and `46f25c5` were skipped while private and used no minutes.
+
+**Total:** 356 of 700 minutes (281 x64, 75 ARM64), runs completed by 2026-12-11.

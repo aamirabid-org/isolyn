@@ -4,23 +4,25 @@ Prepared on 2026-12-11 for the owner's G2 decision. Nothing in this report has b
 - the repository is private;
 - no tag, GitHub release, crate, domain or announcement exists.
 
-Sections marked **pending** are filled from the release verification runs on the candidate commit (§1).
+Every required check passed on the release candidate `46f25c5` (§4).
 
 ## 1. Release commit and tag
 
 | Item | Proposal |
 |---|---|
-| Release commit | The candidate commit named in §4, with the green runs on it. `9e050d2` added this report; it was superseded because its site link check found one wrong anchor. |
-| Tag | `v0.1.0`, annotated, with the message `Isolyn 0.1.0`, on that commit |
+| Release commit | `46f25c59b1c86d749f0e577c63e3a3155b2bed65` (`46f25c5`) |
+| Tag | `v0.1.0`, annotated, with the message `Isolyn 0.1.0`, on `46f25c5` |
 | Version | `0.1.0` in `Cargo.toml`, `isolyn --version`, the changelog and the archive names |
-| Later commits | Only documentation that records the verification results. The tag stays on the verified commit. |
+| Later commits | Documentation only. They record the verification results and do not change anything the tag ships (§18). |
 
-The release commit also changes:
+The candidate differs from the G1 state in these ways:
 - `publish = false` is removed from `Cargo.toml`, because `cargo publish --dry-run` refuses to run while it is set. The tag must point at the commit that will be published.
-  - Nothing can publish by accident: publishing needs a crates.io token and an explicit `cargo publish`, and no workflow holds a token or runs that command.
+  - Nothing can publish by accident (§19).
 - CI runs `cargo publish --dry-run --locked` in the packaged-crate job.
 - The changelog entry becomes `## 0.1.0` and summarises M1–M5.
 - The README names the release archives and `cargo install`.
+
+An earlier candidate, `9e050d2`, failed its site link check because of one wrong anchor in the evidence index. It was replaced by `46f25c5`, which changes only that anchor and one line of this report. The runs started on `9e050d2` were cancelled.
 
 ## 2. Repository visibility and settings
 
@@ -68,15 +70,24 @@ The publication commands are in §15.
 
 ## 4. Release verification on the candidate commit
 
-**Pending.** For each run this section records its ID, its result and the commit it ran on.
+Every run below is on `46f25c5`.
 
-| Check | Workflow | Run |
+| Check | Run | Result |
 |---|---|---|
-| Linux CI on AMD64 and ARM64:<br>• standard and adversarial suites;<br>• minimum Rust;<br>• packaged crate and publish dry run;<br>• matched-echo regression gate;<br>• documentation site and link check | `ci.yml` | pending |
-| Native gVisor suite | `gvisor-native.yml` | pending |
-| Dependency policy (licences, advisories, sources) | `deps.yml` | pending |
-| Release artefacts | `release.yml` | pending |
-| Clean-environment installation | `install.yml` | pending |
+| Linux CI, full scope (manual dispatch):<br>• standard and adversarial suites on AMD64 and ARM64;<br>• minimum Rust 1.95.0;<br>• the packaged crate built and tested, and `cargo publish --dry-run`;<br>• matched-echo regression gate;<br>• HTTP client examples and workload examples;<br>• documentation site build and link check | [48819523840](https://github.com/aamirabid-org/isolyn/actions/runs/48819523840) | Every job passed |
+| Linux CI on the push (documentation scope, including the site link check) | [48819514297](https://github.com/aamirabid-org/isolyn/actions/runs/48819514297) | Passed |
+| Native gVisor suite | [48819530941](https://github.com/aamirabid-org/isolyn/actions/runs/48819530941) | 17 native and 4 native service tests passed, with the cleanup and disconnect cases |
+| Dependency policy: licences, advisories and sources | [48819328447](https://github.com/aamirabid-org/isolyn/actions/runs/48819328447) | Passed. It ran on `9e050d2`, whose `Cargo.toml` and `Cargo.lock` are identical to `46f25c5`. |
+| Release artefacts | [48819539037](https://github.com/aamirabid-org/isolyn/actions/runs/48819539037) | Passed ([evidence](benchmarks/m6-release-candidate-48819539037.log)) |
+| Clean-environment installation | [48821718316](https://github.com/aamirabid-org/isolyn/actions/runs/48821718316) | All 8 jobs passed ([evidence](benchmarks/m6-install-verification-48821718316.log)) |
+
+The matched-echo gate compared four ratios with the M5 baseline. Every ratio was within −2.5% to +6.0% of the baseline:
+- warm execution 0.993;
+- cold first run 1.049;
+- persistent HTTP 1.667;
+- fresh HTTP 1.976.
+
+The baseline has a single run, so the gate records these ratios and does not enforce a band, as designed in M5.
 
 ## 5. Release binaries and checksums
 
@@ -86,19 +97,19 @@ The publication commands are in §15.
 - runs the bundled example from the staged archive;
 - writes a reproducibly ordered archive, with fixed owners and an mtime taken from the commit.
 
-The checksums job writes and verifies `SHA256SUMS` over every file.
+The checksums job writes and verifies `SHA256SUMS`. For run [48819539037](https://github.com/aamirabid-org/isolyn/actions/runs/48819539037) on `46f25c5`:
 
-**Pending:** the `SHA256SUMS` of the candidate commit. For reference, the second candidate ([48804532588](https://github.com/aamirabid-org/isolyn/actions/runs/48804532588)) is superseded:
+```text
+d4d00780559cb26bf3a6d08de950e687353f47267fa35413b9c4a95063271bd4  THIRD_PARTY_LICENSES.txt
+6fc10c9d60b717b869b1d96e96f17bac0e3fa03602d4fa770669d312a33dc6e0  isolyn-0.1.0-aarch64-unknown-linux-gnu.cdx.json
+5b43a2a5affb24d96b0db29cd3e46164d14f9fda86cf3a0b452ca1ba63d2364e  isolyn-0.1.0-aarch64-unknown-linux-gnu.tar.gz
+e4fbd700c33b41f2a5fe06c5046d4f8615096ec19af134a607512136fc5d8517  isolyn-0.1.0-x86_64-unknown-linux-gnu.cdx.json
+5d5b276a99d9cb7e86764e81066a10c55bff830b753d63de6a8082c8bcc3c999  isolyn-0.1.0-x86_64-unknown-linux-gnu.tar.gz
+```
 
-| File | SHA-256 prefix |
-|---|---|
-| `THIRD_PARTY_LICENSES.txt` | `d4d00780` |
-| `isolyn-0.1.0-aarch64-unknown-linux-gnu.cdx.json` | `4020ad1e` |
-| `isolyn-0.1.0-aarch64-unknown-linux-gnu.tar.gz` | `e9167e48` |
-| `isolyn-0.1.0-x86_64-unknown-linux-gnu.cdx.json` | `aff5f476` |
-| `isolyn-0.1.0-x86_64-unknown-linux-gnu.tar.gz` | `15e7fe04` |
-
-Bit-for-bit reproducibility of the binaries between runs has not been verified, and it is not claimed.
+The workflow artefacts expire after 30 days. The release itself is built again from the tag in step 7 of §15, because the provenance job runs only once the repository is public.
+- Those archives may have different checksums from the ones above. Their tar mtime comes from the commit, which is the same, but bit-for-bit reproducibility of the binaries between runs has not been verified.
+- The checksums published with the release are the ones from the step 7 run, verified again by `install.yml` in that step.
 
 ## 6. SBOMs and third-party notices
 
@@ -131,15 +142,22 @@ The provenance step itself has not yet run, because it cannot run while the repo
 
 ## 8. Clean-environment installation
 
-The last complete run is [48805948776](https://github.com/aamirabid-org/isolyn/actions/runs/48805948776), on `29f3564`. Its 8 jobs passed ([evidence](benchmarks/m6-install-verification-48805948776.log)):
+Run [48821718316](https://github.com/aamirabid-org/isolyn/actions/runs/48821718316) on `46f25c5` passed all 8 jobs ([evidence](benchmarks/m6-install-verification-48821718316.log)).
 
 | Path | Environment | Result |
 |---|---|---|
-| README quick start from source, Rust 1.95.0, timed from clone to first result | Ubuntu 22.04 and 24.04 AMD64; 24.04 ARM64 (2 vCPU) | 383 s, 379 s and 258 s |
-| Packaged crate | Ubuntu 24.04 AMD64 | Installed and ran |
-| Release archives | Ubuntu 22.04 and 24.04, AMD64 and ARM64 (glibc 2.35 and 2.39) | Checksums verified; the example ran from the archive |
+| README quick start from source, Rust 1.95.0, from clone to first result | Ubuntu 22.04 AMD64, 2 vCPU | 380 s |
+| | Ubuntu 24.04 AMD64, 2 vCPU | 392 s |
+| | Ubuntu 24.04 ARM64, 2 vCPU | 167 s |
+| Packaged crate | Ubuntu 24.04 AMD64 | Installed and ran the example |
+| Release archives from run 48819539037 | Ubuntu 22.04 and 24.04, AMD64 and ARM64 (glibc 2.35 and 2.39) | `SHA256SUMS` verified (5 files) on each runner; `isolyn 0.1.0` ran the bundled example |
 
-**Pending:** the same workflow on the candidate commit's release run.
+The archives come from the candidate revision:
+- release run 48819539037 and install run 48821718316 both report head commit `46f25c5`;
+- each archive's `CHANGELOG.md`, `README.md`, `LICENSE` and example files have the same byte sizes as at `46f25c5`;
+- the bundled module's digest, `66d22027…`, matches `46f25c5:docs/api/examples/echo.wasm`.
+
+`install.yml` does not itself check that a release run comes from the same commit; that was checked as described above.
 
 `cargo install isolyn` from crates.io can only be tested after publication. Step 11 of §15 runs it.
 
@@ -227,7 +245,7 @@ Each step starts only after the previous one is verified. Steps 3, 8 and 10 cann
 
 1. **Confirm the decisions.** The owner confirms A1 to A5. If A3 is approved, `CODE_OF_CONDUCT.md` gets the new contact in a documentation-only commit.
 2. **Re-check the release commit.**
-   - `main` still has the release commit, with only documentation commits after it, and §4 is green.
+   - The §18 diff command prints nothing, and §4 is green.
    - `gh api repos/aamirabid-org/isolyn/dependabot/alerts --jq 'map(select(.state=="open"))|length'` returns `0`.
 3. **Make the repository public.**
    ```sh
@@ -301,8 +319,58 @@ A security problem is handled through `SECURITY.md`:
 
 | | Minutes |
 |---|---:|
-| Used through G1 and the last documentation run ([ledger](ACTIONS_LEDGER.md#m6-runs)) | 259 of 700 |
-| Estimate for §4: CI, native, dependency policy, release and installation | about 95 |
-| Expected at G2 | about 355 of 700 |
+| Through G1 | 258 |
+| G2 preparation and verification (11 runs, including the replaced `9e050d2` candidate) | 98 |
+| **Total** | **356 of 700** (281 x64, 75 ARM64) |
 
-The ledger is updated with the actual minutes once each run completes. Standard hosted runners on public repositories do not count against the allowance, so the steps after visibility should add nothing to the cap. Billing is to be confirmed on the billing page at that time. No charges are authorised or expected.
+Every run is in the [ledger](ACTIONS_LEDGER.md#m6-runs). Commits that only record this report run the documentation scope, about 1 minute each.
+
+Standard hosted runners on public repositories do not count against the allowance, so the steps after visibility should add nothing to the cap. Billing is to be confirmed on the billing page at that time. No charges were incurred, and none are authorised.
+
+## 18. Differences after the candidate
+
+The commits after `46f25c5` only record verification:
+- this report;
+- the ledger;
+- the evidence index and the two evidence logs;
+- the release checklist;
+- the M6 plan;
+- the repository review.
+
+They change no file the crate or the archives ship, and no workflow, script, source or test file. Before tagging, step 2 of §15 checks this with:
+
+```sh
+git diff --stat 46f25c5 main -- . ':!docs/*.md' ':!docs/benchmarks/*' ':!CODE_OF_CONDUCT.md'
+```
+
+The command must print nothing. `CODE_OF_CONDUCT.md` is excluded for the A3 contact change in step 1; it is in neither the crate nor the archives.
+
+## 19. No accidental publication
+
+Checked on 2026-12-11:
+- **No workflow publishes anything:**
+  - none runs `cargo publish` without `--dry-run`;
+  - none runs `gh release` or `git tag`;
+  - none pushes, or requests `contents: write` or `packages: write`.
+- **No credentials.** The repository has no Actions secrets, so no crates.io token exists.
+- **Read-only default token.** The default `GITHUB_TOKEN` is read-only, and workflows cannot approve pull requests.
+- **Release builds only.** `release.yml` runs only on manual dispatch and uploads private workflow artefacts. Its provenance job runs only for a public repository.
+- **Pages is gated.** Both jobs in `pages.yml` run only for a public repository. Once public, any push to `main` deploys the site. That is intended from step 6 onward.
+- **Remote refs.** The remote holds only `main` and `evidence/d8-regression-gate-demo`. There are no releases.
+
+## 20. Public history exposure
+
+The [history review](REPOSITORY_REVIEW.md#addendum-for-g2-2026-12-11-at-46f25c5) covers every ref that becomes public. It includes:
+- the evidence tag, which exposes demonstration commit `615a227`: 10 lines of injected sleeps, authored as `aamirabid`, with no trailer;
+- the 11 commits since the G1 review.
+
+Accepted exposures:
+- the two AI co-author trailers (accepted at G1);
+- the personal email on `1652c4f`, which still needs the owner's confirmation (A1).
+
+## 21. Code of Conduct contact
+
+Not yet confirmed. `CODE_OF_CONDUCT.md` still points to the maintainer's GitHub profile.
+- The G1 condition calls for a dedicated, monitored private contact. Creating one is an external account that only the owner can set up and approve, so it is decision A3.
+- The recommendation is a free, dedicated mailbox now, or forwarding addresses if the owner registers a project domain ([M6_PLAN §9](M6_PLAN.md#9-g1-decisions-and-g2-approval-items)).
+- Once the owner names the address, a documentation-only commit puts it in `CODE_OF_CONDUCT.md`. That is step 1 of §15. The file is not in the crate's `include` list, so the release commit is unchanged.
