@@ -858,3 +858,59 @@ fn shutdown_cancels_in_flight_work_and_logs_no_guest_data() {
     assert!(!log.contains(marker), "{log}");
     assert!(!log.contains(&BASE64.encode(marker)), "{log}");
 }
+
+/// Temporary root-cause probe (validation branch only, not for merge). One
+/// connection is held so the cap of two leaves one free slot. Each round
+/// exchanges one request on a fresh connection A, closes it, and at once opens
+/// B. If the server released A's slot before the client could open B, B is
+/// always served; a too_many_connections answer on B means A's slot was still
+/// held after the client had read A's complete response.
+#[test]
+#[ignore]
+fn probe_connection_release_after_close() {
+    let (_dir, config) = fixture(&Settings {
+        connections: 2,
+        header_ms: 60_000,
+        ..Settings::default()
+    });
+    let server = Server::start(&config);
+    let host = server.host();
+    let _held = TcpStream::connect(server.addr).unwrap();
+    let request = format!("GET /v1/health HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n");
+    let rounds: usize = std::env::var("PROBE_ROUNDS")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(2000);
+    let wait_eof = std::env::var("PROBE_WAIT_EOF").is_ok();
+    let (mut a_refused, mut b_refused) = (0, 0);
+    let status_of = |stream: &mut TcpStream| {
+        stream.write_all(request.as_bytes()).unwrap();
+        let (status, _, body) = read_response(stream);
+        if status == 503 {
+            let code = serde_json::from_slice::<Value>(&body).unwrap()["error"]["code"].clone();
+            assert_eq!(code, "too_many_connections");
+        } else {
+            assert_eq!(status, 200);
+        }
+        status
+    };
+    for _ in 0..rounds {
+        let mut a = TcpStream::connect(server.addr).unwrap();
+        a_refused += usize::from(status_of(&mut a) == 503);
+        if wait_eof {
+            let mut rest = Vec::new();
+            a.read_to_end(&mut rest).unwrap();
+        }
+        drop(a);
+        let mut b = TcpStream::connect(server.addr).unwrap();
+        b_refused += usize::from(status_of(&mut b) == 503);
+        let mut rest = Vec::new();
+        let _ = b.read_to_end(&mut rest);
+        drop(b);
+        // Settle before the next round, so A starts with its slot free.
+        thread::sleep(Duration::from_millis(3));
+    }
+    eprintln!(
+        "PROBE rounds={rounds} wait_eof={wait_eof} a_refused={a_refused} b_refused={b_refused}"
+    );
+}

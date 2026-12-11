@@ -1,0 +1,78 @@
+# Temporary validation workflow for the intermittent HTTP saturation test
+# (M7 Priority 0). It runs only on its validation pull request and is never
+# merged. Every loop reports its counts; none of them retries a test.
+name: HTTP saturation test probe
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux/amd64
+            runner: ubuntu-24.04
+          - platform: linux/arm64
+            runner: ubuntu-24.04-arm
+    name: probe (${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    env:
+      TEST: http::http_slow_clients_during_saturation_are_bounded_and_release_everything
+      ITERATIONS: 100
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.100.1 --profile minimal
+      - name: Build the interface tests
+        shell: bash
+        run: |
+          cargo +1.100.1 test --locked --features cli --test interfaces --no-run 2>&1 | tee build.log
+          bin=$(sed -n 's/.*Executable tests\/interfaces\/main.rs (\(.*\))$/\1/p' build.log)
+          test -x "$bin"
+          echo "BIN=$bin" >> "$GITHUB_ENV"
+          echo "environment: $(uname -srm), $(nproc) CPUs, $(rustc +1.100.1 --version), commit $GITHUB_SHA"
+      - name: Probe connection-slot release
+        shell: bash
+        run: |
+          contend() { for _ in $(seq 1 $(( $(nproc) * 2 ))); do (while :; do :; done) & done; }
+          probe() { PROBE_ROUNDS=5000 "$BIN" probe_connection_release_after_close --ignored --nocapture 2>&1 | grep -E 'PROBE|panicked' || true; }
+          echo "-- idle"; probe; PROBE_WAIT_EOF=1 probe
+          contend
+          echo "-- contended ($(( $(nproc) * 2 )) busy loops)"; probe; PROBE_WAIT_EOF=1 probe
+          kill $(jobs -p)
+      - name: Targeted test, consecutive iterations
+        shell: bash
+        run: |
+          pass=0 fail=0
+          for i in $(seq 1 "$ITERATIONS"); do
+            if "$BIN" "$TEST" --exact > out.log 2>&1; then pass=$((pass+1)); else
+              fail=$((fail+1)); echo "iteration $i failed:"; grep -A3 panicked out.log; fi
+          done
+          echo "RESULT targeted iterations=$ITERATIONS passed=$pass failed=$fail"
+      - name: Whole interface suite, consecutive iterations
+        shell: bash
+        run: |
+          pass=0 fail=0
+          for i in $(seq 1 30); do
+            if "$BIN" > out.log 2>&1; then pass=$((pass+1)); else
+              fail=$((fail+1)); echo "iteration $i failed:"; grep -E -A3 'panicked|FAILED' out.log; fi
+          done
+          echo "RESULT suite iterations=30 passed=$pass failed=$fail"
+      - name: Targeted test under CPU contention, consecutive iterations
+        shell: bash
+        run: |
+          for _ in $(seq 1 $(( $(nproc) * 2 ))); do (while :; do :; done) & done
+          pass=0 fail=0
+          for i in $(seq 1 50); do
+            if "$BIN" "$TEST" --exact > out.log 2>&1; then pass=$((pass+1)); else
+              fail=$((fail+1)); echo "iteration $i failed:"; grep -A3 panicked out.log; fi
+          done
+          kill $(jobs -p)
+          echo "RESULT contended iterations=50 passed=$pass failed=$fail"
