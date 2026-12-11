@@ -236,8 +236,8 @@ CI builds and runs them on Linux. CI also runs the HTTP clients in `docs/api/exa
 | A3 | The Code of Conduct contact | A free, dedicated, monitored mailbox |
 | A4 | Keep the name for 0.1.0 | Keep, or obtain formal clearance first |
 | A5 | Authorise the sequence in §15, all of it or only part | The whole sequence, in order |
-| A6 | Which commit becomes `v0.1.0`: the verified `46f25c5`, or a presentation candidate that changes only `README.md` (§22) | The presentation candidate, tagged only after the §22 verification passes |
-| A7 | The repository description and topics (§22) | Apply the proposal at step 4 |
+| A6 | Which commit becomes `v0.1.0` | **Decided 2026-12-11.** Neither `46f25c5` nor `b9bc404`. A final candidate is frozen after the branding assets and contacts arrive, then fully verified (§24). |
+| A7 | The repository description and topics | **Decided and applied 2026-12-11** (§24) |
 
 Details are in [M6_PLAN §9](M6_PLAN.md#9-g1-decisions-and-g2-approval-items) and [NAME_RESEARCH](NAME_RESEARCH.md#refresh-before-g2-m6-2026-12-11).
 
@@ -430,7 +430,7 @@ Recommended sequence for the second option:
 3. Check that its diff from `46f25c5`, outside documentation, is only `README.md`.
 4. Tag it at step 5.
 
-If any run fails, or public runners are blocked, fall back to tagging `46f25c5`, or wait for the reset.
+**Superseded on 2026-12-11** (§24). If verification of the final candidate fails, the work stops and the blocker is reported. `46f25c5` is never published in its place without the owner's explicit decision.
 
 ### Local validation (Actions unavailable)
 
@@ -473,3 +473,61 @@ The `Cargo.toml` description is unchanged, because it is part of the candidate.
 | 10 | Public settings script ready | Done (§2) |
 | 11 | Release notes | Draft ready; final run IDs are added at step 7 |
 | 12 | Announcement | Not prepared; G3 |
+
+## 24. Path to the final release candidate
+
+### Decisions recorded on 2026-12-11 (presentation acceptance)
+
+- **Presentation.** `b9bc404` is approved. It is not the release revision.
+- **Website.** mdBook on GitHub Pages for v0.1.0. No Astro, separate repository, frontend dependencies or new hosting. A product landing site is deferred to M7. The custom domain is prepared ([WEBSITE_PLAN](WEBSITE_PLAN.md#custom-domain-isolyndev)), pending the owner's registration.
+- **Name.** Isolyn is retained provisionally. The direct database searches are recorded in [NAME_RESEARCH](NAME_RESEARCH.md#direct-trademark-database-searches-2026-12-11):
+  - the US ISOLYN registration (supplements) was cancelled in 2019;
+  - ISOLYNX is a live class 9 registration (data-acquisition hardware);
+  - EU, UK and Madrid could not be queried from here.
+- **Description and topics,** applied and read back on 2026-12-11:
+  - description: "A lightweight, policy-driven execution engine for short-lived WebAssembly and isolated Linux workloads.";
+  - topics: `cli`, `execution-engine`, `gvisor`, `isolation`, `rust`, `rust-library`, `sandbox`, `wasi`, `wasm`, `wasmtime`, `webassembly`.
+- **Tagline.** "One interface. Multiple runtimes."
+- **Commit email (A2).** Set to `25232763+aamirabid@users.noreply.github.com` in this repository's Git configuration. The global configuration is unchanged. Commits from here on use it.
+- **Engine.** No further engine development.
+
+### Owner inputs still needed
+
+| Input | Owner decision | Where it goes |
+|---|---|---|
+| Logo (light and dark), favicon, social preview | Owner supplies | [Brand assets](assets/brand/README.md) |
+| Code of Conduct contact; optional security fallback address | A3 | `CODE_OF_CONDUCT.md`, `SECURITY.md` |
+| Domain registration (optional) | Owner | `apply-public-settings.sh --domain` |
+| Personal email exposure in history | A1 | Confirmation only |
+| Name acceptance after the direct searches | A4 | Confirmation only |
+| Repository visibility | A5 | Step 3 of §15 |
+
+### Freezing the final candidate
+
+1. **Consolidate on `main`, in one documentation-only commit:**
+   - the brand assets;
+   - the README logo header;
+   - the favicon;
+   - the contacts.
+
+   Optionally, align the `Cargo.toml` description with the new repository description. That is package metadata, not engine code, and it is the only non-documentation change allowed.
+2. **Check the scope against `46f25c5`:**
+   ```sh
+   git diff --stat 46f25c5 <final> -- . ':!docs/*' ':!README.md' ':!CODE_OF_CONDUCT.md' ':!SECURITY.md' ':!Cargo.toml'
+   git diff 46f25c5 <final> -- Cargo.toml
+   ```
+   The first command must print nothing. The second may show only the `description` line.
+3. **Record the final commit** as the release candidate in this report.
+4. **Verify it fully once runners are available,** on public runners after step 3 of §15 or after the 2027-01-01 reset:
+   - Linux CI on AMD64 and ARM64;
+   - the native gVisor suite;
+   - the dependency policy;
+   - the release build;
+   - clean-environment installation;
+   - the documentation site build and link check.
+5. **If any check fails, stop.** Report the blocker. Do not publish `46f25c5`, `b9bc404` or any other earlier commit in its place.
+6. **Present the results to the owner.** Publication then follows §15, from step 4, with the verified final commit as the tag target, and only with the owner's explicit G2 publication authorisation.
+
+Until then:
+- the repository stays private;
+- there are no tags, releases, packages, Pages deployment, domains or announcements.

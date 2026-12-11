@@ -200,3 +200,66 @@ Sources, accessed 2026-12-11:
 - [Knowde: Creative Compounds Isolyn](https://www.knowde.com/stores/creative-compounds/brands/isolyn)
 - [isolyn.com](http://www.isolyn.com/home.html)
 - Google Registry RDAP, Public Interest Registry whois and Verisign whois, queried directly
+
+## Direct trademark database searches (2026-12-11)
+
+Done after the presentation acceptance. Each official database was queried directly, through the service its own search page uses. This is still not legal clearance; it is a record of what the databases returned.
+
+**Correction to the sections above.** Those sections reported that no ISOLYN registration was found, but they relied on web indexes. The USPTO database shows that a US **ISOLYN** registration existed (details below). It was cancelled in 2019 and is not in force.
+
+### United States (USPTO trademark search)
+
+Queried with `tmsearch.uspto.gov`, the service behind USPTO Trademark Search, across word marks and their pseudo-text.
+
+| Query | Records | Relevant results |
+|---|---:|---|
+| `isolyn` | 1 | **ISOLYN**:<br>• registration 4183306, serial 85493482;<br>• dietary and nutritional supplements (class 5);<br>• owner an individual, Germany;<br>• registered 2012-07-31, **cancelled 2019-03-01 (Section 8)**; dead. |
+| `isolyn*` | 3 | The record above, plus:<br>• **ISOLYNX**, registration 2870097: live, registered and renewed, class 9. Dataforth Corporation; electrical signal data-acquisition and control systems. Registered 2004.<br>• ISOLYNX, serial 85609385: cancelled. |
+| `isolin*` | 23 | Live class 9 marks:<br>• ISOLINK (Isolink, Inc.; optoelectronic components);<br>• ISOLINK (Thermo Fisher Scientific; mass spectrometry apparatus and related software).<br>Live in other classes: ISOLINE (class 7, valves), ISOLINER (class 22). Everything else is dead. |
+| `isolyne` | 0 | – |
+| `isoly*`, `isolen*`, `isolan*` | 12, 2, 12 | Chemicals, medical products, wine and similar goods. None in software. |
+
+### Canada (CIPO Canadian Trademarks Database)
+
+Queried through the database's own search service. The query was validated with a known mark, ISOLINE, which returned results.
+
+| Query | Records |
+|---|---:|
+| `isolyn`, `isolyn*` | 0 |
+| `isolynx` | 0 |
+| `isoline` | 2: ISOLINE (class 7, registered) and a design mark, both unrelated to software |
+
+### Offices that could not be queried from here
+
+| Database | Result |
+|---|---|
+| UK IPO trade mark search | Returned a CAPTCHA security check. It was not bypassed. |
+| WIPO Global Brand Database (Madrid and many national offices) | The search API requires a token from the web application. It was not obtained by other means. |
+| TMview (EUIPO and EU national offices) | The host did not resolve from this machine |
+| EUIPO eSearch plus | A JavaScript application with no documented public query endpoint. A web search found no ISOLYN record for the EU, DPMA or Madrid. |
+
+**To close these gaps,** the owner or a trademark professional searches ISOLYN, ISOLYNX and ISOLINK interactively in four databases:
+- WIPO Global Brand Database;
+- EUIPO eSearch plus or TMview;
+- the UK IPO;
+- for the owner's home market, the national office.
+
+Restrict the search to Nice classes 9 and 42: software and software services.
+
+### Remaining naming risks
+
+| Risk | Assessment |
+|---|---|
+| A registered ISOLYN mark in software | **None found** in the US or Canada. The only US ISOLYN registration (supplements, class 5) was cancelled in 2019. EU, UK and Madrid are unchecked. |
+| A similar live mark in class 9 | **ISOLYNX** (Dataforth, industrial data-acquisition hardware) differs from ISOLYN by one letter. ISOLINK (optoelectronics; mass-spectrometry software) is similar too. Isolyn's field is software for workload execution, but class 9 also covers downloadable software. Whether there is a likelihood of confusion is a legal judgement, and it is the main question for a professional opinion. |
+| The same name used by other projects | The Android "Isolyn" app and the unavailable `joealjohn/Isolyn` both describe sandboxing. This creates search confusion, not a known trademark claim. |
+| Unregistered uses in other fields | Supplements (Creative Compounds "Isolyn™") and a UK accessories shop. Different fields. |
+| Domains | isolyn.com, .io and .ai are held by others. isolyn.dev and isolyn.org are available. |
+
+**Overall:**
+- No blocking conflict was found in the databases that could be searched.
+- The material uncertainties are:
+  - the live class 9 ISOLYNX registration;
+  - the EU, UK and Madrid databases, which could not be searched here.
+- Retaining the name provisionally is reasonable on this evidence.
+- A professional clearance opinion covering those two points is recommended before significant investment in the brand.

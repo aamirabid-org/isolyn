@@ -1,6 +1,6 @@
 # Website plan
 
-Status: proposal, 2026-12-11. Nothing has been built, registered or deployed. This plan uses no backend, no database and no paid infrastructure, except an optional domain if the owner decides to register one.
+Status: approved on 2026-12-11 for v0.1.0: the existing mdBook site on GitHub Pages. No Astro, no separate website repository, no frontend dependencies and no new hosting. A product landing site is deferred to M7. Nothing has been registered or deployed yet. This plan uses no backend, no database and no paid infrastructure, except an optional domain if the owner decides to register one.
 
 ## Goal
 
@@ -65,9 +65,25 @@ The limits were taken on 2026-12-11 from GitHub's "GitHub Pages limits" and Clou
 
 Cloudflare Pages is not recommended for v0.1.0. It adds an account, and its main advantage, hosting from a private repository, does not apply after G2.
 
+## Custom domain (isolyn.dev)
+
+Prepared, but not active. It depends on the owner registering the domain and confirming it. GitHub's documented setup for a site deployed by a custom Actions workflow is:
+
+1. **Register the domain** (owner).
+2. **Verify it for the organisation** in organisation **Settings → Pages → Verified domains**. GitHub gives a TXT record named `_github-pages-challenge-aamirabid-org.isolyn.dev`. Verification stops other GitHub accounts from claiming the domain or its subdomains.
+3. **Create the DNS records.**
+   - For the apex `isolyn.dev`:
+     - `A` records to `185.199.108.153`, `185.199.109.153`, `185.199.110.153` and `185.199.111.153`;
+     - `AAAA` records to `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153` and `2606:50c0:8003::153`.
+   - For `www.isolyn.dev`, a `CNAME` to `aamirabid-org.github.io`.
+   - Check these values against GitHub's "Managing a custom domain for your GitHub Pages site" page on the day.
+4. **Set the custom domain.** Once the repository is public, run `scripts/apply-public-settings.sh --apply --domain isolyn.dev`. It sets the Pages custom domain and makes `https://isolyn.dev/` the repository homepage.
+   - A `CNAME` file is not needed, because Actions deployments ignore it.
+5. **Enforce HTTPS.** When GitHub has issued the certificate, run `gh api -X PUT repos/aamirabid-org/isolyn/pages -F https_enforced=true`. The `.dev` extension requires HTTPS in browsers anyway.
+6. **No content change is needed.** The site address appears only in the repository homepage setting, which step 4 updates. The README links to GitHub, not to the site.
+
+The site uses relative links, so it works at the `github.io/isolyn/` path and at the domain root without a rebuild.
+
 ## Brand assets
 
-Not yet designed. The places for them are prepared in [`docs/assets/brand/`](assets/brand/README.md):
-- the logo;
-- the favicon, which mdBook picks up from `docs/theme/` once added;
-- the GitHub social preview image, uploaded through the repository settings, which has no API.
+The owner will supply the logo (light and dark), the favicon and the social preview. [`docs/assets/brand/`](assets/brand/README.md) lists the files, their specifications and the integration steps.

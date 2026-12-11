@@ -5,13 +5,26 @@
 #
 #   sh scripts/apply-public-settings.sh           # show what would be applied
 #   sh scripts/apply-public-settings.sh --apply   # apply it
+#   ... --domain isolyn.dev                       # also set the Pages custom domain
+#
+# Use --domain only after the owner has registered the domain, verified it for
+# the organization and created its DNS records (docs/WEBSITE_PLAN.md).
+# HTTPS is enforced in a separate step once GitHub has issued the certificate.
 #
 # Needs an authenticated gh with admin rights on the repository.
 set -eu
 
 repo=aamirabid-org/isolyn
 apply=false
-[ "${1:-}" = "--apply" ] && apply=true
+domain=""
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --apply) apply=true ;;
+        --domain) domain=${2:?--domain needs a name}; shift ;;
+        *) echo "unknown argument: $1" >&2; exit 2 ;;
+    esac
+    shift
+done
 
 visibility=$(gh api "repos/$repo" --jq .visibility)
 if [ "$visibility" != "public" ]; then
@@ -78,11 +91,20 @@ run gh api -X PUT "repos/$repo/actions/permissions/fork-pr-contributor-approval"
 
 echo "GitHub Pages, deployed by the Pages workflow (O6)"
 run gh api -X POST "repos/$repo/pages" -f build_type=workflow
-run gh api -X PATCH "repos/$repo" -f homepage="https://aamirabid-org.github.io/isolyn/"
+if [ -n "$domain" ]; then
+    echo "Custom domain $domain"
+    run gh api -X PUT "repos/$repo/pages" -f cname="$domain"
+    run gh api -X PATCH "repos/$repo" -f homepage="https://$domain/"
+    echo "Once the certificate is issued:"
+    echo "  gh api -X PUT repos/$repo/pages -F https_enforced=true"
+else
+    run gh api -X PATCH "repos/$repo" -f homepage="https://aamirabid-org.github.io/isolyn/"
+fi
 
 if $apply; then
     echo "Read back:"
     gh api "repos/$repo" --jq '{visibility, homepage, security_and_analysis}'
+    gh api "repos/$repo/pages" --jq '{html_url, cname, https_enforced, build_type}'
     gh api "repos/$repo/private-vulnerability-reporting"
     gh api "repos/$repo/rulesets" --jq '.[] | {id, name, enforcement}'
 fi
