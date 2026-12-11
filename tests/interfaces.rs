@@ -741,6 +741,18 @@ fn library_cli_and_http_agree_on_results_and_errors() {
         assert_eq!(without_timing(http), without_timing(cli));
     }
 
+    // A limit rejection names the runtime, the limit and its maximum.
+    let body = r#"{"workload":"echo","limits":{"timeout_ms":3001,"output_bytes":70000}}"#;
+    let (status, http) = server.post("/v1/executions", body);
+    assert_eq!(status, 422);
+    assert_eq!(
+        http["error"]["message"],
+        "no runtime satisfies the request: wasmtime: timeout_ms 3001 exceeds 3000; \
+         wasmtime: output_bytes 70000 exceeds 65536"
+    );
+    let (_, cli) = run_cli(&config, body);
+    assert_eq!(without_timing(cli), without_timing(http));
+
     // Selection explains the same decision without running the guest.
     let (status, selection) = server.post(
         "/v1/selections",
@@ -1293,6 +1305,18 @@ fn startup_rejects_unsafe_or_oversized_configuration() {
             "timeout_ms = 3001",
             "defaults must not exceed limits",
         ),
+        // A ceiling no configured runtime can honour would make part of the
+        // advertised range unusable.
+        (
+            "timeout_ms = 3000",
+            "timeout_ms = 5000",
+            "limits.timeout_ms 5000 exceeds the largest runtime maximum 3000",
+        ),
+        (
+            "memory_bytes = 67108864\noutput_bytes = 65536\n\n[defaults]",
+            "memory_bytes = 134217728\noutput_bytes = 65536\n\n[defaults]",
+            "limits.memory_bytes 134217728 exceeds the largest runtime maximum 67108864",
+        ),
         (
             "network = \"denied\"",
             "network = \"closed\"",
@@ -1456,6 +1480,26 @@ variants = ["echo-native", "echo-wasm"]
     .unwrap();
     let (code, stderr) = check_config(&config);
     assert_eq!(code, 0, "{stderr}");
+    // Defaults must be usable by every configured runtime.
+    let valid = std::fs::read_to_string(&config).unwrap();
+    std::fs::write(
+        &config,
+        valid.replacen(
+            "[defaults]\ntimeout_ms = 3000\nmemory_bytes = 67108864",
+            "[defaults]\ntimeout_ms = 3000\nmemory_bytes = 16777216",
+            1,
+        ),
+    )
+    .unwrap();
+    let (code, stderr) = check_config(&config);
+    assert_eq!(code, 2);
+    assert!(
+        stderr.contains(
+            "defaults are not accepted by gvisor: memory_bytes 16777216 is below 67108864"
+        ),
+        "{stderr}"
+    );
+    std::fs::write(&config, valid).unwrap();
 
     let server = Server::start(&config);
     let echo =

@@ -8,8 +8,8 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD as BASE64;
 use isolyn::engine::{
-    BackendError, CandidateStatus, CompletedExecution, Decision, Engine, EngineError, Preference,
-    Report, Request, Runtime,
+    BackendError, CandidateStatus, Decision, Engine, EngineError, Preference, Report, Request,
+    Runtime,
 };
 use isolyn::{
     Access, ArtifactKind, CancellationToken, CapturedStream, CheckedExecutionError, ExecutionError,
@@ -362,6 +362,74 @@ impl From<EngineError> for Rejection {
     }
 }
 
+impl Rejection {
+    /// Like `From<EngineError>`, but a rejection for invalid limits names each
+    /// runtime's violated limit and its maximum.
+    fn from_engine(error: EngineError, engine: &Engine, limits: Limits) -> Self {
+        let mut rejection = Self::from(error);
+        if let Some(decision) = &rejection.decision {
+            let details: Vec<_> = decision
+                .candidates
+                .iter()
+                .filter(|c| c.status == CandidateStatus::InvalidLimits)
+                .flat_map(|c| {
+                    limit_violations(engine, c.runtime, limits)
+                        .into_iter()
+                        .map(move |v| format!("{}: {v}", runtime_name(c.runtime)))
+                })
+                .collect();
+            if !details.is_empty() {
+                rejection.message = format!("{}: {}", rejection.message, details.join("; "));
+            }
+        }
+        rejection
+    }
+}
+
+/// Each limit a runtime rejects, with the largest value it would accept
+/// under the operator's ceilings.
+pub fn limit_violations(engine: &Engine, runtime: Runtime, limits: Limits) -> Vec<String> {
+    let Some(profile) = engine.profile(runtime) else {
+        return Vec::new();
+    };
+    let ceilings = engine.ceilings();
+    let mut violations = Vec::new();
+    if limits.timeout.is_zero() {
+        violations.push("timeout_ms must be positive".to_owned());
+    }
+    let pairs = [
+        (
+            "timeout_ms",
+            limits.timeout.as_millis(),
+            ceilings.timeout.min(profile.limits.timeout).as_millis(),
+        ),
+        (
+            "memory_bytes",
+            limits.memory_bytes as u128,
+            ceilings.memory_bytes.min(profile.limits.memory_bytes) as u128,
+        ),
+        (
+            "output_bytes",
+            limits.output_bytes as u128,
+            ceilings.output_bytes.min(profile.limits.output_bytes) as u128,
+        ),
+    ];
+    for (key, value, max) in pairs {
+        if value > max {
+            violations.push(format!("{key} {value} exceeds {max}"));
+        }
+    }
+    #[cfg(unix)]
+    if runtime == Runtime::Gvisor && limits.memory_bytes < isolyn::gvisor::MIN_MEMORY_BYTES {
+        violations.push(format!(
+            "memory_bytes {} is below {}",
+            limits.memory_bytes,
+            isolyn::gvisor::MIN_MEMORY_BYTES
+        ));
+    }
+    violations
+}
+
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ExecutionRequest {
@@ -433,14 +501,16 @@ impl ExecutionRequest {
 
 impl Prepared {
     pub fn select(self, engine: &Engine) -> Result<Decision, Rejection> {
-        Ok(engine.select(&Request {
-            workload: &self.workload,
-            preference: self.preference,
-            input: self.input,
-            limits: self.limits,
-            requirements: &self.requirements,
-            cancellation: None,
-        })?)
+        engine
+            .select(&Request {
+                workload: &self.workload,
+                preference: self.preference,
+                input: self.input,
+                limits: self.limits,
+                requirements: &self.requirements,
+                cancellation: None,
+            })
+            .map_err(|e| Rejection::from_engine(e, engine, self.limits))
     }
 
     pub fn execute(
@@ -448,14 +518,16 @@ impl Prepared {
         engine: &Engine,
         cancellation: &CancellationToken,
     ) -> Result<Report, Rejection> {
-        Ok(engine.execute(Request {
-            workload: &self.workload,
-            preference: self.preference,
-            input: self.input,
-            limits: self.limits,
-            requirements: &self.requirements,
-            cancellation: Some(cancellation),
-        })?)
+        engine
+            .execute(Request {
+                workload: &self.workload,
+                preference: self.preference,
+                input: self.input,
+                limits: self.limits,
+                requirements: &self.requirements,
+                cancellation: Some(cancellation),
+            })
+            .map_err(|e| Rejection::from_engine(e, engine, self.limits))
     }
 }
 
@@ -560,16 +632,6 @@ fn backend_error(error: &BackendError) -> (Code, Option<Outcome>) {
     }
 }
 
-/// The outcome reported for a completed or failed execution.
-pub fn report_outcome(report: &Report) -> Outcome {
-    match &report.execution {
-        Ok(CompletedExecution::Wasmtime(e)) => e.outcome,
-        #[cfg(unix)]
-        Ok(CompletedExecution::Gvisor(e)) => e.outcome,
-        Err(_) => Outcome::InfrastructureError,
-    }
-}
-
 pub fn report_json(execution_id: &str, workload: &str, report: &Report) -> Value {
     let mut body = Map::new();
     body.insert("execution_id".into(), json!(execution_id));
@@ -579,28 +641,9 @@ pub fn report_json(execution_id: &str, workload: &str, report: &Report) -> Value
         "admission_us".into(),
         json!(micros(report.admission_elapsed)),
     );
-    body.insert(
-        "outcome".into(),
-        json!(outcome_name(report_outcome(report))),
-    );
-    let completed = match &report.execution {
-        Ok(CompletedExecution::Wasmtime(e)) => (
-            e.artifact_digest,
-            e.exit_code,
-            &e.stdout,
-            &e.stderr,
-            e.elapsed,
-            e.infrastructure_error.as_ref().map(ToString::to_string),
-        ),
-        #[cfg(unix)]
-        Ok(CompletedExecution::Gvisor(e)) => (
-            e.artifact_digest,
-            e.exit_code,
-            &e.stdout,
-            &e.stderr,
-            e.elapsed,
-            e.infrastructure_error.as_ref().map(ToString::to_string),
-        ),
+    body.insert("outcome".into(), json!(outcome_name(report.outcome())));
+    let execution = match &report.execution {
+        Ok(execution) => execution,
         Err(error) => {
             let (code, original) = backend_error(error);
             if let Some(original) = original {
@@ -610,16 +653,21 @@ pub fn report_json(execution_id: &str, workload: &str, report: &Report) -> Value
             return Value::Object(body);
         }
     };
-    let (digest, exit_code, stdout, stderr, elapsed, diagnostic) = completed;
-    body.insert("artifact_sha256".into(), json!(hex(&digest)));
-    if let Some(code) = exit_code {
+    body.insert(
+        "artifact_sha256".into(),
+        json!(hex(&execution.artifact_digest())),
+    );
+    if let Some(code) = execution.exit_code() {
         body.insert("exit_code".into(), json!(code));
     }
-    insert_stream(&mut body, "stdout", stdout);
-    insert_stream(&mut body, "stderr", stderr);
-    body.insert("elapsed_us".into(), json!(micros(elapsed)));
-    if let Some(message) = diagnostic {
-        body.insert("error".into(), error_json(Code::RuntimeError, message));
+    insert_stream(&mut body, "stdout", execution.stdout());
+    insert_stream(&mut body, "stderr", execution.stderr());
+    body.insert("elapsed_us".into(), json!(micros(execution.elapsed())));
+    if let Some(diagnostic) = execution.diagnostic() {
+        body.insert(
+            "error".into(),
+            error_json(Code::RuntimeError, diagnostic.to_string()),
+        );
     }
     Value::Object(body)
 }

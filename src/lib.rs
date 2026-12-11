@@ -32,7 +32,7 @@ pub const MAX_ARTIFACT_NAME_BYTES: usize = 128;
 pub const MAX_REGISTERED_ARTIFACTS: usize = 64;
 pub const MAX_REGISTERED_WASM_BYTES: usize = 64 * 1024 * 1024;
 
-#[derive(Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct CapturedStream {
     pub bytes: Vec<u8>,
     pub truncated: bool,
@@ -77,7 +77,7 @@ pub enum ExecutionError {
     UnknownArtifact,
     InvalidLimits,
     InputTooLarge,
-    Runtime(wasmtime::Error),
+    Runtime(RuntimeError),
     DeadlineWorker(std::io::Error),
     CleanupFailed { original: Outcome },
 }
@@ -141,6 +141,39 @@ pub enum Outcome {
     InfrastructureError,
 }
 
+/// A runtime diagnostic. It keeps the backend's message and each underlying
+/// cause as text, so callers do not depend on backend error types.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RuntimeError {
+    chain: Vec<String>,
+}
+
+impl RuntimeError {
+    pub(crate) fn from_wasmtime(error: &wasmtime::Error) -> Self {
+        Self {
+            chain: error.chain().map(ToString::to_string).collect(),
+        }
+    }
+
+    /// The outermost message.
+    pub fn message(&self) -> &str {
+        self.chain.first().map_or("", String::as_str)
+    }
+
+    /// Every message, from the outermost to the root cause.
+    pub fn chain(&self) -> impl Iterator<Item = &str> {
+        self.chain.iter().map(String::as_str)
+    }
+}
+
+impl fmt::Display for RuntimeError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.chain.join(": "))
+    }
+}
+
+impl Error for RuntimeError {}
+
 #[derive(Debug)]
 pub struct Execution {
     pub artifact_digest: Sha256Digest,
@@ -149,7 +182,7 @@ pub struct Execution {
     pub stdout: CapturedStream,
     pub stderr: CapturedStream,
     pub elapsed: Duration,
-    pub infrastructure_error: Option<wasmtime::Error>,
+    pub infrastructure_error: Option<RuntimeError>,
 }
 
 struct Artifact {
@@ -173,7 +206,8 @@ pub struct Executor {
 impl Executor {
     pub fn new() -> Result<Self, ExecutionError> {
         Ok(Self {
-            backend: WasmtimeBackend::new().map_err(ExecutionError::Runtime)?,
+            backend: WasmtimeBackend::new()
+                .map_err(|error| ExecutionError::Runtime(RuntimeError::from_wasmtime(&error)))?,
             artifacts: HashMap::new(),
             registered_bytes: 0,
         })
@@ -327,7 +361,10 @@ impl Executor {
             stdout: result.stdout,
             stderr: result.stderr,
             elapsed: started.elapsed(),
-            infrastructure_error: result.infrastructure_error,
+            infrastructure_error: result
+                .infrastructure_error
+                .as_ref()
+                .map(RuntimeError::from_wasmtime),
         })
     }
 }

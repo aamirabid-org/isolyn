@@ -9,9 +9,9 @@ use std::sync::{Condvar, Mutex};
 use std::time::{Duration, Instant};
 
 use crate::{
-    Access, BackendCapabilities, CancellationToken, CheckedExecutionError, Execution,
-    ExecutionError, Executor, Limits, MAX_ARTIFACT_NAME_BYTES, MAX_REGISTERED_ARTIFACTS,
-    Requirement, Sha256Digest,
+    Access, BackendCapabilities, CancellationToken, CapturedStream, CheckedExecutionError,
+    Execution, ExecutionError, Executor, Limits, MAX_ARTIFACT_NAME_BYTES, MAX_REGISTERED_ARTIFACTS,
+    Outcome, Requirement, Sha256Digest,
 };
 
 use admission::Admission;
@@ -258,6 +258,61 @@ pub enum CompletedExecution {
     Gvisor(crate::gvisor::NativeExecution),
 }
 
+/// Applies the same expression to whichever runtime produced the result.
+macro_rules! each_runtime {
+    ($value:expr, $e:ident => $body:expr) => {
+        match $value {
+            CompletedExecution::Wasmtime($e) => $body,
+            #[cfg(unix)]
+            CompletedExecution::Gvisor($e) => $body,
+        }
+    };
+}
+
+/// Runtime-independent access to a completed execution.
+impl CompletedExecution {
+    pub fn runtime(&self) -> Runtime {
+        match self {
+            Self::Wasmtime(_) => Runtime::Wasmtime,
+            #[cfg(unix)]
+            Self::Gvisor(_) => Runtime::Gvisor,
+        }
+    }
+
+    pub fn artifact_digest(&self) -> Sha256Digest {
+        each_runtime!(self, e => e.artifact_digest)
+    }
+
+    pub fn outcome(&self) -> Outcome {
+        each_runtime!(self, e => e.outcome)
+    }
+
+    pub fn exit_code(&self) -> Option<i32> {
+        each_runtime!(self, e => e.exit_code)
+    }
+
+    pub fn stdout(&self) -> &CapturedStream {
+        each_runtime!(self, e => &e.stdout)
+    }
+
+    pub fn stderr(&self) -> &CapturedStream {
+        each_runtime!(self, e => &e.stderr)
+    }
+
+    /// Time from submission to the result, including admission.
+    pub fn elapsed(&self) -> Duration {
+        each_runtime!(self, e => e.elapsed)
+    }
+
+    /// The infrastructure diagnostic reported alongside the outcome, if any.
+    pub fn diagnostic(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        each_runtime!(self, e => e
+            .infrastructure_error
+            .as_ref()
+            .map(|error| error as &(dyn std::error::Error + 'static)))
+    }
+}
+
 #[derive(Debug)]
 pub enum BackendError {
     Wasmtime(CheckedExecutionError),
@@ -308,6 +363,16 @@ pub struct Report {
     /// Time from submission until a worker was acquired.
     pub admission_elapsed: Duration,
     pub execution: Result<CompletedExecution, BackendError>,
+}
+
+impl Report {
+    /// The terminal outcome. A backend error that prevented a result is an
+    /// infrastructure error.
+    pub fn outcome(&self) -> Outcome {
+        self.execution
+            .as_ref()
+            .map_or(Outcome::InfrastructureError, CompletedExecution::outcome)
+    }
 }
 
 /// A point-in-time view of admission state. Per-runtime arrays use Wasmtime,
@@ -395,6 +460,23 @@ impl Engine {
         }
         self.workloads.insert(name.to_owned(), bindings);
         Ok(())
+    }
+
+    /// The capability profile of a configured runtime.
+    pub fn profile(&self, runtime: Runtime) -> Option<BackendCapabilities> {
+        self.profiles[runtime.index()]
+    }
+
+    /// The operator's limit ceilings.
+    pub fn ceilings(&self) -> Limits {
+        self.policy.ceilings
+    }
+
+    /// Whether a configured runtime's profile accepts these limits, ignoring
+    /// the operator's ceilings.
+    pub fn supports_limits(&self, runtime: Runtime, limits: Limits) -> bool {
+        self.profiles[runtime.index()]
+            .is_some_and(|profile| runtime.supports_limits(&profile, limits))
     }
 
     pub fn capacity(&self) -> Capacity {

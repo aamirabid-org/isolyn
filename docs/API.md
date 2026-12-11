@@ -5,7 +5,7 @@ The `isolyn` binary runs operator-registered workloads through the managed engin
 ```sh
 cargo build --release --features cli
 target/release/isolyn check --config isolyn.toml        # validate and prepare, then exit
-target/release/isolyn run --config isolyn.toml --workload echo < input
+target/release/isolyn run --config isolyn.toml --workload echo < input   # one execution, in-process
 target/release/isolyn serve --config isolyn.toml        # loopback HTTP API
 ```
 
@@ -32,6 +32,7 @@ Startup also enforces these bounds:
 - The configuration file is at most 1 MiB.
 - Each artifact is at most 16 MiB, with at most 64 artifacts per runtime and at most 64 workloads.
 - Every artifact must be used by a workload.
+- Each ceiling in `[limits]` must be within at least one configured runtime's maximum. Each value in `[defaults]` must be accepted by every configured runtime. For example, Wasmtime allows at most 3000 ms and gVisor requires at least 64 MiB of memory. `isolyn check` prints each runtime's maximums.
 - Each worker holds its own prepared copy of every artifact for its runtime. Worker count times artifact size, summed over runtimes, is at most 256 MiB. This limit is checked from file sizes before any artifact is read.
 
 ## Endpoints
@@ -62,7 +63,7 @@ Every rejection has the shape `{"error": {"code": ..., "message": ...}}`. It may
 | `conflicting_requirements` | 400 | 3 | A requirement contradicts the operator's |
 | `too_many_requirements` | 400 | 3 | More requirements than guarantee kinds |
 | `unknown_workload` | 404 | 3 | No such workload |
-| `no_eligible_runtime` | 422 | 3 | No runtime satisfies policy, guarantees, limits and input size. `decision` explains each candidate. |
+| `no_eligible_runtime` | 422 | 3 | No runtime satisfies policy, guarantees, limits and input size. `decision` explains each candidate. For `invalid_limits`, the message names each rejected limit and its maximum. |
 | `queue_full` | 503 | 3 | All execution slots and queue positions are taken |
 | `admission_timed_out` | 503 | 3 | The deadline elapsed while queued |
 | `cancelled` | 503 | 3 | Cancelled while queued |
@@ -100,7 +101,7 @@ The engine's bounded queue is the only work queue. The service holds at most `ma
 
 Disconnect detection needs the server to read end-of-file on the connection. A client that pipelines further requests on the same connection is not detected until its deadline, so its execution runs to completion or timeout. `SIGINT` or `SIGTERM` stops accepting connections and cancels in-flight work. The service then waits up to the timeout ceiling plus 15 seconds for cleanup. It exits 0 only if every slot drained and no capacity is quarantined.
 
-`isolyn run` cancels through the same token on `Ctrl-C`.
+`isolyn run` cancels through the same token on `Ctrl-C`. It applies every configuration check but creates only one worker per runtime, since it runs a single execution.
 
 ## Examples
 

@@ -130,7 +130,11 @@ fn main() -> ExitCode {
             return ExitCode::from(EXIT_USAGE);
         }
     };
-    let config = match config::load(&path) {
+    let workers = match command {
+        Command::Run(_) => config::Workers::One,
+        Command::Check | Command::Serve(_) => config::Workers::Configured,
+    };
+    let config = match config::load(&path, workers) {
         Ok(config) => config,
         Err(message) => {
             eprintln!("isolyn: configuration rejected: {message}");
@@ -252,7 +256,7 @@ fn run(config: &config::Config, source: RunSource) -> ExitCode {
     match prepared.execute(&config.engine, &token) {
         Ok(report) => {
             print_json(&wire::report_json(&id, &workload, &report));
-            if wire::report_outcome(&report) == isolyn::Outcome::Succeeded {
+            if report.outcome() == isolyn::Outcome::Succeeded {
                 ExitCode::SUCCESS
             } else {
                 ExitCode::from(EXIT_FAILED)

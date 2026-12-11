@@ -329,3 +329,53 @@ fn queued_cancellation_wins_when_capacity_returns() {
         b"hello"
     );
 }
+
+#[test]
+fn completed_execution_accessors_match_the_runtime_result() {
+    let engine = engine(0, 1, 1);
+    let report = engine.execute(request()).unwrap();
+    assert_eq!(report.outcome(), Outcome::Succeeded);
+    let execution = report.execution.as_ref().unwrap();
+    assert_eq!(execution.runtime(), Runtime::Wasmtime);
+    let CompletedExecution::Wasmtime(inner) = execution else {
+        panic!("unexpected runtime");
+    };
+    assert_eq!(execution.artifact_digest(), inner.artifact_digest);
+    assert_eq!(execution.outcome(), inner.outcome);
+    assert_eq!(execution.exit_code(), inner.exit_code);
+    assert_eq!(execution.stdout(), &inner.stdout);
+    assert_eq!(execution.stderr(), &inner.stderr);
+    assert_eq!(execution.elapsed(), inner.elapsed);
+    assert!(execution.diagnostic().is_none());
+
+    let failed = Report {
+        decision: report.decision,
+        admission_elapsed: report.admission_elapsed,
+        execution: Err(BackendError::Wasmtime(CheckedExecutionError::Execution(
+            ExecutionError::CleanupFailed {
+                original: Outcome::Succeeded,
+            },
+        ))),
+    };
+    assert_eq!(failed.outcome(), Outcome::InfrastructureError);
+}
+
+#[test]
+fn runtime_errors_keep_every_cause_without_exposing_wasmtime() {
+    let source =
+        wasmtime::Error::msg("guest linear memory limit exceeded").context("instantiation failed");
+    let error = crate::RuntimeError::from_wasmtime(&source);
+    assert_eq!(error.message(), "instantiation failed");
+    assert_eq!(
+        error.chain().collect::<Vec<_>>(),
+        ["instantiation failed", "guest linear memory limit exceeded"]
+    );
+    assert_eq!(
+        error.to_string(),
+        "instantiation failed: guest linear memory limit exceeded"
+    );
+    assert_eq!(
+        ExecutionError::Runtime(error).to_string(),
+        "Wasmtime error: instantiation failed: guest linear memory limit exceeded"
+    );
+}

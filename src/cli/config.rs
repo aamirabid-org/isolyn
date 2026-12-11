@@ -222,13 +222,23 @@ fn check_range<T: PartialOrd + std::fmt::Display>(
     Ok(())
 }
 
-pub fn load(path: &Path) -> Result<Config, String> {
+/// How many workers to create. Every check applies either way, so a
+/// configuration `run` accepts is one `serve` accepts.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Workers {
+    /// The configured count, for `check` and `serve`.
+    Configured,
+    /// One per runtime, for a single in-process execution.
+    One,
+}
+
+pub fn load(path: &Path, workers: Workers) -> Result<Config, String> {
     let bytes = read_bounded(path, MAX_CONFIG_BYTES)?;
     let text = std::str::from_utf8(&bytes)
         .map_err(|_| format!("{}: configuration is not UTF-8", path.display()))?;
     let file: ConfigFile = toml::from_str(text).map_err(|e| format!("{}: {e}", path.display()))?;
     let base = path.parent().unwrap_or(Path::new("."));
-    build(file, base)
+    build(file, base, workers)
 }
 
 struct LoadedArtifact {
@@ -238,7 +248,7 @@ struct LoadedArtifact {
     digest: Sha256Digest,
 }
 
-fn build(file: ConfigFile, base: &Path) -> Result<Config, String> {
+fn build(file: ConfigFile, base: &Path, create: Workers) -> Result<Config, String> {
     let admission = &file.admission;
     check_range(
         "admission.max_in_flight",
@@ -427,8 +437,12 @@ fn build(file: ConfigFile, base: &Path) -> Result<Config, String> {
 
     let mut pool = Vec::new();
     let mut runtimes = Vec::new();
+    let created = |count: usize| match create {
+        Workers::Configured => count,
+        Workers::One => count.min(1),
+    };
     if let Some(count) = workers[0] {
-        for _ in 0..count {
+        for _ in 0..created(count) {
             let mut executor = Executor::new().map_err(|e| format!("wasmtime worker: {e}"))?;
             for artifact in artifacts.iter().filter(|a| a.runtime == Runtime::Wasmtime) {
                 executor
@@ -442,11 +456,18 @@ fn build(file: ConfigFile, base: &Path) -> Result<Config, String> {
         }
     }
     if let Some(gvisor) = &file.gvisor {
-        add_gvisor_workers(gvisor, &artifacts, &mut pool, &mut runtimes)?;
+        add_gvisor_workers(
+            gvisor,
+            created(gvisor.workers),
+            &artifacts,
+            &mut pool,
+            &mut runtimes,
+        )?;
     }
 
     let max_in_flight = NonZeroUsize::new(admission.max_in_flight).expect("checked above");
     let mut engine = Engine::new(policy, pool, max_in_flight, admission.max_queued);
+    check_runtime_limits(&engine, &runtimes, defaults)?;
     let mut workloads = Vec::new();
     for workload in &file.workloads {
         let variants: Vec<_> = workload
@@ -490,6 +511,61 @@ fn build(file: ConfigFile, base: &Path) -> Result<Config, String> {
     })
 }
 
+/// Every ceiling must be usable by at least one configured runtime, and the
+/// defaults by every configured runtime. Otherwise some requests that the
+/// configuration appears to allow could never run.
+fn check_runtime_limits(
+    engine: &Engine,
+    runtimes: &[(Runtime, usize, BackendCapabilities)],
+    defaults: Limits,
+) -> Result<(), String> {
+    let ceilings = engine.ceilings();
+    let profiles = runtimes.iter().map(|(_, _, profile)| profile.limits);
+    let largest = Limits {
+        timeout: profiles
+            .clone()
+            .map(|l| l.timeout)
+            .max()
+            .unwrap_or_default(),
+        memory_bytes: profiles.clone().map(|l| l.memory_bytes).max().unwrap_or(0),
+        output_bytes: profiles.map(|l| l.output_bytes).max().unwrap_or(0),
+    };
+    for (key, ceiling, max) in [
+        (
+            "timeout_ms",
+            ceilings.timeout.as_millis(),
+            largest.timeout.as_millis(),
+        ),
+        (
+            "memory_bytes",
+            ceilings.memory_bytes as u128,
+            largest.memory_bytes as u128,
+        ),
+        (
+            "output_bytes",
+            ceilings.output_bytes as u128,
+            largest.output_bytes as u128,
+        ),
+    ] {
+        if ceiling > max {
+            return Err(format!(
+                "limits.{key} {ceiling} exceeds the largest runtime maximum {max}"
+            ));
+        }
+    }
+    for (runtime, _, _) in runtimes {
+        let violations = super::wire::limit_violations(engine, *runtime, defaults);
+        if !violations.is_empty() {
+            return Err(format!(
+                "defaults are not accepted by {}: {}",
+                runtime_name(*runtime),
+                violations.join("; ")
+            ));
+        }
+    }
+    Ok(())
+}
+
 pub fn workloads_json(config: &Config) -> serde_json::Value {
     let workloads: Vec<_> = config
         .workloads
@@ -522,13 +598,14 @@ fn runtime_index(runtime: Runtime) -> usize {
 #[cfg(unix)]
 fn add_gvisor_workers(
     gvisor: &GvisorFile,
+    created: usize,
     artifacts: &[LoadedArtifact],
     pool: &mut Vec<Worker>,
     runtimes: &mut Vec<(Runtime, usize, BackendCapabilities)>,
 ) -> Result<(), String> {
     use isolyn::gvisor::GvisorExecutor;
 
-    for i in 0..gvisor.workers {
+    for i in 0..created {
         let mut executor =
             GvisorExecutor::open(&gvisor.runsc_dir, &gvisor.scratch, &gvisor.cgroup_parent)
                 .map_err(|e| format!("gvisor worker: {e}"))?;
@@ -548,6 +625,7 @@ fn add_gvisor_workers(
 #[cfg(not(unix))]
 fn add_gvisor_workers(
     _: &GvisorFile,
+    _: usize,
     _: &[LoadedArtifact],
     _: &mut Vec<Worker>,
     _: &mut Vec<(Runtime, usize, BackendCapabilities)>,
@@ -571,5 +649,38 @@ mod tests {
         ] {
             assert!(parse_digest("a", &bad).is_err(), "{bad}");
         }
+    }
+
+    #[test]
+    fn single_execution_creates_one_worker_per_runtime_after_every_check() {
+        let dir = tempfile::tempdir().unwrap();
+        let wasm = wat::parse_str(include_str!("../../tests/fixtures/echo.wat")).unwrap();
+        std::fs::write(dir.path().join("echo.wasm"), &wasm).unwrap();
+        let config = |workers: usize| {
+            format!(
+                "[policy]\npriority = [\"wasmtime\"]\n\n[admission]\nmax_in_flight = 4\nmax_queued = 0\n\n\
+                 [limits]\ntimeout_ms = 1000\nmemory_bytes = 16777216\noutput_bytes = 1024\n\n\
+                 [wasmtime]\nworkers = {workers}\n\n[[artifacts]]\nname = \"echo\"\nruntime = \"wasmtime\"\n\
+                 path = \"echo.wasm\"\nsha256 = \"{}\"\n\n[[workloads]]\nname = \"echo\"\nvariants = [\"echo\"]\n",
+                hex(&Sha256::digest(&wasm))
+            )
+        };
+        let path = dir.path().join("isolyn.toml");
+        std::fs::write(&path, config(4)).unwrap();
+        let all = load(&path, Workers::Configured).unwrap();
+        assert_eq!(all.engine.capacity().healthy, [4, 0]);
+        let one = load(&path, Workers::One).unwrap();
+        assert_eq!(one.engine.capacity().healthy, [1, 0]);
+        assert_eq!(
+            one.runtimes[0].1, 4,
+            "check output still reports the configuration"
+        );
+
+        // Limits on the configured worker count still apply to a single run.
+        std::fs::write(&path, config(65)).unwrap();
+        let Err(message) = load(&path, Workers::One) else {
+            panic!("65 workers accepted");
+        };
+        assert!(message.contains("wasmtime.workers"), "{message}");
     }
 }

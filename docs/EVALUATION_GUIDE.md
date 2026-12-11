@@ -323,7 +323,7 @@ echo '{"id":"o-17","total":1250,"country":"DE","items":[{"sku":"X","hazmat":true
 # stdout: {"actions":[{"action":"require_approval","queue":"finance"},{"action":"customs_check","country":"DE"},{"action":"hazmat_review"}],"order_id":"o-17"}
 ```
 
-The exit status separates the cases: 0 succeeded, 1 the guest or execution did not succeed, 2 usage or configuration error, 3 rejected before execution. Each `run` prepares every worker in the configuration before executing. With these three modules and two workers, startup took about 0.34 s. With one worker it took 0.17 s.
+The exit status separates the cases: 0 succeeded, 1 the guest or execution did not succeed, 2 usage or configuration error, 3 rejected before execution. At revision `2fb80da`, each `run` prepared every configured worker, about 0.17 s per worker for these three modules. Since M5, `run` applies the same checks but creates one worker per runtime, so startup stays at about 0.17 s for any worker count.
 
 ## 6. Start and call the HTTP service
 
@@ -754,9 +754,9 @@ The workflow runs only the repository's fixtures. Running the workloads from thi
 | Area | Observation |
 |---|---|
 | Installation | One Cargo build and one Rust target. No privileged steps for Wasmtime. Native gVisor needs a dedicated root worker, so evaluating it means dispatching the workflow, not installing anything. |
-| Configuration | Explicit and fail-closed. Unknown keys, digest mismatches and unsupported imports stop startup with a specific message. `check` accepts a timeout ceiling above the runtime's 3-second maximum. Requests between the two are then refused with `invalid_limits` at run time. |
+| Configuration | Explicit and fail-closed. Unknown keys, digest mismatches and unsupported imports stop startup with a specific message. At `2fb80da`, `check` accepted a timeout ceiling above the runtime's 3-second maximum. M5 rejects such ceilings at startup. |
 | Integration effort | The Python and Node.js clients are about 40 lines each using standard libraries. The JSON contract and its schema are the integration surface. The embedding example is about 100 lines of code. It needs `sha2` and a per-runtime match to read results. |
-| Error clarity | Codes are stable, and decisions name the reason for each runtime. `invalid_limits` does not say which limit or the allowed maximum. `resource_exhausted` does not say which resource. |
-| Developer experience | Base64 streams make raw CLI output hard to read without a helper such as `show.py`. Each `isolyn run` prepares every configured worker even for a single execution. |
+| Error clarity | Codes are stable, and decisions name the reason for each runtime. At `2fb80da`, `invalid_limits` did not say which limit or the allowed maximum; M5 adds both to the message. `resource_exhausted` does not say which resource. |
+| Developer experience | Base64 streams make raw CLI output hard to read without a helper such as `show.py`. Before M5, each `isolyn run` prepared every configured worker even for a single execution. |
 
 These observations are tracked as recommendations in the [repository review](REPOSITORY_REVIEW.md#prioritized-recommendations).
