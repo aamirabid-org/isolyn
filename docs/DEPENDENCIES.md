@@ -71,6 +71,7 @@ and Unicode-3.0. Generating them is on the release checklist.
 
 | Crate | Versions | Cause |
 | --- | --- | --- |
+| cpufeatures | 0.2.17, 0.3.2 | sha2 0.10 (Isolyn and Cranelift) versus chacha20 under wasmtime-wasi's rand |
 | hashbrown | 0.16.1, 0.17.2 | gimli 0.33 pins the older version; the rest of Wasmtime uses the newer |
 | io-lifetimes | 2.0.4, 3.0.2 | fs-set-times versus cap-primitives in the WASI stack |
 | syn | 2.0.119, 3.0.10 | Wasmtime's and tracing's proc macros versus serde, displaydoc and ICU4X |
@@ -79,7 +80,7 @@ and Unicode-3.0. Generating them is on the release checklist.
 | wast | 35.0.2, 264.0.0 | witx versus the `wat` dev-dependency |
 | winnow | 0.7.15, 1.0.5 | toml versus toml_parser |
 
-None can be removed without patching Wasmtime or toml. They raise build time
+cargo-deny reports seven of these for the checked targets; the `wasm-encoder` and `wast` pairs come only from the `wat` dev-dependency. None can be removed without patching Wasmtime or toml. They raise build time
 and binary size, not exposure: each copy is checked against the advisory
 database like any other package. Revisit them at each Wasmtime upgrade.
 
@@ -95,4 +96,4 @@ that led to the current pin is in [GVISOR.md](GVISOR.md#operator-boundary).
 
 | Date | Run | cargo-deny | cargo-audit | Advisory DB |
 | --- | --- | --- | --- | --- |
-| Pending | first run of `deps.yml` | | | |
+| 2026-12-11 | [48691120523](https://github.com/aamirabid-org/isolyn/actions/runs/48691120523) on `f8e45ec` ([artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48691120523/artifacts/16476681077)) | advisories, bans, licenses and sources ok; 7 duplicate warnings | no findings in 207 crates, 1,640 advisories loaded | `b6bd079d7ce4` |

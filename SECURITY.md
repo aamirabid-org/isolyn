@@ -39,4 +39,4 @@ Response targets, the supported-version policy and the disclosure timeline will 
 
 ## Dependencies and runtimes
 
-Wasmtime and runsc versions are pinned. The runsc release archive is pinned by SHA-512 in the native workflow, and CI actions and the build image are pinned by digest. Checks of dependency advisories, licenses and sources in CI, using pinned `cargo-deny` and `cargo-audit`, are being added in M5.
+Wasmtime and runsc versions are pinned. The runsc release archive is pinned by SHA-512 in the native workflow, and CI actions and the build image are pinned by digest. Pinned `cargo-deny` and `cargo-audit` check the lock file for advisories, unmaintained or yanked crates, licenses and sources on every dependency change and weekly. The policy, the license resolutions and each check's results are in [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md).
