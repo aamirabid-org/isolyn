@@ -1,45 +1,66 @@
 # Isolyn
 
-Isolyn runs short-lived, operator-registered workloads under explicit limits
-and denied-by-default capabilities. It supports two runtimes:
-- **Wasmtime:** WASI Preview 1 modules, in process.
-- **gVisor:** static Linux executables, in a fresh sandbox for every execution.
+**One interface. Multiple runtimes.**
 
-You can use it as a Rust library, a CLI or a loopback HTTP service. All three
-return the same results and errors.
+Isolyn runs short-lived, operator-registered workloads with explicit limits
+and denied-by-default capabilities. You call it from a Rust library, a CLI
+or a loopback HTTP service. It runs each request on the runtime that can
+meet it:
+- **WebAssembly:** WASI Preview 1 modules on Wasmtime, in process.
+- **Native Linux:** static executables in a fresh gVisor sandbox for every
+  execution.
 
-> **Status: experimental.** Isolyn has not been independently security reviewed.
-> It is not intended for hostile multi-tenant production use. See
-> [SECURITY.md](SECURITY.md), the [threat model](docs/THREAT_MODEL.md) and the
-> [limitations](docs/LIMITATIONS.md).
+A request that no runtime can meet is refused rather than run with weaker
+isolation.
 
-## Who it is for
+> **⚠ Experimental.** Isolyn has not been independently security reviewed and
+> is not intended for hostile multi-tenant production use. The Wasmtime runtime
+> shares the host process, and gVisor needs a prepared Linux AMD64 worker. Read
+> the [limitations](docs/LIMITATIONS.md), the [threat model](docs/THREAT_MODEL.md)
+> and [SECURITY.md](SECURITY.md) before relying on it.
 
-Teams that run small custom functions inside their own product: user-defined
-transforms, validation rules, routing logic or pricing hooks in a SaaS or
-workflow service. These functions should run with known limits and no
-access to the host.
+![Isolyn architecture: the Rust library, CLI and HTTP service share one contract; the engine checks pinned artifacts, applies policy, admits work through a bounded pool and confirms cleanup; work runs on Wasmtime or in a fresh gVisor sandbox](docs/assets/architecture.svg)
+
+## Use cases
+
+Isolyn is for teams that run small custom functions inside their own
+product, where each function must run with known limits and no access to the host:
+
+| Use case | Example |
+|---|---|
+| Data transformation | Convert a customer's CSV upload to JSON, and reject input that does not parse |
+| Validation and business rules | Check an order against tenant-specific rules |
+| Workflow automation | Decide which follow-up actions an order event triggers; your application performs them |
+| Bounded computation | Run a calculation whose memory and CPU use grow with the input, under fixed limits |
+| Mixed formats | Run WebAssembly functions and native Linux executables behind one lifecycle, policy and result format |
+
+The [evaluation guide](docs/EVALUATION_GUIDE.md) builds three of these as
+example workloads and calls them from the CLI, HTTP, Python, Node.js and Rust.
 
 Isolyn is a fit when:
-
 - an operator decides which artifacts may run, and pins each one by SHA-256;
 - each execution must start clean, with no state carried between calls;
-- requests must not be able to raise limits or relax policy, and a request
-  Isolyn cannot isolate as asked is refused rather than run with weaker
-  guarantees;
-- some functions are WebAssembly and others need a native Linux executable,
-  and both should share one lifecycle, policy and result format.
+- requests must never be able to raise limits or relax policy.
 
 It is not a sandbox-as-a-service platform. It has no interactive sessions,
 container images, file APIs, arbitrary uploads or remote execution.
 
+## Install
+
+| Method | Command | Notes |
+|---|---|---|
+| Prebuilt binary | Download from [GitHub releases](https://github.com/aamirabid-org/isolyn/releases) | Linux AMD64 and ARM64, glibc 2.34 or later. Each release has SHA-256 checksums, SBOMs and build provenance ([details](docs/COMPATIBILITY.md#prebuilt-binaries)). |
+| crates.io | `cargo install isolyn --locked --features cli` | Compiles locally; needs Rust 1.95 or later |
+| Source | See the quick start below | Rust 1.95 or later |
+
+The library is the `isolyn` crate. The `cli` feature adds the binary.
+
 ## Quick start
 
-You need Rust 1.95 or later. Nothing else is required for the Wasmtime runtime.
-The first build compiles Wasmtime. On 2-vCPU GitHub-hosted runners it took
-about 6.5 minutes on AMD64 and 4.5 minutes on ARM64
-([measurement](docs/benchmarks/m6-install-verification-48805948776.log)).
-Later builds are incremental.
+You need Rust 1.95 or later. Nothing else is required for the Wasmtime
+runtime. The first build compiles Wasmtime; on 2-vCPU GitHub-hosted runners it
+took about 6.5 minutes on AMD64 and 3 minutes on ARM64
+([measurement](docs/benchmarks/m6-install-verification-48821718316.log)).
 
 ```sh
 git clone https://github.com/aamirabid-org/isolyn
@@ -49,7 +70,7 @@ printf 'hello, isolyn' | target/release/isolyn run \
   --config docs/api/examples/isolyn.toml --workload echo
 ```
 
-The result is one JSON document (abridged here):
+The result is one JSON document, abridged here:
 
 ```text
 {"outcome":"succeeded","exit_code":0,"stdout_base64":"aGVsbG8sIGlzb2x5bg==",
@@ -57,13 +78,9 @@ The result is one JSON document (abridged here):
 ```
 
 The [example configuration](docs/api/examples/isolyn.toml) registers one
-module by digest and sets these ceilings:
-- a 3-second deadline;
-- 64 MiB of memory;
-- 64 KiB of output.
-
-It also denies network and host filesystem access. A request that asks for
-more is refused before anything runs:
+module by digest. It allows a 3-second deadline, 64 MiB of memory and 64 KiB of
+output, and denies network and host filesystem access. A request that asks
+for more is refused before anything runs:
 
 ```sh
 target/release/isolyn run --config docs/api/examples/isolyn.toml \
@@ -71,29 +88,21 @@ target/release/isolyn run --config docs/api/examples/isolyn.toml \
 # {"error":{"code":"no_eligible_runtime",...},...}   exit status 3
 ```
 
-Prebuilt binaries for Linux AMD64 and ARM64 are attached to each
-[GitHub release](https://github.com/aamirabid-org/isolyn/releases), with
-checksums. They need glibc 2.34 or later; see
-[COMPATIBILITY.md](docs/COMPATIBILITY.md#prebuilt-binaries). You can also
-install the CLI from crates.io, which compiles it locally:
-`cargo install isolyn --locked --features cli`.
-
 **Next steps:**
 - **Serve over HTTP:** run `isolyn serve --config docs/api/examples/isolyn.toml`,
   then call it with [curl](docs/api/examples/curl.sh),
   [Python](docs/api/examples/client.py) or [Node.js](docs/api/examples/client.mjs).
-  The JSON contract is in [docs/API.md](docs/API.md).
 - **Embed the library:** see [examples/embed.rs](examples/embed.rs).
 - **Build your own workloads:** follow the
-  [evaluation guide](docs/EVALUATION_GUIDE.md), which builds three realistic
-  workloads and calls them from the CLI, HTTP, Python, Node.js and Rust.
-- **Run native executables under gVisor:** this needs a prepared Linux AMD64 host. See
-  [GVISOR.md](docs/GVISOR.md#operator-boundary).
+  [evaluation guide](docs/EVALUATION_GUIDE.md).
+- **Run native executables under gVisor:** prepare a Linux AMD64 worker as
+  described in [GVISOR.md](docs/GVISOR.md#operator-boundary).
 
 ## What it guarantees
 
-Each guarantee below is enforced per execution and verified by named tests,
-listed in the [security verification matrix](docs/SECURITY_VERIFICATION.md):
+Each guarantee is enforced per execution and verified by named tests, listed
+in the [security verification matrix](docs/SECURITY_VERIFICATION.md):
+
 - **Deny by default.** No network, no host filesystem and no inherited
   environment unless the operator's policy allows it. A request can narrow
   policy but never widen it.
@@ -109,14 +118,20 @@ listed in the [security verification matrix](docs/SECURITY_VERIFICATION.md):
 - **Bounded admission.** The worker pool and queue are bounded, and excess
   work is refused with `queue_full` instead of being queued without limit.
 
-The Wasmtime runtime shares the host process: interruption is cooperative, and
-there is no hard limit on host memory. Use gVisor where a separate kernel
-boundary is needed.
+**Security limitations:**
+- The Wasmtime runtime shares the host process. Interruption is cooperative,
+  and there is no hard limit on host memory. Use gVisor where a separate kernel
+  boundary is needed.
+- Native execution needs an operator-prepared root worker with the pinned
+  runsc release.
+- There is no independent security review yet.
+
+The full list is in [LIMITATIONS.md](docs/LIMITATIONS.md).
 
 ## How it compares
 
-Isolyn's competitive evaluation compared it with Extism, nsjail and
-OpenSandbox on hosted runners. In summary
+The competitive evaluation compared Isolyn with Extism, nsjail and OpenSandbox
+on GitHub-hosted runners
 ([full comparison](docs/M5_COMPETITIVE.md#49-positioning)):
 
 - **Fresh gVisor execution.** About 96–120 ms per execution over HTTP. This
@@ -138,31 +153,33 @@ no claim of equal or greater security is made. Methods and raw data are in
 |---|---|---|
 | Linux AMD64 | Verified | Verified (prepared root worker, runsc `20261207.3`) |
 | Linux ARM64 | Verified | Refused |
-| macOS ARM64 | Verified for development | Refused |
+| macOS ARM64 | Verified for development, from source | Refused |
 
-Details, requirements and prebuilt binaries are covered in
-[docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
+Requirements and binary details are in
+[COMPATIBILITY.md](docs/COMPATIBILITY.md).
 
 ## Documentation
 
-| Topic | Document |
+| Start here | Then |
 |---|---|
-| What a request can ask for, and what each runtime enforces | [Execution contract](docs/EXECUTION_CONTRACT.md) |
-| CLI and HTTP API | [API](docs/API.md) |
-| Design | [Architecture](docs/ARCHITECTURE.md) |
-| Security model and verification | [Threat model](docs/THREAT_MODEL.md), [security verification](docs/SECURITY_VERIFICATION.md) |
-| Performance | [Benchmarks](docs/BENCHMARKS.md) |
-| What it does not do | [Limitations](docs/LIMITATIONS.md) |
-| Everything else | [Documentation index](docs/README.md) |
+| [Evaluation guide](docs/EVALUATION_GUIDE.md): a hands-on tour | [Execution contract](docs/EXECUTION_CONTRACT.md): what a request can ask for |
+| [CLI and HTTP API](docs/API.md) | [Architecture](docs/ARCHITECTURE.md) |
+| [Limitations](docs/LIMITATIONS.md) | [Threat model](docs/THREAT_MODEL.md) and [security verification](docs/SECURITY_VERIFICATION.md) |
+| [Compatibility](docs/COMPATIBILITY.md) | [Benchmarks](docs/BENCHMARKS.md) |
 
-## Project
+Everything else, including the roadmap and the development records, is in the
+[documentation index](docs/README.md).
 
-- **Changes:** see [CHANGELOG.md](CHANGELOG.md). Isolyn is pre-1.0, so a 0.y
+## Contributing and community
+
+- **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md) covers building, the
+  test tiers and how evidence is recorded.
+- **Code of conduct:** the project follows the
+  [Contributor Covenant](CODE_OF_CONDUCT.md).
+- **Questions and bugs:** see [SUPPORT.md](SUPPORT.md).
+- **Vulnerabilities:** report them privately, as described in
+  [SECURITY.md](SECURITY.md). Do not open a public issue.
+- **Changes:** see the [changelog](CHANGELOG.md). Isolyn is pre-1.0, so a 0.y
   release may change the Rust API.
-- **Contributing:** see [CONTRIBUTING.md](CONTRIBUTING.md). The project
-  follows a [Code of Conduct](CODE_OF_CONDUCT.md).
-- **Getting help:** see [SUPPORT.md](SUPPORT.md).
-- **Reporting vulnerabilities:** report them privately, as described in
-  [SECURITY.md](SECURITY.md).
 
-Licensed under the [Apache License 2.0](LICENSE).
+Licensed under [Apache-2.0](LICENSE).

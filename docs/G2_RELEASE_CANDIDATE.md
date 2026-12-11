@@ -236,6 +236,8 @@ CI builds and runs them on Linux. CI also runs the HTTP clients in `docs/api/exa
 | A3 | The Code of Conduct contact | A free, dedicated, monitored mailbox |
 | A4 | Keep the name for 0.1.0 | Keep, or obtain formal clearance first |
 | A5 | Authorise the sequence in §15, all of it or only part | The whole sequence, in order |
+| A6 | Which commit becomes `v0.1.0`: the verified `46f25c5`, or a presentation candidate that changes only `README.md` (§22) | The presentation candidate, tagged only after the §22 verification passes |
+| A7 | The repository description and topics (§22) | Apply the proposal at step 4 |
 
 Details are in [M6_PLAN §9](M6_PLAN.md#9-g1-decisions-and-g2-approval-items) and [NAME_RESEARCH](NAME_RESEARCH.md#refresh-before-g2-m6-2026-12-11).
 
@@ -245,7 +247,7 @@ Each step starts only after the previous one is verified. Steps 3, 8 and 10 cann
 
 1. **Confirm the decisions.** The owner confirms A1 to A5. If A3 is approved, `CODE_OF_CONDUCT.md` gets the new contact in a documentation-only commit.
 2. **Re-check the release commit.**
-   - The §18 diff command prints nothing, and §4 is green.
+   - The §18 diff command prints nothing for the chosen commit (A6), and that commit's verification is green: §4 for `46f25c5`, §22 for a presentation candidate.
    - `gh api repos/aamirabid-org/isolyn/dependabot/alerts --jq 'map(select(.state=="open"))|length'` returns `0`.
 3. **Make the repository public.**
    ```sh
@@ -383,3 +385,91 @@ Not yet confirmed. `CODE_OF_CONDUCT.md` still points to the maintainer's GitHub 
 - The G1 condition calls for a dedicated, monitored private contact. Creating one is an external account that only the owner can set up and approve, so it is decision A3.
 - The recommendation is a free, dedicated mailbox now, or forwarding addresses if the owner registers a project domain ([M6_PLAN §9](M6_PLAN.md#9-g1-decisions-and-g2-approval-items)).
 - Once the owner names the address, a documentation-only commit puts it in `CODE_OF_CONDUCT.md`. That is step 1 of §15. The file is not in the crate's `include` list, so the release commit is unchanged.
+
+## 22. Presentation phase (2026-12-11)
+
+The core engine is frozen. `46f25c5` stays the verified candidate, and no source, test, workflow, script or `Cargo.toml` change was made.
+
+The presentation changes on `main`:
+- **README:**
+  - the tagline "One interface. Multiple runtimes.";
+  - a shorter introduction and a prominent experimental and security notice;
+  - an architecture diagram ([`docs/assets/architecture.svg`](assets/architecture.svg));
+  - a use-case table;
+  - an install table: binaries, crates.io, source;
+  - the unchanged quick start and verified comparison;
+  - security limitations next to the guarantees;
+  - documentation and community links.
+  - The quick-start commands are exactly those that `install.yml` runs.
+- **Documentation site navigation:** six groups:
+  - Getting Started;
+  - API and Configuration;
+  - Architecture;
+  - Security;
+  - Performance and Benchmarks;
+  - Development and Roadmap.
+  - Plans, reviews, the ledger and raw evidence sit under a nested "Development records" entry. No file was moved.
+- **Website plan:** [WEBSITE_PLAN.md](WEBSITE_PLAN.md) recommends:
+  - for v0.1.0, the existing mdBook site on GitHub Pages;
+  - optionally in M7, a few Astro landing pages.
+- **Brand assets:** [locations and specifications](assets/brand/README.md) for the logo, favicon and social preview. No artwork exists yet.
+- **Identity:** [product identity review](NAME_RESEARCH.md#product-identity-review-2026-12-11-before-g2). It covers the similarly named sandbox projects, rechecked domains and the contact arrangements.
+
+### Effect on the release candidate
+
+`README.md` ships in the crate and in both archives. It is the only shipped file that changed: the packaged file list is identical, and the diff of `46f25c5` against `main`, outside documentation, is `README.md` alone. The diagram is not in the crate. On crates.io, a relative image resolves through the repository URL, so it appears once the repository is public.
+
+| Option | What ships | Verification needed | Trade-off |
+|---|---|---|---|
+| **Tag `46f25c5`** | The previous README in the crate and archives; GitHub shows the new one | None beyond §4 | The crates.io page for 0.1.0 permanently shows the plainer README |
+| **Tag a presentation candidate** (recommended) | The new README everywhere | Full CI, native suite, release build and install verification on that commit | Same code as `46f25c5`. It needs runners: either after the allowance resets on 2027-01-01, or on public runners after step 3 and before step 5. |
+
+Recommended sequence for the second option:
+1. Step 3 (visibility).
+2. Dispatch `ci.yml`, `gvisor-native.yml`, `release.yml` and `install.yml` on the presentation commit.
+3. Check that its diff from `46f25c5`, outside documentation, is only `README.md`.
+4. Tag it at step 5.
+
+If any run fails, or public runners are blocked, fall back to tagging `46f25c5`, or wait for the reset.
+
+### Local validation (Actions unavailable)
+
+Run on 2026-12-11 against the presentation changes:
+- `scripts/build-docs-site.py` prepared the site source.
+- An offline Python check confirmed that every relative link resolves:
+  - it covered all 41 chapters;
+  - every link reaches a file in the summary, or a static file such as the diagram;
+  - every `#fragment` matches a heading ID under mdBook's rules;
+  - it found 0 errors.
+  - The checker caught three deliberately broken links, including the anchor that failed `9e050d2`.
+- The SVG parses as XML, and it was rendered and inspected.
+- `cargo package --list` is unchanged.
+
+The mdBook HTML build and lychee were not run on this host, because downloaded tool binaries are not run here. They run in CI on the next push once runners are available.
+
+### Proposed repository description and topics (A7)
+
+| | Current (applied at G1) | Proposed |
+|---|---|---|
+| Description | Run operator-registered workloads with explicit limits: WASI modules on Wasmtime, or static Linux binaries in a fresh gVisor sandbox per execution. Experimental. | One interface. Multiple runtimes. Run operator-pinned workloads with explicit limits: WASI modules on Wasmtime, or static Linux binaries in a fresh gVisor sandbox per execution. Rust library, CLI and HTTP service. Experimental. |
+| Topics | `sandbox`, `webassembly`, `wasi`, `wasmtime`, `gvisor`, `isolation`, `rust`, `execution-engine` | Add `rust-library`, `cli` and `wasm`; keep the rest |
+| Website | Not set | The Pages URL, or `https://isolyn.dev` if registered |
+
+The `Cargo.toml` description is unchanged, because it is part of the candidate.
+
+## 23. Final G2 checklist
+
+| # | Item | State |
+|---|---|---|
+| 1 | Candidate verified: CI, native, dependency policy, release and installation | Done for `46f25c5` (§4) |
+| 2 | Choice of tag commit | Owner decision A6 |
+| 3 | No accidental publication paths | Done (§19) |
+| 4 | Public history exposure reviewed, including the evidence tag | Done (§20); A1 open |
+| 5 | Name, package and domain findings | Done (§22, NAME_RESEARCH); A4 open |
+| 6 | Code of Conduct private contact | Open: A3. The address must exist and be tested before it goes into `CODE_OF_CONDUCT.md`. |
+| 7 | Commit email for future commits | Open: A2 |
+| 8 | Repository description and topics | Open: A7 |
+| 9 | Actions runners available for steps 6, 7 and 11 | Blocked while private until 2027-01-01; expected after step 3 (§17) |
+| 10 | Public settings script ready | Done (§2) |
+| 11 | Release notes | Draft ready; final run IDs are added at step 7 |
+| 12 | Announcement | Not prepared; G3 |

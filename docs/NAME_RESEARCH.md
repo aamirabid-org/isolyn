@@ -132,3 +132,71 @@ common-law use) is still needed before G2 if the owner wants legal assurance.
   checked.
 - Domain status can change at any time, and RDAP and whois availability is
   not a reservation.
+
+## Product identity review (2026-12-11, before G2)
+
+Requested in the presentation phase. These are still preliminary searches, not legal clearance. Nothing was registered, created or purchased.
+
+### Similarly named sandbox projects
+
+| Project | What it is | Activity | Overlap with Isolyn |
+|---|---|---|---|
+| [haarishprajwal/Isolyn](https://github.com/haarishprajwal/Isolyn) | Android app, Kotlin and Flutter. Opens shared links in a throwaway, isolated browsing session. The README says it is not a malware sandbox or a VM. | 2 stars, 0 forks. Created and last pushed on 2026-08-29. One release (v1.0.0). Licence "TBD". | **Name: identical. Field: consumer browsing privacy, not workload execution.** It uses "sandbox" and "isolated" in its tagline, so search results will mix the two. |
+| `joealjohn/Isolyn` | A search-index snippet describes a self-hosted platform for disposable, isolated test environments: a Docker sandbox engine with Kubernetes as a second runtime, resource limits and network isolation. | The repository returns 404. It is not among the owner's 11 public repositories on 2026-12-11, so it is private or deleted. | **Closest overlap:** isolated execution with more than one runtime. It is not public now, but a cached description or a return would compete for the same search terms. |
+| [AayushRahate07/isolynx](https://github.com/AayushRahate07/isolynx) | A small C++ Linux container runtime | 0 stars, 1 fork; created 2026-09-16, inactive since | Similar name and field; negligible reach |
+| [ABHIGH15/ISOLYNE](https://github.com/ABHIGH15/ISOLYNE) | A TypeScript team-coordination tool | 0 stars | Similar name, different field |
+
+Other uses of the name outside software are unchanged from the refresh above:
+- a supplement ingredient ("Isolyn™", Creative Compounds);
+- a UK handmade-accessories business on isolyn.com;
+- pharmacopoeia database entries.
+
+The search found no ISOLYN trademark registration. ISOLYNX (Ally Precision Industries, computer hardware and GPS tracking) is cancelled.
+
+### Domains, rechecked
+
+| Domain | Status | What it serves |
+|---|---|---|
+| isolyn.dev | Unregistered (Google Registry RDAP 404) | – |
+| isolyn.app | Unregistered (RDAP 404) | – |
+| isolyn.org | Unregistered (PIR whois) | – |
+| isolyn.net, getisolyn.com | Unregistered (Verisign whois) | – |
+| isolyn.com | Registered 2002-05-20 | The UK accessories shop ("Welcome to Isolyn", © 2002–2017) |
+| isolyn.io | Registered 2026-03-27 | A Namecheap "recently registered" parking page |
+| isolyn.ai | Registered 2026-03-20 | Redirects to HTTPS, which failed the TLS handshake; no content seen |
+
+### Assessment
+
+- **Name.** The name is usable but not distinctive in its field.
+  - Search results for "Isolyn sandbox" already return two other projects, one of them an isolated-environment platform.
+  - Neither project appears to have a registered mark or significant adoption, and Isolyn would be the only one published on crates.io.
+  - The risk is confusion and discoverability, not a known conflicting registration.
+  - A formal search by a qualified person is the way to get legal assurance.
+- **Domain.** isolyn.dev is the strongest option:
+  - it is unregistered;
+  - the extension is conventional for developer tools, and it enforces HTTPS;
+  - it can serve the documentation site and forward the project addresses.
+  - If the owner registers it, isolyn.org is a low-cost defensive companion.
+  - Registration is the owner's decision and has not been done.
+
+### Project email and contact arrangements (recommendation)
+
+| Purpose | Recommended address | Until a domain exists |
+|---|---|---|
+| Security reports | GitHub private vulnerability reporting, primary. `security@isolyn.dev` as a fallback. | Private vulnerability reporting only |
+| Code of Conduct reports | `conduct@isolyn.dev`, forwarded to a mailbox that only the enforcement contact reads | A free mailbox used only for Isolyn conduct reports |
+| General and maintainer contact | GitHub issues (`SUPPORT.md`); `hello@isolyn.dev` optional | GitHub issues |
+| Package registries and service accounts | A separate project address, so ownership can be transferred later | The maintainer's own account, with two-factor authentication |
+
+Every address must name a person who monitors it.
+- `SECURITY.md` and `CODE_OF_CONDUCT.md` change only once an address exists and has been tested.
+- Email forwarding for a domain is available at no extra cost from several registrars and from Cloudflare Email Routing. No account has been created.
+
+Sources, accessed 2026-12-11:
+- [haarishprajwal/Isolyn README](https://github.com/haarishprajwal/Isolyn/blob/main/README.md)
+- [joealjohn/Isolyn (search index entry; 404 when fetched)](https://github.com/joealjohn/Isolyn)
+- [AayushRahate07/isolynx](https://github.com/AayushRahate07/isolynx)
+- [Justia: ISOLYNX](https://trademarks.justia.com/856/09/isolynx-85609385.html)
+- [Knowde: Creative Compounds Isolyn](https://www.knowde.com/stores/creative-compounds/brands/isolyn)
+- [isolyn.com](http://www.isolyn.com/home.html)
+- Google Registry RDAP, Public Interest Registry whois and Verisign whois, queried directly

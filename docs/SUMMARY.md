@@ -2,49 +2,57 @@
 
 [Isolyn](../README.md)
 
-# Using Isolyn
+# Getting Started
 
 - [Hands-on evaluation guide](EVALUATION_GUIDE.md)
-- [Platform and backend compatibility](COMPATIBILITY.md)
+- [Platforms and compatibility](COMPATIBILITY.md)
 - [Limitations](LIMITATIONS.md)
-- [Execution contract](EXECUTION_CONTRACT.md)
-- [CLI and HTTP API](API.md)
-- [gVisor runtime](GVISOR.md)
+- [Getting help](../SUPPORT.md)
+- [Changelog](../CHANGELOG.md)
 
-# Design and security
+# API and Configuration
+
+- [Execution contract](EXECUTION_CONTRACT.md)
+- [CLI, HTTP API and configuration](API.md)
+- [gVisor runtime and operator setup](GVISOR.md)
+
+# Architecture
 
 - [Architecture](ARCHITECTURE.md)
 - [Product requirements](PRD.md)
-- [Threat model](THREAT_MODEL.md)
-- [Security verification](SECURITY_VERIFICATION.md)
-- [M1 security review](M1_SECURITY.md)
-- [Dependencies and supply chain](DEPENDENCIES.md)
 - [Decision: foundation](adr/0001-foundation.md)
 - [Decision: runtime backend](adr/0002-runtime-backend.md)
 
-# Evidence
+# Security
+
+- [Security policy and reporting](../SECURITY.md)
+- [Threat model](THREAT_MODEL.md)
+- [Security verification matrix](SECURITY_VERIFICATION.md)
+- [M1 security review](M1_SECURITY.md)
+- [Dependencies and supply chain](DEPENDENCIES.md)
+
+# Performance and Benchmarks
 
 - [Benchmarks](BENCHMARKS.md)
 - [Competitive comparison](M5_COMPETITIVE.md)
-- [Evidence index](benchmarks/README.md)
-- [GitHub Actions usage](ACTIONS_LEDGER.md)
+- [Raw evidence index](benchmarks/README.md)
 
-# Project
+# Development and Roadmap
 
-- [Changelog](../CHANGELOG.md)
 - [Contributing](../CONTRIBUTING.md)
 - [Code of conduct](../CODE_OF_CONDUCT.md)
-- [Security policy](../SECURITY.md)
-- [Support](../SUPPORT.md)
-- [Documentation index](README.md)
 - [Roadmap](ROADMAP.md)
-- [Release checklist](RELEASE_CHECKLIST.md)
-- [G2 release candidate report](G2_RELEASE_CANDIDATE.md)
-- [Draft 0.1.0 release notes](RELEASE_NOTES_v0.1.0.md)
-- [Repository review](REPOSITORY_REVIEW.md)
-- [Name check](NAME_RESEARCH.md)
-- [Competitive engineering](COMPETITIVE_ANALYSIS.md)
-- [Milestone records](M6_PLAN.md)
+- [Documentation index](README.md)
+- [Development records](M6_PLAN.md)
+  - [v0.1.0 release checklist](RELEASE_CHECKLIST.md)
+  - [G2 release candidate report](G2_RELEASE_CANDIDATE.md)
+  - [Draft 0.1.0 release notes](RELEASE_NOTES_v0.1.0.md)
+  - [Website plan](WEBSITE_PLAN.md)
+  - [Brand assets](assets/brand/README.md)
+  - [Repository review](REPOSITORY_REVIEW.md)
+  - [Name check](NAME_RESEARCH.md)
+  - [Competitive engineering](COMPETITIVE_ANALYSIS.md)
+  - [GitHub Actions usage](ACTIONS_LEDGER.md)
   - [M3 plan](M3_PLAN.md)
   - [M4 plan](M4_PLAN.md)
   - [M5 plan](M5_PLAN.md)

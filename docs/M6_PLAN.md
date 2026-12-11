@@ -282,6 +282,7 @@ The work order is:
 | ARM64 intermittent tests (K6) | Three test races diagnosed and fixed (slow-client setup; shutdown and disconnect before lease); no service defect found | §1.1a |
 | Wasm tail latency (req. 7) | Investigated; change proposed for G1 | §1.1a |
 | G2 preparation | Done. Release candidate `46f25c5` passed:<br>• Linux CI;<br>• the native gVisor suite;<br>• the dependency policy;<br>• the release build;<br>• clean-environment installation.<br><br>The G2 report is ready for the owner. | [G2 report](G2_RELEASE_CANDIDATE.md) |
+| Presentation phase | Done on `main`, with the engine frozen:<br>• README with tagline, diagram and use cases;<br>• navigation grouped into six sections;<br>• website plan;<br>• brand asset locations;<br>• identity review.<br><br>Only `README.md` differs from `46f25c5` among the shipped files (A6). | [G2 report §22](G2_RELEASE_CANDIDATE.md#22-presentation-phase-2026-12-11) |
 | G1 closing regression | Done:<br>• Linux CI passed every job on AMD64 and ARM64;<br>• the native gVisor suite passed 17 native and 4 native service tests | [48810809248](https://github.com/aamirabid-org/isolyn/actions/runs/48810809248), [48813315707](https://github.com/aamirabid-org/isolyn/actions/runs/48813315707) |
 
 

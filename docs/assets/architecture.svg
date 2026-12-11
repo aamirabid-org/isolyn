@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="500" viewBox="0 0 880 500" role="img" aria-labelledby="title desc">
+  <title id="title">Isolyn architecture</title>
+  <desc id="desc">The Rust library, the CLI and the loopback HTTP service share one request and result contract. The engine checks operator-pinned artifacts, applies deny-by-default policy and selects a runtime, admits work through a bounded worker pool, and returns a result only after cleanup is confirmed. Work runs on Wasmtime in process, or in a fresh gVisor sandbox for each execution on Linux AMD64. Nothing falls back to host execution.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #0f172a; }
+    .title { font-size: 15px; font-weight: 600; }
+    .body { font-size: 12.5px; fill: #334155; }
+    .label { font-size: 12px; font-weight: 600; fill: #475569; letter-spacing: 0.06em; }
+    .line { stroke: #475569; stroke-width: 1.6; fill: none; }
+  </style>
+
+  <rect x="0" y="0" width="880" height="500" rx="14" fill="#ffffff"/>
+
+  <!-- Interfaces -->
+  <text x="40" y="38" class="label">INTERFACES</text>
+  <rect x="40" y="50" width="250" height="58" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="165" y="75" text-anchor="middle" class="title">Rust library</text>
+  <text x="165" y="95" text-anchor="middle" class="body">embed in your service</text>
+  <rect x="315" y="50" width="250" height="58" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="440" y="75" text-anchor="middle" class="title">CLI</text>
+  <text x="440" y="95" text-anchor="middle" class="body">isolyn check · run · serve</text>
+  <rect x="590" y="50" width="250" height="58" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="715" y="75" text-anchor="middle" class="title">HTTP service</text>
+  <text x="715" y="95" text-anchor="middle" class="body">loopback, /v1, JSON schema</text>
+
+  <path d="M165 108 V130 M440 108 V130 M715 108 V130 M165 130 H715 M440 130 V150" class="line" marker-end="url(#arrow)"/>
+  <text x="452" y="145" class="body">same requests, results and errors</text>
+
+  <!-- Engine -->
+  <rect x="40" y="156" width="800" height="168" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="60" y="180" class="label">ISOLYN ENGINE</text>
+
+  <rect x="60" y="194" width="176" height="112" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="148" y="220" text-anchor="middle" class="title">Pinned artifacts</text>
+  <text x="148" y="244" text-anchor="middle" class="body">operator registers</text>
+  <text x="148" y="262" text-anchor="middle" class="body">each workload by</text>
+  <text x="148" y="280" text-anchor="middle" class="body">name and SHA-256</text>
+
+  <rect x="256" y="194" width="176" height="112" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="344" y="220" text-anchor="middle" class="title">Policy and selection</text>
+  <text x="344" y="244" text-anchor="middle" class="body">deny by default;</text>
+  <text x="344" y="262" text-anchor="middle" class="body">requests only narrow;</text>
+  <text x="344" y="280" text-anchor="middle" class="body">refuse what no runtime</text>
+  <text x="344" y="298" text-anchor="middle" class="body">can guarantee</text>
+
+  <rect x="452" y="194" width="176" height="112" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="540" y="220" text-anchor="middle" class="title">Bounded admission</text>
+  <text x="540" y="244" text-anchor="middle" class="body">fixed worker pool</text>
+  <text x="540" y="262" text-anchor="middle" class="body">and queue; excess</text>
+  <text x="540" y="280" text-anchor="middle" class="body">work gets queue_full</text>
+
+  <rect x="648" y="194" width="176" height="112" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="736" y="220" text-anchor="middle" class="title">Confirmed cleanup</text>
+  <text x="736" y="244" text-anchor="middle" class="body">result is final only</text>
+  <text x="736" y="262" text-anchor="middle" class="body">after teardown; failed</text>
+  <text x="736" y="280" text-anchor="middle" class="body">workers quarantined</text>
+
+  <path d="M236 250 H254" class="line" marker-end="url(#arrow)"/>
+  <path d="M432 250 H450" class="line" marker-end="url(#arrow)"/>
+  <path d="M628 250 H646" class="line" marker-end="url(#arrow)"/>
+
+  <path d="M235 324 V356" class="line" marker-end="url(#arrow)"/>
+  <path d="M645 324 V356" class="line" marker-end="url(#arrow)"/>
+
+  <!-- Runtimes -->
+  <text x="40" y="350" class="label">RUNTIMES</text>
+  <rect x="40" y="360" width="390" height="96" rx="8" fill="#ecfdf5" stroke="#6ee7b7"/>
+  <text x="235" y="386" text-anchor="middle" class="title">Wasmtime</text>
+  <text x="235" y="408" text-anchor="middle" class="body">WASI Preview 1 modules, in process</text>
+  <text x="235" y="426" text-anchor="middle" class="body">fresh store per execution · deadline, memory, output limits</text>
+  <text x="235" y="444" text-anchor="middle" class="body">Linux AMD64, Linux ARM64, macOS (development)</text>
+
+  <rect x="450" y="360" width="390" height="96" rx="8" fill="#fff7ed" stroke="#fdba74"/>
+  <text x="645" y="386" text-anchor="middle" class="title">gVisor (runsc)</text>
+  <text x="645" y="408" text-anchor="middle" class="body">static Linux executables</text>
+  <text x="645" y="426" text-anchor="middle" class="body">fresh sandbox per execution · cgroup v2 limits</text>
+  <text x="645" y="444" text-anchor="middle" class="body">Linux AMD64, prepared root worker</text>
+
+  <text x="440" y="484" text-anchor="middle" class="body">A request that no runtime can meet is refused. Nothing falls back to the host.</text>
+</svg>
