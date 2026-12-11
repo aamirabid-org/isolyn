@@ -171,3 +171,24 @@ The skipped Documentation site push runs on `e58625d` (both attempts) used no mi
 
 **Public-runner total:** 165 runner minutes (125 x64, 40 ARM64), billed $0. Runs triggered by the M6 acceptance commit itself are recorded with M7.
 
+## M7 runs
+
+M7 was authorised (L0) on 2026-12-12. Budget: $0 of new spending. All runs are on public runners, and each reported 0 billable minutes in its timing API. Minutes are runner time, each job rounded up, recorded for traceability. The first four rows were triggered by the M6 acceptance commit.
+
+| Run | Workflow | Commit | Event | Result | x64 min | ARM64 min |
+|---|---|---|---|---|---:|---:|
+| [48863233156](https://github.com/aamirabid-org/isolyn/actions/runs/48863233156) | Linux verification | `19db375` | pull request #2 | success (documentation only; matrix skipped) | 1 | 0 |
+| [48863332998](https://github.com/aamirabid-org/isolyn/actions/runs/48863332998) | Linux verification | `19db375` | dispatch | success (full suite on the M6 acceptance commit) | 19 | 7 |
+| [48864783480](https://github.com/aamirabid-org/isolyn/actions/runs/48864783480) | Linux verification | `19db375` | push | success (documentation only) | 1 | 0 |
+| [48864783505](https://github.com/aamirabid-org/isolyn/actions/runs/48864783505) | Documentation site | `19db375` | push | success | 2 | 0 |
+| [48865854333](https://github.com/aamirabid-org/isolyn/actions/runs/48865854333) | Linux verification | `f3d93d0` | pull request #3 | success (CI governance change, every job and the gate) | 22 | 8 |
+| [48867346149](https://github.com/aamirabid-org/isolyn/actions/runs/48867346149) | Linux verification | `f3d93d0` | push | success | 20 | 8 |
+| [48867346023](https://github.com/aamirabid-org/isolyn/actions/runs/48867346023) | Documentation site | `f3d93d0` | push | success | 2 | 0 |
+| [48867435268](https://github.com/aamirabid-org/isolyn/actions/runs/48867435268) | Linux verification | `3463622` | pull request #4 | success (validation: documentation only) | 2 | 0 |
+| [48867445614](https://github.com/aamirabid-org/isolyn/actions/runs/48867445614) | Linux verification | `c2cfaf5` | pull request #5 | failure (validation: code only; intermittent HTTP test) | 23 | 9 |
+| [48867459457](https://github.com/aamirabid-org/isolyn/actions/runs/48867459457) | Linux verification | `67cf272` | pull request #6 | success (validation: mixed) | 24 | 9 |
+| [48867472469](https://github.com/aamirabid-org/isolyn/actions/runs/48867472469) | Linux verification | `a6ff149` | pull request #7 | failure (validation: intentional format error) | 19 | 5 |
+| [48867487482](https://github.com/aamirabid-org/isolyn/actions/runs/48867487482) | Linux verification | `ca56717` | pull request #8 | failure (validation: intentional broken link) | 2 | 0 |
+| [48867499390](https://github.com/aamirabid-org/isolyn/actions/runs/48867499390) | Linux verification | `bf99e2e` | pull request #9 | failure (validation: baseline only; intermittent HTTP test) | 22 | 7 |
+
+**Running total:** 212 runner minutes (159 x64, 53 ARM64), billed $0.
