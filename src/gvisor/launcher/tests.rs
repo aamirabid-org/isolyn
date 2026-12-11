@@ -306,7 +306,7 @@ fn concurrent_runsc_benchmark() {
                 Worker::Gvisor(executor)
             })
             .collect();
-        let policy = Policy::new(&[Runtime::Gvisor], &[], limits, false).unwrap();
+        let policy = Policy::new(&[Runtime::Gvisor], &[], limits, true).unwrap();
         let mut engine = Engine::new(policy, pool, NonZeroUsize::new(workers).unwrap(), 4);
         engine
             .register_workload(

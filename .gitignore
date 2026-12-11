@@ -5,3 +5,4 @@
 .idea/
 .vscode/
 /examples/workloads/target/
+__pycache__/

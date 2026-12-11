@@ -482,7 +482,7 @@ fn native_service_overhead_benchmark() {
         memory_bytes: 128 * 1024 * 1024,
         output_bytes: 65536,
     };
-    let policy = Policy::new(&[Runtime::Gvisor], &[], limits, false).unwrap();
+    let policy = Policy::new(&[Runtime::Gvisor], &[], limits, true).unwrap();
     let mut engine = Engine::new(policy, vec![Worker::Gvisor(executor)], NonZeroUsize::MIN, 0);
     engine
         .register_workload(
