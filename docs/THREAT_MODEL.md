@@ -57,3 +57,5 @@ The M4 service trusts local callers and has no authentication. Its controls targ
 | Data in logs | Logs carry identifiers, codes and timings only. Tested by searching the log for guest input and its base64 form. |
 
 A local process can still use the API to run any registered workload within operator limits, and can fill the service's capacity. A pipelining client is not detected as disconnected until its deadline. HTTP/2, TLS and authentication are out of scope for M4.
+
+The [security verification matrix](SECURITY_VERIFICATION.md) maps each threat to its controls, implementation, tests, evidence and residual risk.

@@ -10,7 +10,8 @@ while IFS= read -r path; do
     [ -n "$path" ] || continue
     seen=true
     case "$path" in
-        docs/api/*) full=true ;;
+        # Read by scripts/check-security-matrix.py.
+        docs/api/* | docs/SECURITY_VERIFICATION.md | docs/THREAT_MODEL.md) full=true ;;
         docs/*.md | docs/*/*.md | docs/benchmarks/*) ;;
         *.md | LICENSE) case "$path" in */*) full=true ;; esac ;;
         *) full=true ;;

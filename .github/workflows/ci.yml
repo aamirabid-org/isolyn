@@ -91,6 +91,12 @@ jobs:
             echo "development-only files are in the crate package" >&2
             exit 1
           fi
+      - name: Check the security verification matrix
+        shell: bash
+        run: |
+          cargo +1.100.1 test --locked --features cli --lib --bins --tests -- --list \
+            > "$RUNNER_TEMP/tests.txt"
+          python3 scripts/check-security-matrix.py "$RUNNER_TEMP/tests.txt"
       - name: Measure Isolyn and direct Wasmtime
         shell: bash
         run: |
