@@ -54,13 +54,13 @@ The security model rests on a few rules:
   pass.
 - Errors are explicit.
 - A change to the execution contract or the security model must update
-  [docs/EXECUTION_CONTRACT.md](docs/reference/execution-contract.md) or
-  [docs/THREAT_MODEL.md](docs/security/threat-model.md) in the same pull request.
-  Record the decision under [docs/adr](docs/architecture/adr/README.md) when it changes either one.
+  [docs/reference/execution-contract.md](docs/reference/execution-contract.md) or
+  [docs/security/threat-model.md](docs/security/threat-model.md) in the same pull request.
+  Record the decision under [docs/architecture/adr](docs/architecture/adr/README.md) when it changes either one.
 
 Add a dependency only when it is clearly needed. Resolved versions are pinned
 in `Cargo.lock`. `cargo-deny` and `cargo-audit` check licences, sources and
-advisories (see [docs/DEPENDENCIES.md](docs/security/dependencies.md)).
+advisories (see [docs/security/dependencies.md](docs/security/dependencies.md)).
 
 ## Evidence
 
@@ -71,7 +71,7 @@ reproduce:
 - Every file there is listed in `docs/benchmarks/README.md`; run
   `python3 scripts/check-benchmark-index.py` to check.
 - Each security control in
-  [docs/SECURITY_VERIFICATION.md](docs/security/security-verification.md) names the tests
+  [docs/security/security-verification.md](docs/security/security-verification.md) names the tests
   that verify it; `scripts/check-security-matrix.py` checks that those tests
   exist.
 
