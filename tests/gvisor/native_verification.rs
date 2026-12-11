@@ -564,6 +564,104 @@ fn native_guest_writes_are_bounded_by_memory_not_host_scratch() {
     assert_clean();
 }
 
+/// A second cleanup fault: a child cgroup created inside the active workload
+/// cgroup prevents its removal. As with the scratch fault, the failure keeps
+/// the original outcome, the worker is retired, and the engine keeps global
+/// capacity charged after the operator removes the leftovers.
+#[cfg(target_os = "linux")]
+#[test]
+#[ignore = "requires a dedicated disposable AMD64 Linux worker with pinned runsc"]
+fn managed_native_cgroup_removal_failure_retires_worker_and_retains_global_capacity() {
+    use std::num::NonZeroUsize;
+
+    use isolyn::engine::{
+        BackendError, CandidateStatus, Engine, EngineError, Policy, Preference, Request, Runtime,
+        Variant, Worker,
+    };
+    use isolyn::gvisor::GvisorError;
+
+    let workers = vec![
+        Worker::Gvisor(native_executor()),
+        Worker::Gvisor(native_executor()),
+    ];
+    let limits = native_limits();
+    let policy = Policy::new(&[Runtime::Gvisor], &[], limits, true).unwrap();
+    let mut engine = Engine::new(policy, workers, NonZeroUsize::MIN, 1);
+    engine
+        .register_workload(
+            "echo",
+            &[Variant {
+                runtime: Runtime::Gvisor,
+                artifact: "echo",
+                digest: Sha256::digest(fs::read(setting("ISOLYN_NATIVE_FIXTURE")).unwrap()).into(),
+            }],
+        )
+        .unwrap();
+    let request = || Request {
+        workload: "echo",
+        preference: Preference::Auto,
+        input: b"fresh".to_vec(),
+        limits,
+        requirements: &[],
+        cancellation: None,
+    };
+    let cancel = CancellationToken::default();
+    thread::scope(|scope| {
+        let run = scope.spawn(|| {
+            engine.execute(Request {
+                input: vec![6, b'G'],
+                cancellation: Some(&cancel),
+                ..request()
+            })
+        });
+        let group = active_group(None);
+        let bundle = setting("ISOLYN_GVISOR_SCRATCH").join(group.file_name().unwrap());
+        let pin = group.join("verification-pin");
+        fs::create_dir(&pin).unwrap();
+        let cancelled = Instant::now();
+        cancel.cancel();
+
+        let report = run.join().unwrap().unwrap();
+        let took = cancelled.elapsed();
+        let (original, cause) = match report.execution {
+            Err(BackendError::Gvisor(GvisorError::CleanupFailed {
+                original, cause, ..
+            })) => (original, cause),
+            other => panic!(
+                "a child cgroup did not make cleanup fail ({other:?}); pin present: {}",
+                pin.exists()
+            ),
+        };
+        assert_eq!(original, Outcome::Cancelled);
+        assert!(took < Duration::from_secs(20), "{took:?}");
+        assert!(pin.exists());
+        assert_eq!(
+            engine.select(&request()).unwrap().candidates[1].status,
+            CandidateStatus::Selected
+        );
+        assert!(matches!(
+            engine.execute(request()),
+            Err(EngineError::CapacityQuarantined)
+        ));
+
+        fs::remove_dir(&pin).unwrap();
+        if group.exists() {
+            fs::remove_dir(&group).unwrap();
+        }
+        if bundle.exists() {
+            fs::remove_dir_all(&bundle).unwrap();
+        }
+        assert_clean();
+        assert!(matches!(
+            engine.execute(request()),
+            Err(EngineError::CapacityQuarantined)
+        ));
+        eprintln!(
+            "native cgroup cleanup fault: {original:?} after {took:?}, {cause}; worker retired with capacity retained after operator cleanup"
+        );
+    });
+}
+
 #[cfg(target_os = "linux")]
 struct ScratchPin(PathBuf);
 
