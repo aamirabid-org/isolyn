@@ -26,6 +26,11 @@ use wasmtime_backend::{WASMTIME_LIMITS, WasmtimeBackend};
 
 pub type Sha256Digest = [u8; 32];
 
+/// The SHA-256 digest of an artifact, in the form registration expects.
+pub fn sha256(bytes: &[u8]) -> Sha256Digest {
+    Sha256::digest(bytes).into()
+}
+
 pub const MAX_INPUT_BYTES: usize = 1024 * 1024;
 pub const MAX_ARTIFACT_BYTES: usize = 16 * 1024 * 1024;
 pub const MAX_ARTIFACT_NAME_BYTES: usize = 128;

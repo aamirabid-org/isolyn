@@ -476,164 +476,32 @@ The repository's own [curl, Python and Node.js examples](api/examples/) use the 
 
 ## 9. Embed the Rust library
 
-The library has no service dependencies. An application creates workers, registers the operator's artifacts in each, binds workloads to them, and calls `Engine::execute` from any thread. In this layout `$REPO` is your Isolyn clone:
+The library has no service dependencies. An application creates workers, registers the operator's artifacts in each, binds workloads to them, and calls `Engine::execute` from any thread.
+
+The repository maintains this example as [`examples/embed.rs`](../examples/embed.rs), and CI runs it. It registers the three workloads from section 3, runs two of them on separate threads, cancels a long computation from a third thread, and shows a policy rejection. Run it from your Isolyn clone (`$REPO`) against the artifacts you built:
 
 ```sh
-mkdir -p embed/src
-cat > embed/Cargo.toml <<EOF
-[package]
-name = "isolyn-embed-example"
-version = "0.1.0"
-edition = "2024"
-publish = false
-
-[dependencies]
-isolyn = { path = "$REPO" }
-sha2 = "0.10"
-EOF
-```
-
-`embed/src/main.rs`:
-
-```rust
-//! Embed the managed engine: register operator-built artifacts, run them from
-//! several threads, and cancel one in flight.
-use std::num::NonZeroUsize;
-use std::sync::Arc;
-use std::thread;
-use std::time::Duration;
-
-use isolyn::engine::{
-    CompletedExecution, Engine, EngineError, Policy, Preference, Request, Runtime, Variant, Worker,
-};
-use isolyn::{Access, CancellationToken, Executor, Limits, Requirement};
-use sha2::{Digest, Sha256};
-
-const WORKLOADS: [(&str, &str); 3] = [
-    ("csv-to-json", "artifacts/csv_to_json.wasm"),
-    ("primes", "artifacts/primes.wasm"),
-    ("order-router", "artifacts/order_router.wasm"),
-];
-
-fn main() -> Result<(), Box<dyn std::error::Error>> {
-    // In production the expected digests come from your release records, not
-    // from hashing the file you are about to trust.
-    let mut artifacts = Vec::new();
-    for (name, path) in WORKLOADS {
-        let wasm = std::fs::read(path)?;
-        let digest: [u8; 32] = Sha256::digest(&wasm).into();
-        artifacts.push((name, wasm, digest));
-    }
-
-    let mut workers = Vec::new();
-    for _ in 0..2 {
-        let mut executor = Executor::new()?;
-        for (name, wasm, digest) in &artifacts {
-            executor.register(name, wasm, *digest)?;
-        }
-        workers.push(Worker::Wasmtime(executor));
-    }
-    let ceilings = Limits {
-        timeout: Duration::from_secs(3),
-        memory_bytes: 64 << 20,
-        output_bytes: 64 << 10,
-    };
-    let policy = Policy::new(
-        &[Runtime::Wasmtime],
-        &[Requirement::Network(Access::Denied)],
-        ceilings,
-        false,
-    )?;
-    let mut engine = Engine::new(policy, workers, NonZeroUsize::new(2).unwrap(), 2);
-    for (name, _, digest) in &artifacts {
-        engine.register_workload(
-            name,
-            &[Variant {
-                runtime: Runtime::Wasmtime,
-                artifact: name,
-                digest: *digest,
-            }],
-        )?;
-    }
-    let engine = Arc::new(engine);
-
-    let request = |workload, input: &[u8], cancellation| Request {
-        workload,
-        preference: Preference::Auto,
-        input: input.to_vec(),
-        limits: Limits {
-            timeout: Duration::from_secs(2),
-            memory_bytes: 64 << 20,
-            output_bytes: 64 << 10,
-        },
-        requirements: &[],
-        cancellation,
-    };
-
-    // Two requests in parallel on separate threads.
-    let csv = {
-        let engine = engine.clone();
-        thread::spawn(move || engine.execute(request("csv-to-json", b"a,b\n1,x\n", None)))
-    };
-    let primes = {
-        let engine = engine.clone();
-        thread::spawn(move || engine.execute(request("primes", b"1000000", None)))
-    };
-    for (name, handle) in [("csv-to-json", csv), ("primes", primes)] {
-        let report = handle.join().unwrap()?;
-        let CompletedExecution::Wasmtime(execution) = report.execution? else {
-            unreachable!("the policy allows only Wasmtime");
-        };
-        println!(
-            "{name}: {:?} {}",
-            execution.outcome,
-            String::from_utf8_lossy(&execution.stdout.bytes).trim()
-        );
-    }
-
-    // Cancel a long computation from another thread.
-    let token = CancellationToken::default();
-    let canceller = {
-        let token = token.clone();
-        thread::spawn(move || {
-            thread::sleep(Duration::from_millis(50));
-            token.cancel()
-        })
-    };
-    let report = engine.execute(request("primes", b"60000000", Some(&token)))?;
-    canceller.join().unwrap();
-    if let CompletedExecution::Wasmtime(execution) = report.execution? {
-        println!(
-            "cancelled run: {:?} after {:?}",
-            execution.outcome, execution.elapsed
-        );
-    }
-
-    // Policy is enforced before anything runs.
-    match engine.execute(Request {
-        preference: Preference::Explicit(Runtime::Gvisor),
-        ..request("primes", b"10", None)
-    }) {
-        Err(EngineError::NoEligibleRuntime(decision)) => {
-            println!("rejected: {:?}", decision.candidates)
-        }
-        other => println!("unexpected: {:?}", other.map(|r| r.decision)),
-    }
-    println!("capacity after: {:?}", engine.capacity());
-    Ok(())
-}
-```
-
-```sh
-cargo run --release --manifest-path embed/Cargo.toml     # from ~/isolyn-eval, where artifacts/ is
+cd "$REPO"
+cargo run --release --example embed -- ~/isolyn-eval/artifacts
 # csv-to-json: Succeeded [{"a":1.0,"b":"x"}]
 # primes: Succeeded 78498
-# cancelled run: Cancelled after 52.979917ms
+# cancelled run: Cancelled after 55.78975ms
 # rejected: [Candidate { runtime: Wasmtime, status: ExcludedByPreference }, Candidate { runtime: Gvisor, status: DisabledByPolicy }]
 # capacity after: Capacity { idle: [2, 0], healthy: [2, 0], in_flight: 0, queued: 0, quarantined: 0, max_in_flight: 2, max_queued: 2 }
 ```
 
-Two details are visible here. The application computes digests itself, which needs `sha2`. Results arrive as a per-runtime `CompletedExecution`, so reading the outcome and streams needs a match on the runtime. The [repository review](REPOSITORY_REVIEW.md) proposes improving both.
+To embed Isolyn in your own crate, depend on it by path (`isolyn = { path = "$REPO" }`). The example's core is short:
+
+```rust
+let digest = isolyn::sha256(&wasm); // in production, take the digest from your release records
+executor.register(name, &wasm, digest)?;
+// ...
+let report = engine.execute(request)?;
+let execution = report.execution?;
+println!("{:?} {}", execution.outcome(), String::from_utf8_lossy(&execution.stdout().bytes));
+```
+
+M5 added `isolyn::sha256` and runtime-independent accessors on `CompletedExecution`, so an application no longer needs `sha2` or a match on the runtime to read a result.
 
 ## 10. Behaviour under load and failure
 
@@ -755,7 +623,7 @@ The workflow runs only the repository's fixtures. Running the workloads from thi
 |---|---|
 | Installation | One Cargo build and one Rust target. No privileged steps for Wasmtime. Native gVisor needs a dedicated root worker, so evaluating it means dispatching the workflow, not installing anything. |
 | Configuration | Explicit and fail-closed. Unknown keys, digest mismatches and unsupported imports stop startup with a specific message. At `2fb80da`, `check` accepted a timeout ceiling above the runtime's 3-second maximum. M5 rejects such ceilings at startup. |
-| Integration effort | The Python and Node.js clients are about 40 lines each using standard libraries. The JSON contract and its schema are the integration surface. The embedding example is about 100 lines of code. It needs `sha2` and a per-runtime match to read results. |
+| Integration effort | The Python and Node.js clients are about 40 lines each using standard libraries. The JSON contract and its schema are the integration surface. The maintained embedding example is about 130 lines of code, including its assertions, and needs no dependency besides Isolyn. |
 | Error clarity | Codes are stable, and decisions name the reason for each runtime. At `2fb80da`, `invalid_limits` did not say which limit or the allowed maximum; M5 adds both to the message. `resource_exhausted` does not say which resource. |
 | Developer experience | Base64 streams make raw CLI output hard to read without a helper such as `show.py`. Before M5, each `isolyn run` prepared every configured worker even for a single execution. |
 

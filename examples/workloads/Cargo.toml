@@ -1,0 +1,13 @@
+[package]
+name = "isolyn-example-workloads"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+serde_json = "1"
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true

@@ -10,6 +10,8 @@
 !tests/fixtures/*.wat
 !benches/
 !benches/*.rs
+!examples/
+!examples/embed.rs
 !docs/api/
 !docs/api/*.json
 !docs/api/examples/

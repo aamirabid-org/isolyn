@@ -128,6 +128,19 @@ jobs:
           node docs/api/examples/client.mjs
           kill -TERM "$server"
           wait "$server"
+      - name: Build and run the maintained examples
+        shell: bash
+        run: |
+          rustup +1.100.1 target add wasm32-wasip1
+          (cd examples/workloads && cargo +1.100.1 build --release --locked --target wasm32-wasip1)
+          dir=examples/workloads/target/wasm32-wasip1/release
+          sh examples/workloads/make-config.sh "$dir"
+          target/release/isolyn check --config "$dir/isolyn.toml" > /dev/null
+          printf 'sku,qty\nA-1,3\n' | target/release/isolyn run --config "$dir/isolyn.toml" --workload csv-to-json
+          echo 1000000 | target/release/isolyn run --config "$dir/isolyn.toml" --workload primes
+          echo '{"id":"o-1","total":5,"country":"US","items":[]}' \
+            | target/release/isolyn run --config "$dir/isolyn.toml" --workload order-router
+          cargo +1.100.1 run --release --locked --offline --example embed -- "$dir"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: m1-matched-linux-amd64-${{ github.run_attempt }}

@@ -1,0 +1,441 @@
+//! HTTP exposure, transport bounds, admission, disconnects and shutdown.
+
+use crate::schema::*;
+use crate::support::*;
+
+#[test]
+fn http_rejects_non_local_and_non_json_requests() {
+    let (_dir, config) = fixture(&Settings::default());
+    let server = Server::start(&config);
+    let host = server.host();
+    let port = server.addr.port();
+    let echo = r#"{"workload":"echo"}"#;
+    let post = |headers: &str| {
+        format!(
+            "POST /v1/executions HTTP/1.1\r\n{headers}Content-Length: {}\r\nConnection: close\r\n\r\n{echo}",
+            echo.len()
+        )
+    };
+    let json = "Content-Type: application/json\r\n";
+    let cases = [
+        (
+            post(&format!("Host: localhost:{port}\r\n{json}")),
+            200,
+            None,
+        ),
+        (
+            post(&format!(
+                "Host: LOCALHOST:{port}\r\n{json}Sec-Fetch-Site: none\r\n"
+            )),
+            200,
+            None,
+        ),
+        (
+            post(&format!("Host: evil.example:{port}\r\n{json}")),
+            421,
+            Some("invalid_host"),
+        ),
+        (
+            post(&format!("Host: 127.0.0.1:{}\r\n{json}", port + 1)),
+            421,
+            Some("invalid_host"),
+        ),
+        (
+            post(&format!("Host: {host}\r\nHost: {host}\r\n{json}")),
+            421,
+            Some("invalid_host"),
+        ),
+        (post(json), 421, Some("invalid_host")),
+        (
+            format!(
+                "POST http://{host}/v1/executions HTTP/1.1\r\nHost: {host}\r\n{json}Content-Length: {}\r\nConnection: close\r\n\r\n{echo}",
+                echo.len()
+            ),
+            421,
+            Some("invalid_host"),
+        ),
+        (
+            post(&format!("Host: {host}\r\n{json}Origin: http://{host}\r\n")),
+            403,
+            Some("origin_forbidden"),
+        ),
+        (
+            post(&format!("Host: {host}\r\n{json}Origin: null\r\n")),
+            403,
+            Some("origin_forbidden"),
+        ),
+        (
+            post(&format!(
+                "Host: {host}\r\n{json}Sec-Fetch-Site: cross-site\r\n"
+            )),
+            403,
+            Some("origin_forbidden"),
+        ),
+        (
+            post(&format!(
+                "Host: {host}\r\n{json}Sec-Fetch-Site: same-origin\r\n"
+            )),
+            403,
+            Some("origin_forbidden"),
+        ),
+        (
+            post(&format!("Host: {host}\r\nContent-Type: text/plain\r\n")),
+            415,
+            Some("unsupported_media_type"),
+        ),
+        (
+            post(&format!(
+                "Host: {host}\r\nContent-Type: application/x-www-form-urlencoded\r\n"
+            )),
+            415,
+            Some("unsupported_media_type"),
+        ),
+        (
+            post(&format!("Host: {host}\r\n")),
+            415,
+            Some("unsupported_media_type"),
+        ),
+        (
+            format!("GET /v1/executions HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"),
+            405,
+            Some("method_not_allowed"),
+        ),
+        (
+            format!("DELETE /v1/health HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"),
+            405,
+            Some("method_not_allowed"),
+        ),
+        (
+            format!("GET /v2/health HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"),
+            404,
+            Some("not_found"),
+        ),
+        (
+            "GET /v1/health HTTP/1.0\r\n\r\n".to_owned(),
+            421,
+            Some("invalid_host"),
+        ),
+    ];
+    for (request, status, code) in cases {
+        let (actual, head, body) = exchange(server.addr, request.as_bytes());
+        assert_eq!(actual, status, "{request}\n{head}");
+        let head = head.to_ascii_lowercase();
+        assert!(head.contains("content-type: application/json"), "{head}");
+        assert!(head.contains("cache-control: no-store"), "{head}");
+        assert!(!head.contains("access-control-"), "{head}");
+        let body: Value = serde_json::from_slice(&body).unwrap();
+        validate_response(actual, &body);
+        if let Some(code) = code {
+            assert_eq!(body["error"]["code"], code, "{request}");
+        }
+        if status == 405 {
+            assert!(head.contains("allow: "), "{head}");
+        }
+    }
+    let (status, log) = server.stop();
+    assert!(status.success(), "{log}");
+}
+
+#[test]
+fn http_bounds_request_bodies_and_slow_clients() {
+    let (_dir, config) = fixture(&Settings {
+        header_ms: 300,
+        body_ms: 300,
+        ..Settings::default()
+    });
+    let server = Server::start(&config);
+    let host = server.host();
+    let max_body = (MAX_INPUT_BYTES.div_ceil(3) * 4 + 16 * 1024) as u64;
+
+    // A declared length over the bound is refused before the body is read.
+    let (status, head, body) = exchange(
+        server.addr,
+        format!(
+            "POST /v1/executions HTTP/1.1\r\nHost: {host}\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n",
+            max_body + 1
+        )
+        .as_bytes(),
+    );
+    assert_eq!(status, 413, "{head}");
+    assert!(head.to_ascii_lowercase().contains("connection: close"));
+    let body: Value = serde_json::from_slice(&body).unwrap();
+    assert_eq!(body["error"]["code"], "payload_too_large");
+
+    // A chunked body is counted as it arrives. The upload runs on its own
+    // thread so the early response is read while the client is still sending.
+    let mut stream = TcpStream::connect(server.addr).unwrap();
+    stream
+        .set_read_timeout(Some(Duration::from_secs(10)))
+        .unwrap();
+    let mut upload = stream.try_clone().unwrap();
+    let head = format!(
+        "POST /v1/executions HTTP/1.1\r\nHost: {host}\r\nContent-Type: application/json\r\nTransfer-Encoding: chunked\r\n\r\n"
+    );
+    let writer = thread::spawn(move || {
+        upload.write_all(head.as_bytes())?;
+        let chunk = vec![b' '; 64 * 1024];
+        let mut sent = 0;
+        while sent <= max_body {
+            write!(upload, "{:x}\r\n", chunk.len())?;
+            upload.write_all(&chunk)?;
+            upload.write_all(b"\r\n")?;
+            sent += chunk.len() as u64;
+        }
+        Ok::<_, std::io::Error>(())
+    });
+    let (status, _, body) = read_response(&mut stream);
+    let _ = writer.join().unwrap();
+    assert_eq!(status, 413);
+    assert_eq!(
+        serde_json::from_slice::<Value>(&body).unwrap()["error"]["code"],
+        "payload_too_large"
+    );
+
+    // An accepted body that stops arriving times out.
+    let started = Instant::now();
+    let (status, _, body) = exchange(
+        server.addr,
+        format!(
+            "POST /v1/executions HTTP/1.1\r\nHost: {host}\r\nContent-Type: application/json\r\nContent-Length: 50\r\n\r\n{{\"work"
+        )
+        .as_bytes(),
+    );
+    assert_eq!(status, 408);
+    assert_eq!(
+        serde_json::from_slice::<Value>(&body).unwrap()["error"]["code"],
+        "request_timeout"
+    );
+    assert!(started.elapsed() >= Duration::from_millis(300));
+
+    // Incomplete headers and idle keep-alive connections are closed.
+    for prefix in [&b""[..], b"GET /v1/health HTTP/1.1\r\nHost: "] {
+        let mut stream = TcpStream::connect(server.addr).unwrap();
+        stream
+            .set_read_timeout(Some(Duration::from_secs(5)))
+            .unwrap();
+        stream.write_all(prefix).unwrap();
+        let started = Instant::now();
+        let mut rest = Vec::new();
+        let _ = stream.read_to_end(&mut rest);
+        let waited = started.elapsed();
+        assert!(
+            waited >= Duration::from_millis(250) && waited < Duration::from_secs(4),
+            "{waited:?}"
+        );
+        assert!(!String::from_utf8_lossy(&rest).contains(" 200 "));
+    }
+    let (status, log) = server.stop();
+    assert!(status.success(), "{log}");
+}
+
+#[test]
+fn http_caps_open_connections() {
+    let (_dir, config) = fixture(&Settings {
+        connections: 2,
+        header_ms: 5_000,
+        ..Settings::default()
+    });
+    let server = Server::start(&config);
+    let held: Vec<TcpStream> = (0..2)
+        .map(|_| TcpStream::connect(server.addr).unwrap())
+        .collect();
+    // Give the accept loop time to take both permits.
+    thread::sleep(Duration::from_millis(100));
+    let mut refused = TcpStream::connect(server.addr).unwrap();
+    refused
+        .set_read_timeout(Some(Duration::from_secs(5)))
+        .unwrap();
+    let (status, _, body) = read_response(&mut refused);
+    assert_eq!(status, 503);
+    assert_eq!(
+        serde_json::from_slice::<Value>(&body).unwrap()["error"]["code"],
+        "too_many_connections"
+    );
+    drop(held);
+    let until = Instant::now() + Duration::from_secs(5);
+    loop {
+        let mut stream = TcpStream::connect(server.addr).unwrap();
+        stream
+            .set_read_timeout(Some(Duration::from_secs(5)))
+            .unwrap();
+        write!(
+            stream,
+            "GET /v1/health HTTP/1.1\r\nHost: {}\r\nConnection: close\r\n\r\n",
+            server.host()
+        )
+        .unwrap();
+        if read_response(&mut stream).0 == 200 {
+            break;
+        }
+        assert!(
+            Instant::now() < until,
+            "released connections were not reused"
+        );
+        thread::sleep(Duration::from_millis(20));
+    }
+    let (status, log) = server.stop();
+    assert!(status.success(), "{log}");
+}
+
+#[test]
+fn http_admission_is_bounded_and_queue_time_counts_against_the_deadline() {
+    let (_dir, config) = fixture(&Settings {
+        in_flight: 1,
+        queued: 1,
+        ..Settings::default()
+    });
+    let server = Arc::new(Server::start(&config));
+    let running = {
+        let server = server.clone();
+        thread::spawn(move || server.post("/v1/executions", &spin_request(1_500)))
+    };
+    server.wait_for_in_flight(1);
+
+    let queued = {
+        let server = server.clone();
+        thread::spawn(move || {
+            let started = Instant::now();
+            let result = server.post("/v1/executions", &spin_request(300));
+            (started.elapsed(), result)
+        })
+    };
+    let until = Instant::now() + Duration::from_secs(5);
+    while server.get("/v1/health").1["queued"] != 1 {
+        assert!(Instant::now() < until, "request never queued");
+        thread::sleep(Duration::from_millis(5));
+    }
+    // The engine holds one running and one queued request; nothing else waits.
+    let (status, full) = server.post("/v1/executions", r#"{"workload":"echo"}"#);
+    assert_eq!(status, 503);
+    assert_eq!(full["error"]["code"], "queue_full");
+
+    let (waited, (status, expired)) = queued.join().unwrap();
+    assert_eq!(status, 503, "{expired}");
+    assert_eq!(expired["error"]["code"], "admission_timed_out");
+    assert!(
+        waited >= Duration::from_millis(290) && waited < Duration::from_millis(1_400),
+        "{waited:?}"
+    );
+
+    let (status, ran) = running.join().unwrap();
+    assert_eq!(status, 200);
+    assert_eq!(ran["outcome"], "timed_out");
+    let (_, health) = server.get("/v1/health");
+    assert_eq!(health["in_flight"], 0);
+    assert_eq!(health["queued"], 0);
+    assert_eq!(health["status"], "ok");
+
+    let server = Arc::try_unwrap(server).ok().unwrap();
+    let (status, log) = server.stop();
+    assert!(status.success(), "{log}");
+}
+
+#[test]
+fn client_disconnect_cancels_execution_and_returns_capacity_after_cleanup() {
+    let (_dir, config) = fixture(&Settings {
+        in_flight: 1,
+        queued: 0,
+        ..Settings::default()
+    });
+    let server = Server::start(&config);
+    let body = spin_request(3_000);
+    let mut stream = TcpStream::connect(server.addr).unwrap();
+    write!(
+        stream,
+        "POST /v1/executions HTTP/1.1\r\nHost: {}\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n{body}",
+        server.host(),
+        body.len()
+    )
+    .unwrap();
+    server.wait_for_in_flight(1);
+    let (status, full) = server.post("/v1/executions", r#"{"workload":"echo"}"#);
+    assert_eq!(
+        (status, full["error"]["code"].as_str()),
+        (503, Some("queue_full"))
+    );
+
+    let disconnected = Instant::now();
+    stream.shutdown(Shutdown::Both).unwrap();
+    drop(stream);
+    server.wait_for_in_flight(0);
+    let released = disconnected.elapsed();
+    assert!(released < Duration::from_secs(1), "{released:?}");
+
+    let (status, echo) = server.post(
+        "/v1/executions",
+        &json!({"workload": "echo", "input_base64": BASE64.encode(b"next")}).to_string(),
+    );
+    assert_eq!(status, 200);
+    assert_eq!(echo["outcome"], "succeeded");
+    let (status, log) = server.stop();
+    assert!(status.success(), "{log}");
+    let cancelled: Vec<&str> = log
+        .lines()
+        .filter(|line| line.contains("workload=spin"))
+        .collect();
+    assert_eq!(cancelled.len(), 1, "{log}");
+    assert!(
+        cancelled[0].contains("status=200 workload=spin runtime=wasmtime outcome=cancelled"),
+        "{log}"
+    );
+    eprintln!("disconnect released capacity in {released:?}");
+}
+
+#[test]
+fn shutdown_cancels_in_flight_work_and_logs_no_guest_data() {
+    let (_dir, config) = fixture(&Settings::default());
+    let server = Server::start(&config);
+    let marker = "guest-secret-7d1f";
+    let (status, echo) = server.post(
+        "/v1/executions",
+        &json!({"workload": "echo", "input_base64": BASE64.encode(marker)}).to_string(),
+    );
+    assert_eq!(status, 200);
+    assert_eq!(
+        BASE64
+            .decode(echo["stdout_base64"].as_str().unwrap())
+            .unwrap(),
+        marker.as_bytes()
+    );
+
+    // A body at the output ceiling stays within the documented response bound.
+    let (status, large) = server.post(
+        "/v1/executions",
+        &json!({"workload": "echo", "input_base64": BASE64.encode(vec![b'z'; 70_000])}).to_string(),
+    );
+    assert_eq!(status, 200);
+    assert_eq!(large["stdout_truncated"], true);
+    let encoded = large.to_string().len();
+    assert!(
+        encoded <= (64 * 1024usize).div_ceil(3) * 4 + 4 + 8 * 1024,
+        "{encoded}"
+    );
+
+    let (addr, host) = (server.addr, server.host());
+    let spinning = thread::spawn(move || {
+        let body = spin_request(3_000);
+        let mut stream = TcpStream::connect(addr).unwrap();
+        stream
+            .set_read_timeout(Some(Duration::from_secs(10)))
+            .unwrap();
+        write!(
+                stream,
+                "POST /v1/executions HTTP/1.1\r\nHost: {}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                host,
+                body.len()
+            )
+            .unwrap();
+        let mut rest = Vec::new();
+        let _ = stream.read_to_end(&mut rest);
+    });
+    server.wait_for_in_flight(1);
+    let started = Instant::now();
+    let (status, log) = server.stop();
+    spinning.join().unwrap();
+    assert!(status.success(), "{log}");
+    assert!(started.elapsed() < Duration::from_secs(2), "{log}");
+    assert!(log.contains("outcome=cancelled"), "{log}");
+    assert!(log.contains("drained=true quarantined=0"), "{log}");
+    assert!(!log.contains(marker), "{log}");
+    assert!(!log.contains(&BASE64.encode(marker)), "{log}");
+}

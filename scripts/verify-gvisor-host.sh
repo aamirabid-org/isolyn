@@ -45,6 +45,6 @@ ISOLYN_NATIVE_DIAGNOSTICS=1 "$stage/native-tests" --ignored --nocapture --test-t
 ip addr del 192.0.2.2/32 dev lo
 trap - EXIT
 ISOLYN_BIN="$stage/isolyn" "$stage/interface-tests" --ignored --exact \
-    native_http_matches_cli_and_cancels_on_disconnect --nocapture --test-threads=1
+    native::native_http_matches_cli_and_cancels_on_disconnect --nocapture --test-threads=1
 "$stage/native-bench" --ignored --exact gvisor::launcher::tests::matched_runsc_benchmark --test-threads=1
 test -s "$ISOLYN_NATIVE_BENCHMARK"
