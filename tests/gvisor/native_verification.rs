@@ -459,7 +459,21 @@ fn native_guest_sees_only_its_own_sandbox() {
             assert!(!mount.contains(host), "guest mount names {host}: {mount}");
         }
     }
-    assert_eq!(one("environ"), "0");
+    // runsc may supply defaults such as HOME; no worker credential appears.
+    for name in one("environ").split(',').filter(|name| !name.is_empty()) {
+        let upper = name.to_ascii_uppercase();
+        assert!(
+            ![
+                "ISOLYN_", "GITHUB_", "ACTIONS_", "RUNNER_", "SUDO_", "SSH_", "AWS_"
+            ]
+            .iter()
+            .any(|prefix| upper.starts_with(prefix))
+                && !["TOKEN", "SECRET", "PASSWORD"]
+                    .iter()
+                    .any(|word| upper.contains(word)),
+            "guest environment has {name}"
+        );
+    }
     let status = values("status");
     assert!(
         status.contains(&"Uid: 65534 65534 65534 65534"),

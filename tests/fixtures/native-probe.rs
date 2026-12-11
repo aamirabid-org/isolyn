@@ -43,7 +43,13 @@ fn report(out: &mut impl Write) -> io::Result<()> {
         writeln!(out, "mount {line}")?;
     }
     let environ = fs::read("/proc/self/environ").unwrap_or_default();
-    writeln!(out, "environ {}", environ.split(|&b| b == 0).filter(|v| !v.is_empty()).count())?;
+    // Names only; values are never printed.
+    let names: Vec<String> = environ
+        .split(|&b| b == 0)
+        .filter(|entry| !entry.is_empty())
+        .map(|entry| String::from_utf8_lossy(entry.split(|&b| b == b'=').next().unwrap_or(b"")).into_owned())
+        .collect();
+    writeln!(out, "environ {}", names.join(","))?;
     let status = fs::read_to_string("/proc/self/status")?;
     for key in ["Uid:", "Gid:", "CapEff:", "CapBnd:", "NoNewPrivs:", "Seccomp:"] {
         if let Some(line) = status.lines().find(|line| line.starts_with(key)) {
