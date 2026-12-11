@@ -24,6 +24,9 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      # Runs on every change, including evidence-only pushes.
+      - name: Check the evidence index
+        run: python3 scripts/check-benchmark-index.py
       - id: scope
         shell: bash
         env:
