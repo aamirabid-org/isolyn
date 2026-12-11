@@ -490,8 +490,8 @@ Concurrency, three batches of six executions per configuration:
 
 On two vCPUs, a second worker raises throughput by about a third (12.4 to
 16.6 executions/s); four clients on two workers queue without further gain,
-and four direct launchers are no faster than two. The engine is within 3% of
-the direct launcher at matched worker counts. The batches are small (three
+and four direct launchers are no faster than two. The engine was 2.9% (one worker) and 3.1% (two
+workers) below the direct launcher at matched worker counts. The batches are small (three
 per configuration), so these are indicative rates for one runner, not
 capacity figures. The matched echo pair in the same run recorded 74.57 ms
 (Isolyn) and 75.45 ms (direct runsc) medians over 12 sandboxes.
