@@ -8,7 +8,7 @@ Plans, reviews, reports and decisions from each milestone, kept as they were wri
 
 | Milestone | Records |
 |---|---|
-| M7 | [Plan](m7/M7_PLAN.md) · [CI and repository governance](m7/M7_CI_GOVERNANCE.md) |
+| M7 | [Plan](m7/M7_PLAN.md) · [CI and repository governance](m7/M7_CI_GOVERNANCE.md) · [L1 acceptance and development pause](m7/M7_L1_ACCEPTANCE.md) |
 | M6 | [Plan](m6/M6_PLAN.md) · [Acceptance report](m6/M6_ACCEPTANCE.md) · [G2 release candidate report](m6/G2_RELEASE_CANDIDATE.md) · [0.1.0 release notes](m6/RELEASE_NOTES_v0.1.0.md) |
 | M5 | [Plan](m5/M5_PLAN.md) · [Competitor proposal (C1)](m5/M5_C1_COMPETITORS.md) · [Tier C addendum](m5/M5_C1_TIER_C_ADDENDUM.md) · [Native disconnect analysis](m5/M5_NATIVE_DISCONNECT.md) · [Repository review](m5/REPOSITORY_REVIEW.md) · [Name check](m5/NAME_RESEARCH.md) |
 | M4 | [Plan](m4/M4_PLAN.md) |

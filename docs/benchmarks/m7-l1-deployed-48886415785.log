@@ -1,0 +1,63 @@
+# M7 L1: deployed documentation site after the reorganisation
+# Deploy run: https://github.com/aamirabid-org/isolyn/actions/runs/48886415785 (Documentation site, push of 5d0e6ae to main; success; billable 0 ms)
+# Checked from the macOS host on 2026-12-12 over HTTPS, with no JavaScript, after the deploy completed.
+
+## scripts/check-legacy-urls.py --site https://isolyn.dev (every URL in docs/records/m7/LEGACY_URLS.txt)
+legacy URLs: 181 served at their old path, 35 redirected and their targets answer 200
+
+## Crawl of the deployed site from https://isolyn.dev/ (every href, src, srcset and content attribute)
+# Status counts. The 404s are probes for files the site does not serve, not links (crawler artefacts
+# from meta tags such as "width=device-width," are excluded); robots.txt and sitemap.xml are L2 items.
+ 222 200
+   6 404
+404	/.nojekyll
+404	/CNAME
+404	/robots.txt
+404	/searchindex.js
+404	/searchindex.json
+404	/sitemap.xml
+
+## Anchors, crates.io README targets (blob/HEAD) and v0.1.0 release references
+== site anchors on moved pages (redirects keep the fragment)
+200 guide/compatibility.html#prebuilt-binaries anchor present
+200 reference/gvisor.html#operator-boundary anchor present
+200 performance/m5-competitive.html#49-positioning anchor present
+200 reference/api.html#local-exposure anchor present
+== old site page -> redirect -> target (sample)
+200 LIMITATIONS.html -> guide/limitations.html | keeps fragment: True
+200 adr/0001-foundation.html -> ../architecture/adr/0001-foundation.html | keeps fragment: True
+200 M7_PLAN.html -> records/m7/M7_PLAN.html | keeps fragment: True
+== crates.io README links (resolved against blob/HEAD)
+200 docs/API.md 
+200 docs/ARCHITECTURE.md 
+200 docs/BENCHMARKS.md 
+200 docs/COMPATIBILITY.md 
+200 docs/COMPATIBILITY.md#prebuilt-binaries anchor present
+200 docs/EVALUATION_GUIDE.md 
+200 docs/EXECUTION_CONTRACT.md 
+200 docs/GVISOR.md#operator-boundary anchor present
+200 docs/LIMITATIONS.md 
+200 docs/M5_COMPETITIVE.md#49-positioning anchor present
+200 docs/README.md 
+200 docs/SECURITY_VERIFICATION.md 
+200 docs/THREAT_MODEL.md 
+200 docs/api/examples/client.mjs 
+200 docs/api/examples/client.py 
+200 docs/api/examples/curl.sh 
+200 docs/api/examples/isolyn.toml 
+200 docs/assets/architecture.svg 
+200 docs/benchmarks/m6-install-verification-48821718316.log 
+== v0.1.0 release body links (tag-pinned)
+200 https://github.com/aamirabid-org/isolyn/blob/v0.1.0/docs/BENCHMARKS.md
+200 https://github.com/aamirabid-org/isolyn/blob/v0.1.0/docs/LIMITATIONS.md
+200 https://github.com/aamirabid-org/isolyn/blob/v0.1.0/docs/SECURITY_VERIFICATION.md
+200 https://github.com/aamirabid-org/isolyn/blob/v0.1.0/CHANGELOG.md
+200 https://github.com/aamirabid-org/isolyn/blob/v0.1.0/SECURITY.md
+200 https://isolyn.dev
+200 https://crates.io/api/v1/crates/isolyn/0.1.0
+200 https://docs.rs/isolyn/0.1.0
+
+## Frozen release
+tag v0.1.0 -> a53fdd486154a056fe6bbadcc2d3679835d7fedc (commit e58625db42ca70c1e32530b60c5d4aa2b1941790), unchanged
+GitHub release v0.1.0: pre-release, published 2026-12-11T19:31:51Z, 6 assets
+crates.io isolyn 0.1.0: checksum 09e6b0d3cb66588346c5807ddee62ddc305029c678cffaffeb441d1650d9eb1f, not yanked

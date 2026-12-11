@@ -11,7 +11,7 @@ One permanent codebase. Benchmark and test as features land. Dates are estimates
 | M4 / weeks 8-9 | CLI and local API | Complete. The library, CLI and loopback HTTP API passed shared conformance and negative-path tests with both runtime profiles, and the service overhead was measured. [Implementation plan](../records/m4/M4_PLAN.md) |
 | M5 / weeks 10-11 | Competitive engineering | Complete; accepted on 2026-12-11. [Acceptance record](#m5-acceptance) · [Plan](../records/m5/M5_PLAN.md) · [Competitive comparison](../performance/m5-competitive.md) · [Security matrix](../security/security-verification.md) |
 | M6 / week 12 | Experimental v0.1.0 | Complete; closed on 2026-12-12. 0.1.0 is published on GitHub (pre-release) and crates.io from release revision `e58625d`. [Acceptance report](../records/m6/M6_ACCEPTANCE.md) · [Plan](../records/m6/M6_PLAN.md) · [Release checklist](release-checklist.md) |
-| M7 | Public launch and adoption | In progress. The [plan](../records/m7/M7_PLAN.md) was approved as the planning baseline, and L0 was authorised, on 2026-12-12. Priority 0 (CI and repository governance) is closed: see [M7 CI governance](../records/m7/M7_CI_GOVERNANCE.md). Announcements wait for gate L4. |
+| M7 | Public launch and adoption | Paused after L1. The [plan](../records/m7/M7_PLAN.md) was approved and L0 authorised on 2026-12-12. Priority 0 ([CI governance](../records/m7/M7_CI_GOVERNANCE.md)) and L1, the documentation reorganisation ([acceptance and pause record](../records/m7/M7_L1_ACCEPTANCE.md)), closed on 2026-12-12. L3 waits for fresh owner authorisation; announcements wait for gate L4. |
 
 ## After v0.1.0
 

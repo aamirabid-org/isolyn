@@ -198,5 +198,16 @@ M7 was authorised (L0) on 2026-12-12. Budget: $0 of new spending. All runs are o
 | [48875870822](https://github.com/aamirabid-org/isolyn/actions/runs/48875870822) | Linux verification | `22f382b` | pull request #12 | success (test-only fix, every job and the gate) | 21 | 8 |
 | [48879579702](https://github.com/aamirabid-org/isolyn/actions/runs/48879579702) | Linux verification | `22f382b` | push | success | 21 | 7 |
 | [48879579611](https://github.com/aamirabid-org/isolyn/actions/runs/48879579611) | Documentation site | `22f382b` | push | success | 2 | 0 |
+| [48881207170](https://github.com/aamirabid-org/isolyn/actions/runs/48881207170) | Linux verification | `247d89a` | pull request #13 | success (Priority 0 closure records, documentation only) | 2 | 0 |
+| [48881295550](https://github.com/aamirabid-org/isolyn/actions/runs/48881295550) | Linux verification | `247d89a` | push | success | 2 | 0 |
+| [48881295520](https://github.com/aamirabid-org/isolyn/actions/runs/48881295520) | Documentation site | `247d89a` | push | success | 2 | 0 |
+| [48881408173](https://github.com/aamirabid-org/isolyn/actions/runs/48881408173) | Linux verification | `64364e9` | pull request #14 | success (M7 plan, documentation only) | 2 | 0 |
+| [48881545979](https://github.com/aamirabid-org/isolyn/actions/runs/48881545979) | Linux verification | `64364e9` | push | success | 2 | 0 |
+| [48881545919](https://github.com/aamirabid-org/isolyn/actions/runs/48881545919) | Documentation site | `64364e9` | push | success | 2 | 0 |
+| [48883586730](https://github.com/aamirabid-org/isolyn/actions/runs/48883586730) | Linux verification | `f2565e8` | pull request #15 | failure (L1: old content-hashed asset name missing from the built site) | 2 | 0 |
+| [48883675687](https://github.com/aamirabid-org/isolyn/actions/runs/48883675687) | Linux verification | `68c12dc` | pull request #15 | failure (L1: as above) | 2 | 0 |
+| [48883930521](https://github.com/aamirabid-org/isolyn/actions/runs/48883930521) | Linux verification | `5d0e6ae` | pull request #15 | success (L1, every job and the gate) | 23 | 9 |
+| [48886415988](https://github.com/aamirabid-org/isolyn/actions/runs/48886415988) | Linux verification | `5d0e6ae` | push | success | 22 | 7 |
+| [48886415785](https://github.com/aamirabid-org/isolyn/actions/runs/48886415785) | Documentation site | `5d0e6ae` | push | success (L1 deploy) | 2 | 0 |
 
-**Running total:** 400 runner minutes (280 x64, 120 ARM64), billed $0.
+**Running total:** 479 runner minutes (343 x64, 136 ARM64), billed $0. Development paused after L1; see the [L1 acceptance record](../records/m7/M7_L1_ACCEPTANCE.md#35-resources).

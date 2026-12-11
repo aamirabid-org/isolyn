@@ -1,6 +1,6 @@
 # M7 plan: public launch and adoption (revision 2)
 
-Status: **approved; in progress.** The owner approved revision 2 as the final planning baseline on 2026-12-12 and authorised L0 the same day. Priority 0, CI and repository governance, closed on 2026-12-12 ([M7 CI governance](M7_CI_GOVERNANCE.md)). Revision 2 was committed unchanged in `4eb2b0b`; only this status block and the title have changed since.
+Status: **approved; paused after L1.** The owner approved revision 2 as the final planning baseline on 2026-12-12 and authorised L0 the same day. Priority 0, CI and repository governance, closed on 2026-12-12 ([M7 CI governance](M7_CI_GOVERNANCE.md)). L1 closed on 2026-12-12, and development is paused ([L1 acceptance and pause record](M7_L1_ACCEPTANCE.md)). L3 needs fresh owner authorisation. Revision 2 was committed unchanged in `4eb2b0b`; only this status block and the title have changed since.
 
 Gates L1, L3, L2, L4 and L5 remain owner approval gates, in that order. The owner's clarifications for implementation are part of the plan:
 - preserve legacy URL fragments and anchors;
