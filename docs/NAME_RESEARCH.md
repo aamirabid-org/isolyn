@@ -1,9 +1,11 @@
 # Name, package and trademark check
 
-Checked on 2026-12-11 as part of M5. This is a non-invasive check: nothing
-was registered, reserved or purchased, and it is not legal advice. A
-trademark clearance by a qualified person is still needed before any public
-release under this name.
+Every finding below was verified on 2026-12-11 (UTC) as part of M5. This is
+a non-invasive check: nothing was registered, reserved or purchased, and it
+is not legal advice. **These preliminary searches do not establish legal
+trademark clearance.** A clearance search by a qualified person is still
+needed before any public release under this name, and availability can
+change at any time after the verification date.
 
 ## Method
 

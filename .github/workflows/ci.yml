@@ -27,6 +27,16 @@ jobs:
       # Runs on every change, including evidence-only pushes.
       - name: Check the evidence index
         run: python3 scripts/check-benchmark-index.py
+      # The branch demo/d8-injected-slowdown is kept only as evidence for the
+      # regression gate. Its commit, or its injected code, must never reach a
+      # change under review or main.
+      - name: Refuse the regression-gate demonstration commit
+        if: github.ref != 'refs/heads/demo/d8-injected-slowdown'
+        run: |
+          if git merge-base --is-ancestor 615a227 HEAD 2>/dev/null || grep -rn "THROWAWAY: injected slowdown" src; then
+            echo "::error::the throwaway regression-gate demonstration must not be merged"
+            exit 1
+          fi
       - id: scope
         shell: bash
         env:
