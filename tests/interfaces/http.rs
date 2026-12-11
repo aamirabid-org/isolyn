@@ -312,6 +312,136 @@ fn http_caps_open_connections() {
     assert!(status.success(), "{log}");
 }
 
+/// Saturated admission and slow clients at the same time. One execution runs
+/// and one waits; three slow clients and one idle connection fill the
+/// connection cap. New work is still refused at once, a connection over the
+/// cap is refused, the slow clients are dropped at their deadlines while the
+/// executions continue, health is served again during the saturation, and
+/// nothing is left in flight or queued at the end.
+#[test]
+fn http_slow_clients_during_saturation_are_bounded_and_release_everything() {
+    let (_dir, config) = fixture(&Settings {
+        in_flight: 1,
+        queued: 1,
+        connections: 6,
+        header_ms: 1_000,
+        body_ms: 1_000,
+        ..Settings::default()
+    });
+    let server = Arc::new(Server::start(&config));
+    let host = server.host();
+    // The queued request's deadline ends before the running one finishes, so
+    // it expires in the queue rather than being admitted at the last moment.
+    let spin = |server: &Arc<Server>, timeout_ms| {
+        let server = server.clone();
+        thread::spawn(move || server.post("/v1/executions", &spin_request(timeout_ms)))
+    };
+    let running = spin(&server, 3_000);
+    server.wait_for_in_flight(1);
+    let queued = spin(&server, 2_500);
+    let until = Instant::now() + Duration::from_secs(5);
+    while server.get("/v1/health").1["queued"] != 1 {
+        assert!(Instant::now() < until, "request never queued");
+        thread::sleep(Duration::from_millis(5));
+    }
+
+    let slow_started = Instant::now();
+    let prefixes = [
+        Vec::new(),
+        format!("GET /v1/health HTTP/1.1\r\nHost: {host}").into_bytes(),
+        format!(
+            "POST /v1/executions HTTP/1.1\r\nHost: {host}\r\nContent-Type: application/json\r\nContent-Length: 50\r\n\r\n{{\"work"
+        )
+        .into_bytes(),
+    ];
+    let slow: Vec<TcpStream> = prefixes
+        .iter()
+        .map(|prefix| {
+            let mut stream = TcpStream::connect(server.addr).unwrap();
+            stream
+                .set_read_timeout(Some(Duration::from_secs(5)))
+                .unwrap();
+            stream.write_all(prefix).unwrap();
+            stream
+        })
+        .collect();
+
+    // Admission is full: new work is refused at once, not held by the
+    // connections the slow clients occupy.
+    let started = Instant::now();
+    let (status, full) = server.post("/v1/executions", r#"{"workload":"echo"}"#);
+    assert_eq!(
+        (status, full["error"]["code"].as_str()),
+        (503, Some("queue_full")),
+        "{full}"
+    );
+    assert!(started.elapsed() < Duration::from_millis(500));
+
+    // Two executions, three slow clients and one idle connection fill the cap.
+    let _idle = TcpStream::connect(server.addr).unwrap();
+    thread::sleep(Duration::from_millis(100));
+    let mut refused = TcpStream::connect(server.addr).unwrap();
+    refused
+        .set_read_timeout(Some(Duration::from_secs(5)))
+        .unwrap();
+    let (status, _, body) = read_response(&mut refused);
+    assert_eq!(status, 503);
+    assert_eq!(
+        serde_json::from_slice::<Value>(&body).unwrap()["error"]["code"],
+        "too_many_connections"
+    );
+    assert!(slow_started.elapsed() < Duration::from_millis(900));
+
+    // Each slow client is closed at its deadline; the partial body receives
+    // request_timeout first.
+    for (index, mut stream) in slow.into_iter().enumerate() {
+        let mut rest = Vec::new();
+        let _ = stream.read_to_end(&mut rest);
+        let closed = slow_started.elapsed();
+        assert!(
+            closed >= Duration::from_millis(900) && closed < Duration::from_millis(2_500),
+            "slow client {index} closed after {closed:?}"
+        );
+        let text = String::from_utf8_lossy(&rest);
+        assert!(!text.contains(" 200 "), "{text}");
+        if index == 2 {
+            assert!(text.contains(" 408 "), "{text}");
+        }
+    }
+
+    // The executions are still holding admission, and health is served.
+    let (status, health) = server.get("/v1/health");
+    assert_eq!(status, 200);
+    assert_eq!(
+        (health["in_flight"].as_u64(), health["queued"].as_u64()),
+        (Some(1), Some(1))
+    );
+    assert!(slow_started.elapsed() < Duration::from_millis(2_000));
+
+    let (status, ran) = running.join().unwrap();
+    assert_eq!(
+        (status, ran["outcome"].as_str()),
+        (200, Some("timed_out")),
+        "{ran}"
+    );
+    let (status, expired) = queued.join().unwrap();
+    assert_eq!(
+        (status, expired["error"]["code"].as_str()),
+        (503, Some("admission_timed_out")),
+        "{expired}"
+    );
+    let (_, health) = server.get("/v1/health");
+    assert_eq!(
+        (health["in_flight"].as_u64(), health["queued"].as_u64()),
+        (Some(0), Some(0))
+    );
+    assert_eq!(health["status"], "ok");
+
+    let server = Arc::try_unwrap(server).ok().unwrap();
+    let (status, log) = server.stop();
+    assert!(status.success(), "{log}");
+}
+
 #[test]
 fn http_admission_is_bounded_and_queue_time_counts_against_the_deadline() {
     let (_dir, config) = fixture(&Settings {
