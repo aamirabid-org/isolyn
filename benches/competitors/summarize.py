@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Statistics for the M5 competitor comparison (docs/M5_C1_COMPETITORS.md §7.1).
+"""Statistics for the M5 competitor comparison (docs/records/m5/M5_C1_COMPETITORS.md §7.1).
 
     summarize.py SESSION_DIR [SESSION_DIR ...] > summary.txt
 

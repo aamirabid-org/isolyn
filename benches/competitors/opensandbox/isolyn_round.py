@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """One timed round of Isolyn's gVisor profile for the OpenSandbox comparison
-(docs/M5_C1_COMPETITORS.md). Runs as root inside the delegated verification
+(docs/records/m5/M5_C1_COMPETITORS.md). Runs as root inside the delegated verification
 service of .github/workflows/gvisor-native.yml, between OpenSandbox rounds
 that run on the host, so the systems alternate on the same runner.
 

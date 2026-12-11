@@ -1,6 +1,6 @@
 name: Competitor comparison
 
-# M5 checkpoint C1 (docs/M5_C1_COMPETITORS.md). On demand only, on
+# M5 checkpoint C1 (docs/records/m5/M5_C1_COMPETITORS.md). On demand only, on
 # disposable hosted runners. No secrets are used and nothing listens on a
 # public address.
 on:

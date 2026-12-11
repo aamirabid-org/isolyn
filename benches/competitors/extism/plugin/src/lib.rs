@@ -1,5 +1,5 @@
 //! The example workloads as Extism plugin exports, for the M5 comparison
-//! (docs/M5_C1_COMPETITORS.md). The logic is the same library the WASI
+//! (docs/records/m5/M5_C1_COMPETITORS.md). The logic is the same library the WASI
 //! command binaries use; only the entry point differs.
 use extism_pdk::{FnResult, WithReturnCode, plugin_fn};
 use isolyn_example_workloads as workloads;

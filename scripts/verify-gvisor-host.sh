@@ -87,7 +87,7 @@ if [ "$mode" = soak ]; then
 fi
 
 if [ "$mode" = nsjail ]; then
-    # docs/M5_C1_COMPETITORS.md: nsjail and Isolyn's gVisor profile under the
+    # docs/records/m5/M5_C1_COMPETITORS.md: nsjail and Isolyn's gVisor profile under the
     # same delegated cgroup, with the same static executables and inputs.
     python3 "$stage/nsjail_bench.py" --stage "$stage" --cgroup "$cgroup" \
         --rounds "${3:?rounds}" --samples "${4:?samples}" --out "$stage/nsjail-results"

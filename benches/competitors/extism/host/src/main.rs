@@ -1,4 +1,4 @@
-//! Extism side of the M5 in-process comparison (docs/M5_C1_COMPETITORS.md).
+//! Extism side of the M5 in-process comparison (docs/records/m5/M5_C1_COMPETITORS.md).
 //!
 //!   extism-host PLUGIN INPUTS_DIR SAMPLES ROUND OUT_CSV CHECKS_TXT
 //!

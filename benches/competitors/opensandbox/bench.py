@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """OpenSandbox release-1.3.0 (runc and gVisor) against Isolyn's gVisor profile
-(docs/M5_C1_COMPETITORS.md). Runs on a disposable hosted runner from
+(docs/records/m5/M5_C1_COMPETITORS.md). Runs on a disposable hosted runner from
 .github/workflows/gvisor-native.yml; never on a developer host.
 
     bench.py --server BIN --image REF --execd-image REF --egress-image REF

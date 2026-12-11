@@ -1,5 +1,5 @@
 #!/bin/sh
-# Applies the repository settings approved at G1 (docs/M6_PLAN.md §8) that
+# Applies the repository settings approved at G1 (docs/records/m6/M6_PLAN.md §8) that
 # GitHub offers only for public repositories. Run it immediately after the
 # repository becomes public, which needs G2 authorization.
 #
@@ -8,7 +8,7 @@
 #   ... --domain isolyn.dev                       # also set the Pages custom domain
 #
 # Use --domain only after the owner has registered the domain, verified it for
-# the organization and created its DNS records (docs/WEBSITE_PLAN.md).
+# the organization and created its DNS records (docs/project/website-plan.md).
 # HTTPS is enforced in a separate step once GitHub has issued the certificate.
 #
 # Needs an authenticated gh with admin rights on the repository.

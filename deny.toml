@@ -12,7 +12,7 @@ all-features = true
 
 [advisories]
 # Every advisory fails the check. An exception needs a recorded reachability
-# analysis in docs/DEPENDENCIES.md and an entry here naming the advisory.
+# analysis in docs/security/dependencies.md and an entry here naming the advisory.
 ignore = []
 unmaintained = "all"
 yanked = "deny"
@@ -32,7 +32,7 @@ confidence-threshold = 0.93
 
 [bans]
 # Duplicate versions are reported for review, not denied: they come from
-# Wasmtime's own pins (see docs/DEPENDENCIES.md).
+# Wasmtime's own pins (see docs/security/dependencies.md).
 multiple-versions = "warn"
 wildcards = "deny"
 allow-wildcard-paths = false

@@ -801,7 +801,7 @@ fn http_framing_is_unambiguous_and_smuggled_requests_never_run() {
     assert!(!log.contains("workload=spin"), "{log}");
 }
 
-/// Pins the documented pipelining limitation (docs/M5_PLAN.md §3.3). hyper
+/// Pins the documented pipelining limitation (docs/records/m5/M5_PLAN.md §3.3). hyper
 /// stops watching for end-of-file once a second request is buffered, so a
 /// pipelining client's disconnect is not seen. The execution is still bounded
 /// by its deadline, after which capacity returns and the service stays healthy.

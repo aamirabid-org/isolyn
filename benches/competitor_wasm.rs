@@ -1,5 +1,5 @@
 //! Isolyn side of the M5 in-process comparison with Extism
-//! (docs/M5_C1_COMPETITORS.md). Same CSV layout as the Extism harness.
+//! (docs/records/m5/M5_C1_COMPETITORS.md). Same CSV layout as the Extism harness.
 //!
 //!   cargo bench --bench competitor_wasm -- WASM_DIR INPUTS_DIR SAMPLES ROUND OUT_CSV CHECKS_TXT
 //!

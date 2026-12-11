@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """nsjail 3.6 against Isolyn's gVisor profile, fresh sandbox per execution
-(docs/M5_C1_COMPETITORS.md). Runs as root inside the delegated verification
+(docs/records/m5/M5_C1_COMPETITORS.md). Runs as root inside the delegated verification
 service of .github/workflows/gvisor-native.yml; never on a developer host.
 
     bench.py --stage DIR --cgroup DIR --rounds N --samples N --out DIR
