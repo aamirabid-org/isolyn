@@ -1,0 +1,59 @@
+name: Competitor comparison
+
+# M5 checkpoint C1 (docs/M5_C1_COMPETITORS.md). On demand only, on
+# disposable hosted runners. No secrets are used and nothing listens on a
+# public address.
+on:
+  workflow_dispatch:
+    inputs:
+      system:
+        description: Which job to run
+        type: choice
+        options:
+          - kvm-probe
+      session:
+        description: Session number, recorded with the results
+        default: "1"
+
+permissions:
+  contents: read
+
+jobs:
+  kvm-probe:
+    name: KVM availability probe (linux/amd64)
+    if: inputs.system == 'kvm-probe'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Probe /dev/kvm
+        run: |
+          set -u
+          out="$RUNNER_TEMP/kvm"
+          mkdir -p "$out"
+          {
+            date -u +%Y-%m-%dT%H:%M:%SZ
+            uname -srm
+            lscpu | grep -E '^(Model name|Hypervisor vendor|Virtualization)' || true
+            echo "cpu virtualization flags: $(grep -owE 'vmx|svm' /proc/cpuinfo | sort -u | tr '\n' ' ')"
+            echo "--- /dev/kvm"
+            ls -l /dev/kvm 2>&1 || true
+            echo "--- modules"
+            lsmod | grep -E '^kvm' || echo "no kvm modules loaded"
+            for f in /sys/module/kvm_intel/parameters/nested /sys/module/kvm_amd/parameters/nested; do
+              if [ -r "$f" ]; then echo "$f: $(cat "$f")"; fi
+            done
+            echo "--- open and KVM_GET_API_VERSION as the runner user"
+            python3 -I -c '
+          import fcntl, os
+          try:
+              fd = os.open("/dev/kvm", os.O_RDWR | os.O_CLOEXEC)
+          except OSError as e:
+              print("open failed:", e); raise SystemExit
+          print("KVM_GET_API_VERSION", fcntl.ioctl(fd, 0xAE00))
+          print("KVM_CREATE_VM fd", fcntl.ioctl(fd, 0xAE01, 0))
+          '
+          } 2>&1 | tee "$out/kvm.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kvm-probe
+          path: ${{ runner.temp }}/kvm

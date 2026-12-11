@@ -1,7 +1,9 @@
 # M5 checkpoint C1: competitor comparison proposal
 
-Status: **awaiting approval.** Nothing on this page has been installed or
-run. It fixes the systems, versions, configurations, workloads, method and
+Status: **approved 2026-12-11** (Tier B and the KVM probe, ≈206 x64
+job-minutes inside the M5 cap). §7 records the methodological refinements
+required by the approval; where §7 and an earlier section differ, §7
+governs. Tier C stays outside this approval. This page fixes the systems, versions, configurations, workloads, method and
 Actions estimate for the competitive part of M5 (plan §1.2–1.3). Project
 state was rechecked through the GitHub API on 2026-12-11; no candidate is
 archived and every latest release matches the plan.
@@ -91,8 +93,9 @@ As in plan §1.3, with these specifics:
 - **Setup and integration.** Each system's setup is a CI script; time from a
   clean runner to the first echo is recorded, and the lines of harness code
   per system are counted.
-- **Reproducibility.** Three independent runner sessions per system; median
-  and min–max across sessions. "Comparable" means the ranges overlap.
+- **Reproducibility.** Three independent runner sessions per system. The
+  statistics reported are set in §7.1; overlapping min–max ranges alone are
+  not used to call two results comparable.
 - **Evidence.** Raw CSVs, environment and logs under `docs/benchmarks/` with
   run IDs, as for every other result.
 
@@ -127,3 +130,82 @@ blocked rather than billed. The ledger is updated after every session.
 - No system is tuned beyond its documented configuration. Where a better
   configuration is found during setup, it is recorded and used for all
   sessions of that system, not mixed.
+
+## 7. Refinements required by the approval
+
+### 7.1 Statistics
+
+For every path and workload: sample count, median, p95 and p99 per session;
+cross-session variability (the median of each session and their spread);
+and a 95% bootstrap confidence interval for the median (10,000 resamples,
+fixed seed, recorded). Where two paths run interleaved on the same runner with
+the same input and trial index, the paired per-trial difference is reported
+with its own median and interval. A difference whose interval includes zero,
+or whose direction changes between sessions, is reported as
+**inconclusive** rather than as a ranking. Every raw sample is kept.
+
+### 7.2 Runtime versions
+
+Extism v1.42.0 embeds Wasmtime 50.0.4; Isolyn uses Wasmtime 48.0.11. The
+Extism result is therefore a product-level comparison (engine version,
+wrapper, host-function ABI and defaults together), not a measurement of
+wrapper overhead. Isolyn is not upgraded to align versions.
+
+### 7.3 Lifecycle phases
+
+Where a system exposes the boundary, each execution is split into sandbox
+creation, artifact preparation, input transfer, command execution, output
+retrieval and cleanup. For OpenSandbox these are separate API calls and are
+timed separately; fresh-sandbox and reused-sandbox runs are reported in
+separate tables, and the reused path is never presented as
+isolation-equivalent to a fresh sandbox. Isolyn's own split is the existing
+lifecycle diagnostics (prepare, create, start, wait, delete). Phases a system
+does not expose are marked as not separable rather than estimated.
+
+### 7.4 Enforcement verified, not configured
+
+Each sandboxed system runs a verification step before timing, using the
+static probe already used for Isolyn's native tests (guest identity,
+capabilities, `NoNewPrivs`, visible processes and mounts, environment
+variable names) plus:
+
+- memory: a guest that allocates past 64 MiB, recording whether it is
+  killed, gets an allocation failure or succeeds, and which accounting
+  boundary (cgroup, container, Wasm store) applied;
+- network: attempts to reach the runner's public address, the Docker bridge
+  gateway and an external address, recording each outcome;
+- deadline: a spinning guest, recording the observed end time against the
+  requested deadline and who enforced it (product or harness);
+- cleanup: processes, cgroups, containers and mounts left after each phase.
+
+Where a system has no output cap, the harness reads at most 1 MiB and then
+kills the execution; this is reported as a **harness protection, not a
+product capability**. Container images are pinned by digest (`busybox:musl`,
+and any image OpenSandbox pulls), and Docker, containerd, runc and runsc
+versions are recorded.
+
+Privileged infrastructure runs only on disposable hosted runners. The
+competitor workflow has `permissions: contents: read`, uses no secrets, and
+binds every service to `127.0.0.1`; nothing is exposed publicly.
+
+### 7.5 Operational record
+
+Per system, alongside performance: installation and setup time from a clean
+runner, time to first successful execution, required services and
+infrastructure, configuration size (files and lines), privileges required,
+lines of harness integration code, and idle CPU and RSS of the system's
+long-lived processes over 60 s where it has any. Each system is described
+against its intended architecture and use case.
+
+### 7.6 Neutrality and blockers
+
+Strengths and weaknesses of every system, Isolyn included, are reported with
+the same standard of evidence; no unfavourable result is omitted. Sharing a
+runtime is not treated as sharing a security guarantee. If a comparison cannot
+be run fairly or reproducibly, the blocker is recorded instead of a number.
+
+### 7.7 Scope
+
+Tier C needs a separate addendum (configurations, expected value, Actions
+estimate) even if the KVM probe succeeds. Tier D stays qualitative. The
+Actions ledger is updated after each session and no charges are incurred.
