@@ -291,13 +291,13 @@ jobs:
           server_install=$SECONDS
           {
             echo "opensandbox commit $(git -C "$work/src" rev-parse HEAD)"
-            "$work/venv/bin/pip" show opensandbox-server | head -2
+            "$work/venv/bin/pip" show opensandbox-server | sed -n 1,2p
             "$work/venv/bin/uv" --version
             python3 --version
             docker version --format 'docker client {{.Client.Version}}, server {{.Server.Version}}'
             containerd --version
-            runc --version | head -1
-            sudo -n "$ISOLYN_NATIVE_STAGE/release/runsc" --version | head -1
+            runc --version | sed -n 1p
+            sudo -n "$ISOLYN_NATIVE_STAGE/release/runsc" --version | sed -n 1p
             echo "daemon.json: $(sudo -n cat /etc/docker/daemon.json)"
             for image in "$BUSYBOX" "$EXECD" "$EGRESS" isolyn-osb-workloads:local; do
               docker image inspect --format "$image {{.Id}} {{.Os}}/{{.Architecture}}" "$image"
