@@ -17,6 +17,12 @@ check() {
 
 # Documentation only.
 check docs docs/ROADMAP.md
+check docs docs/project/roadmap.md
+check docs docs/guide/limitations.md docs/reference/api.md docs/reference/api-examples.md
+check docs docs/architecture/adr/0001-foundation.md docs/architecture/adr/README.md
+check docs docs/security/dependencies.md docs/security/m1-security.md docs/performance/benchmarks.md
+check docs docs/records/README.md docs/records/m7/M7_PLAN.md
+check docs docs/LIMITATIONS.md docs/API.md
 check docs docs/records/m6/G2_RELEASE_CANDIDATE.md
 check docs docs/SUMMARY.md docs/M6_ACCEPTANCE.md
 check docs docs/benchmarks/m6-release-48845756933.log docs/benchmarks/README.md
@@ -44,6 +50,12 @@ check full docs/api/isolyn-v1.schema.json
 check full docs/api/examples/isolyn.toml
 check full docs/SECURITY_VERIFICATION.md
 check full docs/THREAT_MODEL.md
+check full docs/security/security-verification.md
+check full docs/security/threat-model.md
+check full docs/records/PATH_MANIFEST.tsv
+check full docs/records/m7/LEGACY_URLS.txt
+check full scripts/check-legacy-urls.py
+check full scripts/check-link-only-changes.py
 check full docs/benchmarks/m5-regression-baseline.json
 check full docs/benchmarks/unknown.bin
 check full examples/README.md
@@ -53,6 +65,7 @@ check full docs/assets/brand/logo-light.svg
 
 # Mixed changes take the strictest scope.
 check full docs/ROADMAP.md src/lib.rs
+check full docs/guide/limitations.md docs/security/threat-model.md
 check full docs/benchmarks/x.log docs/benchmarks/m5-regression-baseline.json
 
 # Uncertain input fails closed.

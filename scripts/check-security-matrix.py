@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Check docs/SECURITY_VERIFICATION.md against the code and the test suite.
+"""Check docs/security/security-verification.md against the code and the test suite.
 
     cargo test --all-targets --features cli -- --list > tests.txt
     python3 scripts/check-security-matrix.py tests.txt [more lists...]
 
 Fails when:
-- a threat from a "Threat" table in docs/THREAT_MODEL.md has no matrix row;
+- a threat from a "Threat" table in docs/security/threat-model.md has no matrix row;
 - a matrix ID is repeated;
 - a test named in the Tests column is not in any of the given test lists
   (a name containing "/" is a CI workflow or script and must exist as a file);
@@ -22,8 +22,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-MATRIX = ROOT / "docs" / "SECURITY_VERIFICATION.md"
-THREAT_MODEL = ROOT / "docs" / "THREAT_MODEL.md"
+MATRIX = ROOT / "docs" / "security" / "security-verification.md"
+THREAT_MODEL = ROOT / "docs" / "security" / "threat-model.md"
 STATUSES = {"Verified", "Partial", "Accepted limitation"}
 COLUMNS = ["ID", "Threat", "Controls", "Implementation", "Tests", "Evidence", "Gaps and residual risk", "Status"]
 TICKED = re.compile(r"`([^`]+)`")
