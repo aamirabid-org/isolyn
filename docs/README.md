@@ -7,6 +7,7 @@
 - [Execution contract](EXECUTION_CONTRACT.md): what a workload can rely on.
 - [gVisor native runtime](GVISOR.md): operator requirements and native verification records.
 - [Platform and backend compatibility](COMPATIBILITY.md): what is verified on each platform, and the prebuilt binaries.
+- [Limitations](LIMITATIONS.md): what Isolyn does not do, or does not do well.
 
 ## Design and security
 

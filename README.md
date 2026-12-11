@@ -10,7 +10,8 @@ return the same results and errors.
 
 > **Status: experimental.** Isolyn has not been independently security reviewed.
 > It is not intended for hostile multi-tenant production use. See
-> [SECURITY.md](SECURITY.md) and the [threat model](docs/THREAT_MODEL.md).
+> [SECURITY.md](SECURITY.md), the [threat model](docs/THREAT_MODEL.md) and the
+> [limitations](docs/LIMITATIONS.md).
 
 ## Who it is for
 
@@ -140,6 +141,7 @@ Details, requirements and prebuilt binaries are covered in
 | Design | [Architecture](docs/ARCHITECTURE.md) |
 | Security model and verification | [Threat model](docs/THREAT_MODEL.md), [security verification](docs/SECURITY_VERIFICATION.md) |
 | Performance | [Benchmarks](docs/BENCHMARKS.md) |
+| What it does not do | [Limitations](docs/LIMITATIONS.md) |
 | Everything else | [Documentation index](docs/README.md) |
 
 ## Project

@@ -44,6 +44,44 @@ The work is limited to what release quality needs:
 
 A compilation cache and warm-sandbox pools are product changes. They are not in M6 unless the owner approves them.
 
+**Findings (2026-12-11).**
+
+*ARM64 test (K6).* The failing read was most likely the connection meant to be refused over the cap. Reconstructed timeline:
+- The slow clients hold their connection slots only until the 1 s header deadline.
+- Setup ran between connecting them and opening the over-cap connection: the `queue_full` POST (allowed up to 500 ms), a 100 ms sleep and scheduling delay on a busy 2-vCPU runner.
+- If that setup passed 1 s, the slow clients' slots were already free, so the over-cap connection was accepted. It was then closed at its own header deadline with no response: `incomplete response ""`.
+- The test's `< 900 ms` check came only after that read, so it could not report the cause.
+
+It was not reproduced locally, so this is the most likely cause, not a confirmed one.
+
+The fix:
+- removes the sleep, which the server's in-order accept makes unnecessary;
+- asserts that setup took under 800 ms before opening the connection, so a recurrence names its cause.
+
+Every bound the test asserts is unchanged. Setup cannot be made fully independent of the header window:
+- the Wasmtime profile caps a deadline at 3 s;
+- the queued request must still be waiting after the slow clients close;
+- so a wider header window would take margin from the later health check instead.
+
+*Wasm tail.* Each Wasmtime execution spawns and joins a deadline thread (`src/deadline.rs`). A local probe on macOS ARM64 measured three distributions in microseconds, 5,000 calls × 3 runs, after the M6 changes:
+
+| Measurement | p50 | p95 | p99 |
+|---|---:|---:|---:|
+| Echo execution | 62 | 90–97 | 106–147 |
+| Thread spawn and join alone | 24 | 36–40 | 42–62 |
+| A persistent timer thread, armed and disarmed with a synchronous acknowledgement | 6 | 12 | 18–24 |
+
+So the per-call thread is about 40% of the median and contributes to the tail. It does not explain the whole tail: the gap between p95 and p50 is about 30 µs for the execution and about 13 µs for the thread. Store, instance and linear-memory setup are the likely remainder.
+
+These are local, indicative numbers, not hosted-runner evidence, and the latency claims are unchanged.
+
+**Proposed for G1:**
+- Replace the per-call thread with one persistent timer thread per executor.
+- Disarm it synchronously before an execution returns, so a stale deadline can never interrupt the next execution.
+- Re-verify with the deadline, cancellation and adversarial suites and a hosted benchmark.
+
+This changes a verified security control, so it waits for owner approval.
+
 ### 1.2 Security disclosure
 
 - Complete `SECURITY.md` (R1):
@@ -207,18 +245,29 @@ The work order is:
 | ID | Risk | Impact | Mitigation | Status |
 |---|---|---|---|---|
 | K1 | The name is not cleared (O1) | Rename after publication | No publication before clearance (G2); the name is used in few places | Open |
-| K2 | Internal instructions, personal data or secrets in history | Exposure when the repository goes public | Full history scan before G1; history is not rewritten, and findings go to the owner | Open |
+| K2 | Internal instructions, personal data or secrets in history | Exposure when the repository goes public | Full history scan before G1; history is not rewritten, and findings go to the owner | Reviewed: no secrets; three accepted exposures for the owner |
 | K3 | A breaking API change after v0.1.0 | Users hit churn | R16 completed before release (O4); versioning policy | Mitigated: R16 done |
 | K4 | Claims drift from evidence | Misleading the public | Every claim links to evidence; release text is reviewed at G3 | Open |
 | K5 | The Actions cap is exceeded | Blocked runs; no charge, because the budget is $0 | Ledger per run; full CI only where needed | Open |
-| K6 | Intermittent test failure on ARM64 | A noisy release verification | Investigation in §1.1a | Open |
+| K6 | Intermittent test failure on ARM64 | A noisy release verification | Investigation in §1.1a | Mitigated: setup shortened, failure made explicit; watch further ARM64 runs |
 | K7 | Build provenance unavailable while private | Weaker supply-chain evidence | Checksums and SBOM always; attestations once public, where the plan allows | Open |
-| K8 | A dependency licence incompatible with Apache-2.0 distribution | Distribution blocked | Licence review; cargo-deny licence allow list | Open |
+| K8 | A dependency licence incompatible with Apache-2.0 distribution | Distribution blocked | Licence review; cargo-deny licence allow list | Mitigated: all licences compatible |
 | K9 | Single maintainer | Slow security response | A stated best-effort response target in `SECURITY.md` | Accepted |
 
 ## 7. Progress
 
 | Item | State | Evidence |
 |---|---|---|
-| R16 rename (O4) | Done | [CHANGELOG](../CHANGELOG.md#breaking-changes) |
+| R16 rename (O4) | Done | [CHANGELOG](../CHANGELOG.md#breaking-changes); Linux CI [48794115501](https://github.com/aamirabid-org/isolyn/actions/runs/48794115501) |
+| Agent instruction files (O7) | Done: untracked, ignored, refused by CI | [History review](REPOSITORY_REVIEW.md#m6-history-and-content-review) |
+| History and content review (req. 9) | Done; two decisions for G1 | [History review](REPOSITORY_REVIEW.md#m6-history-and-content-review) |
+| Community files (O5, O8) | Done: CONTRIBUTING, Contributor Covenant 2.1, SUPPORT, issue and PR templates, SECURITY with private reporting | Repository root, `.github/` |
+| Licence review (req. 5) | Done | [DEPENDENCIES](DEPENDENCIES.md#compatibility-with-isolyns-licence) |
+| Cargo metadata, `rust-version` 1.95, packaged crate tested | Done | Linux CI [48801943689](https://github.com/aamirabid-org/isolyn/actions/runs/48801943689) |
+| Release workflow: binaries, notices, SBOM, checksums (O2, O3, req. 4) | Release candidate built; provenance waits for a public repository | [Run 48802212076](benchmarks/m6-release-candidate-48802212076.log) |
+| README and compatibility matrix (req. 1, 2, 6) | Done | [README](../README.md), [COMPATIBILITY](COMPATIBILITY.md) |
+| Documentation site (O6) | Built and link-checked in CI; Pages deployment waits for a public repository | `scripts/build-docs-site.py`, [SUMMARY](SUMMARY.md) |
+| Install verification and quick-start timing (req. 3, 8) | Workflow written; first run pending | `.github/workflows/install.yml` |
+| ARM64 intermittent test (K6) | Diagnosed; setup shortened and failure made explicit | §1.1a |
+| Wasm tail latency (req. 7) | Investigated; change proposed for G1 | §1.1a |
 

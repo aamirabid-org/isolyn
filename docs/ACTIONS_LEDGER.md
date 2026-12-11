@@ -115,5 +115,9 @@ Cap: 700 minutes and $0, approved on 2026-12-11 (O10). The first row ran after t
 |---|---|---|---|---|---:|---:|
 | [48788961685](https://github.com/aamirabid-org/isolyn/actions/runs/48788961685) | Linux verification | `2352d4f` | push | success (documentation only) | 1 | 0 |
 | [48794115501](https://github.com/aamirabid-org/isolyn/actions/runs/48794115501) | Linux verification | `373b6ee` | push | success (R16 rename) | 26 | 8 |
+| [48801943689](https://github.com/aamirabid-org/isolyn/actions/runs/48801943689) | Linux verification | `ce78f4f` | push | success (repository readiness; first minimum-Rust and packaged-crate job) | 30 | 9 |
+| [48801943550](https://github.com/aamirabid-org/isolyn/actions/runs/48801943550) | Dependency policy | `ce78f4f` | push | success | 1 | 0 |
+| [48801959058](https://github.com/aamirabid-org/isolyn/actions/runs/48801959058) | Release artefacts | `ce78f4f` | dispatch | failure: `cargo-cyclonedx --version` must be called as `cargo cyclonedx` (fixed in `9696fc0`) | 1 | 0 |
+| [48802212076](https://github.com/aamirabid-org/isolyn/actions/runs/48802212076) | Release artefacts | `9696fc0` | dispatch | success (first release candidate, [evidence](benchmarks/m6-release-candidate-48802212076.log)) | 9 | 5 |
 
-**Total:** 35 of 700 minutes (27 x64, 8 ARM64).
+**Total:** 90 of 700 minutes (68 x64, 22 ARM64).

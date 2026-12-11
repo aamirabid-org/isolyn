@@ -6,6 +6,7 @@
 
 - [Hands-on evaluation guide](EVALUATION_GUIDE.md)
 - [Platform and backend compatibility](COMPATIBILITY.md)
+- [Limitations](LIMITATIONS.md)
 - [Execution contract](EXECUTION_CONTRACT.md)
 - [CLI and HTTP API](API.md)
 - [gVisor runtime](GVISOR.md)
