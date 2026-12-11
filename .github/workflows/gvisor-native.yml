@@ -12,6 +12,13 @@ on:
       soak_seed:
         description: Soak workload-mix seed
         default: "1"
+      competitor:
+        description: Run a competitor comparison instead of the verification suite (docs/M5_C1_COMPETITORS.md)
+        type: choice
+        default: none
+        options:
+          - none
+          - nsjail
 
 permissions:
   contents: read
@@ -20,7 +27,7 @@ jobs:
   verify:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: ${{ inputs.soak_seconds != '0' && 50 || 30 }}
+    timeout-minutes: ${{ (inputs.soak_seconds != '0' || inputs.competitor != 'none') && 50 || 30 }}
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
@@ -69,8 +76,38 @@ jobs:
           sha256sum "$RUNNER_TEMP/isolyn-native-probe" >> "$RUNNER_TEMP/isolyn-native-results/environment.txt"
           (
             cd examples/workloads/target
-            sha256sum wasm32-wasip1/release/*.wasm x86_64-unknown-linux-musl/release/{csv_to_json,primes,order_router}
+            sha256sum wasm32-wasip1/release/*.wasm x86_64-unknown-linux-musl/release/{echo,csv_to_json,primes,order_router}
           ) >> "$RUNNER_TEMP/isolyn-native-results/environment.txt"
+      - name: Build nsjail at the pinned commit
+        if: inputs.competitor == 'nsjail'
+        shell: bash
+        env:
+          NSJAIL_COMMIT: f78475530b46d0186111a9096b30725f816b55fe
+        run: |
+          out="$RUNNER_TEMP/isolyn-native-results"
+          SECONDS=0
+          sudo -n apt-get update -qq
+          sudo -n apt-get install -y -qq autoconf bison flex gcc g++ git libprotobuf-dev \
+            libnl-route-3-dev libtool make pkg-config protobuf-compiler > /dev/null
+          packages=$SECONDS
+          src="$RUNNER_TEMP/nsjail"
+          git init -q "$src"
+          git -C "$src" fetch -q --depth 1 https://github.com/google/nsjail "$NSJAIL_COMMIT"
+          git -C "$src" checkout -q FETCH_HEAD
+          test "$(git -C "$src" rev-parse HEAD)" = "$NSJAIL_COMMIT"
+          git -C "$src" submodule update -q --init --depth 1
+          SECONDS=0
+          make -C "$src" -j"$(nproc)" > "$out/nsjail-build.log" 2>&1
+          build=$SECONDS
+          {
+            echo "nsjail commit $(git -C "$src" rev-parse HEAD)"
+            git -C "$src" submodule status
+            "$src/nsjail" --help 2>&1 | head -3
+            sha256sum "$src/nsjail"
+            dpkg-query -W libprotobuf-dev libnl-route-3-dev protobuf-compiler
+            echo "setup seconds: build dependencies $packages, nsjail build $build"
+          } | tee "$out/nsjail-environment.txt"
+          cp "$src/nsjail" "$RUNNER_TEMP/nsjail-binary"
       - name: Verify and stage the pinned release
         shell: bash
         run: |
@@ -100,10 +137,16 @@ jobs:
           sudo -n install -m 0500 "$RUNNER_TEMP/isolyn-cgroup-pressure" "$stage/cgroup-pressure"
           sudo -n install -d -m 0755 "$stage/examples/wasm" "$stage/examples/native"
           sudo -n install -m 0444 examples/workloads/target/wasm32-wasip1/release/{*.wasm,isolyn.toml} "$stage/examples/wasm/"
-          sudo -n install -m 0555 examples/workloads/target/x86_64-unknown-linux-musl/release/{csv_to_json,primes,order_router} \
+          sudo -n install -m 0555 examples/workloads/target/x86_64-unknown-linux-musl/release/{echo,csv_to_json,primes,order_router} \
             "$stage/examples/native/"
           sudo -n install -m 0555 scripts/verify-gvisor-host.sh "$stage/verify"
           sudo -n install -m 0444 benches/soak.py "$stage/soak.py"
+          if [ -f "$RUNNER_TEMP/nsjail-binary" ]; then
+            sudo -n install -m 0500 "$RUNNER_TEMP/nsjail-binary" "$stage/nsjail"
+            sudo -n install -m 0444 benches/competitors/nsjail/bench.py "$stage/nsjail_bench.py"
+            sudo -n install -d -m 0755 "$stage/inputs"
+            sudo -n install -m 0444 benches/competitors/inputs/* "$stage/inputs/"
+          fi
           python3 - "$RUNNER_TEMP/isolyn-native-build.json" "$stage" <<'PY'
           import json
           import subprocess
@@ -133,7 +176,7 @@ jobs:
           PY
           printf 'ISOLYN_NATIVE_STAGE=%s\n' "$stage" >> "$GITHUB_ENV"
       - name: Run native tests and benchmark in a delegated service
-        if: inputs.soak_seconds == '0'
+        if: inputs.soak_seconds == '0' && inputs.competitor == 'none'
         shell: bash
         run: |
           out="$RUNNER_TEMP/isolyn-native-results"
@@ -164,8 +207,29 @@ jobs:
             sudo -n cat "$ISOLYN_NATIVE_STAGE/$name.csv" > "$out/$name.csv"
           done
           python3 benches/summarize_native.py "$out/service.csv" "$out/concurrency.csv" | tee -a "$out/summary.txt"
+      - name: Compare with nsjail in a delegated service
+        if: inputs.competitor == 'nsjail'
+        shell: bash
+        run: |
+          out="$RUNNER_TEMP/isolyn-native-results"
+          status=0
+          sudo -n systemd-run --wait --pipe --collect \
+            --unit="isolyn-native-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            --slice=system.slice \
+            --property=Type=exec --property=Delegate=yes --property=DelegateSubgroup=supervisor \
+            --property=PrivateNetwork=yes --property=PrivateMounts=yes --property=KillMode=control-group \
+            --property=CPUQuota=200% --property=MemoryMax=2G --property=TasksMax=512 \
+            --property=RuntimeMaxSec=30min --property=TimeoutStopSec=15s \
+            /usr/bin/env -i PATH=/usr/bin:/bin "$ISOLYN_NATIVE_STAGE/verify" "$ISOLYN_NATIVE_STAGE" nsjail 5 20 \
+            2>&1 | tee "$out/nsjail.log" || status=$?
+          for name in samples.csv checks.txt operational.txt service.log isolyn.toml; do
+            if sudo -n test -f "$ISOLYN_NATIVE_STAGE/nsjail/$name"; then
+              sudo -n cat "$ISOLYN_NATIVE_STAGE/nsjail/$name" > "$out/nsjail-$name"
+            fi
+          done
+          exit "$status"
       - name: Soak the native service in a delegated service
-        if: inputs.soak_seconds != '0'
+        if: inputs.soak_seconds != '0' && inputs.competitor == 'none'
         shell: bash
         env:
           SOAK_SECONDS: ${{ inputs.soak_seconds }}

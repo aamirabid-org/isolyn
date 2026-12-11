@@ -7,6 +7,8 @@
 // Input "p": one "key value" line per observation.
 // Input "f": writes 1 MiB chunks into every candidate directory until a write
 // fails or 512 MiB are written, printing a line per directory.
+// Input "n" followed by a port: lists the visible network interfaces and
+// tries TCP connections to 127.0.0.1 at that port and to 1.1.1.1:443.
 
 use std::fs;
 use std::io::{self, Read, Write};
@@ -94,6 +96,36 @@ fn fill(out: &mut impl Write) -> io::Result<()> {
     Ok(())
 }
 
+fn network(out: &mut impl Write) -> io::Result<()> {
+    use std::net::{SocketAddr, TcpStream};
+    use std::time::Duration;
+
+    let mut port = String::new();
+    io::stdin().read_to_string(&mut port)?;
+    let port: u16 = port.trim().parse().unwrap_or(1);
+    match fs::read_to_string("/proc/net/dev") {
+        Ok(dev) => {
+            let names: Vec<&str> = dev
+                .lines()
+                .skip(2)
+                .filter_map(|line| line.split(':').next())
+                .map(str::trim)
+                .collect();
+            writeln!(out, "interfaces {}", names.join(","))?;
+        }
+        Err(error) => writeln!(out, "interfaces {}", error.raw_os_error().unwrap_or(0))?,
+    }
+    for target in [format!("127.0.0.1:{port}"), "1.1.1.1:443".to_owned()] {
+        let address: SocketAddr = target.parse().unwrap();
+        let outcome = match TcpStream::connect_timeout(&address, Duration::from_millis(500)) {
+            Ok(_) => "connected".to_owned(),
+            Err(error) => format!("{:?}", error.kind()),
+        };
+        writeln!(out, "connect {target} {outcome}")?;
+    }
+    Ok(())
+}
+
 fn main() -> io::Result<()> {
     let mut mode = [0u8; 1];
     io::stdin().read_exact(&mut mode)?;
@@ -101,6 +133,7 @@ fn main() -> io::Result<()> {
     match &mode {
         b"p" => report(&mut out),
         b"f" => fill(&mut out),
+        b"n" => network(&mut out),
         _ => Err(io::Error::other("unknown mode")),
     }
 }
