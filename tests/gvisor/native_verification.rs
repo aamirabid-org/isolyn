@@ -234,6 +234,91 @@ fn simultaneous_native_workers_keep_peer_cancellation_and_cleanup_separate() {
     }
 }
 
+/// Inspects every host process in an active workload cgroup. The launcher
+/// clears the environment and passes only the guest's pipes, so no worker
+/// credential or file reaches the sandbox processes. Their identities and
+/// capabilities are printed as evidence of the privileges runsc keeps.
+#[cfg(target_os = "linux")]
+#[test]
+#[ignore = "requires a dedicated disposable AMD64 Linux worker with pinned runsc"]
+fn native_sandbox_processes_inherit_no_credentials_or_worker_files() {
+    let mut worker = native_executor();
+    let cancel = CancellationToken::default();
+    thread::scope(|scope| {
+        let run = scope.spawn(|| spin(&mut worker, b'E', &cancel));
+        let group = active_group(None);
+        let pids: Vec<String> = fs::read_to_string(group.join("cgroup.procs"))
+            .unwrap()
+            .lines()
+            .map(str::to_owned)
+            .collect();
+        assert!(!pids.is_empty());
+        let sensitive = [
+            "ISOLYN_", "GITHUB_", "ACTIONS_", "RUNNER_", "SUDO_", "SSH_", "AWS_",
+        ];
+        for pid in &pids {
+            let proc = PathBuf::from("/proc").join(pid);
+            let Ok(environ) = fs::read(proc.join("environ")) else {
+                continue; // exited between listing and reading
+            };
+            let names: Vec<String> = environ
+                .split(|&b| b == 0)
+                .filter(|entry| !entry.is_empty())
+                .map(|entry| {
+                    let entry = String::from_utf8_lossy(entry);
+                    entry.split('=').next().unwrap().to_owned()
+                })
+                .collect();
+            for name in &names {
+                let upper = name.to_ascii_uppercase();
+                assert!(
+                    !sensitive.iter().any(|prefix| upper.starts_with(prefix))
+                        && !upper.contains("TOKEN")
+                        && !upper.contains("SECRET")
+                        && !upper.contains("PASSWORD"),
+                    "pid {pid} inherited {name}"
+                );
+            }
+            let mut targets = Vec::new();
+            if let Ok(entries) = fs::read_dir(proc.join("fd")) {
+                for entry in entries.filter_map(Result::ok) {
+                    if let Ok(target) = fs::read_link(entry.path()) {
+                        let target = target.to_string_lossy().into_owned();
+                        assert!(
+                            !target.starts_with("/home/") && !target.starts_with("/root/"),
+                            "pid {pid} holds {target}"
+                        );
+                        targets.push(target);
+                    }
+                }
+            }
+            targets.sort();
+            targets.dedup();
+            let status = fs::read_to_string(proc.join("status")).unwrap_or_default();
+            let field = |key: &str| {
+                status
+                    .lines()
+                    .find_map(|line| line.strip_prefix(key))
+                    .map_or("-", str::trim)
+                    .to_owned()
+            };
+            let comm = fs::read_to_string(proc.join("comm")).unwrap_or_default();
+            eprintln!(
+                "sandbox process {pid} {}: uid {} cap_eff {} cap_bnd {} no_new_privs {} seccomp {} env {names:?} fds {targets:?}",
+                comm.trim(),
+                field("Uid:"),
+                field("CapEff:"),
+                field("CapBnd:"),
+                field("NoNewPrivs:"),
+                field("Seccomp:"),
+            );
+        }
+        cancel.cancel();
+        cancelled(run.join().unwrap(), b'E');
+    });
+    assert_clean();
+}
+
 #[cfg(target_os = "linux")]
 struct ScratchPin(PathBuf);
 
