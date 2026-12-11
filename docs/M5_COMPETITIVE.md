@@ -6,7 +6,7 @@ verification). Results are grouped by isolation class and never combined into
 a single ranking. Every number below comes from hosted GitHub runners; raw
 samples are under [benchmarks/](benchmarks/README.md).
 
-Status: Extism and nsjail complete; OpenSandbox in progress. Tier C (microVMs)
+Status: Tier B complete (Extism, nsjail, OpenSandbox), three valid sessions each. Tier C (microVMs)
 awaits a separate addendum: the KVM probe showed `/dev/kvm` usable on hosted
 runners ([session 1](benchmarks/m5-kvm-probe-linux-amd64-48700978340.txt),
 [session 2](benchmarks/m5-kvm-probe-linux-amd64-48702063455.txt)).
@@ -280,4 +280,323 @@ deadline; a caller building those around it would write them. Isolyn
 provides those, and a user-space kernel between guest and host, at about
 100 ms per fresh sandbox.
 
-## 3. Container platform: OpenSandbox release-1.3.0, runc and gVisor (pending)
+## 3. Container platform: OpenSandbox release-1.3.0 (runc and gVisor) vs Isolyn gVisor
+
+**What is compared.** OpenSandbox is a sandbox platform: a Python control
+server (`opensandbox-server` 1.3.0, commit `8408f65`) that creates Docker
+containers, injects its `execd` agent into each, and exposes command and
+file APIs through it. It ran on the runner's Docker 28.0.4 (containerd 2.4.2,
+runc 1.5.3) with images pinned by digest (`busybox:musl` base with the same
+static executables, `opensandbox/execd` and `opensandbox/egress` at
+`release-1.3.0`). Its gVisor profile used the **same verified runsc release**
+as Isolyn (`20261207.3`), registered as a Docker runtime. Isolyn ran its
+gVisor profile in the delegated service on the same runner, between
+OpenSandbox phases, rotating order every round.
+
+Sharing runsc does not make the two gVisor results equivalent: OpenSandbox
+runs a container image with a shell and its agent inside the sandbox, as
+the image's default user (root in the container), on a Docker bridge
+network; Isolyn runs one static executable as UID 65534 with no network.
+
+Configuration (server TOML in each session's environment file): API key,
+`publish_host = 127.0.0.1`, bridge networking, the example configuration's
+dropped capabilities and `no_new_privileges`, `pids_limit` 4096, resource
+limits `cpu: "1"`, `memory: 64Mi` per sandbox. For runc, every sandbox has a
+deny-all `networkPolicy` enforced by the egress sidecar in `dns+nft` mode.
+For gVisor, OpenSandbox **rejects any `networkPolicy`** ("gVisor does not
+support the nftables rules required by the egress sidecar"), so its sandboxes
+ran without one; this is documented behaviour of the release, recorded here
+rather than worked around.
+
+Paths:
+
+- `fresh`: create a sandbox, wait for `execd`, upload the input file, run
+  `/w/<workload> < /tmp/in`, delete. One sandbox per execution: the path
+  comparable to Isolyn's.
+- `reused`: one sandbox per round; each execution uploads its input and runs
+  the command. This is OpenSandbox's normal model and is **not
+  isolation-equivalent**: state persists between executions.
+- `isolyn_http`: as in §2.
+
+Sessions: runs
+[48773902790](https://github.com/aamirabid-org/isolyn/actions/runs/48773902790)
+(AMD EPYC 7763),
+[48773908355](https://github.com/aamirabid-org/isolyn/actions/runs/48773908355)
+and
+[48773914419](https://github.com/aamirabid-org/isolyn/actions/runs/48773914419)
+(both AMD EPYC 9V74). Each: 5 rounds; per workload 50 fresh and 100 reused
+executions per runtime and 100 Isolyn executions; 1,620 samples per session,
+all `ok`, outputs byte-identical across all systems and paths.
+
+Excluded, with evidence kept: run
+[48770097451](https://github.com/aamirabid-org/isolyn/actions/runs/48770097451)
+read each command's event stream to its end. `execd` keeps the stream open
+for 200 ms after the completion event (`ApiGracefulShutdownTimeout`,
+default 200 ms, `EXECD_API_GRACE_SHUTDOWN`), so every command phase in that
+run included those 200 ms. Its enforcement checks are valid and agree with
+the three sessions
+([checks](benchmarks/m5-competitor-opensandbox-linux-amd64-48770097451-excluded-checks.txt),
+[phases](benchmarks/m5-competitor-opensandbox-linux-amd64-48770097451-excluded-phases.csv.gz)).
+Earlier setup failures (48767970938, 48768688310) and the two cancelled
+sessions (48773417036, 48773422347) are in the [Actions ledger](ACTIONS_LEDGER.md).
+
+### 3.1 Latency (ms, per session)
+
+`fresh` is create to delete; `reused` is upload plus command; Isolyn is the
+HTTP round trip. Command time ends at `execd`'s completion event (§3.3).
+
+| Workload | Path | Median s1 / s2 / s3 | p95 s1 / s2 / s3 | p99 s1 / s2 / s3 | n per session |
+|---|---|---|---|---|---|
+| echo | Isolyn gVisor | 119.7 / 96.7 / 98.0 | 129.4 / 119.6 / 108.4 | 138.6 / 171.9 / 116.7 | 100 |
+| echo | OpenSandbox gVisor fresh | 612.3 / 820.6 / 839.8 | 645.3 / 1,140.1 / 894.6 | 652.5 / 1,356.8 / 990.2 | 50 |
+| echo | OpenSandbox runc fresh | 1,942.7 / 2,270.7 / 2,210.9 | 1,976.5 / 2,549.2 / 2,488.0 | 1,980.6 / 2,874.2 / 2,587.3 | 50 |
+| echo | OpenSandbox gVisor reused | 10.9 / 8.4 / 8.5 | 15.4 / 11.2 / 11.3 | 16.3 / 11.6 / 11.8 | 100 |
+| echo | OpenSandbox runc reused | 4.5 / 3.7 / 3.7 | 6.1 / 14.4 / 4.6 | 15.0 / 41.6 / 9.6 | 100 |
+| csv-to-json | Isolyn gVisor | 126.0 / 99.7 / 103.8 | 135.1 / 126.9 / 113.2 | 152.4 / 185.3 / 119.9 | 100 |
+| csv-to-json | OpenSandbox gVisor fresh | 622.2 / 852.5 / 838.2 | 655.0 / 1,360.5 / 961.0 | 662.1 / 1,634.1 / 1,180.1 | 50 |
+| csv-to-json | OpenSandbox runc fresh | 1,939.3 / 2,199.2 / 2,215.2 | 1,971.0 / 2,689.0 / 2,475.4 | 1,972.7 / 3,111.6 / 4,808.4 | 50 |
+| csv-to-json | OpenSandbox gVisor reused | 16.9 / 11.1 / 11.8 | 21.1 / 13.7 / 14.0 | 21.4 / 15.2 / 15.4 | 100 |
+| csv-to-json | OpenSandbox runc reused | 5.6 / 4.5 / 4.6 | 7.9 / 62.2 / 12.0 | 12.1 / 100.6 / 40.9 | 100 |
+| primes | Isolyn gVisor | 119.6 / 95.0 / 100.3 | 129.5 / 112.1 / 109.2 | 132.8 / 145.2 / 114.3 | 100 |
+| primes | OpenSandbox gVisor fresh | 616.1 / 874.1 / 833.2 | 644.0 / 1,390.2 / 1,200.7 | 648.8 / 1,510.7 / 1,411.0 | 50 |
+| primes | OpenSandbox runc fresh | 1,944.7 / 2,225.2 / 2,224.3 | 1,996.8 / 2,814.0 / 2,797.0 | 2,002.6 / 3,123.9 / 3,091.2 | 50 |
+| primes | OpenSandbox gVisor reused | 10.1 / 8.0 / 7.9 | 14.0 / 10.0 / 9.7 | 17.4 / 11.7 / 11.1 | 100 |
+| primes | OpenSandbox runc reused | 4.8 / 3.9 / 4.0 | 6.3 / 52.0 / 22.9 | 8.5 / 198.3 / 65.9 | 100 |
+| order-router | Isolyn gVisor | 120.0 / 96.7 / 99.6 | 127.8 / 114.2 / 111.1 | 130.5 / 160.4 / 119.1 | 100 |
+| order-router | OpenSandbox gVisor fresh | 617.9 / 847.3 / 837.8 | 646.8 / 1,257.3 / 1,177.2 | 654.9 / 1,396.7 / 1,351.6 | 50 |
+| order-router | OpenSandbox runc fresh | 1,942.5 / 2,256.8 / 2,218.4 | 1,980.2 / 2,988.2 / 2,304.3 | 1,990.4 / 3,343.4 / 2,395.5 | 50 |
+| order-router | OpenSandbox gVisor reused | 10.1 / 7.7 / 7.8 | 12.7 / 9.8 / 9.7 | 14.7 / 10.2 / 11.0 | 100 |
+| order-router | OpenSandbox runc reused | 4.6 / 3.6 / 3.7 | 5.4 / 15.6 / 4.5 | 6.1 / 52.1 / 60.7 | 100 |
+
+Paired differences of per-round medians, fresh sandbox per execution, with
+95% bootstrap intervals, none including zero
+([summary](benchmarks/m5-competitor-opensandbox-summary.txt)):
+
+- OpenSandbox gVisor fresh minus Isolyn: +493 to +497 ms (s1), +726 to
+  +743 ms (s2), +722 to +744 ms (s3) across workloads.
+- OpenSandbox runc fresh minus Isolyn: +1,822 to +1,829 ms (s1), +2,088 to
+  +2,310 ms (s2), +2,103 to +2,137 ms (s3).
+
+Cross-session spread of medians: Isolyn 23–25%, OpenSandbox fresh 12–31%,
+reused 22–50%.
+
+**Findings.**
+
+- For a fresh sandbox per execution, Isolyn was 5–9 times faster than
+  OpenSandbox with gVisor and about 15–23 times faster than OpenSandbox with
+  runc, in every session.
+- **The runc figures are not a runc-versus-gVisor comparison.** The runc
+  profile carried the egress sidecar needed for a deny-all network policy;
+  the gVisor profile could not have one. Creation took 1.6–1.9 s with the
+  sidecar against 0.3–0.6 s without (§3.2). A runc profile without a network
+  policy was not measured.
+- In OpenSandbox's own model, a reused sandbox, an execution took 3.6–5.6 ms
+  (runc) and 7.7–16.9 ms (gVisor): 22–27 times (runc) and 7–13 times
+  (gVisor) faster than Isolyn's fresh sandbox. That speed comes from not creating a sandbox; it carries no
+  per-execution isolation, and Isolyn has no equivalent mode.
+
+### 3.2 Lifecycle phases, fresh sandbox (median ms; p95 in parentheses)
+
+| Phase | OpenSandbox gVisor s1 / s2 / s3 | OpenSandbox runc s1 / s2 / s3 |
+|---|---|---|
+| Create (`POST /sandboxes`, returns when the container runs) | 311.9 (331.0) / 554.4 (936.8) / 553.5 (738.2) | 1,608.0 (1,629.3) / 1,883.0 (2,338.4) / 1,880.0 (2,093.7) |
+| Ready (endpoint lookup, first `execd` answer, includes a new TCP connection) | 99.1 / 64.1 / 67.6 | 19.2 / 16.2 / 13.5 |
+| Input upload (`/files/upload`) | 5.6 / 4.6 / 4.6 | 2.9 / 2.2 / 2.2 |
+| Command to completion event (output arrives in the same stream; not separable) | 17.1 / 12.3 / 13.0 | 3.5 / 2.6 / 2.5 |
+| Delete (`DELETE /sandboxes/{id}`; the container is gone when it returns) | 171.4 / 187.7 / 181.5 | 309.4 / 312.2 / 312.2 |
+| **Total** | 616.8 / 845.7 / 836.6 | 1,942.6 / 2,236.8 / 2,218.4 |
+
+Artifact preparation is the one-time image build (1–2 s per session) and is
+not repeated per execution. Isolyn's equivalent split is its lifecycle
+diagnostics (prepare, create, start, wait, delete), reported in the
+[disconnect analysis](M5_NATIVE_DISCONNECT.md); its service-reported time was
+within 0.6 ms of the client's in every session.
+
+### 3.3 Completion event versus full event stream
+
+Both are kept as separate measurements:
+
+| Measurement | runc | gVisor | Source |
+|---|---|---|---|
+| Command to completion event, reused sandbox (median) | 2.1–2.7 ms | 6.6–8.8 ms | three sessions |
+| Stream held open after the completion event (median) | 200.7–200.8 ms | 201.2–201.3 ms | three sessions, reused path (`stream_tail_ns`) |
+| Command to end of stream, reused (median) | 202.8–203.5 ms | 208.1–210.3 ms | three sessions |
+| Command to end of stream, fresh (median) | 202.7 ms | 210.7 ms | excluded run 48770097451 |
+
+A client can use the result at the completion event. A client that reads
+each stream to its end, as a generic SSE reader does, waits 200 ms more per
+command and cannot reuse that connection until then. The delay is
+configurable in `execd`; the default was measured.
+
+### 3.4 Enforcement, observed
+
+All findings below reproduced in all four sessions (the three above and the
+excluded run): [s1](benchmarks/m5-competitor-opensandbox-linux-amd64-48773902790-checks.txt),
+[s2](benchmarks/m5-competitor-opensandbox-linux-amd64-48773908355-checks.txt),
+[s3](benchmarks/m5-competitor-opensandbox-linux-amd64-48773914419-checks.txt).
+Each is classified as **enforced**, **configuration behaviour** (works as
+configured or documented, but differs from Isolyn's limits),
+**unsupported** (the capability is not available in that configuration) or
+**not observed**.
+
+| Check | OpenSandbox runc | OpenSandbox gVisor | Isolyn gVisor (§2) | Class |
+|---|---|---|---|---|
+| Container settings (`docker inspect`) | memory 64 MiB, 1 CPU, pids 4096, listed capabilities dropped, `no-new-privileges`, image default user (root) | same, runtime `runsc` | n/a: UID 65534, no capabilities, `NoNewPrivs` observed in the guest | configuration |
+| Guest-side identity view | **not observed**: the probe, run as root in the container, signals every process it may; it ended its own command stream and `execd` stopped answering | same | observed | not observed |
+| Outbound to 1.1.1.1:443 | probe: timed out; `nc`: failed | **connected** | unreachable (`lo` only) | runc: enforced; gVisor: **unsupported** (policy rejected) |
+| Runner's own address, port 22 | failed | **reached; SSH banner returned** | not reachable | runc: enforced; gVisor: unsupported |
+| DNS | `NXDOMAIN` (policy) | resolved | no network | runc: enforced; gVisor: unsupported |
+| Docker bridge gateway, server port | failed | failed (the server listens on 127.0.0.1 only) | not reachable | inconclusive for gVisor: refusal by the listener, not by a policy |
+| 200 MB allocation, 64 MiB limit | command failed, container `OOMKilled`, `execd` still answered | stream ended without a completion event; `OOMKilled`; **`execd` stopped answering** | `resource_exhausted`, sandbox removed | enforced; the limit covers the guest and `execd` together, so under gVisor the agent was lost with the guest |
+| Spinning guest, 50 ms command timeout | `CommandTimeout` at 51–52 ms | `CommandTimeout` at 57–70 ms | `timed_out` at a 50 ms deadline | enforced |
+| 2 MiB of output | streamed until the harness cap (1 MiB) | same | 64 KiB kept, `truncated` flagged | **no output limit**: the cap is the harness's |
+| Sandbox TTL above the server maximum | rejected 400 | rejected 400 | n/a | enforced |
+| Host bind mount `/etc` | rejected 400 (`allowed_host_paths` empty) | rejected 400 | no host mounts exist | enforced |
+| Memory request of 1000Gi | **accepted** (202) | accepted | requests above the ceiling are rejected | configuration behaviour: no per-request ceiling in this configuration; Docker applies the requested value |
+| Unknown request field | **accepted** (202), ignored | accepted | rejected (`invalid_request`) | configuration behaviour: lenient request parsing |
+| Leftover containers after checks and after all rounds | none | none | none | enforced |
+
+None of these is reported as a vulnerability. The gVisor network result is
+OpenSandbox 1.3.0's documented limitation for its Docker gVisor profile; the
+probe killing `execd` is a guest acting as root inside its own container and
+affected only that sandbox; the accepted memory value and unknown field are
+API strictness choices. Whether a stricter configuration exists for each
+(for example a server-side resource ceiling, or a non-root command `uid`)
+was not tested.
+
+### 3.5 Operational record
+
+| | OpenSandbox | Isolyn |
+|---|---|---|
+| Components | Python server (57 locked packages), Docker daemon and containerd, `execd` and egress images, a container image per workload set | one binary and a TOML file; runsc release |
+| Setup on a clean runner | runsc runtime registration and Docker restart 5–10 s, image pulls 9–16 s, workload image 1–2 s, server install 13–16 s | part of the Isolyn build |
+| Server ready | 0.9–1.4 s | 0.15–0.18 s (§2) |
+| First execution after start | runc 1.9–2.4 s, gVisor 0.66–0.79 s (fresh sandbox) | 0.11–0.60 s (§2) |
+| Idle 60 s | server 0.07 CPU-s, RSS ≈131 MiB; dockerd ≈87 MiB; containerd ≈43 MiB | `isolyn serve` 0.000 CPU-s over 30 s, RSS ≈12.5 MiB |
+| Privileges | root to register runsc and restart Docker; the server needs the Docker socket (root-equivalent) | root for runsc and cgroups in a delegated service |
+| Configuration | 28 (runc) and 31 (gVisor) lines of server TOML; one server per runtime profile | one TOML file |
+| Loopback TCP connect (measured separately) | median 42–70 µs; one per lifecycle API call, one per fresh sandbox's first `execd` call | one per client connection |
+| Harness | 501 lines of Python, standard library only | 60-line round runner reusing the nsjail harness |
+
+OpenSandbox offers far more than Isolyn in its own domain: long-lived
+interactive sandboxes, file and process APIs, snapshots, Kubernetes and
+microVM back ends, network policy with egress control (runc), multiple
+SDKs. It is built for agents that keep a sandbox for many commands. Isolyn
+is built for one short, bounded execution per request with a fresh
+sandbox each time; in that use it was faster, smaller and stricter about
+limits, and it lacks every interactive and platform feature above.
+
+## 4. Consolidated Tier B comparison
+
+### 4.1 Performance by isolation class (medians across the three sessions of each system)
+
+| Class | System and path | Echo per execution | Notes |
+|---|---|---|---|
+| In-process Wasm, fresh instance | Isolyn library (Wasmtime 48.0.11) | 80–206 µs | p95 about 1 ms: an Isolyn weakness (§1.3) |
+| | Extism fresh plugin (Wasmtime 50.0.4) | 133–253 µs | Isolyn faster at the median on every workload |
+| In-process Wasm, reused instance | Extism reuse | 5–10 µs | not isolation-equivalent; Isolyn has no such mode |
+| Host-kernel namespaces, fresh jail | nsjail 3.6 | 4.7–5.7 ms | about 20 times faster than Isolyn gVisor |
+| User-space kernel, fresh sandbox | Isolyn gVisor over HTTP | 96–120 ms | service adds about 1.3 ms over the library (§4.3) |
+| | OpenSandbox gVisor fresh | 612–840 ms | 5–9 times slower than Isolyn |
+| Container with egress sidecar, fresh | OpenSandbox runc fresh | 1.9–2.3 s | dominated by sidecar creation |
+| Container, reused | OpenSandbox runc / gVisor reused | 3.7–4.5 / 8.4–10.9 ms | not isolation-equivalent |
+| CLI process per execution | `isolyn run` (gVisor) | 257–269 ms | adds ≈155–170 ms over the service |
+
+Hosted runners differ between sessions (AMD EPYC 7763, 9V45, 9V74; Intel Xeon
+8370C, 8573C, 6975P-C); medians moved 5–38% between sessions, so ranges are
+given rather than single values.
+
+### 4.2 Enforcement differences
+
+| Limit | Isolyn | Extism | nsjail | OpenSandbox |
+|---|---|---|---|---|
+| Deadline | per request, ms; observed 50 ms (Wasm) and 74–77 ms end to end (gVisor) | ms; observed 50.5 ms | whole seconds only (1,003 ms) | ms per command; 51–70 ms observed |
+| Memory | Wasm store limit; gVisor cgroup | Wasm pages | cgroup v2 | container cgroup, shared with `execd` |
+| Output | capped, truncation flagged | none | none | none |
+| Network | none (Wasm imports absent; gVisor `lo` only) | host-function allow-list | empty namespace | runc: deny-all policy via sidecar; gVisor: no policy available |
+| Guest identity | UID 65534, no capabilities | n/a | UID 65534, no capabilities | image default (root in the container), capabilities dropped |
+| Syscall boundary | Wasm imports; gVisor Sentry | Wasm imports | host kernel, no default seccomp | runc: host kernel with Docker's seccomp; gVisor: Sentry |
+| Request strictness | unknown fields and over-ceiling limits rejected | n/a (API types) | n/a (flags) | unknown fields ignored; no per-request resource ceiling |
+| Cleanup verified | yes | n/a | yes | yes |
+
+### 4.3 Isolyn native service, concurrency and overhead
+
+From run [48705306765](https://github.com/aamirabid-org/isolyn/actions/runs/48705306765)
+([BENCHMARKS](BENCHMARKS.md#m5-native-concurrency-and-service-overhead)):
+the HTTP service adds +1.26 ms (persistent connection) and +0.99 ms (new
+connection) to a 75 ms fresh sandbox; two workers on two vCPUs give 16.6
+executions/s against 12.4 with one; the engine is 2.9–3.1% below the direct
+launcher. Admission contention (run 48751811594) rejects overload in
+0.47 ms at the median with no hidden queueing, and the 15-minute native soak
+(run 48751721963) ended with no leaked state (§ BENCHMARKS).
+
+### 4.4 Developer experience and operations
+
+| | Isolyn | Extism | nsjail | OpenSandbox |
+|---|---|---|---|---|
+| Workload form | unmodified WASI command or static AMD64 ELF; stdin/stdout | plugin against the PDK ABI | any Linux executable | any container image with a shell |
+| Integration | Rust library, CLI, loopback HTTP JSON | library, many language SDKs | CLI flags or protobuf config | REST API, SDKs in five languages |
+| Infrastructure | none beyond runsc for native | none | one binary | server, Docker, images, optional Kubernetes |
+| Resident cost | ≈12.5 MiB, no idle CPU | in-process | none | ≈260 MiB across server, dockerd, containerd |
+| Interactive or stateful sessions | no | plugin state | no | yes (its core use) |
+
+### 4.5 Isolyn: verified strengths
+
+- Fastest fresh-sandbox execution among the gVisor-based systems measured:
+  5–9 times faster than OpenSandbox's gVisor profile on the same runsc
+  release.
+- Faster than Extism at the median for a fresh Wasm instance on all four
+  workloads in all three sessions.
+- The only system here that bounds output, and it flags truncation.
+- Rejects unknown request fields and limits above the operator's ceilings.
+- Small footprint: ≈12.5 MiB resident, no idle CPU, one configuration file.
+- No network for guests by construction in both profiles; native guests run
+  as UID 65534 with no capabilities.
+- Verified cleanup and capacity accounting under disconnects, soaks and
+  contention.
+
+### 4.6 Isolyn: verified weaknesses
+
+- About 20 times slower per execution than nsjail (≈100 ms against ≈5 ms);
+  the cost is gVisor sandbox startup and teardown.
+- Wasm tail latency: echo p95 around 1 ms against Extism's 0.21–0.36 ms (§1.3).
+- No reuse or warm-sandbox mode: in their own models OpenSandbox's reused
+  sandbox is 7–27 times faster than Isolyn's fresh gVisor sandbox, and
+  Extism's reused instance 1.2–26 times faster than Isolyn's fresh Wasm
+  instance (most on echo, least on primes).
+- No persistent compilation cache: every new Isolyn process compiles each
+  module again (49–113 ms), where Extism's on-disk cache brings later
+  processes to 2.0–2.4 ms (§1.4).
+- `isolyn run` costs ≈155–170 ms over the service per call.
+- Narrow workload forms (WASI p1, static AMD64 ELF), no language SDKs, no
+  interactive sessions, no network egress policy (only none or sandbox
+  loopback).
+
+### 4.7 Open questions
+
+- OpenSandbox runc without a network policy (no sidecar) was not measured;
+  it would separate runc's own cost from the sidecar's.
+- Whether OpenSandbox offers a per-request resource ceiling or a non-root
+  default command user in a stricter configuration was not tested.
+- The guest identity view inside OpenSandbox was not captured (the probe's
+  signal test ended its own stream); only `docker inspect` settings are
+  recorded.
+- Concurrency at client parallelism 1, 2 and 4 was measured for Isolyn only;
+  competitor throughput under concurrency is unmeasured.
+- microVM systems (Tier C) are unmeasured; see the
+  [Tier C addendum](M5_C1_TIER_C_ADDENDUM.md).
+
+### 4.8 Recommendations
+
+1. Position Isolyn as a bounded, fresh-sandbox-per-request executor with
+   strict limits, not as a general sandbox platform or a low-latency jail.
+2. For native workloads the main cost is gVisor startup. Measure a
+   pre-created (warm) sandbox pool that still gives each execution a fresh
+   sandbox before considering any reuse mode; never reuse a sandbox across
+   executions by default.
+3. Investigate the Wasm p95 tail before any latency claim, and consider an
+   opt-in, digest-keyed compilation cache.
+4. Keep output caps, strict request parsing and digest pinning: they are the
+   clearest differences from every system measured.
+5. Treat Tier C as a separate decision (addendum).
+

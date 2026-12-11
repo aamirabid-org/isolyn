@@ -1,0 +1,228 @@
+a8db6bf821d36fc5b2af0f5f815327a4014b81f8
+Linux 7.0.0-1020-azure x86_64
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           48 bits physical, 48 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  2
+On-line CPU(s) list:                     0,1
+Vendor ID:                               AuthenticAMD
+Model name:                              AMD EPYC 9V74 80-Core Processor
+CPU family:                              25
+Model:                                   17
+Thread(s) per core:                      2
+Core(s) per socket:                      1
+Socket(s):                               1
+Stepping:                                1
+BogoMIPS:                                5192.25
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology tsc_reliable nonstop_tsc cpuid extd_apicid aperfmperf tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy svm cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext vmmcall fsgsbase bmi1 avx2 smep bmi2 erms invpcid avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves user_shstk avx512_bf16 clzero xsaveerptr rdpru arat npt nrip_save tsc_scale vmcb_clean flushbyasid decodeassists pausefilter pfthreshold v_vmsave_vmload avx512vbmi umip avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid fsrm
+Virtualization:                          AMD-V
+Hypervisor vendor:                       Microsoft
+Virtualization type:                     full
+L1d cache:                               32 KiB (1 instance)
+L1i cache:                               32 KiB (1 instance)
+L2 cache:                                1 MiB (1 instance)
+L3 cache:                                32 MiB (1 instance)
+NUMA node(s):                            1
+NUMA node0 CPU(s):                       0,1
+Vulnerability Gather data sampling:      Not affected
+Vulnerability Ghostwrite:                Not affected
+Vulnerability Indirect target selection: Not affected
+Vulnerability Itlb multihit:             Not affected
+Vulnerability L1tf:                      Not affected
+Vulnerability Mds:                       Not affected
+Vulnerability Meltdown:                  Not affected
+Vulnerability Mmio stale data:           Not affected
+Vulnerability Old microcode:             Not affected
+Vulnerability Reg file data sampling:    Not affected
+Vulnerability Retbleed:                  Not affected
+Vulnerability Spec rstack overflow:      Vulnerable: Safe RET, no microcode
+Vulnerability Spec store bypass:         Vulnerable
+Vulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+Vulnerability Spectre v2:                Mitigation; Retpolines; STIBP disabled; RSB filling; PBRSB-eIBRS Not affected; BHI Not affected
+Vulnerability Srbds:                     Not affected
+Vulnerability Tsa:                       Vulnerable: No microcode
+Vulnerability Tsx async abort:           Not affected
+Vulnerability Vmscape:                   Not affected
+systemd 255 (255.4-1ubuntu8.19)
++PAM +AUDIT +SELINUX +APPARMOR +IMA +SMACK +SECCOMP +GCRYPT -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 -IDN +IPTC +KMOD +LIBCRYPTSETUP +LIBFDISK +PCRE2 -PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD -BPF_FRAMEWORK -XKBCOMMON +UTMP +SYSVINIT default-hierarchy=unified
+cpuset cpu io memory hugetlb pids rdma misc dmem
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-unknown-linux-gnu
+release: 1.100.1
+LLVM version: 23.1.5
+74447d1112670c00baa2e5a9683153c1c09a37ad4ce88f5bf9999c5991f3be88  Cargo.lock
+f8993635a0ec1ebd0ef175a893504364363871d8b90ebf4af60ff2c5a6d2b26f  /home/runner/work/_temp/isolyn-native-echo
+5d174cf7b89d2008160e7628bdd5dd97a5855d19caae0a52914e9738f2fd3c02  /home/runner/work/_temp/isolyn-cgroup-pressure
+285e67779519c0e673fa180ca00eb3ce9b31d06f5aa806dbc4c36b45c18fed99  /home/runner/work/_temp/isolyn-native-probe
+1beb4aad5f88904b9bf51826823b223c634ea7e7d7befcc84345df772050780e  wasm32-wasip1/release/csv_to_json.wasm
+b8f62045941a41902305ad8dbf9263b4ace8263c41d0640eb2ba58050b6c3ed6  wasm32-wasip1/release/echo.wasm
+0866ce5a7ccc2a9af3320d75ec67fcd0314e7dcc011049dcdca8498b90b72533  wasm32-wasip1/release/order_router.wasm
+3720e07b2898fb9d0d464b47bcd84a669e804fb678ba777f8583c00c298e769c  wasm32-wasip1/release/primes.wasm
+b4f4ec35374861b4663c2324d2acb2679865222a038509b48312d3623fbac6ef  x86_64-unknown-linux-musl/release/echo
+a33016c9cfa28d26115819df020e428573baa51183285ef0462465272a64874d  x86_64-unknown-linux-musl/release/csv_to_json
+96732b12e4e67e7ff440c7bc07619213aa9deb659a8aa5c82ac70fba680d101c  x86_64-unknown-linux-musl/release/primes
+0fafa03867ab1246738afd3daed9bc2adb7bc02378fdda6a194d633863011982  x86_64-unknown-linux-musl/release/order_router
+opensandbox commit 8408f65fbee36f6ffc04f04569ecb8cb3164983f
+Name: opensandbox-server
+Version: 1.3.0
+uv 0.13.14 (x86_64-unknown-linux-gnu)
+Python 3.12.3
+docker client 28.0.4, server 28.0.4
+containerd containerd v2.4.2 b7a25261e029d68978bbf290df0a62fc819b3c51
+runc version 1.5.3
+runsc version release-20261207.3
+daemon.json: {
+    "runtimes": {
+        "runsc": {
+            "path": "/var/lib/isolyn-native.dMqodCoh/release/runsc"
+        }
+    }
+}
+busybox@sha256:80e38f9a1b39188b8bdb28879178edb322a4402b081a9aedda1924609decd6f6 sha256:cf45b89a82faa51019b265765895a5d6c064b568a90c9a7ddd33ce704458da24 linux/amd64
+opensandbox/execd@sha256:98b148fd299dd1b806692a9fcedc489e6ce1eaf69bf6e55d41b79cf4f6a52167 sha256:211df8f430dcf667875149f87dda7da6523c39b8d306984e94aa787b894b8caa linux/amd64
+opensandbox/egress@sha256:754647d1dd87a177b53e724bfab15ca1d631251489b44283f3296e5423bcb67d sha256:dc25a306f327d8df64e1ec1bbeb14ccb543bc81e4e3a3dd4673d4bd4875b67ab linux/amd64
+isolyn-osb-workloads:local sha256:167a8cf0239d85383f2aef84f772681145d37fed42340094be4d33511a7305f2 linux/amd64
+1697cb019cf63612ac5197c14eb3a2e76545de48d4499c3dc94a6ad8f704cda1  /home/runner/work/_temp/osb/image/Dockerfile
+a33016c9cfa28d26115819df020e428573baa51183285ef0462465272a64874d  /home/runner/work/_temp/osb/image/csv_to_json
+b4f4ec35374861b4663c2324d2acb2679865222a038509b48312d3623fbac6ef  /home/runner/work/_temp/osb/image/echo
+0fafa03867ab1246738afd3daed9bc2adb7bc02378fdda6a194d633863011982  /home/runner/work/_temp/osb/image/order_router
+96732b12e4e67e7ff440c7bc07619213aa9deb659a8aa5c82ac70fba680d101c  /home/runner/work/_temp/osb/image/primes
+285e67779519c0e673fa180ca00eb3ce9b31d06f5aa806dbc4c36b45c18fed99  /home/runner/work/_temp/osb/image/probe
+f8993635a0ec1ebd0ef175a893504364363871d8b90ebf4af60ff2c5a6d2b26f  /home/runner/work/_temp/osb/image/spin
+81ac6e63228c1a8c43d73bc87d2f4c8f6f16ca8906e033de60b12acc81685d62  /home/runner/work/_temp/osb/requirements.txt
+annotated-doc==0.0.4
+annotated-types==0.7.0
+anyio==4.14.2
+certifi==2026.10.23
+charset-normalizer==3.4.4
+click==8.3.1
+docker==7.1.0
+durationpy==0.10
+fastapi==0.137.2
+googleapis-common-protos==1.75.0
+grpcio==1.83.0
+h11==0.16.0
+httpcore==1.0.9
+httptools==0.7.1
+httpx==0.28.1
+idna==3.15
+kubernetes==35.0.0
+oauthlib==4.0.1
+opensandbox-server @ file:///home/runner/work/_temp/osb/opensandbox_server-1.3.0-py3-none-any.whl#sha256=732a747413d1d9d6c4ccb4d6c3afbb5891eba5b9ac80ceb2544115f7fb42567d
+opentelemetry-api==1.45.2
+opentelemetry-exporter-http-transport==0.66b1
+opentelemetry-exporter-otlp-common==0.66b1
+opentelemetry-exporter-otlp-proto-common==1.45.1
+opentelemetry-exporter-otlp-proto-http==1.45.1
+opentelemetry-proto==1.45.1
+opentelemetry-sdk==1.45.2
+opentelemetry-semantic-conventions==0.66b2
+pip==24.0
+protobuf==7.35.1
+psycopg==3.3.4
+psycopg-binary==3.3.4
+psycopg-pool==3.3.1
+pydantic==2.12.5
+pydantic-settings==2.14.2
+pydantic_core==2.41.5
+python-dateutil==2.9.0.post0
+python-dotenv==1.2.2
+python-multipart==0.0.32
+PyYAML==6.0.3
+redis==7.3.0
+requests==2.33.0
+requests-oauthlib==2.0.0
+six==1.17.0
+socksio==1.0.0
+starlette==1.3.1
+typing-inspection==0.4.2
+typing_extensions==4.15.0
+urllib3==2.8.0
+uv @ file:///home/runner/work/_temp/osb/uv-0.13.14-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl#sha256=85c4e2d5f0523ada5960ac12795462083e0b5a28a32498637563704d7bff4632
+uvicorn==0.38.0
+uvloop==0.22.1
+watchfiles==1.1.1
+websocket-client==1.9.0
+websockets==16.0
+setup seconds: runsc runtime and docker restart 10, image pulls 15, workload image 1, server install 15
+requirements: 57 locked packages
+--- server-runc.toml
+[server]
+host = "127.0.0.1"
+port = 8090
+api_key = "<per-run key>"
+max_sandbox_timeout_seconds = 3600
+
+[log]
+level = "WARNING"
+
+[runtime]
+type = "docker"
+execd_image = "opensandbox/execd@sha256:98b148fd299dd1b806692a9fcedc489e6ce1eaf69bf6e55d41b79cf4f6a52167"
+
+[storage]
+allowed_host_paths = []
+
+[store]
+type = "sqlite"
+path = "/home/runner/work/_temp/osb/results/server-runc.db"
+
+[docker]
+network_mode = "bridge"
+publish_host = "127.0.0.1"
+port_range_min = 40000
+port_range_max = 60000
+drop_capabilities = ["AUDIT_WRITE", "MKNOD", "NET_ADMIN", "NET_RAW", "SYS_ADMIN", "SYS_MODULE", "SYS_PTRACE", "SYS_TIME", "SYS_TTY_CONFIG"]
+no_new_privileges = true
+pids_limit = 4096
+
+[ingress]
+mode = "direct"
+
+[egress]
+image = "opensandbox/egress@sha256:754647d1dd87a177b53e724bfab15ca1d631251489b44283f3296e5423bcb67d"
+mode = "dns+nft"
+--- server-gvisor.toml
+[server]
+host = "127.0.0.1"
+port = 8090
+api_key = "<per-run key>"
+max_sandbox_timeout_seconds = 3600
+
+[log]
+level = "WARNING"
+
+[runtime]
+type = "docker"
+execd_image = "opensandbox/execd@sha256:98b148fd299dd1b806692a9fcedc489e6ce1eaf69bf6e55d41b79cf4f6a52167"
+
+[storage]
+allowed_host_paths = []
+
+[store]
+type = "sqlite"
+path = "/home/runner/work/_temp/osb/results/server-gvisor.db"
+
+[docker]
+network_mode = "bridge"
+publish_host = "127.0.0.1"
+port_range_min = 40000
+port_range_max = 60000
+drop_capabilities = ["AUDIT_WRITE", "MKNOD", "NET_ADMIN", "NET_RAW", "SYS_ADMIN", "SYS_MODULE", "SYS_PTRACE", "SYS_TIME", "SYS_TTY_CONFIG"]
+no_new_privileges = true
+pids_limit = 4096
+
+[ingress]
+mode = "direct"
+
+[egress]
+image = "opensandbox/egress@sha256:754647d1dd87a177b53e724bfab15ca1d631251489b44283f3296e5423bcb67d"
+mode = "dns+nft"
+
+[secure_runtime]
+type = "gvisor"
+docker_runtime = "runsc"

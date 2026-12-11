@@ -1,0 +1,246 @@
+bootstrap: 10000 resamples, seed 20261211; times in microseconds
+
+== session 48773902790
+outputs csv-to-json: identical across systems
+outputs echo: identical across systems
+outputs order-router: identical across systems
+outputs primes: identical across systems
+system   path               workload          n    median       p95       p99  95% CI median
+isolyn   isolyn_http        csv-to-json     100  126033.5  135104.6  152353.7  [125048.5, 128234.2]
+opensandbox-gvisor fresh              csv-to-json      50  622249.9  654956.7  662106.5  [612448.1, 628946.8]
+opensandbox-gvisor reused             csv-to-json     100   16933.1   21061.2   21441.7  [15449.4, 18343.4]
+opensandbox-runc fresh              csv-to-json      50 1939282.8 1970965.6 1972738.7  [1935519.1, 1950980.8]
+opensandbox-runc reused             csv-to-json     100    5624.5    7856.1   12062.6  [5548.3, 5722.0]
+isolyn   isolyn_http        echo            100  119661.7  129377.4  138644.0  [118415.1, 120726.3]
+opensandbox-gvisor fresh              echo             50  612338.9  645275.1  652461.7  [603280.6, 620991.5]
+opensandbox-gvisor reused             echo            100   10904.3   15373.9   16330.2  [10264.2, 11685.3]
+opensandbox-runc fresh              echo             50 1942709.4 1976515.8 1980550.2  [1937649.3, 1951157.8]
+opensandbox-runc reused             echo            100    4484.1    6104.4   14960.2  [4398.4, 4567.5]
+isolyn   isolyn_http        order-router    100  120046.6  127805.7  130525.3  [119179.4, 120836.6]
+opensandbox-gvisor fresh              order-router     50  617859.9  646819.2  654935.3  [612979.0, 628492.7]
+opensandbox-gvisor reused             order-router    100   10112.2   12699.5   14742.2  [9932.7, 10488.2]
+opensandbox-runc fresh              order-router     50 1942500.9 1980160.0 1990411.1  [1936388.2, 1949899.8]
+opensandbox-runc reused             order-router    100    4577.0    5383.0    6145.8  [4512.0, 4622.8]
+isolyn   isolyn_http        primes          100  119588.4  129522.9  132845.4  [118592.0, 120826.6]
+opensandbox-gvisor fresh              primes           50  616118.8  644043.8  648846.4  [611719.1, 626382.0]
+opensandbox-gvisor reused             primes          100   10077.1   14048.8   17355.0  [9774.9, 10365.7]
+opensandbox-runc fresh              primes           50 1944658.9 1996789.4 2002610.2  [1937443.2, 1953632.3]
+opensandbox-runc reused             primes          100    4796.0    6322.8    8515.1  [4740.0, 4899.7]
+setup opensandbox-gvisor reused cleanup: median 170784.9 over 5 rounds
+setup opensandbox-gvisor reused setup: median 406968.5 over 5 rounds
+setup opensandbox-runc reused cleanup: median 311997.3 over 5 rounds
+setup opensandbox-runc reused setup: median 1627780.5 over 5 rounds
+
+== session 48773908355
+outputs csv-to-json: identical across systems
+outputs echo: identical across systems
+outputs order-router: identical across systems
+outputs primes: identical across systems
+system   path               workload          n    median       p95       p99  95% CI median
+isolyn   isolyn_http        csv-to-json     100   99720.4  126886.5  185308.1  [98391.2, 101438.9]
+opensandbox-gvisor fresh              csv-to-json      50  852477.9 1360463.7 1634060.8  [811607.2, 895061.4]
+opensandbox-gvisor reused             csv-to-json     100   11055.6   13698.6   15188.9  [10818.8, 11864.6]
+opensandbox-runc fresh              csv-to-json      50 2199161.7 2689036.6 3111621.7  [2182500.1, 2254929.9]
+opensandbox-runc reused             csv-to-json     100    4458.9   62182.9  100597.6  [4407.8, 4538.6]
+isolyn   isolyn_http        echo            100   96673.8  119624.9  171851.8  [96001.4, 97798.6]
+opensandbox-gvisor fresh              echo             50  820578.1 1140139.4 1356828.3  [806767.2, 855997.9]
+opensandbox-gvisor reused             echo            100    8399.7   11211.4   11628.8  [7945.9, 8806.7]
+opensandbox-runc fresh              echo             50 2270715.9 2549204.2 2874226.4  [2229719.8, 2334635.9]
+opensandbox-runc reused             echo            100    3655.0   14369.8   41641.2  [3594.2, 3715.7]
+isolyn   isolyn_http        order-router    100   96700.6  114200.6  160420.3  [94842.1, 98180.6]
+opensandbox-gvisor fresh              order-router     50  847254.6 1257303.9 1396657.0  [817059.0, 916269.1]
+opensandbox-gvisor reused             order-router    100    7705.5    9750.1   10233.7  [7517.7, 8007.7]
+opensandbox-runc fresh              order-router     50 2256766.6 2988172.1 3343416.5  [2208275.5, 2406710.3]
+opensandbox-runc reused             order-router    100    3635.7   15553.2   52107.6  [3585.8, 3702.5]
+isolyn   isolyn_http        primes          100   94974.9  112065.0  145198.5  [93615.5, 96359.7]
+opensandbox-gvisor fresh              primes           50  874124.2 1390190.8 1510706.8  [831422.2, 948029.7]
+opensandbox-gvisor reused             primes          100    7965.8    9969.5   11703.0  [7710.8, 8098.6]
+opensandbox-runc fresh              primes           50 2225191.4 2813976.5 3123867.4  [2192065.0, 2277107.5]
+opensandbox-runc reused             primes          100    3871.5   52043.4  198304.4  [3810.3, 3911.5]
+setup opensandbox-gvisor reused cleanup: median 228791.3 over 5 rounds
+setup opensandbox-gvisor reused setup: median 592142.1 over 5 rounds
+setup opensandbox-runc reused cleanup: median 343196.1 over 5 rounds
+setup opensandbox-runc reused setup: median 1865999.9 over 5 rounds
+
+== session 48773914419
+outputs csv-to-json: identical across systems
+outputs echo: identical across systems
+outputs order-router: identical across systems
+outputs primes: identical across systems
+system   path               workload          n    median       p95       p99  95% CI median
+isolyn   isolyn_http        csv-to-json     100  103813.5  113205.8  119935.3  [102774.8, 105475.2]
+opensandbox-gvisor fresh              csv-to-json      50  838160.8  960982.6 1180124.3  [826209.1, 854244.8]
+opensandbox-gvisor reused             csv-to-json     100   11806.2   13985.2   15378.7  [11231.5, 12438.1]
+opensandbox-runc fresh              csv-to-json      50 2215247.9 2475396.2 4808394.3  [2204380.5, 2239857.6]
+opensandbox-runc reused             csv-to-json     100    4641.2   11999.7   40916.9  [4591.9, 4687.6]
+isolyn   isolyn_http        echo            100   97967.2  108358.7  116733.5  [96709.8, 99309.6]
+opensandbox-gvisor fresh              echo             50  839820.4  894558.7  990176.9  [825925.1, 846259.0]
+opensandbox-gvisor reused             echo            100    8548.8   11304.3   11778.3  [7892.1, 8963.4]
+opensandbox-runc fresh              echo             50 2210892.8 2488037.5 2587300.5  [2194299.0, 2229770.5]
+opensandbox-runc reused             echo            100    3724.3    4557.8    9570.3  [3699.0, 3769.8]
+isolyn   isolyn_http        order-router    100   99633.1  111104.2  119066.5  [98862.6, 100642.4]
+opensandbox-gvisor fresh              order-router     50  837773.9 1177169.1 1351604.1  [828445.0, 855688.4]
+opensandbox-gvisor reused             order-router    100    7842.7    9718.2   11002.9  [7689.5, 8069.6]
+opensandbox-runc fresh              order-router     50 2218437.7 2304278.3 2395474.5  [2199756.0, 2229877.7]
+opensandbox-runc reused             order-router    100    3734.1    4487.3   60658.6  [3706.7, 3783.7]
+isolyn   isolyn_http        primes          100  100341.6  109157.8  114329.3  [99081.0, 101385.8]
+opensandbox-gvisor fresh              primes           50  833229.6 1200714.5 1410983.6  [816878.8, 851860.4]
+opensandbox-gvisor reused             primes          100    7860.4    9667.5   11107.5  [7649.9, 8005.2]
+opensandbox-runc fresh              primes           50 2224273.5 2797043.6 3091187.5  [2216799.6, 2267335.3]
+opensandbox-runc reused             primes          100    3961.7   22863.3   65852.1  [3933.5, 3986.4]
+setup opensandbox-gvisor reused cleanup: median 208636.2 over 5 rounds
+setup opensandbox-gvisor reused setup: median 610273.3 over 5 rounds
+setup opensandbox-runc reused cleanup: median 345562.7 over 5 rounds
+setup opensandbox-runc reused setup: median 1874660.4 over 5 rounds
+
+== paired differences (second minus first), from per-round medians
+csv-to-json: isolyn/isolyn_http -> opensandbox-gvisor/fresh: second slower
+  48773902790: 5 rounds, median +497268.5 [+470526.4, +510702.9]
+  48773908355: 5 rounds, median +737860.4 [+682825.7, +949742.6]
+  48773914419: 5 rounds, median +722092.4 [+712203.2, +776373.7]
+csv-to-json: isolyn/isolyn_http -> opensandbox-gvisor/reused: second faster
+  48773902790: 5 rounds, median -110797.1 [-112306.6, -102975.7]
+  48773908355: 5 rounds, median -88855.9 [-92805.8, -85613.3]
+  48773914419: 5 rounds, median -90916.3 [-94903.0, -87873.2]
+csv-to-json: isolyn/isolyn_http -> opensandbox-runc/fresh: second slower
+  48773902790: 5 rounds, median +1822225.7 [+1800670.3, +1825317.9]
+  48773908355: 5 rounds, median +2087670.4 [+2034201.2, +2335255.5]
+  48773914419: 5 rounds, median +2110028.6 [+2050870.9, +2170947.4]
+csv-to-json: isolyn/isolyn_http -> opensandbox-runc/reused: second faster
+  48773902790: 5 rounds, median -121145.5 [-123107.8, -115100.3]
+  48773908355: 5 rounds, median -96374.3 [-99269.0, -92010.1]
+  48773914419: 5 rounds, median -97973.6 [-101627.5, -95479.8]
+echo: isolyn/isolyn_http -> opensandbox-gvisor/fresh: second slower
+  48773902790: 5 rounds, median +493156.1 [+477477.8, +505579.7]
+  48773908355: 5 rounds, median +726466.6 [+678382.3, +937294.7]
+  48773914419: 5 rounds, median +730472.3 [+725556.6, +777904.5]
+echo: isolyn/isolyn_http -> opensandbox-gvisor/reused: second faster
+  48773902790: 5 rounds, median -109057.7 [-110110.2, -107273.9]
+  48773908355: 5 rounds, median -88789.7 [-92990.5, -84064.2]
+  48773914419: 5 rounds, median -89396.3 [-93281.7, -83358.8]
+echo: isolyn/isolyn_http -> opensandbox-runc/fresh: second slower
+  48773902790: 5 rounds, median +1821648.8 [+1816451.9, +1837853.3]
+  48773908355: 5 rounds, median +2215775.2 [+2050249.6, +2322852.7]
+  48773914419: 5 rounds, median +2102799.2 [+2078886.7, +2204105.8]
+echo: isolyn/isolyn_http -> opensandbox-runc/reused: second faster
+  48773902790: 5 rounds, median -115596.0 [-117270.8, -113666.4]
+  48773908355: 5 rounds, median -93394.4 [-97717.2, -88930.7]
+  48773914419: 5 rounds, median -94566.9 [-97912.0, -87952.3]
+order-router: isolyn/isolyn_http -> opensandbox-gvisor/fresh: second slower
+  48773902790: 5 rounds, median +492771.5 [+491636.7, +512709.0]
+  48773908355: 5 rounds, median +737912.1 [+706671.6, +952136.6]
+  48773914419: 5 rounds, median +743245.8 [+716435.8, +851358.5]
+order-router: isolyn/isolyn_http -> opensandbox-gvisor/reused: second faster
+  48773902790: 5 rounds, median -109642.7 [-111200.3, -108602.5]
+  48773908355: 5 rounds, median -89698.4 [-92677.6, -84855.9]
+  48773914419: 5 rounds, median -91768.3 [-92870.9, -88816.7]
+order-router: isolyn/isolyn_http -> opensandbox-runc/fresh: second slower
+  48773902790: 5 rounds, median +1822303.1 [+1810046.6, +1849408.2]
+  48773908355: 5 rounds, median +2309636.1 [+2063364.8, +2471857.4]
+  48773914419: 5 rounds, median +2119833.9 [+2064906.1, +2140289.6]
+order-router: isolyn/isolyn_http -> opensandbox-runc/reused: second faster
+  48773902790: 5 rounds, median -115369.9 [-117187.5, -114236.8]
+  48773908355: 5 rounds, median -94022.3 [-96957.1, -88947.9]
+  48773914419: 5 rounds, median -96028.2 [-96828.4, -92752.5]
+primes: isolyn/isolyn_http -> opensandbox-gvisor/fresh: second slower
+  48773902790: 5 rounds, median +495823.1 [+489431.7, +511814.5]
+  48773908355: 5 rounds, median +742691.6 [+709637.5, +959843.7]
+  48773914419: 5 rounds, median +744101.5 [+705651.9, +770827.1]
+primes: isolyn/isolyn_http -> opensandbox-gvisor/reused: second faster
+  48773902790: 5 rounds, median -109943.5 [-112062.4, -106490.7]
+  48773908355: 5 rounds, median -86527.5 [-89442.1, -83882.2]
+  48773914419: 5 rounds, median -92533.2 [-94181.0, -89672.1]
+primes: isolyn/isolyn_http -> opensandbox-runc/fresh: second slower
+  48773902790: 5 rounds, median +1828605.4 [+1804849.7, +1834769.3]
+  48773908355: 5 rounds, median +2108043.7 [+2073273.4, +2308260.3]
+  48773914419: 5 rounds, median +2136893.6 [+2082967.7, +2408218.2]
+primes: isolyn/isolyn_http -> opensandbox-runc/reused: second faster
+  48773902790: 5 rounds, median -114869.1 [-117030.1, -112330.6]
+  48773908355: 5 rounds, median -90632.7 [-93276.2, -88169.1]
+  48773914419: 5 rounds, median -96480.5 [-97791.7, -93565.8]
+csv-to-json: opensandbox-gvisor/fresh -> opensandbox-runc/fresh: second slower
+  48773902790: 5 rounds, median +1315925.7 [+1303401.8, +1353614.1]
+  48773908355: 5 rounds, median +1331258.2 [+1137927.8, +1597395.1]
+  48773914419: 5 rounds, median +1381655.7 [+1338667.6, +1450196.4]
+csv-to-json: opensandbox-gvisor/fresh -> opensandbox-runc/reused: second faster
+  48773902790: 5 rounds, median -618414.0 [-633810.7, -590734.4]
+  48773908355: 5 rounds, median -829870.5 [-1049011.6, -779992.6]
+  48773914419: 5 rounds, median -819783.8 [-878001.2, -813477.3]
+echo: opensandbox-gvisor/fresh -> opensandbox-runc/fresh: second slower
+  48773902790: 5 rounds, median +1337220.5 [+1322896.6, +1339555.9]
+  48773908355: 5 rounds, median +1423949.7 [+1357466.1, +1515996.5]
+  48773914419: 5 rounds, median +1359351.9 [+1324894.7, +1460846.9]
+echo: opensandbox-gvisor/fresh -> opensandbox-runc/reused: second faster
+  48773902790: 5 rounds, median -610426.9 [-621175.6, -591144.1]
+  48773908355: 5 rounds, median -815397.3 [-1030429.8, -771776.6]
+  48773914419: 5 rounds, median -825039.1 [-871951.7, -814741.6]
+order-router: opensandbox-gvisor/fresh -> opensandbox-runc/fresh: second slower
+  48773902790: 5 rounds, median +1318400.0 [+1303531.1, +1357771.5]
+  48773908355: 5 rounds, median +1571724.0 [+1136872.6, +1650346.6]
+  48773914419: 5 rounds, median +1376588.0 [+1274107.7, +1387147.9]
+order-router: opensandbox-gvisor/fresh -> opensandbox-runc/reused: second faster
+  48773902790: 5 rounds, median -608850.5 [-629896.5, -606827.2]
+  48773908355: 5 rounds, median -834869.2 [-1046158.9, -802056.7]
+  48773914419: 5 rounds, median -839827.0 [-944111.0, -812464.0]
+primes: opensandbox-gvisor/fresh -> opensandbox-runc/fresh: second slower
+  48773902790: 5 rounds, median +1326387.8 [+1313718.9, +1343549.5]
+  48773908355: 5 rounds, median +1353188.1 [+1176226.4, +1554618.8]
+  48773914419: 5 rounds, median +1392792.1 [+1367406.3, +1660611.3]
+primes: opensandbox-gvisor/fresh -> opensandbox-runc/reused: second faster
+  48773902790: 5 rounds, median -610692.2 [-628242.1, -604227.4]
+  48773908355: 5 rounds, median -831492.1 [-1053005.8, -797806.6]
+  48773914419: 5 rounds, median -839095.8 [-867307.6, -803443.6]
+csv-to-json: opensandbox-gvisor/reused -> opensandbox-runc/fresh: second slower
+  48773902790: 5 rounds, median +1934532.3 [+1909585.0, +1936115.0]
+  48773908355: 5 rounds, median +2180476.3 [+2120746.3, +2420868.8]
+  48773914419: 5 rounds, median +2200674.4 [+2145221.3, +2258820.5]
+csv-to-json: opensandbox-gvisor/reused -> opensandbox-runc/reused: second faster
+  48773902790: 5 rounds, median -11852.1 [-12230.8, -9270.6]
+  48773908355: 5 rounds, median -6463.2 [-7518.4, -6352.5]
+  48773914419: 5 rounds, median -7045.6 [-7606.6, -6724.5]
+echo: opensandbox-gvisor/reused -> opensandbox-runc/fresh: second slower
+  48773902790: 5 rounds, median +1931759.1 [+1923725.9, +1946979.4]
+  48773908355: 5 rounds, median +2308765.8 [+2139544.6, +2411642.3]
+  48773914419: 5 rounds, median +2192195.5 [+2168043.0, +2297387.5]
+echo: opensandbox-gvisor/reused -> opensandbox-runc/reused: second faster
+  48773902790: 5 rounds, median -6538.2 [-7160.6, -5860.1]
+  48773908355: 5 rounds, median -4782.6 [-4866.5, -4345.4]
+  48773914419: 5 rounds, median -4650.9 [-5410.5, -4593.5]
+order-router: opensandbox-gvisor/reused -> opensandbox-runc/fresh: second slower
+  48773902790: 5 rounds, median +1933086.7 [+1919689.4, +1958974.1]
+  48773908355: 5 rounds, median +2402313.7 [+2154905.6, +2558418.7]
+  48773914419: 5 rounds, median +2212135.3 [+2156674.4, +2233160.5]
+order-router: opensandbox-gvisor/reused -> opensandbox-runc/reused: second faster
+  48773902790: 5 rounds, median -5634.3 [-5987.3, -5295.4]
+  48773908355: 5 rounds, median -4092.0 [-4323.8, -3844.4]
+  48773914419: 5 rounds, median -4109.5 [-4279.8, -3935.7]
+primes: opensandbox-gvisor/reused -> opensandbox-runc/fresh: second slower
+  48773902790: 5 rounds, median +1936949.4 [+1914793.2, +1946831.7]
+  48773908355: 5 rounds, median +2192992.7 [+2162329.2, +2397702.4]
+  48773914419: 5 rounds, median +2227951.5 [+2177148.6, +2500951.9]
+primes: opensandbox-gvisor/reused -> opensandbox-runc/reused: second faster
+  48773902790: 5 rounds, median -5011.6 [-5839.9, -4852.2]
+  48773908355: 5 rounds, median -4105.2 [-4286.9, -3720.0]
+  48773914419: 5 rounds, median -3936.4 [-4029.5, -3610.7]
+
+== cross-session variability of the median
+isolyn   isolyn_http        csv-to-json   medians 126033.5, 99720.4, 103813.5  spread 25.3%
+opensandbox-gvisor fresh              csv-to-json   medians 622249.9, 852477.9, 838160.8  spread 27.5%
+opensandbox-gvisor reused             csv-to-json   medians 16933.1, 11055.6, 11806.2  spread 49.8%
+opensandbox-runc fresh              csv-to-json   medians 1939282.8, 2199161.7, 2215247.9  spread 12.5%
+opensandbox-runc reused             csv-to-json   medians 5624.5, 4458.9, 4641.2  spread 25.1%
+isolyn   isolyn_http        echo          medians 119661.7, 96673.8, 97967.2  spread 23.5%
+opensandbox-gvisor fresh              echo          medians 612338.9, 820578.1, 839820.4  spread 27.7%
+opensandbox-gvisor reused             echo          medians 10904.3, 8399.7, 8548.8  spread 29.3%
+opensandbox-runc fresh              echo          medians 1942709.4, 2270715.9, 2210892.8  spread 14.8%
+opensandbox-runc reused             echo          medians 4484.1, 3655.0, 3724.3  spread 22.3%
+isolyn   isolyn_http        order-router  medians 120046.6, 96700.6, 99633.1  spread 23.4%
+opensandbox-gvisor fresh              order-router  medians 617859.9, 847254.6, 837773.9  spread 27.4%
+opensandbox-gvisor reused             order-router  medians 10112.2, 7705.5, 7842.7  spread 30.7%
+opensandbox-runc fresh              order-router  medians 1942500.9, 2256766.6, 2218437.7  spread 14.2%
+opensandbox-runc reused             order-router  medians 4577.0, 3635.7, 3734.1  spread 25.2%
+isolyn   isolyn_http        primes        medians 119588.4, 94974.9, 100341.6  spread 24.5%
+opensandbox-gvisor fresh              primes        medians 616118.8, 874124.2, 833229.6  spread 31.0%
+opensandbox-gvisor reused             primes        medians 10077.1, 7965.8, 7860.4  spread 27.8%
+opensandbox-runc fresh              primes        medians 1944658.9, 2225191.4, 2224273.5  spread 12.6%
+opensandbox-runc reused             primes        medians 4796.0, 3871.5, 3961.7  spread 23.3%

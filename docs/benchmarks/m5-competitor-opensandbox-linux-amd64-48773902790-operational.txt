@@ -1,0 +1,9 @@
+idle 60 s opensandbox-server: 0.070 CPU-s, RSS 134360 -> 134360 KiB
+idle 60 s dockerd: 0.010 CPU-s, RSS 89464 -> 89464 KiB
+idle 60 s containerd: 0.040 CPU-s, RSS 44364 -> 44372 KiB
+opensandbox runc: server healthy after 1.44 s; first echo ok b'first' in 1948.4 ms
+loopback TCP connect to the server: median 69.6 us, max 234.5 us over 200; each lifecycle API call opens one, and each fresh sandbox's first execd call opens one to a new port (inside the ready phase)
+opensandbox gvisor: server healthy after 1.34 s; first echo ok b'first' in 656.7 ms
+harness lines: opensandbox 501, isolyn round 60
+server configuration lines: 28 (runc), 31 (gvisor)
+privileges: root to register runsc in /etc/docker/daemon.json and restart Docker; the server runs as the runner user through the docker group (root-equivalent)

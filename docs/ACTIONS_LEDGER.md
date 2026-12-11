@@ -77,7 +77,25 @@ GitHub's billing summary lags behind completed runs.
 | [48767961706](https://github.com/aamirabid-org/isolyn/actions/runs/48767961706) | Linux verification | `b9f0664` | push | cancelled, superseded | 10 | 6 |
 | [48768014787](https://github.com/aamirabid-org/isolyn/actions/runs/48768014787) | Native gVisor verification | `b9f0664` | dispatch | cancelled: nsjail session 2 stopped after session 1 was found invalid | 1 | 0 |
 | [48768020714](https://github.com/aamirabid-org/isolyn/actions/runs/48768020714) | Native gVisor verification | `b9f0664` | dispatch | cancelled: nsjail session 3 stopped after session 1 was found invalid | 1 | 0 |
+| [48767970938](https://github.com/aamirabid-org/isolyn/actions/runs/48767970938) | Native gVisor verification | `b9f0664` | dispatch | failure: OpenSandbox setup, `pip show \| head` broke the pipe under `pipefail` | 5 | 0 |
+| [48768226497](https://github.com/aamirabid-org/isolyn/actions/runs/48768226497) | Linux verification | `01bb20a` | push | cancelled, superseded | 13 | 6 |
+| [48768227031](https://github.com/aamirabid-org/isolyn/actions/runs/48768227031) | Native gVisor verification | `01bb20a` | dispatch | failure, diagnostic: nsjail child could not create `/proc` in the chroot (root cause of 48766409159) | 9 | 0 |
+| [48768688310](https://github.com/aamirabid-org/isolyn/actions/runs/48768688310) | Native gVisor verification | `dfefefb` | dispatch | failure: OpenSandbox upload rejected (`INVALID_FILE_METADATA`) | 8 | 0 |
+| [48768690475](https://github.com/aamirabid-org/isolyn/actions/runs/48768690475) | Linux verification | `dfefefb` | push | cancelled, superseded | 17 | 9 |
+| [48769633674](https://github.com/aamirabid-org/isolyn/actions/runs/48769633674) | Linux verification | `e161111` | push | cancelled, superseded | 11 | 6 |
+| [48769633938](https://github.com/aamirabid-org/isolyn/actions/runs/48769633938) | Native gVisor verification | `e161111` | dispatch | success (nsjail session 1) | 11 | 0 |
+| [48770097451](https://github.com/aamirabid-org/isolyn/actions/runs/48770097451) | Native gVisor verification | `943a0e1` | dispatch | completed, excluded: OpenSandbox command timings included execd's 200 ms stream hold; checks kept | 21 | 0 |
+| [48770097456](https://github.com/aamirabid-org/isolyn/actions/runs/48770097456) | Linux verification | `943a0e1` | push | success | 23 | 9 |
+| [48771418644](https://github.com/aamirabid-org/isolyn/actions/runs/48771418644) | Native gVisor verification | `943a0e1` | dispatch | success (nsjail session 2) | 11 | 0 |
+| [48771424485](https://github.com/aamirabid-org/isolyn/actions/runs/48771424485) | Native gVisor verification | `943a0e1` | dispatch | success (nsjail session 3) | 11 | 0 |
+| [48773416687](https://github.com/aamirabid-org/isolyn/actions/runs/48773416687) | Linux verification | `89ba79d` | push | cancelled, superseded | 12 | 7 |
+| [48773417036](https://github.com/aamirabid-org/isolyn/actions/runs/48773417036) | Native gVisor verification | `89ba79d` | dispatch | cancelled: OpenSandbox timing still included the stream hold | 3 | 0 |
+| [48773422347](https://github.com/aamirabid-org/isolyn/actions/runs/48773422347) | Native gVisor verification | `89ba79d` | dispatch | cancelled: OpenSandbox timing still included the stream hold | 3 | 0 |
+| [48773902622](https://github.com/aamirabid-org/isolyn/actions/runs/48773902622) | Linux verification | `a8db6bf` | push | failure: health reported an execution finished before its service slot was released (fixed in `8e418e1`) | 24 | 9 |
+| [48773902790](https://github.com/aamirabid-org/isolyn/actions/runs/48773902790) | Native gVisor verification | `a8db6bf` | dispatch | success (OpenSandbox session 1) | 23 | 0 |
+| [48773908355](https://github.com/aamirabid-org/isolyn/actions/runs/48773908355) | Native gVisor verification | `a8db6bf` | dispatch | success (OpenSandbox session 2) | 24 | 0 |
+| [48773914419](https://github.com/aamirabid-org/isolyn/actions/runs/48773914419) | Native gVisor verification | `a8db6bf` | dispatch | success (OpenSandbox session 3) | 23 | 0 |
 
-**Total:** 756 of 1,500 minutes (616 x64, 140 ARM64), runs completed by 2026-12-11 11:05 UTC.
+**Total:** 1,054 of 1,500 minutes (868 x64, 186 ARM64), runs completed by 2026-12-11 12:05 UTC.
 
 Superseded runs are cancelled once a newer commit carries the same checks, and commits are batched before pushing, to save minutes.
