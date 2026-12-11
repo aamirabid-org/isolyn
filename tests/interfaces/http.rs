@@ -543,6 +543,14 @@ fn client_disconnect_cancels_execution_and_returns_capacity_after_cleanup() {
         cancelled[0].contains("status=200 workload=spin runtime=wasmtime outcome=cancelled"),
         "{log}"
     );
+    let id = cancelled[0]
+        .split_whitespace()
+        .find(|field| field.starts_with("id="))
+        .unwrap();
+    assert!(
+        log.contains(&format!("execution {id} cancelled: client disconnected")),
+        "{log}"
+    );
     eprintln!("disconnect released capacity in {released:?}");
 }
 

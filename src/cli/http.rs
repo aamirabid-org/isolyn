@@ -97,6 +97,7 @@ impl State {
 /// reports a client that disconnects before the response.
 struct CancelOnDrop {
     state: Arc<State>,
+    id: String,
     key: u64,
     token: CancellationToken,
     finished: bool,
@@ -106,6 +107,10 @@ impl Drop for CancelOnDrop {
     fn drop(&mut self) {
         if !self.finished {
             self.token.cancel();
+            eprintln!(
+                "isolyn: execution id={} cancelled: client disconnected",
+                self.id
+            );
         }
         self.state.lock_active().tokens.remove(&self.key);
     }
@@ -407,6 +412,7 @@ async fn execute(state: Arc<State>, request: Request<Incoming>) -> Response<Stri
     };
     let mut guard = CancelOnDrop {
         state: state.clone(),
+        id: id.clone(),
         key,
         token: token.clone(),
         finished: false,

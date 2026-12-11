@@ -287,7 +287,7 @@ fn concurrent_runsc_benchmark() {
     let elf = fs::read(setting("ISOLYN_NATIVE_FIXTURE")).unwrap();
     let digest: [u8; 32] = Sha256::digest(&elf).into();
     let limits = crate::Limits {
-        timeout: Duration::from_secs(30),
+        timeout: Duration::from_secs(10),
         memory_bytes: 128 * 1024 * 1024,
         ..crate::Limits::default()
     };

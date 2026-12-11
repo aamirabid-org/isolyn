@@ -579,3 +579,193 @@ fn native_service_overhead_benchmark() {
     assert!(status.success(), "{log}");
     assert!(native_leftovers().is_empty(), "{:?}", native_leftovers());
 }
+
+/// Client disconnects at every point of native sandbox startup. Each request
+/// asks for a 10 s spinning guest and is abandoned after 0 to 119 ms, which
+/// spans request parsing, admission, `runsc create`, `start` and the running
+/// guest. Capacity must return within 3 s every time, so a cancellation that
+/// is lost and left to the deadline fails the test. The second phase cancels
+/// while a peer execution runs on the other worker; the peer must succeed.
+#[test]
+#[ignore = "requires a dedicated disposable AMD64 Linux worker with pinned runsc"]
+fn native_disconnects_throughout_startup_release_capacity_and_spare_peers() {
+    const RELEASE: Duration = Duration::from_secs(3);
+    assert_eq!(std::env::var("ISOLYN_DISPOSABLE_LINUX").as_deref(), Ok("1"));
+    let setting = |name: &str| {
+        let value = std::env::var(name).unwrap_or_else(|_| panic!("{name} is required"));
+        format!("{value:?}")
+    };
+    let fixture = std::env::var("ISOLYN_NATIVE_FIXTURE").unwrap();
+    let elf = std::fs::read(&fixture).unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let config = dir.path().join("isolyn.toml");
+    std::fs::write(
+        &config,
+        format!(
+            r#"[policy]
+priority = ["gvisor"]
+allow_sandbox_loopback = true
+
+[admission]
+max_in_flight = 2
+max_queued = 0
+
+[limits]
+timeout_ms = 10000
+memory_bytes = 67108864
+output_bytes = 65536
+
+[defaults]
+timeout_ms = 10000
+memory_bytes = 67108864
+output_bytes = 65536
+
+[gvisor]
+workers = 2
+runsc_dir = {}
+scratch = {}
+cgroup_parent = {}
+
+[service]
+listen = "127.0.0.1:0"
+
+[[artifacts]]
+name = "echo-native"
+runtime = "gvisor"
+path = {fixture:?}
+sha256 = "{}"
+
+[[workloads]]
+name = "echo"
+variants = ["echo-native"]
+"#,
+            setting("ISOLYN_RUNSC_DIR"),
+            setting("ISOLYN_GVISOR_SCRATCH"),
+            setting("ISOLYN_GVISOR_CGROUP"),
+            hex(&Sha256::digest(&elf)),
+        ),
+    )
+    .unwrap();
+    let server = Server::start(&config);
+    let spin = json!({"workload": "echo", "input_base64": BASE64.encode([6, b'H'])}).to_string();
+    // Alternate a fragmented request (one write per format piece, as in the
+    // original disconnect test) with a single write.
+    let abandon = |delay: Duration, fragmented: bool| {
+        let mut stream = TcpStream::connect(server.addr).unwrap();
+        stream.set_nodelay(!fragmented).unwrap();
+        if fragmented {
+            write!(
+                stream,
+                "POST /v1/executions HTTP/1.1\r\nHost: {}\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n{spin}",
+                server.host(),
+                spin.len()
+            )
+            .unwrap();
+        } else {
+            stream
+                .write_all(
+                    format!(
+                        "POST /v1/executions HTTP/1.1\r\nHost: {}\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n{spin}",
+                        server.host(),
+                        spin.len()
+                    )
+                    .as_bytes(),
+                )
+                .unwrap();
+        }
+        thread::sleep(delay);
+        let disconnected = Instant::now();
+        stream.shutdown(Shutdown::Both).unwrap();
+        drop(stream);
+        disconnected
+    };
+    let released = |disconnected: Instant, label: &str| -> Duration {
+        loop {
+            let (_, health) = server.get("/v1/health");
+            if health["in_flight"] == 0 {
+                assert_eq!(health["quarantined"], 0, "{label}: {health}");
+                return disconnected.elapsed();
+            }
+            if disconnected.elapsed() > RELEASE {
+                let late = Instant::now() + Duration::from_secs(15);
+                while server.get("/v1/health").1["in_flight"] != 0 && Instant::now() < late {
+                    thread::sleep(Duration::from_millis(50));
+                }
+                panic!(
+                    "{label}: capacity not released {RELEASE:?} after the disconnect; \
+                     in_flight 0 after {:?}; leftovers {:?}\nservice log:\n{}",
+                    disconnected.elapsed(),
+                    native_leftovers(),
+                    server.log()
+                );
+            }
+            thread::sleep(Duration::from_millis(2));
+        }
+    };
+
+    let mut sweep = Vec::new();
+    for step in 0..120u64 {
+        let label = format!("sweep {step} ms");
+        let disconnected = abandon(Duration::from_millis(step), step % 2 == 0);
+        sweep.push(released(disconnected, &label));
+        assert!(
+            native_leftovers().is_empty(),
+            "{label}: {:?}",
+            native_leftovers()
+        );
+    }
+
+    let peer = json!({"workload": "echo", "input_base64": BASE64.encode(b"peer")}).to_string();
+    let mut concurrent = Vec::new();
+    for step in 0..40u64 {
+        let label = format!("concurrent {} ms", step * 3);
+        let (disconnected, (status, body)) = thread::scope(|scope| {
+            let peer = scope.spawn(|| server.post("/v1/executions", &peer));
+            let disconnected = abandon(Duration::from_millis(step * 3), step % 2 == 1);
+            (disconnected, peer.join().unwrap())
+        });
+        assert_eq!(status, 200, "{label}: {body}");
+        assert_eq!(body["outcome"], "succeeded", "{label}: {body}");
+        assert_eq!(
+            BASE64
+                .decode(body["stdout_base64"].as_str().unwrap())
+                .unwrap(),
+            b"peer",
+            "{label}"
+        );
+        concurrent.push(released(disconnected, &label));
+        assert!(
+            native_leftovers().is_empty(),
+            "{label}: {:?}",
+            native_leftovers()
+        );
+    }
+
+    let (_, health) = server.get("/v1/health");
+    assert_eq!(health["status"], "ok", "{health}");
+    let (status, log) = server.stop();
+    assert!(status.success(), "{log}");
+    let count = |needle: &str| log.lines().filter(|line| line.contains(needle)).count();
+    let disconnected = count("cancelled: client disconnected");
+    let cancelled = count("outcome=cancelled");
+    // A disconnect before the body is read never reaches the engine, and one
+    // before admission is rejected as cancelled. Every other abandoned
+    // execution must end cancelled, never by its 10 s deadline.
+    assert_eq!(count("outcome=timed_out"), 0, "{log}");
+    assert_eq!(disconnected, cancelled + count("code=cancelled"), "{log}");
+    assert_eq!(count("outcome=succeeded"), 40, "{log}");
+    assert!(native_leftovers().is_empty(), "{:?}", native_leftovers());
+    let summary = |name: &str, samples: &mut Vec<Duration>| {
+        samples.sort();
+        eprintln!(
+            "{name}: n={} min={:?} median={:?} max={:?}",
+            samples.len(),
+            samples[0],
+            samples[samples.len() / 2],
+            samples[samples.len() - 1]
+        );
+    };
+    summary("startup sweep release", &mut sweep);
+    summary("concurrent release", &mut concurrent);
+    eprintln!("admitted and cancelled by disconnect: {cancelled} of 160");
+}
