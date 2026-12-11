@@ -41,6 +41,10 @@ def site_path(repo_path):
     """The page's path in the site, or None if it is not part of the site."""
     if repo_path.startswith("docs/"):
         return repo_path[len("docs/"):]
+    if repo_path == "README.md":
+        # The first chapter is also copied to index.html at the site root, so
+        # it must live at the root for its relative links to work in both.
+        return "introduction.md"
     if repo_path in ROOT_PAGES:
         return "project/" + repo_path
     return None
@@ -78,16 +82,18 @@ def main():
         shutil.rmtree(out)
     shutil.copytree(os.path.join(ROOT, "docs"), src)
     os.makedirs(os.path.join(src, "project"))
+    copied = {}
     for page in ROOT_PAGES:
-        shutil.copy(os.path.join(ROOT, page), os.path.join(src, "project", page))
+        destination = os.path.join(src, site_path(page))
+        shutil.copy(os.path.join(ROOT, page), destination)
+        copied[os.path.normpath(destination)] = page
 
     for dirpath, _, files in os.walk(src):
         for name in files:
             if not name.endswith(".md"):
                 continue
-            full = os.path.join(dirpath, name)
-            rel = os.path.relpath(full, src)
-            repo_file = rel[len("project/"):] if rel.startswith("project/") else "docs/" + rel
+            full = os.path.normpath(os.path.join(dirpath, name))
+            repo_file = copied.get(full, "docs/" + os.path.relpath(full, src))
             with open(full, encoding="utf-8") as f:
                 text = f.read()
             with open(full, "w", encoding="utf-8") as f:

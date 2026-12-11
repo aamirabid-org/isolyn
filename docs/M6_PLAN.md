@@ -266,7 +266,7 @@ The work order is:
 | Cargo metadata, `rust-version` 1.95, packaged crate tested | Done | Linux CI [48801943689](https://github.com/aamirabid-org/isolyn/actions/runs/48801943689) |
 | Release workflow: binaries, notices, SBOM, checksums (O2, O3, req. 4) | Release candidate built; provenance waits for a public repository | [Run 48802212076](benchmarks/m6-release-candidate-48802212076.log) |
 | README and compatibility matrix (req. 1, 2, 6) | Done | [README](../README.md), [COMPATIBILITY](COMPATIBILITY.md) |
-| Documentation site (O6) | Built and link-checked in CI; Pages deployment waits for a public repository | `scripts/build-docs-site.py`, [SUMMARY](SUMMARY.md) |
+| Documentation site (O6) | Built and link-checked in CI; Pages deployment waits for a public repository | `scripts/build-docs-site.py`, `docs/SUMMARY.md` |
 | Install verification and quick-start timing (req. 3, 8) | Workflow written; first run pending | `.github/workflows/install.yml` |
 | ARM64 intermittent test (K6) | Diagnosed; setup shortened and failure made explicit | §1.1a |
 | Wasm tail latency (req. 7) | Investigated; change proposed for G1 | §1.1a |
