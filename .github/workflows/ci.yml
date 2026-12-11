@@ -53,11 +53,11 @@ jobs:
             echo "::error::agent instruction files must not be committed"
             exit 1
           fi
-      # The branch demo/d8-injected-slowdown is kept only as evidence for the
+      # The branch demo/d8-injected-slowdown (deleted at G1; its commit is kept by
+      # the tag evidence/d8-regression-gate-demo) was only evidence for the
       # regression gate. Its commit, or its injected code, must never reach a
       # change under review or main.
       - name: Refuse the regression-gate demonstration commit
-        if: github.ref != 'refs/heads/demo/d8-injected-slowdown'
         run: |
           if git merge-base --is-ancestor 615a227 HEAD 2>/dev/null || grep -rn "THROWAWAY: injected slowdown" src; then
             echo "::error::the throwaway regression-gate demonstration must not be merged"

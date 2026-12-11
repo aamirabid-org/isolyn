@@ -9,8 +9,18 @@ One permanent codebase. Benchmark and test as features land. Dates are estimates
 | M2 / weeks 4-5 | Runtime abstraction and gVisor | Complete. Both runtime profiles passed their scoped verification and matched benchmark checks. |
 | M3 / weeks 6-7 | Policy and admission | Complete. Fail-closed selection, bounded admission, cancellation and cleanup accounting passed with both runtime profiles, including native CPU, PID and concurrency enforcement. [Implementation plan](M3_PLAN.md) |
 | M4 / weeks 8-9 | CLI and local API | Complete. The library, CLI and loopback HTTP API passed shared conformance and negative-path tests with both runtime profiles, and the service overhead was measured. [Implementation plan](M4_PLAN.md) |
-| M5 / weeks 10-11 | Competitive engineering | Complete, pending owner acceptance. [Acceptance record](#m5-acceptance) · [Plan](M5_PLAN.md) · [Competitive comparison](M5_COMPETITIVE.md) · [Security matrix](SECURITY_VERIFICATION.md) |
-| M6 / week 12 | Experimental v0.1.0 | Not started. [Proposed plan](M6_PLAN.md) for owner review · [Release checklist](RELEASE_CHECKLIST.md) |
+| M5 / weeks 10-11 | Competitive engineering | Complete; accepted on 2026-12-11. [Acceptance record](#m5-acceptance) · [Plan](M5_PLAN.md) · [Competitive comparison](M5_COMPETITIVE.md) · [Security matrix](SECURITY_VERIFICATION.md) |
+| M6 / week 12 | Experimental v0.1.0 | In progress: G1 approved on 2026-12-11; the release candidate awaits G2. [Plan](M6_PLAN.md) · [Release checklist](RELEASE_CHECKLIST.md) |
+
+## After v0.1.0
+
+Deferred engineering items, in priority order. Each needs owner approval before work starts.
+
+| Priority | Item | Why | Required verification |
+|---|---|---|---|
+| P1 | Replace the per-execution Wasmtime deadline thread with one persistent timer thread per executor, disarmed synchronously before each execution returns | Spawning and joining the thread is about 40% of the median echo latency and part of the tail (local measurement; [M6 plan §1.1a](M6_PLAN.md#11a-carried-over-engineering-items)). Deferred at G1: the verified deadline mechanism is not changed during M6. | The deadline, cancellation and adversarial suites; new tests showing a stale deadline cannot interrupt the next execution; concurrency and soak regression; a hosted benchmark before and after |
+| P2 | A persistent compilation cache | Every new process recompiles each module, at 49–113 ms per module on hosted runners ([M5 §1.4](M5_COMPETITIVE.md#14-setup-and-compilation)) | Cache integrity checked against the artifact digest; benchmarks |
+| — | macOS binaries | Deferred at G1, together with paid Apple signing | A macOS CI job within budget |
 
 ## First implementation slice
 

@@ -1,0 +1,49 @@
+From 615a227b1170f6b5825b4aad79b1014d1250fd14 Mon Sep 17 00:00:00 2001
+From: aamirabid <aamirabid>
+Date: Fri, 11 Dec 2026 07:15:33 +0500
+Subject: [PATCH] demo: inject slowdowns to exercise the regression gate (do
+ not merge)
+
+Throwaway branch for the M5 acceptance criterion: a 40 us spin in
+Executor::execute should land in the warning band and a 250 us spin in
+the HTTP execute handler in the failure band.
+---
+ src/cli/http.rs | 5 +++++
+ src/lib.rs      | 5 +++++
+ 2 files changed, 10 insertions(+)
+
+diff --git a/src/cli/http.rs b/src/cli/http.rs
+index 2dcff65..d83680c 100644
+--- a/src/cli/http.rs
++++ b/src/cli/http.rs
+@@ -380,6 +380,11 @@ async fn select(state: &State, request: Request<Incoming>) -> Response<String> {
+ }
+ 
+ async fn execute(state: Arc<State>, request: Request<Incoming>) -> Response<String> {
++    // THROWAWAY: injected slowdown to demonstrate the D8 failure band.
++    let spin = std::time::Instant::now();
++    while spin.elapsed() < std::time::Duration::from_micros(250) {
++        std::hint::spin_loop();
++    }
+     let id = state.ids.next();
+     let prepared = match read_prepared(&state, request).await {
+         Ok(prepared) => prepared,
+diff --git a/src/lib.rs b/src/lib.rs
+index c613d0a..88281ef 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -267,6 +267,11 @@ impl Executor {
+         input: Vec<u8>,
+         limits: Limits,
+     ) -> Result<Execution, ExecutionError> {
++        // THROWAWAY: injected slowdown to demonstrate the D8 warning band.
++        let spin = Instant::now();
++        while spin.elapsed() < std::time::Duration::from_micros(40) {
++            std::hint::spin_loop();
++        }
+         self.run(name, input, limits, None, Instant::now())
+     }
+ 
+-- 
+2.47.0
+

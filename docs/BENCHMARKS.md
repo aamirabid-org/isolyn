@@ -338,7 +338,9 @@ within ±7.1% of the baseline and passed ([run 48696702561](https://github.com/a
 [gate output](benchmarks/m5-regression-linux-amd64-48696702561.txt)).
 
 A throwaway branch, `demo/d8-injected-slowdown` (commit `615a227`, never
-merged), added a 40 µs busy wait to `Executor::execute` and a 250 µs busy
+merged; the branch was deleted in M6, and the commit is kept by the tag
+`evidence/d8-regression-gate-demo` and as a
+[patch](benchmarks/m5-d8-regression-gate-demo-615a227.patch)), added a 40 µs busy wait to `Executor::execute` and a 250 µs busy
 wait to the HTTP execute handler. Its CI run measured once, held the result
 as unconfirmed, measured again in the same job, and then:
 

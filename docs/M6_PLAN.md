@@ -197,7 +197,7 @@ No example implies multi-tenant or production hostile use.
 | Gate | Before | Owner decision |
 |---|---|---|
 | G0 | Any M6 work | Approved 2026-12-11 |
-| G1 | Changing repository visibility | History and content scan reviewed; settings proposal approved; O5, O7 and O8 decided |
+| G1 | Changing repository visibility | Approved 2026-12-11 with conditions (§9) |
 | G2 | Publishing to crates.io or creating a public release | Release candidate verified (§1.3), name decision O1, distribution decisions O2 and O3 |
 | G3 | Any announcement | Final release notes and announcement text approved (O9) |
 
@@ -284,11 +284,11 @@ The work order is:
 | G1 closing regression | Done:<br>• Linux CI passed every job on AMD64 and ARM64;<br>• the native gVisor suite passed 17 native and 4 native service tests | [48810809248](https://github.com/aamirabid-org/isolyn/actions/runs/48810809248), [48813315707](https://github.com/aamirabid-org/isolyn/actions/runs/48813315707) |
 
 
-## 8. Proposed public repository settings (for G1)
+## 8. Public repository settings
 
-Nothing below has been applied. Every item waits for owner approval, and visibility changes only at the gate the owner chooses.
+The owner approved this proposal at G1, with additions (§9). The [applied settings](#81-applied-settings) section below records what has been done. The repository stays private until G2.
 
-Current state, read on 2026-12-11:
+State before G1, read on 2026-12-11:
 - The repository is private.
 - On GitHub Free, private repositories cannot have branch protection or rulesets, so `main` has no required checks today.
 - The description and topics claim more than the evidence supports: "adaptive runtime selection", "unified resource management", `ai-infrastructure`, `cloud-native`.
@@ -306,7 +306,38 @@ Current state, read on 2026-12-11:
 | Pages | Source: GitHub Actions. A deploy job is added to the site build after approval. | O6 |
 | Release provenance | The `provenance` job in `release.yml` starts producing attestations as soon as the repository is public | K7 |
 
-Decisions for the owner at G1:
+### 8.1 Applied settings
+
+Applied on the private repository on 2026-12-11, through the GitHub API, and read back:
+- the description and topics in the table above;
+- Issues on; Discussions, Projects and Wiki off. Discussions are to be reconsidered in M7.
+- squash and rebase merging only, with branches deleted after merge;
+- the default `GITHUB_TOKEN` is read-only, and workflows cannot approve pull requests;
+- Dependabot alerts and Dependabot security updates are on.
+  - Security-update pull requests run the full CI (about 35 minutes each) and count against the cap while the repository is private.
+
+Every workflow now declares `permissions: {}` at the top and grants permissions per job:
+- in `release.yml`, only the provenance job holds `id-token: write` and `attestations: write`;
+- in `pages.yml`, only the deploy job holds `pages: write` and `id-token: write`.
+
+The settings below are not available on a private repository under GitHub Free.
+- [`scripts/apply-public-settings.sh`](../scripts/apply-public-settings.sh) applies them. It only prints its plan unless it is given `--apply`, and it refuses to apply while the repository is private.
+- It is to be run immediately after the visibility change, once G2 is authorised. It applies:
+  - the `main` ruleset with the required checks above, blocking deletion and force pushes, requiring linear history, with an owner bypass;
+  - private vulnerability reporting;
+  - secret scanning with push protection;
+  - approval of workflow runs from first-time contributors;
+  - GitHub Pages with GitHub Actions as the source, and the homepage URL.
+
+Not applied, for the owner to consider:
+- Actions can require every action to be pinned to a full commit SHA. The workflows already comply, so turning this on would only enforce it. It is not in the approved proposal.
+
+The demonstration branch `demo/d8-injected-slowdown` was deleted on 2026-12-11, after the evidence was preserved:
+- the annotated tag `evidence/d8-regression-gate-demo` keeps commit `615a227`;
+- the patch is in [`benchmarks/m5-d8-regression-gate-demo-615a227.patch`](benchmarks/m5-d8-regression-gate-demo-615a227.patch);
+- its run IDs remain in [BENCHMARKS](BENCHMARKS.md).
+
+### 8.2 Decisions that were put to the owner at G1
 - Whether `demo/d8-injected-slowdown` stays public as regression-gate evidence, or is deleted (its run evidence is already recorded).
 - Whether the exposures accepted in the [history review](REPOSITORY_REVIEW.md#m6-history-and-content-review) are acceptable:
   - a personal email address in the author field of the GitHub-generated initial commit;
@@ -314,3 +345,46 @@ Decisions for the owner at G1:
 - The Code of Conduct enforcement contact. The file currently points to the maintainer's GitHub profile.
 - The security response targets in `SECURITY.md`: acknowledgement in 7 days, assessment in 14 days, disclosure within 90 days.
 - Whether to replace the per-call Wasmtime deadline thread (§1.1a).
+
+## 9. G1 decisions and G2 approval items
+
+G1 was approved on 2026-12-11 with these decisions:
+- **Settings:**
+  - the §8 proposal;
+  - Dependabot security updates;
+  - job-level permissions for the release and documentation workflows;
+  - read-only default Actions permissions;
+  - Discussions off until M7.
+- **History:**
+  - the two AI co-author trailers are accepted;
+  - history is not rewritten, and `main` is never force-pushed;
+  - the demonstration branch was preserved as evidence and then deleted (§8.1).
+- **Security response targets:** 7, 14 and 90 days. They are best-effort targets, not guarantees, and are worded that way in `SECURITY.md`.
+- **Deadline thread:** deferred until after v0.1.0, as item P1 in the [roadmap](ROADMAP.md#after-v010). The execution security mechanism is unchanged in M6.
+- **Platforms:**
+  - Linux AMD64 and ARM64 binaries;
+  - macOS supported from source only;
+  - macOS binaries and Apple signing deferred.
+- **Name clearance:** refreshed before G2 ([NAME_RESEARCH](NAME_RESEARCH.md#refresh-before-g2-m6-2026-12-11)). These are preliminary searches, not legal clearance.
+
+Items that need the owner's explicit decision at G2:
+
+| ID | Item | Recommendation |
+|---|---|---|
+| A1 | **Personal email in history.** The initial commit `1652c4f`, created by GitHub, records a personal Gmail address as its author. Making the repository public exposes it permanently, because history is not rewritten. | Owner to confirm the exposure is acceptable before visibility changes. |
+| A2 | **Commit email for future commits.** The repository's Git `user.email` is the bare string `aamirabid`, which is not an address, so GitHub cannot link commits to the account. | Set `user.email` to GitHub's noreply address for the account, `25232763+aamirabid@users.noreply.github.com`, and enable "Keep my email addresses private" in the account settings. Not changed without approval. |
+| A3 | **Code of Conduct contact.** The file points to the maintainer's GitHub profile, which is not a dedicated private channel. | A dedicated, monitored mailbox used only for conduct and security reports (see below). Nothing has been created. |
+| A4 | **Name.** No ISOLYN registration was found. However, two small open-source projects named Isolyn describe sandboxed or disposable environments, and the `.com`, `.io` and `.ai` domains are held by others. | Keep the name for v0.1.0, or obtain formal clearance first. This is the owner's risk decision. |
+| A5 | **Visibility, publication and release.** These cannot be fully reversed. | The G2 report gives the exact sequence and the recovery procedures. |
+
+Options for the project contact address (none created, none purchased):
+
+| Option | Cost | Notes |
+|---|---|---|
+| A dedicated mailbox at a free provider, used only for Isolyn | $0 | Available immediately. Not tied to the project's name, so it reads as less official. |
+| Forwarding from a project domain, for example `conduct@` and `security@` at `isolyn.dev` | Registration fee for the domain; free forwarding services exist | Recommended if the owner registers a domain. `isolyn.dev` was unregistered on 2026-12-11. |
+| GitHub private vulnerability reporting for security, plus one of the above for conduct | $0 for reporting | Security reports already go through private vulnerability reporting once public. A conduct report still needs a private address. |
+
+The recommendation is a free, dedicated mailbox now, moved to a project domain only if the owner decides to register one.
+- Either way, the mailbox needs a named person who monitors it.
+- Once created, its address replaces the GitHub profile link in `CODE_OF_CONDUCT.md`.

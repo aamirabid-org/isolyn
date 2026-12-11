@@ -44,11 +44,11 @@ Include:
 
 Do not include real credentials or customer data. Do not test against systems you do not own.
 
-A single maintainer handles reports, with these targets:
+A single maintainer handles reports. These are best-effort targets, not contractual guarantees:
 
 - Acknowledgement within 7 days.
 - An initial assessment within 14 days.
-- Coordinated disclosure: a fix and a published GitHub security advisory within 90 days of the report, or earlier once a fix is released. The reporter is credited unless they prefer otherwise.
+- Coordinated disclosure: a target of 90 days from the report for a fix and a published GitHub security advisory, or earlier once a fix is released. The reporter is credited unless they prefer otherwise.
 
 Issues that rely on configurations the [threat model](docs/THREAT_MODEL.md) excludes are treated as hardening requests. Those configurations include an untrusted operator or API caller, the service exposed beyond loopback (for example through a proxy), and an unverified backend such as gVisor on ARM64.
 

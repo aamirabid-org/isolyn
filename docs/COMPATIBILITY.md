@@ -73,4 +73,4 @@ Evaluated on 2026-12-11; macOS binaries are not a release blocker.
 | CI evidence | None. macOS runners bill Actions minutes at a multiple of Linux, so no macOS job runs under the $0 budget. |
 | Distribution | Unsigned binaries downloaded from the web are quarantined by Gatekeeper. A usable macOS binary needs Developer ID signing and notarisation, which needs a paid Apple developer account. That is not approved. |
 
-**Recommendation:** document building from source on macOS for development use. Revisit prebuilt macOS binaries only if signing is approved and a macOS CI job fits the budget.
+**Decision (G1, 2026-12-11):** macOS binaries and paid Apple signing are deferred. Building from source on macOS remains documented for development, with Wasmtime only.

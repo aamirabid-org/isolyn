@@ -187,7 +187,7 @@ Reviewed on 2026-12-11 at `373b6ee`, for O7 and requirement 9 of the [M6 plan](M
 | Agent instruction files | `AGENTS.md`, `CLAUDE.md` and `START_HERE.md` across history | Present from `130bdf7` and `8d7d9fc`. They contain development instructions and a first-setup prompt, and no credentials. Untracked in M6 and ignored. CI refuses them in the tree and the crate. |
 | Development artefacts | Every path ever added | A root `.DS_Store` was added in `130bdf7` and removed in `926b5a9`; it holds only Finder layout records. Build outputs, `__pycache__` and competitor `target/` directories were never committed. |
 | Large files | Blobs over 300 KB in any revision | None |
-| Branches and tags | `git ls-remote` | `main`, and `demo/d8-injected-slowdown`, which is kept as evidence for the regression gate and refused on `main` by CI. No tags. |
+| Branches and tags | `git ls-remote` | `main`, and `demo/d8-injected-slowdown`, which was kept as evidence for the regression gate. At G1 the branch was deleted. Its commit is kept by the tag `evidence/d8-regression-gate-demo` and as a [patch](benchmarks/m5-d8-regression-gate-demo-615a227.patch). and refused on `main` by CI. No tags. |
 
 Two decisions are for the owner at G1:
 - Whether the demonstration branch stays when the repository becomes public.
