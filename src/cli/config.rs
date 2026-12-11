@@ -683,4 +683,81 @@ mod tests {
         };
         assert!(message.contains("wasmtime.workers"), "{message}");
     }
+
+    /// Byte-level mutations of a valid configuration never panic. Every
+    /// configuration that loads still listens on loopback, keeps defaults
+    /// within ceilings and ceilings within the runtime profile.
+    #[test]
+    fn mutated_configurations_fail_cleanly_or_keep_every_bound() {
+        let dir = tempfile::tempdir().unwrap();
+        let wasm = wat::parse_str(include_str!("../../tests/fixtures/echo.wat")).unwrap();
+        std::fs::write(dir.path().join("echo.wasm"), &wasm).unwrap();
+        let valid = format!(
+            "[policy]\npriority = [\"wasmtime\"]\nrequirements = {{ network = \"denied\" }}\n\n\
+             [admission]\nmax_in_flight = 2\nmax_queued = 1\n\n\
+             [limits]\ntimeout_ms = 1000\nmemory_bytes = 16777216\noutput_bytes = 1024\n\n\
+             [defaults]\ntimeout_ms = 500\nmemory_bytes = 8388608\noutput_bytes = 512\n\n\
+             [wasmtime]\nworkers = 2\n\n[service]\nlisten = \"127.0.0.1:7340\"\nmax_connections = 8\n\n\
+             [[artifacts]]\nname = \"echo\"\nruntime = \"wasmtime\"\npath = \"echo.wasm\"\nsha256 = \"{}\"\n\n\
+             [[workloads]]\nname = \"echo\"\nvariants = [\"echo\"]\n",
+            hex(&Sha256::digest(&wasm))
+        );
+        let path = dir.path().join("isolyn.toml");
+        std::fs::write(&path, &valid).unwrap();
+        load(&path, Workers::One).unwrap();
+
+        const STRUCTURE: &[u8] = b"[]{}=\",.#\n 0123456789-_ae";
+        let mut accepted = 0;
+        crate::test_rng::for_each_seed(
+            "mutated_configurations_fail_cleanly_or_keep_every_bound",
+            |rng| {
+                for _ in 0..300 {
+                    let mut text = valid.clone().into_bytes();
+                    for _ in 0..1 + rng.below(3) {
+                        let at = rng.below(text.len());
+                        match rng.below(4) {
+                            0 => text[at] = *rng.pick(STRUCTURE),
+                            1 => text[at] = rng.next_u64() as u8,
+                            2 => {
+                                text.remove(at);
+                            }
+                            _ => text.insert(at, *rng.pick(STRUCTURE)),
+                        }
+                    }
+                    std::fs::write(&path, &text).unwrap();
+                    match load(&path, Workers::One) {
+                        Ok(config) => {
+                            accepted += 1;
+                            let context = String::from_utf8_lossy(&text);
+                            let profile = config.runtimes[0].2.limits;
+                            assert!(config.service.listen.ip().is_loopback(), "{context}");
+                            for (default, ceiling, most) in [
+                                (
+                                    config.defaults.timeout.as_millis(),
+                                    config.ceilings.timeout.as_millis(),
+                                    profile.timeout.as_millis(),
+                                ),
+                                (
+                                    config.defaults.memory_bytes as u128,
+                                    config.ceilings.memory_bytes as u128,
+                                    profile.memory_bytes as u128,
+                                ),
+                                (
+                                    config.defaults.output_bytes as u128,
+                                    config.ceilings.output_bytes as u128,
+                                    profile.output_bytes as u128,
+                                ),
+                            ] {
+                                assert!(default <= ceiling && ceiling <= most, "{context}");
+                            }
+                            assert_eq!(config.engine.capacity().healthy, [1, 0], "{context}");
+                        }
+                        Err(message) => assert!(!message.is_empty()),
+                    }
+                }
+            },
+        );
+        // Coverage across all seeds, so an unlucky extra seed cannot fail it.
+        assert!(accepted > 0, "no mutant was accepted");
+    }
 }

@@ -858,4 +858,64 @@ mod tests {
         assert!(message.len() <= MAX_MESSAGE_BYTES);
         assert!(message.chars().all(|c| c == 'é'));
     }
+
+    /// Byte-level mutations of valid requests never panic, and every failure
+    /// is an invalid_request with a bounded message.
+    #[test]
+    fn mutated_request_bodies_fail_only_as_invalid_requests() {
+        const SEEDS: [&[u8]; 4] = [
+            br#"{"workload":"echo"}"#,
+            br#"{"workload":"echo","runtime":"wasmtime","input_base64":"aGVsbG8=","limits":{"timeout_ms":500,"memory_bytes":1048576,"output_bytes":64}}"#,
+            br#"{"workload":"spin","runtime":"auto","requirements":{"network":"denied","host_filesystem":"denied","isolation":"gvisor_sandbox"}}"#,
+            br#"{"workload":"e","limits":{},"requirements":{}}"#,
+        ];
+        const STRUCTURE: &[u8] = b"{}[]\":,0123456789-+.eE \t\n\\uatrfnl\x00\xff";
+        let defaults = Limits {
+            timeout: Duration::from_millis(1_000),
+            memory_bytes: 16 << 20,
+            output_bytes: 4_096,
+        };
+        let mut accepted = 0;
+        crate::test_rng::for_each_seed(
+            "mutated_request_bodies_fail_only_as_invalid_requests",
+            |rng| {
+                for _ in 0..3_000 {
+                    let mut body = rng.pick(&SEEDS).to_vec();
+                    for _ in 0..1 + rng.below(4) {
+                        let at = rng.below(body.len() + 1);
+                        match rng.below(5) {
+                            0 if at < body.len() => body[at] = *rng.pick(STRUCTURE),
+                            1 if at < body.len() => body[at] = rng.next_u64() as u8,
+                            2 if at < body.len() => {
+                                body.remove(at);
+                            }
+                            3 => {
+                                let start = rng.below(body.len());
+                                let piece = body[start..(start + 1 + rng.below(8)).min(body.len())]
+                                    .to_vec();
+                                body.splice(at..at, piece);
+                            }
+                            _ => body.insert(at, *rng.pick(STRUCTURE)),
+                        }
+                    }
+                    let result = ExecutionRequest::parse(&body)
+                        .and_then(|request| request.prepare(defaults));
+                    match result {
+                        Ok(_) => accepted += 1,
+                        Err(rejection) => {
+                            assert_eq!(
+                                rejection.code,
+                                Code::InvalidRequest,
+                                "{}",
+                                String::from_utf8_lossy(&body)
+                            );
+                            assert!(bounded(rejection.message).len() <= MAX_MESSAGE_BYTES);
+                        }
+                    }
+                }
+            },
+        );
+        // Coverage across all seeds, so an unlucky extra seed cannot fail it.
+        assert!(accepted > 0, "no mutant was accepted");
+    }
 }

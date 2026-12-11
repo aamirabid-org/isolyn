@@ -3,6 +3,9 @@
 //! engine construction and JSON contract.
 
 mod cli;
+#[cfg(test)]
+#[path = "test_rng.rs"]
+mod test_rng;
 
 use std::io::{Read, Write};
 use std::net::SocketAddr;

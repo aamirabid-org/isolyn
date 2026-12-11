@@ -1,0 +1,3 @@
+# Seeds that once failed a property test, replayed by every run (src/test_rng.rs).
+# One seed per line, decimal or 0x-prefixed hex, with a comment naming the test
+# and the fix.

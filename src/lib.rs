@@ -7,6 +7,8 @@ pub mod engine;
 pub mod gvisor;
 mod output;
 mod profile;
+#[cfg(test)]
+mod test_rng;
 mod wasmtime_backend;
 
 use std::collections::HashMap;

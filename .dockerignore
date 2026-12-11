@@ -8,6 +8,8 @@
 !tests/**/*.rs
 !tests/fixtures/
 !tests/fixtures/*.wat
+!tests/regressions/
+!tests/regressions/seeds.txt
 !benches/
 !benches/*.rs
 !examples/

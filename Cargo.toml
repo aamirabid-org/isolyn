@@ -15,6 +15,7 @@ include = [
     "/src/**/*.rs",
     "/tests/**/*.rs",
     "/tests/fixtures/*",
+    "/tests/regressions/*",
     "/benches/*.rs",
     "/examples/*.rs",
     "/docs/api/isolyn-v1.schema.json",

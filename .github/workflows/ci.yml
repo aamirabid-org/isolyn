@@ -97,6 +97,13 @@ jobs:
           cargo +1.100.1 test --locked --features cli --lib --bins --tests -- --list \
             > "$RUNNER_TEMP/tests.txt"
           python3 scripts/check-security-matrix.py "$RUNNER_TEMP/tests.txt"
+      - name: Run the property tests with a seed from this run
+        shell: bash
+        env:
+          ISOLYN_TEST_SEED: ${{ github.run_id }}
+        run: |
+          echo "Extra property-test seed: $ISOLYN_TEST_SEED"
+          cargo +1.100.1 test --locked --features cli --lib --bins -- random_ mutated_
       - name: Measure Isolyn and direct Wasmtime
         shell: bash
         run: |
