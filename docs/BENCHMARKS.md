@@ -448,3 +448,10 @@ Evidence: [summary](benchmarks/m5-soak-native-linux-amd64-48751721963-summary.tx
 [snapshots](benchmarks/m5-soak-native-linux-amd64-48751721963-snapshots.txt),
 [samples](benchmarks/m5-soak-native-linux-amd64-48751721963-samples.csv),
 [requests](benchmarks/m5-soak-native-linux-amd64-48751721963-requests.csv.gz).
+
+## M5 competitor comparison
+
+Results against Extism, nsjail and OpenSandbox, with methods, raw samples,
+enforcement checks and operational records, are in
+[M5_COMPETITIVE.md](M5_COMPETITIVE.md). They are reported per isolation class
+and are not a single ranking.
