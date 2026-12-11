@@ -1,0 +1,268 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/aamirabid-org/isolyn/blob/main/docs/api/isolyn-v1.schema.json",
+  "title": "Isolyn v1 JSON contract",
+  "description": "Request and response documents shared by `isolyn run` and the loopback HTTP API. Unknown request fields are rejected. Byte fields use padded standard base64.",
+  "$defs": {
+    "ExecutionRequest": {
+      "description": "Body of POST /v1/executions and POST /v1/selections, and the document read by `isolyn run --request`.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["workload"],
+      "properties": {
+        "workload": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "runtime": {
+          "description": "Omitted or `auto` selects by operator priority after policy checks. A named runtime is checked against the same policy.",
+          "enum": ["auto", "wasmtime", "gvisor"]
+        },
+        "input_base64": {
+          "description": "Guest standard input. Defaults to empty.",
+          "type": "string",
+          "contentEncoding": "base64"
+        },
+        "limits": { "$ref": "#/$defs/Limits" },
+        "requirements": { "$ref": "#/$defs/Requirements" }
+      }
+    },
+    "Limits": {
+      "description": "Omitted fields take the operator defaults. Values above the operator ceilings or the runtime profile make that runtime ineligible.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "timeout_ms": { "type": "integer", "minimum": 0 },
+        "memory_bytes": { "type": "integer", "minimum": 0 },
+        "output_bytes": {
+          "description": "Combined retention budget for stdout and stderr.",
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "Requirements": {
+      "description": "Exact guarantees the selected runtime must provide. They combine with the operator's mandatory requirements; a conflicting value is rejected.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "artifact": { "enum": ["wasi_preview1", "oci_bundle", "linux_static_elf"] },
+        "isolation": { "enum": ["in_process_wasm", "gvisor_sandbox"] },
+        "memory": { "enum": ["guest_linear_memory", "workload_cgroup_memory", "host_resident_memory"] },
+        "deadline": { "enum": ["cooperative", "supervisor_enforced"] },
+        "cancellation": { "enum": ["cooperative", "supervisor_enforced"] },
+        "network": { "enum": ["denied", "sandbox_local", "allowed"] },
+        "host_filesystem": { "enum": ["denied", "sandbox_local", "allowed"] }
+      }
+    },
+    "Runtime": { "enum": ["wasmtime", "gvisor"] },
+    "Outcome": {
+      "enum": [
+        "succeeded",
+        "guest_failed",
+        "timed_out",
+        "cancelled",
+        "resource_exhausted",
+        "infrastructure_error"
+      ]
+    },
+    "CandidateStatus": {
+      "enum": [
+        "selected",
+        "lower_priority",
+        "excluded_by_preference",
+        "disabled_by_policy",
+        "network_disabled_by_policy",
+        "host_filesystem_disabled_by_policy",
+        "no_variant",
+        "unavailable",
+        "unsupported",
+        "invalid_limits",
+        "input_too_large"
+      ]
+    },
+    "Candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["runtime", "status"],
+      "properties": {
+        "runtime": { "$ref": "#/$defs/Runtime" },
+        "status": { "$ref": "#/$defs/CandidateStatus" },
+        "requirement": {
+          "description": "Present when status is `unsupported`: the first requirement the runtime does not provide.",
+          "$ref": "#/$defs/Requirements"
+        }
+      }
+    },
+    "Decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["selected", "candidates"],
+      "properties": {
+        "selected": { "enum": ["wasmtime", "gvisor", null] },
+        "candidates": {
+          "description": "Always Wasmtime first, then gVisor. Priority is reflected in the status.",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "$ref": "#/$defs/Candidate" }
+        }
+      }
+    },
+    "ErrorCode": {
+      "description": "Codes with HTTP status 200 appear inside an execution result. All others reject the request before guest code runs.",
+      "enum": [
+        "invalid_request",
+        "conflicting_requirements",
+        "too_many_requirements",
+        "unknown_workload",
+        "no_eligible_runtime",
+        "queue_full",
+        "admission_timed_out",
+        "cancelled",
+        "runtime_unavailable",
+        "capacity_quarantined",
+        "not_found",
+        "method_not_allowed",
+        "unsupported_media_type",
+        "payload_too_large",
+        "request_timeout",
+        "invalid_host",
+        "origin_forbidden",
+        "too_many_connections",
+        "shutting_down",
+        "internal_error",
+        "runtime_error",
+        "cleanup_failed",
+        "worker_quarantined",
+        "backend_error"
+      ]
+    },
+    "Error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message"],
+      "properties": {
+        "code": { "$ref": "#/$defs/ErrorCode" },
+        "message": { "type": "string", "maxLength": 1024 }
+      }
+    },
+    "ExecutionResult": {
+      "description": "HTTP 200 from POST /v1/executions; `isolyn run` exit status 0 when outcome is `succeeded`, otherwise 1.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["execution_id", "workload", "decision", "outcome", "admission_us"],
+      "properties": {
+        "execution_id": { "type": "string" },
+        "workload": { "type": "string" },
+        "decision": { "$ref": "#/$defs/Decision" },
+        "outcome": { "$ref": "#/$defs/Outcome" },
+        "original_outcome": {
+          "description": "Present with `cleanup_failed`: the outcome before cleanup could not be confirmed.",
+          "$ref": "#/$defs/Outcome"
+        },
+        "artifact_sha256": { "type": "string", "minLength": 64, "maxLength": 64 },
+        "exit_code": { "type": "integer" },
+        "stdout_base64": { "type": "string", "contentEncoding": "base64" },
+        "stdout_truncated": { "type": "boolean" },
+        "stderr_base64": { "type": "string", "contentEncoding": "base64" },
+        "stderr_truncated": { "type": "boolean" },
+        "admission_us": {
+          "description": "Time from submission until a worker was acquired.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "elapsed_us": {
+          "description": "Time from submission until the result, including admission. Absent when the backend failed.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "error": {
+          "description": "Present when the outcome is `infrastructure_error`.",
+          "$ref": "#/$defs/Error"
+        }
+      }
+    },
+    "Rejection": {
+      "description": "Any non-200 HTTP response; `isolyn run` exit status 3.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["error"],
+      "properties": {
+        "error": { "$ref": "#/$defs/Error" },
+        "execution_id": { "type": "string" },
+        "decision": {
+          "description": "Present with `no_eligible_runtime`.",
+          "$ref": "#/$defs/Decision"
+        }
+      }
+    },
+    "SelectionResult": {
+      "description": "HTTP 200 from POST /v1/selections. No capacity is reserved.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["decision"],
+      "properties": { "decision": { "$ref": "#/$defs/Decision" } }
+    },
+    "Health": {
+      "description": "HTTP 200 from GET /v1/health.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "in_flight", "queued", "quarantined", "max_in_flight", "max_queued", "runtimes"],
+      "properties": {
+        "status": {
+          "description": "`degraded` when capacity is held by executions whose cleanup was not confirmed.",
+          "enum": ["ok", "degraded"]
+        },
+        "in_flight": { "type": "integer", "minimum": 0 },
+        "queued": { "type": "integer", "minimum": 0 },
+        "quarantined": { "type": "integer", "minimum": 0 },
+        "max_in_flight": { "type": "integer", "minimum": 1 },
+        "max_queued": { "type": "integer", "minimum": 0 },
+        "runtimes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["runtime", "workers", "healthy", "idle"],
+            "properties": {
+              "runtime": { "$ref": "#/$defs/Runtime" },
+              "workers": { "type": "integer", "minimum": 1 },
+              "healthy": { "type": "integer", "minimum": 0 },
+              "idle": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "Workloads": {
+      "description": "HTTP 200 from GET /v1/workloads.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["workloads"],
+      "properties": {
+        "workloads": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "variants"],
+            "properties": {
+              "name": { "type": "string" },
+              "variants": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["runtime", "artifact", "sha256"],
+                  "properties": {
+                    "runtime": { "$ref": "#/$defs/Runtime" },
+                    "artifact": { "type": "string" },
+                    "sha256": { "type": "string", "minLength": 64, "maxLength": 64 }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

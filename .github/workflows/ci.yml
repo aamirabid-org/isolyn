@@ -63,6 +63,23 @@ jobs:
           cargo +1.100.1 bench --bench echo --locked --offline --quiet -- --managed > "$out/managed.csv"
           cargo +1.100.1 bench --bench service --features cli --locked --offline --quiet > "$out/service.csv"
           python3 benches/summarize_service.py "$out/service.csv" | tee "$out/service-summary.txt"
+      - name: Run the published API examples
+        shell: bash
+        run: |
+          cargo +1.100.1 build --release --features cli --locked --offline
+          target/release/isolyn serve --config docs/api/examples/isolyn.toml \
+            2> "$RUNNER_TEMP/isolyn-benchmark/examples-server.log" &
+          server=$!
+          for _ in $(seq 100); do
+            curl --silent --fail http://127.0.0.1:7340/v1/health > /dev/null && break
+            sleep 0.1
+          done
+          node --version
+          sh docs/api/examples/curl.sh
+          python3 docs/api/examples/client.py
+          node docs/api/examples/client.mjs
+          kill -TERM "$server"
+          wait "$server"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: m1-matched-linux-amd64-${{ github.run_attempt }}
@@ -72,5 +89,6 @@ jobs:
             ${{ runner.temp }}/isolyn-benchmark/managed.csv
             ${{ runner.temp }}/isolyn-benchmark/service.csv
             ${{ runner.temp }}/isolyn-benchmark/service-summary.txt
+            ${{ runner.temp }}/isolyn-benchmark/examples-server.log
             ${{ runner.temp }}/isolyn-benchmark/environment.txt
           if-no-files-found: error

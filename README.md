@@ -6,7 +6,7 @@ The first release targets developers embedding custom functions in SaaS products
 
 ## Status
 
-M3 is complete. The library supports WASI Preview 1 through Wasmtime and static Linux AMD64 ELF through pinned gVisor systrap. The [execution contract](docs/EXECUTION_CONTRACT.md) describes both profiles. A managed engine selects among operator-approved variants by policy and admits work through a bounded queue and worker pool. The [roadmap](docs/ROADMAP.md) tracks verified milestones. Package and trademark clearance is pending.
+M4 is in progress. The library supports WASI Preview 1 through Wasmtime and static Linux AMD64 ELF through pinned gVisor systrap. The [execution contract](docs/EXECUTION_CONTRACT.md) describes both profiles. A managed engine selects among operator-approved variants by policy and admits work through a bounded queue and worker pool. The optional `isolyn` binary exposes the engine through a CLI and a loopback HTTP API with a published [JSON contract](docs/API.md). The [roadmap](docs/ROADMAP.md) tracks verified milestones. Package and trademark clearance is pending.
 
 With stable Rust installed, run the benign echo fixture and rejection tests with `cargo test --locked`. Run the gated adversarial and native tests only in the documented disposable Linux environments.
 

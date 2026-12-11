@@ -1,14 +1,14 @@
 # Execution contract (draft)
 
-A request identifies an operator-registered artifact and bounded input bytes. The first transport uses JSON with base64 for arbitrary bytes. WASI commands consume stdin and emit stdout/stderr; OCI commands use the same convention. JSON business results are an application convention, not a universal guest ABI.
+A request names an operator-registered workload and carries bounded input bytes. The JSON transport encodes bytes as padded base64. WASI and native workloads both read standard input and write standard output and standard error. JSON business results are an application convention, not a universal guest ABI. The [M4 interfaces](#m4-interfaces) define the implemented request and result documents.
 
 ```json
-{"artifact":"transform-v1","backend":"auto","input_base64":"e30=","limits":{"timeout_ms":3000,"memory_bytes":67108864,"output_bytes":65536},"network":"deny","filesystem":"none"}
+{"workload":"transform","runtime":"auto","input_base64":"e30=","limits":{"timeout_ms":3000},"requirements":{"network":"denied"}}
 ```
 
 Memory semantics must be reported by backend; reject requests that require a host RSS guarantee when only guest memory can be bounded. Operator maxima apply even when a caller omits limits. No arbitrary host paths, shell command strings or caller-selected image URLs.
 
-Lifecycle: accepted -> running -> terminating (when needed) -> terminal. Terminal outcomes: succeeded, guest_failed, rejected, timed_out, cancelled, resource_exhausted, infrastructure_error. Cleanup failure is an explicit infrastructure error with the original outcome retained for diagnosis. Cancellation and completion races resolve to one terminal result. A deadline includes queue time; document any separate compilation budget.
+Lifecycle: accepted -> running -> terminating (when needed) -> terminal. Terminal outcomes: succeeded, guest_failed, timed_out, cancelled, resource_exhausted, infrastructure_error. A request refused before execution returns a rejection with a stable error code instead of an outcome. Cleanup failure is an explicit infrastructure error with the original outcome retained for diagnosis. Cancellation and completion races resolve to one terminal result. A deadline includes queue time; document any separate compilation budget.
 
 Return execution ID, selected backend, status, exit code when available, bounded stdout/stderr, truncation flags, queue and execution durations, and available resource metrics with units. Missing metrics are absent, not zero. No automatic retries of guest execution.
 
@@ -60,3 +60,15 @@ Each transferred worker can service one request at a time. The engine also accep
 Successful cleanup returns the worker and its global slot. A cleanup failure or unwind retires the worker and keeps capacity charged while live work could remain, including when that charge prevents further admission. Recovering that capacity requires operator remediation and a new engine. Calls block on the submitting thread. Admission limits apply within the engine instance. The native worker and Wasmtime host-resource limitations remain as documented for the individual profiles.
 
 Each native execution runs in its own workload cgroup with a one-CPU bandwidth quota (`cpu.max` `100000 100000`) and a cap of 128 host tasks. Both limits cover every task in that cgroup, including the sandbox's Sentry, gofer and stub processes. The task cap is not a count of guest processes. Neither limit covers the trusted supervisor. [M3 acceptance verification](GVISOR.md#m3-acceptance-verification)
+
+## M4 interfaces
+
+The `isolyn` binary, built with the `cli` feature, adds `check`, `run` and `serve` over the managed engine. All three build the engine from one operator configuration, and they parse requests and serialize results with the same code. Selection, policy, admission and cancellation remain in the engine. The binary only translates documents and bounds transport resources. [API reference](API.md) · [JSON schema](api/isolyn-v1.schema.json)
+
+- `isolyn check` validates the configuration. It verifies every artifact digest and prepares each artifact in every worker, then exits. Startup bounds the configuration size, worker and admission counts, connection count, artifact count and size, and the prepared bytes summed across workers.
+- `isolyn run` reads one request document, or builds one from flags with input on standard input. It prints the same JSON as the HTTP API. It exits 0 for `succeeded`, 1 for any other terminal outcome, 2 for usage or configuration errors and 3 for a rejection.
+- `isolyn serve` binds only to a loopback address. It requires a `Host` header naming the listener, rejects requests that carry `Origin` or a cross-site `Sec-Fetch-Site`, and requires `application/json` request bodies. It bounds headers, body size, body read time and open connections. Body limits account for base64 expansion.
+
+An execution that reaches a backend returns HTTP 200 with its terminal outcome, including `infrastructure_error`. A rejection before execution returns its stable error code with the HTTP status listed in the API reference. The service holds at most `max_in_flight + max_queued` executions, each on one blocking thread. A request that finds no free slot is rejected with `queue_full` instead of waiting outside the engine. A client disconnect cancels the execution through the engine's token. The slot returns only after the backend reports cleanup.
+
+Cross-interface conformance tests send the same requests through the library, `isolyn run` and HTTP, and compare the results. HTTP and CLI responses are validated against the published schema, and the code's wire names are checked against the schema's enumerations. The native workflow repeats execution, selection and disconnect cancellation through HTTP against the pinned gVisor worker.

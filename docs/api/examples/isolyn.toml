@@ -1,0 +1,43 @@
+# Example operator configuration: one Wasmtime workload on loopback.
+# Run from the repository root:
+#   cargo run --release --features cli -- serve --config docs/api/examples/isolyn.toml
+
+[policy]
+priority = ["wasmtime"]
+requirements = { network = "denied", host_filesystem = "denied" }
+
+[admission]
+max_in_flight = 4
+max_queued = 16
+
+# Ceilings. Requests may lower these but never raise them.
+[limits]
+timeout_ms = 3000
+memory_bytes = 67108864
+output_bytes = 65536
+
+# Applied to limits a request omits.
+[defaults]
+timeout_ms = 1000
+memory_bytes = 16777216
+output_bytes = 65536
+
+[wasmtime]
+workers = 4
+
+[service]
+listen = "127.0.0.1:7340"
+max_connections = 64
+header_timeout_ms = 5000
+body_timeout_ms = 10000
+
+# Built from tests/fixtures/echo.wat. It copies standard input to standard output.
+[[artifacts]]
+name = "echo-wasm"
+runtime = "wasmtime"
+path = "echo.wasm"
+sha256 = "66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1"
+
+[[workloads]]
+name = "echo"
+variants = ["echo-wasm"]

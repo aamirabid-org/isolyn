@@ -40,3 +40,20 @@ The bounded queue and worker pool limit retained requests and in-flight executio
 The M3 native acceptance run exercised the workload cgroup under load on hosted AMD64. With about three CPUs of demand, consumption stayed at the one-CPU quota and every period in a one-second window was throttled. Host forks into an active guest's cgroup stopped at 128 tasks with `EAGAIN`. Two simultaneous guests ran in separate cgroups. Cancelling one left the other running, and both workers were reused cleanly. An injected cleanup failure retired the worker and kept its capacity charged. [M3 acceptance verification](GVISOR.md#m3-acceptance-verification)
 
 The PID cap bounds host tasks, including gVisor's own sandbox processes. It is not a guest-visible process limit, and the native profile does not declare one. Native concurrent throughput, native ARM64 and saturation from multiple engine instances are unmeasured. The verified native profile still requires a dedicated root worker, and production hostile multi-tenant use still requires independent security review.
+
+## Local service
+
+The M4 service trusts local callers and has no authentication. Its controls target untrusted web content and other processes that can reach loopback, and resource exhaustion through the transport.
+
+| Threat | Control and test |
+|---|---|
+| Remote exposure | The service binds only to loopback addresses and refuses others in the configuration or `--listen`. Tested for `0.0.0.0` and `[::]`. |
+| DNS rebinding | `Host` must name the listener, exactly once, and absolute-form request targets are refused. Tested with a foreign host, a wrong port, duplicate and missing `Host`, and HTTP/1.0 without `Host`. |
+| Cross-site requests from a browser | Requests carrying `Origin`, or a `Sec-Fetch-Site` value other than `none`, are refused. `POST` bodies must be `application/json`, which browsers cannot send cross-origin without a CORS preflight. Responses carry no CORS headers. Tested for `Origin`, `null` origin, cross-site and same-origin fetch metadata, form and text content types. |
+| Transport resource exhaustion | Header size, header read time, idle keep-alive time, body read time, body size and open connections are bounded. Body limits include base64 expansion. Tested for each bound, including chunked bodies. |
+| Hidden queueing | The service holds at most `max_in_flight + max_queued` executions and rejects the rest immediately. Tested with one running and one queued request, the deadline expiring while queued, and saturation. |
+| Abandoned work | A client disconnect cancels the execution through the engine's token. Capacity returns only after cleanup. Tested with Wasmtime locally and in CI, and with gVisor on the native worker. |
+| Startup exhaustion | Configuration size, worker counts, artifact sizes and prepared bytes across workers are bounded before artifacts are read. Digests are checked before workers are created. |
+| Data in logs | Logs carry identifiers, codes and timings only. Tested by searching the log for guest input and its base64 form. |
+
+A local process can still use the API to run any registered workload within operator limits, and can fill the service's capacity. A pipelining client is not detected as disconnected until its deadline. HTTP/2, TLS and authentication are out of scope for M4.

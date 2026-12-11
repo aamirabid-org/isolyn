@@ -1,9 +1,11 @@
 # Architecture
 
-The current implementation is a single Rust library with blocking, backend-specific executors. Operators register digest-verified artifacts and invoke the executor that matches the artifact format. Each executor validates limits and exact capability requirements before entering its backend. Independent callers can retain separate Wasmtime engines and stores. The native executor requires an operator-managed Linux AMD64 worker.
+The current implementation is a single Rust crate. Its library has blocking, backend-specific executors, and the optional `isolyn` binary exposes them through a CLI and a loopback HTTP API. Operators register digest-verified artifacts and invoke the executor that matches the artifact format. Each executor validates limits and exact capability requirements before entering its backend. Independent callers can retain separate Wasmtime engines and stores. The native executor requires an operator-managed Linux AMD64 worker.
 
 ```mermaid
 flowchart TD
+  H[isolyn run / loopback HTTP] --> J[JSON contract]
+  J --> P
   A[Operator prepares runtime-specific artifacts] --> P[Engine workload registry and policy]
   P --> Q[Bounded admission]
   Q --> B[Wasmtime Executor]
@@ -42,3 +44,10 @@ The launcher checks cgroup membership, memory, swap, CPU and PID controls before
 The engine evaluates the same exact capability predicates for explicit and automatic requests. The operator defines the permitted runtimes in priority order, the resource ceilings and any mandatory requirements. Automatic selection uses that order only after policy, artifact, guarantee and limit checks. Sandbox-local networking requires operator opt-in. Candidate reasons record the selected runtime, an eligible lower-priority runtime and the first rejection for every excluded runtime.
 
 After selection, an in-memory queue holds requests for their chosen runtime until a worker is available. Worker counts cap per-runtime concurrency and a separate limit caps aggregate in-flight work. Ready requests are served in arrival order among requests whose runtime has an idle worker. Admission never switches runtimes due to queue pressure. The original submission deadline applies throughout. An executor returns to the pool only after the backend confirms cleanup. Unconfirmed cleanup removes the executor and keeps its slot charged for the lifetime of that engine instance. [Execution contract](EXECUTION_CONTRACT.md#m3-managed-execution) · [M3 implementation plan](M3_PLAN.md)
+
+## CLI and HTTP service
+
+The `cli` feature adds a binary in the same crate. It does not change the library or its default dependencies. The binary builds one managed engine from an operator configuration and translates JSON documents to and from engine requests and reports. Selection, policy, admission and cancellation stay in the engine. [API reference](API.md)
+
+The HTTP service runs HTTP/1.1 through `hyper` on a two-thread Tokio runtime. Connection handling is asynchronous, and execution is blocking. Each accepted execution takes one of `max_in_flight + max_queued` slots and runs on a blocking thread, where the engine's admission queue decides when it starts. The blocking thread pool is no larger than the slot count, so it never queues work. A request that finds no slot is rejected. Dropping a request future cancels its execution token. Hyper drops the future when it reads end-of-file from a client that disconnects mid-request. The slot is released after the engine returns, which happens only after the backend reports cleanup.
+

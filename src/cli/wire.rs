@@ -753,6 +753,58 @@ mod tests {
     }
 
     #[test]
+    fn published_schema_lists_every_wire_name() {
+        let schema: Value =
+            serde_json::from_str(include_str!("../../docs/api/isolyn-v1.schema.json")).unwrap();
+        let defs = &schema["$defs"];
+        let names = |value: &Value| -> Vec<String> {
+            value["enum"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter_map(|name| name.as_str().map(str::to_owned))
+                .collect()
+        };
+        assert_eq!(names(&defs["ErrorCode"]), Code::ALL.map(Code::name));
+        assert_eq!(names(&defs["Runtime"]), RUNTIMES.map(|(_, name)| name));
+        let outcomes = [
+            Outcome::Succeeded,
+            Outcome::GuestFailed,
+            Outcome::TimedOut,
+            Outcome::Cancelled,
+            Outcome::ResourceExhausted,
+            Outcome::InfrastructureError,
+        ];
+        assert_eq!(names(&defs["Outcome"]), outcomes.map(outcome_name));
+        let statuses = [
+            CandidateStatus::Selected,
+            CandidateStatus::LowerPriority,
+            CandidateStatus::ExcludedByPreference,
+            CandidateStatus::DisabledByPolicy,
+            CandidateStatus::NetworkDisabledByPolicy,
+            CandidateStatus::HostFilesystemDisabledByPolicy,
+            CandidateStatus::NoVariant,
+            CandidateStatus::Unavailable,
+            CandidateStatus::Unsupported(Requirement::Network(Access::Denied)),
+            CandidateStatus::InvalidLimits,
+            CandidateStatus::InputTooLarge,
+        ];
+        assert_eq!(names(&defs["CandidateStatus"]), statuses.map(status_name));
+        let properties = defs["Requirements"]["properties"].as_object().unwrap();
+        let mut listed = 0;
+        for (key, values) in properties {
+            for value in names(values) {
+                assert!(
+                    REQUIREMENTS.iter().any(|(_, k, v)| k == key && *v == value),
+                    "{key} = {value}"
+                );
+                listed += 1;
+            }
+        }
+        assert_eq!(listed, REQUIREMENTS.len());
+    }
+
+    #[test]
     fn messages_are_truncated_on_character_boundaries() {
         let message = bounded("é".repeat(MAX_MESSAGE_BYTES));
         assert!(message.len() <= MAX_MESSAGE_BYTES);
