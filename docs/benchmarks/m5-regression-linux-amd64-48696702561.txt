@@ -1,0 +1,6 @@
+CPU: Intel(R) Xeon(R) 6975P-C; runs compared: 1
+Metric            baseline           measured    change  band
+warm_execution       1.009              0.975     -3.4%  recorded
+cold_first_run       0.955              1.023     +7.1%  recorded
+http_persistent      1.471              1.461     -0.7%  recorded
+http_fresh           1.926              1.892     -1.8%  recorded

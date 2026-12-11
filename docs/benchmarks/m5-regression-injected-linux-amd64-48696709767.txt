@@ -1,0 +1,16 @@
+CPU: Intel(R) Xeon(R) 6975P-C; runs compared: 1
+Metric            baseline           measured    change  band
+warm_execution       1.009              1.601    +58.7%  mandatory engineering review
+cold_first_run       0.955              0.983     +2.9%  recorded
+http_persistent      1.471              3.837   +160.9%  failure: regression of 100% or more
+http_fresh           1.926              4.278   +122.1%  failure: regression of 100% or more
+Unconfirmed: repeat the measurement before this result counts.
+CPU: Intel(R) Xeon(R) 6975P-C; runs compared: 2
+Metric            baseline           measured    change  band
+warm_execution       1.009       1.601, 1.477    +46.3%  CI warning
+cold_first_run       0.955       0.983, 1.035     +2.9%  recorded
+http_persistent      1.471       3.837, 3.598   +144.6%  failure: regression of 100% or more
+http_fresh           1.926       4.278, 4.056   +110.6%  failure: regression of 100% or more
+::warning::warm_execution ratio 1.477 is +46.3% against baseline 1.009 on Intel(R) Xeon(R) 6975P-C: CI warning
+::error::http_persistent ratio 3.598 is +144.6% against baseline 1.471 on Intel(R) Xeon(R) 6975P-C: failure: regression of 100% or more
+::error::http_fresh ratio 4.056 is +110.6% against baseline 1.926 on Intel(R) Xeon(R) 6975P-C: failure: regression of 100% or more

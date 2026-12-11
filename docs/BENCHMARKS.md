@@ -330,3 +330,30 @@ which leaves the 25% warning band well clear of run-to-run noise.
 On the EPYC runner the HTTP ratios are 14% (persistent) and 5% (fresh)
 higher than on the Xeon runners. This is why baselines are kept per CPU
 model.
+
+### Gate demonstration
+
+On commit `fb6f17e`, the first gated run on main recorded every ratio
+within ±7.1% of the baseline and passed ([run 48696702561](https://github.com/aamirabid-org/isolyn/actions/runs/48696702561),
+[gate output](benchmarks/m5-regression-linux-amd64-48696702561.txt)).
+
+A throwaway branch, `demo/d8-injected-slowdown` (commit `615a227`, never
+merged), added a 40 µs busy wait to `Executor::execute` and a 250 µs busy
+wait to the HTTP execute handler. Its CI run measured once, held the result
+as unconfirmed, measured again in the same job, and then:
+
+| Metric | First run | Repeat | Counted | Result |
+| --- | --- | --- | --- | --- |
+| `warm_execution` | +58.7% | +46.3% | +46.3% | `::warning` (25–50% band) |
+| `cold_first_run` | +2.9% | +8.4% | +2.9% | recorded |
+| `http_persistent` | +160.9% | +144.6% | +144.6% | `::error`, job failed |
+| `http_fresh` | +122.1% | +110.6% | +110.6% | `::error`, job failed |
+
+The benchmark artifact was still uploaded, and `regression.py check` run
+locally on that artifact reproduces the same output
+([run 48696709767](https://github.com/aamirabid-org/isolyn/actions/runs/48696709767),
+[artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48696709767/artifacts/16480290209),
+[gate output](benchmarks/m5-regression-injected-linux-amd64-48696709767.txt)).
+The first run's +58.7% fell in the review band and the repeat's +46.3% in
+the warning band. The gate counts the smaller of the two, which is how a
+single noisy sample is kept from escalating a result.
