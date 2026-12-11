@@ -380,6 +380,11 @@ async fn select(state: &State, request: Request<Incoming>) -> Response<String> {
 }
 
 async fn execute(state: Arc<State>, request: Request<Incoming>) -> Response<String> {
+    // THROWAWAY: injected slowdown to demonstrate the D8 failure band.
+    let spin = std::time::Instant::now();
+    while spin.elapsed() < std::time::Duration::from_micros(250) {
+        std::hint::spin_loop();
+    }
     let id = state.ids.next();
     let prepared = match read_prepared(&state, request).await {
         Ok(prepared) => prepared,

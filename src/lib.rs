@@ -267,6 +267,11 @@ impl Executor {
         input: Vec<u8>,
         limits: Limits,
     ) -> Result<Execution, ExecutionError> {
+        // THROWAWAY: injected slowdown to demonstrate the D8 warning band.
+        let spin = Instant::now();
+        while spin.elapsed() < std::time::Duration::from_micros(40) {
+            std::hint::spin_loop();
+        }
         self.run(name, input, limits, None, Instant::now())
     }
 
