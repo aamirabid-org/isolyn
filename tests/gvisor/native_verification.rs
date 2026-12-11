@@ -406,6 +406,71 @@ fn native_cancellation_during_startup_returns_promptly_and_cleans_up() {
     }
 }
 
+/// The mechanism behind the intermittent native disconnect failure: runsc
+/// creates the workload cgroup early in `runsc create`, and a cancellation
+/// that stops `create` before runsc records the sandbox leaves a cgroup that
+/// `runsc delete` does not know. Each run is cancelled as soon as the cgroup
+/// appears, plus 0 to 1.4 ms, which lands inside that window. Every run must
+/// end cancelled with nothing left behind and the worker still usable.
+#[cfg(target_os = "linux")]
+#[test]
+#[ignore = "requires a dedicated disposable AMD64 Linux worker with pinned runsc"]
+fn native_cancellation_while_runsc_creates_the_cgroup_cleans_up() {
+    let parent = setting("ISOLYN_GVISOR_CGROUP");
+    let mut worker = native_executor();
+    let mut unpopulated = 0;
+    for run in 0..40u32 {
+        let lag = Duration::from_micros(u64::from(run % 8) * 200);
+        let cancel = CancellationToken::default();
+        let (result, took) = thread::scope(|scope| {
+            let execution = scope.spawn(|| {
+                worker.execute_checked("echo", vec![6, b'C'], native_limits(), &[], Some(&cancel))
+            });
+            let deadline = Instant::now() + Duration::from_secs(5);
+            let group = loop {
+                let group = fs::read_dir(&parent)
+                    .unwrap()
+                    .filter_map(Result::ok)
+                    .find(|entry| entry.file_name().as_encoded_bytes().starts_with(b"isolyn-"));
+                if let Some(group) = group {
+                    break group.path();
+                }
+                assert!(
+                    Instant::now() < deadline,
+                    "run {run}: no workload cgroup appeared"
+                );
+                std::hint::spin_loop();
+            };
+            let seen = Instant::now();
+            while seen.elapsed() < lag {
+                std::hint::spin_loop();
+            }
+            let events = fs::read_to_string(group.join("cgroup.events")).unwrap_or_default();
+            if events.contains("populated 0") {
+                unpopulated += 1;
+            }
+            let cancelled = Instant::now();
+            cancel.cancel();
+            (execution.join().unwrap(), cancelled.elapsed())
+        });
+        let result = result.unwrap_or_else(|error| {
+            panic!("run {run} (cancelled {lag:?} after the cgroup appeared): {error:?}")
+        });
+        assert_eq!(result.outcome, Outcome::Cancelled, "run {run}: {result:?}");
+        assert!(took < Duration::from_secs(3), "run {run}: {took:?}");
+        assert_clean();
+    }
+    let peer = worker
+        .execute_checked("echo", b"after".to_vec(), native_limits(), &[], None)
+        .unwrap();
+    assert_eq!(peer.outcome, Outcome::Succeeded);
+    assert_eq!(peer.stdout.bytes, b"after");
+    assert_clean();
+    eprintln!(
+        "cancelled 40 runs as runsc created the cgroup; {unpopulated} before any process joined it; worker still serves"
+    );
+}
+
 #[cfg(target_os = "linux")]
 fn native_probe(worker: &mut GvisorExecutor) {
     let elf = fs::read(setting("ISOLYN_NATIVE_PROBE")).unwrap();
