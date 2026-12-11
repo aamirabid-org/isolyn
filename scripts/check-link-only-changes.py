@@ -5,6 +5,9 @@ Compares every Markdown file between two revisions, following renames, with
 the target of every link masked out: `](target)`, and the src, srcset and
 href attributes of inline HTML. A file whose masked text differs is listed
 with the first differing line; so are files that exist in only one revision.
+Moved files are paired by docs/records/PATH_MANIFEST.tsv at HEAD when it
+exists, otherwise by git's rename detection; an old path that the manifest
+says now holds a stub is reported as a stub, not compared.
 
 Usage: check-link-only-changes.py BASE HEAD [PATH...]
 With PATH, only files under those paths in HEAD are compared. Exits 1 if any
@@ -20,7 +23,7 @@ ATTR = re.compile(r'((?:src|srcset|href)=")[^"\s]+(")')
 
 
 def git(*args):
-    return subprocess.check_output(["git", *args], text=True)
+    return subprocess.check_output(["git", *args], text=True, stderr=subprocess.DEVNULL)
 
 
 def masked(revision, path):
@@ -37,13 +40,29 @@ def main():
         fields = line.split("\t")
         if fields[0].startswith("R"):
             source[fields[2]] = fields[1]
+    stubs = set()
+    try:
+        rows = git("show", f"{head}:docs/records/PATH_MANIFEST.tsv").splitlines()
+    except subprocess.CalledProcessError:
+        rows = []
+    for row in rows:
+        fields = row.split("\t")
+        if row.startswith(("#", "old_path\t")) or len(fields) < 6:
+            continue
+        source[fields[1]] = fields[0]
+        if fields[5] == "stub":
+            stubs.add(fields[0])
     head_files = [
         f for f in git("ls-tree", "-r", "--name-only", head).split()
         if f.endswith(".md") and (not scope or any(f == p or f.startswith(p.rstrip("/") + "/") for p in scope))
     ]
     base_files = set(git("ls-tree", "-r", "--name-only", base).split())
-    same = differ = new = 0
+    same = differ = new = stub = 0
     for f in sorted(head_files):
+        if f in stubs:
+            print(f"stub\t{f}")
+            stub += 1
+            continue
         old = source.get(f, f)
         if old not in base_files:
             print(f"new\t{f}")
@@ -61,7 +80,7 @@ def main():
         else:
             print(f"differs\t{f}\tline count {len(before)} -> {len(after)}")
     print(f"compared {same + differ} files: {same} identical apart from link targets, "
-          f"{differ} with other changes, {new} new")
+          f"{differ} with other changes, {new} new, {stub} stubs at old paths")
     sys.exit(1 if differ else 0)
 
 
