@@ -46,7 +46,7 @@ jobs:
           out="$RUNNER_TEMP/notices"
           mkdir -p "$out"
           cargo-about --version
-          cargo-cyclonedx --version
+          cargo +1.100.1 cyclonedx --version
           cargo +1.100.1 fetch --locked
           cargo +1.100.1 about generate --locked --fail --features cli \
             -c .github/release/about.toml -o "$out/THIRD_PARTY_LICENSES.txt" .github/release/about.hbs
@@ -107,6 +107,12 @@ jobs:
           stage="$RUNNER_TEMP/$name"
           mkdir "$stage"
           cp "$binary" LICENSE README.md CHANGELOG.md "$RUNNER_TEMP/notices/THIRD_PARTY_LICENSES.txt" "$stage/"
+          mkdir "$stage/examples"
+          cp docs/api/examples/isolyn.toml docs/api/examples/echo.wasm "$stage/examples/"
+          # The packaged example must run from the archive alone.
+          result=$(cd "$stage" && printf 'release check' | ./isolyn run --config examples/isolyn.toml --workload echo)
+          echo "$result"
+          python3 -c 'import base64, json, sys; r = json.loads(sys.argv[1]); assert r["outcome"] == "succeeded" and base64.b64decode(r["stdout_base64"]) == b"release check", r' "$result"
           epoch=$(git log -1 --format=%ct)
           mkdir -p "$RUNNER_TEMP/dist"
           tar --sort=name --owner=0 --group=0 --numeric-owner --mtime="@$epoch" \
