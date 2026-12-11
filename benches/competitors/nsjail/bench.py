@@ -36,6 +36,7 @@ MEMORY = 64 * 1024 * 1024
 OUTPUT = 64 * 1024
 HARNESS_OUTPUT_CAP = 1024 * 1024
 TIMEOUT_MS = 2000
+IDLE_RECONNECT_S = 4
 
 
 def args():
@@ -85,20 +86,37 @@ class Jail:
         self.cgroup = cgroup
         self.root = root
 
-    def command(self, program, time_limit=2):
+    def command(self, program, time_limit=2, log="--really_quiet", without=()):
         chroot = self.root / program
-        return [
-            str(self.nsjail), "--mode", "o", "--really_quiet",
-            "--chroot", str(chroot),
-            "--user", "65534:65534:1", "--group", "65534:65534:1",
-            "--time_limit", str(time_limit),
-            "--use_cgroupv2", "--cgroupv2_mount", str(self.cgroup),
-            "--cgroup_mem_max", str(MEMORY),
-            "--cgroup_mem_swap_max", "0",
-            "--cgroup_pids_max", "32",
-            "--cgroup_cpu_ms_per_sec", "1000",
-            "--", "/workload",
-        ]
+        options = {
+            "chroot": ["--chroot", str(chroot)],
+            "user": ["--user", "65534:65534:1", "--group", "65534:65534:1"],
+            "cgroup": [
+                "--use_cgroupv2", "--cgroupv2_mount", str(self.cgroup),
+                "--cgroup_mem_max", str(MEMORY),
+                "--cgroup_mem_swap_max", "0",
+                "--cgroup_pids_max", "32",
+                "--cgroup_cpu_ms_per_sec", "1000",
+            ],
+        }
+        command = [str(self.nsjail), "--mode", "o", log, "--time_limit", str(time_limit)]
+        for name, flags in options.items():
+            if name not in without:
+                command += flags
+        return command + ["--", "/workload"]
+
+    def diagnose(self):
+        """Verbose runs of a failing echo, each without one group of options,
+        to find which one the host refuses."""
+        report = []
+        for without in ((), ("cgroup",), ("user",), ("chroot",), ("cgroup", "user", "chroot")):
+            command = self.command("echo", log="--verbose", without=without)
+            if "chroot" in without:
+                command[-1] = str(self.root / "echo" / "workload")
+            _, code, output, _, stderr = run_bounded(command, b"diagnose", 30)
+            report.append(f"without {list(without) or 'nothing'}: exit {code}, output {output!r}\n"
+                          + stderr.decode(errors="replace")[-3000:])
+        return "\n".join(report)
 
     def prepare(self, name, binary):
         chroot = self.root / name
@@ -128,8 +146,16 @@ class Service:
             target=lambda: self.log.extend(self.process.stderr), daemon=True)
         self.reader.start()
         self.connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
+        self.last_used = time.monotonic()
 
     def execute(self, workload, data, timeout_ms=TIMEOUT_MS):
+        # The service closes a keep-alive connection that sends no request
+        # within service.header_timeout_ms (5 s by default). A client that
+        # has been idle that long opens a new connection, outside the timing.
+        if time.monotonic() - self.last_used > IDLE_RECONNECT_S:
+            self.connection.close()
+            self.connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
+            self.connection.connect()
         body = json.dumps({
             "workload": workload,
             "input_base64": base64.b64encode(data).decode(),
@@ -145,13 +171,17 @@ class Service:
             # the failure and continue on a new connection.
             self.connection.close()
             self.connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
+            self.last_used = time.monotonic()
             return time.perf_counter_ns() - started, 0, {"outcome": f"connection_error:{type(error).__name__}"}
         if response.will_close:
             self.connection.close()
             self.connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
+        self.last_used = time.monotonic()
         return time.perf_counter_ns() - started, response.status, payload
 
     def health(self):
+        self.connection.close()
+        self.connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
         self.connection.request("GET", "/v1/health")
         return json.loads(self.connection.getresponse().read())
 
@@ -238,6 +268,12 @@ def main():
     started = time.monotonic()
     elapsed, code, output, _, _ = run_bounded(jail.command("echo"), b"first", 30)
     operational.append(f"nsjail first echo: exit {code}, {elapsed / 1e6:.1f} ms, output {output!r}")
+    if code != 0:
+        (out / "diagnostics.txt").write_text(jail.diagnose())
+        (out / "operational.txt").write_text("\n".join(operational) + "\n")
+        service.stop()
+        shutil.rmtree(root)
+        raise SystemExit("nsjail cannot run the echo workload; see diagnostics.txt")
     elapsed, status, payload = service.execute("echo", b"first")
     operational.append(f"isolyn http first echo: status {status}, {elapsed / 1e6:.1f} ms, outcome {payload.get('outcome')}")
 

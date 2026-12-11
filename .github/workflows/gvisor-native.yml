@@ -228,7 +228,7 @@ jobs:
             --property=RuntimeMaxSec=30min --property=TimeoutStopSec=15s \
             /usr/bin/env -i PATH=/usr/bin:/bin "$ISOLYN_NATIVE_STAGE/verify" "$ISOLYN_NATIVE_STAGE" nsjail 5 20 \
             2>&1 | tee "$out/nsjail.log" || status=$?
-          for name in samples.csv checks.txt operational.txt service.log isolyn.toml; do
+          for name in samples.csv checks.txt operational.txt service.log isolyn.toml diagnostics.txt; do
             if sudo -n test -f "$ISOLYN_NATIVE_STAGE/nsjail-results/$name"; then
               sudo -n cat "$ISOLYN_NATIVE_STAGE/nsjail-results/$name" > "$out/nsjail-$name"
             fi
