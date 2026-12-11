@@ -1,0 +1,68 @@
+name: Dependency policy
+
+on:
+  pull_request:
+    paths: [Cargo.toml, Cargo.lock, deny.toml, .github/workflows/deps.yml]
+  push:
+    branches: [main]
+    paths: [Cargo.toml, Cargo.lock, deny.toml, .github/workflows/deps.yml]
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: cargo-deny and cargo-audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.100.1 --profile minimal
+      - name: Install pinned tools
+        shell: bash
+        run: |
+          tools="$RUNNER_TEMP/tools"
+          mkdir -p "$tools"
+          cd "$tools"
+          curl --fail --silent --show-error --location --max-time 120 -O \
+            https://github.com/EmbarkStudios/cargo-deny/releases/download/0.22.3/cargo-deny-0.22.3-x86_64-unknown-linux-musl.tar.gz
+          curl --fail --silent --show-error --location --max-time 120 -O \
+            'https://github.com/rustsec/rustsec/releases/download/cargo-audit%2Fv0.23.0/cargo-audit-x86_64-unknown-linux-musl-v0.23.0.tgz'
+          sha256sum --check <<'SUMS'
+          f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c  cargo-deny-0.22.3-x86_64-unknown-linux-musl.tar.gz
+          4f01c74ed84b2dffd0b1d37012a62cdf2a92c96e25bdf8eec7fcc0d4d3eb7811  cargo-audit-x86_64-unknown-linux-musl-v0.23.0.tgz
+          SUMS
+          tar -xzf cargo-deny-0.22.3-x86_64-unknown-linux-musl.tar.gz --strip-components=1 \
+            cargo-deny-0.22.3-x86_64-unknown-linux-musl/cargo-deny
+          tar -xzf cargo-audit-x86_64-unknown-linux-musl-v0.23.0.tgz --strip-components=1 \
+            cargo-audit-x86_64-unknown-linux-musl-v0.23.0/cargo-audit
+          echo "$tools" >> "$GITHUB_PATH"
+      - name: Check advisories, licenses, bans and sources
+        shell: bash
+        run: |
+          out="$RUNNER_TEMP/isolyn-deps"
+          mkdir -p "$out"
+          set -o pipefail
+          {
+            git rev-parse HEAD
+            sha256sum Cargo.lock deny.toml
+            cargo-deny --version
+            cargo-audit --version
+          } > "$out/environment.txt"
+          cargo +1.100.1 deny --locked check 2>&1 | tee "$out/cargo-deny.log"
+          cargo +1.100.1 audit --deny warnings 2>&1 | tee "$out/cargo-audit.log"
+          for db in "$HOME"/.cargo/advisory-db*; do
+            find "$db" -maxdepth 2 -name .git -type d -exec sh -c \
+              'echo "advisory-db $(dirname "$1"): $(git -C "$(dirname "$1")" rev-parse HEAD)"' _ {} \;
+          done | tee -a "$out/environment.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: dependency-policy-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/isolyn-deps/
+          if-no-files-found: error

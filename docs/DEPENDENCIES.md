@@ -1,0 +1,98 @@
+# Dependencies and supply chain
+
+This records what Isolyn depends on, the policy those dependencies are checked
+against, and the review behind each exception. The policy itself is
+[`deny.toml`](../deny.toml); [`.github/workflows/deps.yml`](../.github/workflows/deps.yml)
+enforces it.
+
+## Checks
+
+`deps.yml` runs whenever `Cargo.toml`, `Cargo.lock`, `deny.toml` or the workflow
+changes, every Monday at 06:17 UTC, and on demand. It installs two pinned tools,
+verifies them by SHA-256 before running them, and records the advisory-database
+commit each one used in the `dependency-policy-<run>` artifact.
+
+| Tool | Version | Release asset SHA-256 |
+| --- | --- | --- |
+| cargo-deny | 0.22.3, `x86_64-unknown-linux-musl` | `f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c` |
+| cargo-audit | 0.23.0, `x86_64-unknown-linux-musl` | `4f01c74ed84b2dffd0b1d37012a62cdf2a92c96e25bdf8eec7fcc0d4d3eb7811` |
+
+`cargo deny --locked check` fails on:
+
+- any RustSec advisory, including unmaintained and yanked crates;
+- a license outside the allow list;
+- a wildcard version requirement;
+- a source other than crates.io.
+
+`cargo audit --deny warnings` checks the same lock file against the RustSec
+database independently. No advisory is ignored. Ignoring one requires a
+reachability analysis recorded below and a named entry in `deny.toml`.
+
+Duplicate versions are reported but do not fail the check, for the reasons
+below.
+
+## Resolved graph
+
+The figures are from `Cargo.lock` at the commit that added this file, with
+every feature enabled. There are 206 third-party packages, all from crates.io,
+and no git or path dependencies.
+
+Isolyn's direct dependencies:
+
+| Crate | Purpose | Features |
+| --- | --- | --- |
+| wasmtime 48.0.11, wasmtime-wasi 48.0.11 | WebAssembly runtime, pinned exactly | always |
+| sha2 | artifact digests | always |
+| tokio | cancellation and deadlines; the service runtime with `cli` | always, more features with `cli` |
+| libc, tempfile 3.27.0 (exact), serde_json | gVisor launcher and bundle | Unix targets |
+| hyper, hyper-util | loopback HTTP service | `cli` |
+| serde, serde_json, toml, base64 | configuration and wire format | `cli` |
+| wat | test fixtures | dev only |
+
+### Licenses
+
+Every license expression in the graph is satisfiable from the allow list:
+Apache-2.0, Apache-2.0 WITH LLVM-exception, BSD-3-Clause, MIT, Unicode-3.0 and
+Zlib. Packages whose license is not plain MIT or Apache-2.0:
+
+| Package | License | Resolution |
+| --- | --- | --- |
+| encoding_rs 0.8.44 | (Apache-2.0 OR MIT) AND BSD-3-Clause | BSD-3-Clause allowed; attribution required on redistribution |
+| foldhash 0.2.0 | Zlib | allowed |
+| 18 ICU4X and unicode packages | Unicode-3.0 | allowed |
+| memchr, termcolor, winapi-util | Unlicense OR MIT | MIT chosen |
+| mach2 0.6.0 | BSD-2-Clause OR MIT OR Apache-2.0 | MIT or Apache-2.0 chosen |
+| r-efi 7.2.0 | MIT OR Apache-2.0 OR LGPL-2.1-or-later | MIT or Apache-2.0 chosen; LGPL is not allowed |
+
+A binary distribution must carry the notices required by BSD-3-Clause, Zlib
+and Unicode-3.0. Generating them is on the release checklist.
+
+### Duplicate versions
+
+| Crate | Versions | Cause |
+| --- | --- | --- |
+| hashbrown | 0.16.1, 0.17.2 | gimli 0.33 pins the older version; the rest of Wasmtime uses the newer |
+| io-lifetimes | 2.0.4, 3.0.2 | fs-set-times versus cap-primitives in the WASI stack |
+| syn | 2.0.119, 3.0.10 | Wasmtime's and tracing's proc macros versus serde, displaydoc and ICU4X |
+| thiserror, thiserror-impl | 1.0.69, 2.0.21 | witx (WASI p1 bindings) versus Wasmtime |
+| wasm-encoder | 0.254.2, 0.264.0 | Wasmtime versus the `wat` dev-dependency |
+| wast | 35.0.2, 264.0.0 | witx versus the `wat` dev-dependency |
+| winnow | 0.7.15, 1.0.5 | toml versus toml_parser |
+
+None can be removed without patching Wasmtime or toml. They raise build time
+and binary size, not exposure: each copy is checked against the advisory
+database like any other package. Revisit them at each Wasmtime upgrade.
+
+## gVisor
+
+runsc is not a Cargo dependency. The native workflow downloads release
+`20261207.3`, verifies the archive by SHA-512 before extracting it, and the
+launcher refuses binaries whose SHA-256 does not match the values in
+`src/gvisor/launcher/checks.rs`. The review of `20261207.2` and `20261207.3`
+that led to the current pin is in [GVISOR.md](GVISOR.md#operator-boundary).
+
+## Advisory results
+
+| Date | Run | cargo-deny | cargo-audit | Advisory DB |
+| --- | --- | --- | --- | --- |
+| Pending | first run of `deps.yml` | | | |
