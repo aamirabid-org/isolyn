@@ -133,3 +133,52 @@ fn startup_rejects_unsafe_or_oversized_configuration() {
     assert_eq!(output.status.code(), Some(2));
     assert!(String::from_utf8_lossy(&output.stderr).contains("not a loopback address"));
 }
+
+/// Artifacts are read and verified once, at startup. A file changed between
+/// `check` and `serve` stops `serve`; a file changed or removed while the
+/// service runs does not change what runs.
+#[test]
+fn artifacts_are_verified_at_startup_and_a_later_swap_cannot_change_what_runs() {
+    let (dir, config) = fixture(&Settings::default());
+    assert_eq!(check_config(&config).0, 0);
+    let path = dir.path().join("echo.wasm");
+    let original = std::fs::read(&path).unwrap();
+    let substitute = wat::parse_str(EXIT_WAT).unwrap();
+
+    std::fs::write(&path, &substitute).unwrap();
+    let output = isolyn()
+        .args(["serve", "--config"])
+        .arg(&config)
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(2));
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        stderr.contains("echo-wasm: sha256 digest mismatch"),
+        "{stderr}"
+    );
+
+    std::fs::write(&path, &original).unwrap();
+    let server = Server::start(&config);
+    let run = |input: &[u8]| {
+        let (status, body) = server.post(
+            "/v1/executions",
+            &json!({"workload": "echo", "input_base64": BASE64.encode(input)}).to_string(),
+        );
+        assert_eq!(
+            (status, body["outcome"].as_str()),
+            (200, Some("succeeded")),
+            "{body}"
+        );
+        BASE64
+            .decode(body["stdout_base64"].as_str().unwrap())
+            .unwrap()
+    };
+    assert_eq!(run(b"before"), b"before");
+    std::fs::write(&path, &substitute).unwrap();
+    assert_eq!(run(b"swapped"), b"swapped");
+    std::fs::remove_file(&path).unwrap();
+    assert_eq!(run(b"removed"), b"removed");
+    let (status, log) = server.stop();
+    assert!(status.success(), "{log}");
+}
