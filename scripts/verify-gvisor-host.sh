@@ -94,6 +94,14 @@ if [ "$mode" = nsjail ]; then
     exit
 fi
 
+if [ "$mode" = isolyn-round ]; then
+    # One Isolyn round of the OpenSandbox comparison; OpenSandbox runs on the
+    # host between these rounds.
+    python3 "$stage/isolyn_round.py" --stage "$stage" --cgroup "$cgroup" \
+        --round "${3:?round}" --samples "${4:?samples}" --out "$stage/osb-isolyn"
+    exit
+fi
+
 # This address is reachable only inside the verifier's private namespace.
 ip addr add 192.0.2.2/32 dev lo scope host
 trap 'ip addr del 192.0.2.2/32 dev lo' EXIT

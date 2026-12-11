@@ -19,6 +19,7 @@ on:
         options:
           - none
           - nsjail
+          - opensandbox
 
 permissions:
   contents: read
@@ -110,6 +111,8 @@ jobs:
           cp "$src/nsjail" "$RUNNER_TEMP/nsjail-binary"
       - name: Verify and stage the pinned release
         shell: bash
+        env:
+          COMPETITOR: ${{ inputs.competitor }}
         run: |
           work=$(mktemp -d "$RUNNER_TEMP/isolyn-native.XXXXXXXX")
           curl --fail --silent --show-error --location --max-time 120 \
@@ -141,11 +144,14 @@ jobs:
             "$stage/examples/native/"
           sudo -n install -m 0555 scripts/verify-gvisor-host.sh "$stage/verify"
           sudo -n install -m 0444 benches/soak.py "$stage/soak.py"
-          if [ -f "$RUNNER_TEMP/nsjail-binary" ]; then
-            sudo -n install -m 0500 "$RUNNER_TEMP/nsjail-binary" "$stage/nsjail"
+          if [ "$COMPETITOR" != none ]; then
             sudo -n install -m 0444 benches/competitors/nsjail/bench.py "$stage/nsjail_bench.py"
+            sudo -n install -m 0444 benches/competitors/opensandbox/isolyn_round.py "$stage/isolyn_round.py"
             sudo -n install -d -m 0755 "$stage/inputs"
             sudo -n install -m 0444 benches/competitors/inputs/* "$stage/inputs/"
+          fi
+          if [ -f "$RUNNER_TEMP/nsjail-binary" ]; then
+            sudo -n install -m 0500 "$RUNNER_TEMP/nsjail-binary" "$stage/nsjail"
           fi
           python3 - "$RUNNER_TEMP/isolyn-native-build.json" "$stage" <<'PY'
           import json
@@ -227,6 +233,127 @@ jobs:
               sudo -n cat "$ISOLYN_NATIVE_STAGE/nsjail-results/$name" > "$out/nsjail-$name"
             fi
           done
+          exit "$status"
+      - name: Set up OpenSandbox release-1.3.0 on the runner
+        if: inputs.competitor == 'opensandbox'
+        shell: bash
+        env:
+          OSB_COMMIT: 8408f65fbee36f6ffc04f04569ecb8cb3164983f
+          OSB_WHEEL: https://files.pythonhosted.org/packages/9e/ba/d3a1f4656324ab5a12382753f0a27fcf43864c83f076353528d6188712b8/opensandbox_server-1.3.0-py3-none-any.whl
+          OSB_WHEEL_SHA256: 732a747413d1d9d6c4ccb4d6c3afbb5891eba5b9ac80ceb2544115f7fb42567d
+          UV_WHEEL: https://files.pythonhosted.org/packages/fa/b1/e01d6b8b1941530c1cac5553cbcfd3d28715afb18438032b7fe6a87f8dda/uv-0.13.14-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+          UV_WHEEL_SHA256: 85c4e2d5f0523ada5960ac12795462083e0b5a28a32498637563704d7bff4632
+          BUSYBOX: busybox@sha256:80e38f9a1b39188b8bdb28879178edb322a4402b081a9aedda1924609decd6f6
+          EXECD: opensandbox/execd@sha256:98b148fd299dd1b806692a9fcedc489e6ce1eaf69bf6e55d41b79cf4f6a52167
+          EGRESS: opensandbox/egress@sha256:754647d1dd87a177b53e724bfab15ca1d631251489b44283f3296e5423bcb67d
+        run: |
+          out="$RUNNER_TEMP/isolyn-native-results"
+          work="$RUNNER_TEMP/osb"
+          mkdir -p "$work/image"
+          # gVisor for Docker: the same verified runsc release Isolyn uses,
+          # registered as an additional runtime. runc stays the default.
+          SECONDS=0
+          sudo -n "$ISOLYN_NATIVE_STAGE/release/runsc" install
+          sudo -n systemctl restart docker
+          docker info --format '{{json .Runtimes}}' | grep -q '"runsc"'
+          runtime_setup=$SECONDS
+          SECONDS=0
+          for image in "$BUSYBOX" "$EXECD" "$EGRESS"; do docker pull -q "$image"; done
+          pulls=$SECONDS
+          cp examples/workloads/target/x86_64-unknown-linux-musl/release/{echo,csv_to_json,primes,order_router} "$work/image/"
+          cp "$RUNNER_TEMP/isolyn-native-probe" "$work/image/probe"
+          cp "$RUNNER_TEMP/isolyn-native-echo" "$work/image/spin"
+          chmod 0555 "$work/image"/*
+          printf 'FROM %s\nCOPY echo csv_to_json primes order_router probe spin /w/\n' "$BUSYBOX" > "$work/image/Dockerfile"
+          SECONDS=0
+          docker build -q -t isolyn-osb-workloads:local "$work/image"
+          image_build=$SECONDS
+          # The server from PyPI, checked against its recorded hash, with its
+          # dependencies from the lock file at the release commit.
+          SECONDS=0
+          git init -q "$work/src"
+          git -C "$work/src" remote add origin https://github.com/opensandbox-group/OpenSandbox
+          git -C "$work/src" fetch -q --depth 1 --filter=blob:none origin "$OSB_COMMIT"
+          git -C "$work/src" sparse-checkout set --no-cone /server/uv.lock /server/pyproject.toml /server/.python-version
+          git -C "$work/src" checkout -q FETCH_HEAD
+          test "$(git -C "$work/src" rev-parse HEAD)" = "$OSB_COMMIT"
+          curl --fail --silent --show-error --location --max-time 120 -o "$work/uv-0.13.14-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl" "$UV_WHEEL"
+          curl --fail --silent --show-error --location --max-time 120 -o "$work/opensandbox_server-1.3.0-py3-none-any.whl" "$OSB_WHEEL"
+          printf '%s  %s\n' "$UV_WHEEL_SHA256" "$work/uv-0.13.14-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl" \
+            "$OSB_WHEEL_SHA256" "$work/opensandbox_server-1.3.0-py3-none-any.whl" | sha256sum --check
+          python3 -m venv "$work/venv"
+          "$work/venv/bin/pip" install -q --no-deps "$work/uv-0.13.14-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+          "$work/venv/bin/uv" export --project "$work/src/server" --frozen --no-dev --no-emit-project \
+            --format requirements-txt -o "$work/requirements.txt" > /dev/null
+          "$work/venv/bin/pip" install -q --require-hashes --no-deps -r "$work/requirements.txt"
+          "$work/venv/bin/pip" install -q --no-deps "$work/opensandbox_server-1.3.0-py3-none-any.whl"
+          "$work/venv/bin/pip" check
+          server_install=$SECONDS
+          {
+            echo "opensandbox commit $(git -C "$work/src" rev-parse HEAD)"
+            "$work/venv/bin/pip" show opensandbox-server | head -2
+            "$work/venv/bin/uv" --version
+            python3 --version
+            docker version --format 'docker client {{.Client.Version}}, server {{.Server.Version}}'
+            containerd --version
+            runc --version | head -1
+            sudo -n "$ISOLYN_NATIVE_STAGE/release/runsc" --version | head -1
+            echo "daemon.json: $(sudo -n cat /etc/docker/daemon.json)"
+            for image in "$BUSYBOX" "$EXECD" "$EGRESS" isolyn-osb-workloads:local; do
+              docker image inspect --format "$image {{.Id}} {{.Os}}/{{.Architecture}}" "$image"
+            done
+            sha256sum "$work/image"/*
+            sha256sum "$work/requirements.txt"
+            "$work/venv/bin/pip" freeze --all
+            echo "setup seconds: runsc runtime and docker restart $runtime_setup, image pulls $pulls, workload image $image_build, server install $server_install"
+            echo "requirements: $(grep -c '==' "$work/requirements.txt") locked packages"
+          } | tee "$out/opensandbox-environment.txt"
+      - name: Compare with OpenSandbox (runc and gVisor)
+        if: inputs.competitor == 'opensandbox'
+        shell: bash
+        env:
+          EXECD: opensandbox/execd@sha256:98b148fd299dd1b806692a9fcedc489e6ce1eaf69bf6e55d41b79cf4f6a52167
+          EGRESS: opensandbox/egress@sha256:754647d1dd87a177b53e724bfab15ca1d631251489b44283f3296e5423bcb67d
+        run: |
+          out="$RUNNER_TEMP/isolyn-native-results"
+          results="$RUNNER_TEMP/osb/results"
+          mkdir -p "$results"
+          # One Isolyn round in a fresh delegated service, like the other modes.
+          cat > "$RUNNER_TEMP/osb/isolyn-round" <<EOF
+          #!/usr/bin/env bash
+          set -euo pipefail
+          sudo -n systemd-run --wait --pipe --collect \\
+            --unit="isolyn-native-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-r\$1" \\
+            --slice=system.slice \\
+            --property=Type=exec --property=Delegate=yes --property=DelegateSubgroup=supervisor \\
+            --property=PrivateNetwork=yes --property=PrivateMounts=yes --property=KillMode=control-group \\
+            --property=CPUQuota=200% --property=MemoryMax=2G --property=TasksMax=512 \\
+            --property=RuntimeMaxSec=5min --property=TimeoutStopSec=15s \\
+            /usr/bin/env -i PATH=/usr/bin:/bin "$ISOLYN_NATIVE_STAGE/verify" "$ISOLYN_NATIVE_STAGE" isolyn-round "\$1" "\$2"
+          sudo -n cat "$ISOLYN_NATIVE_STAGE/osb-isolyn/round-\$1.csv" > "$results/isolyn-round-\$1.csv"
+          sudo -n cat "$ISOLYN_NATIVE_STAGE/osb-isolyn/round-\$1-service.log" > "$results/isolyn-round-\$1-service.log"
+          EOF
+          chmod 0755 "$RUNNER_TEMP/osb/isolyn-round"
+          status=0
+          python3 -I benches/competitors/opensandbox/bench.py \
+            --server "$RUNNER_TEMP/osb/venv/bin/opensandbox-server" \
+            --image isolyn-osb-workloads:local --execd-image "$EXECD" --egress-image "$EGRESS" \
+            --isolyn-round "$RUNNER_TEMP/osb/isolyn-round" \
+            --gateway "$(docker network inspect bridge --format '{{(index .IPAM.Config 0).Gateway}}')" \
+            --runner-ip "$(hostname -I | awk '{print $1}')" \
+            --inputs benches/competitors/inputs --rounds 5 --fresh 10 --reused 20 --out "$results" \
+            2>&1 | tee "$out/opensandbox.log" || status=$?
+          {
+            echo "harness lines: opensandbox $(wc -l < benches/competitors/opensandbox/bench.py), isolyn round $(wc -l < benches/competitors/opensandbox/isolyn_round.py)"
+            echo "server configuration lines: $(grep -c . "$results/server-runc.toml" 2>/dev/null) (runc), $(grep -c . "$results/server-gvisor.toml" 2>/dev/null) (gvisor)"
+            echo "privileges: root to register runsc in /etc/docker/daemon.json and restart Docker; the server runs as the runner user through the docker group (root-equivalent)"
+          } >> "$results/operational.txt"
+          for f in "$results"/*; do
+            case "$f" in *.db) continue ;; esac
+            cp "$f" "$out/opensandbox-$(basename "$f")"
+          done
+          # The server configurations hold a per-run API key; drop it from the copies.
+          sed -i 's/^api_key = .*/api_key = "<per-run key>"/' "$out"/opensandbox-server-*.toml || true
           exit "$status"
       - name: Soak the native service in a delegated service
         if: inputs.soak_seconds != '0' && inputs.competitor == 'none'
