@@ -1,0 +1,134 @@
+name: Published release verification
+
+# Installs and runs a published version from its public channels only:
+# crates.io, and the archives attached to the GitHub release. Nothing is built
+# from this repository's checkout. On demand only.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Published version to verify, without the leading v
+        required: true
+        default: '0.1.0'
+      crate_sha256:
+        description: Expected SHA-256 of the .crate file downloaded from crates.io
+        required: true
+
+# Every job states its own permissions.
+permissions: {}
+
+jobs:
+  crate:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-22.04, ubuntu-24.04, ubuntu-24.04-arm]
+    name: crates.io install (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      # The declared minimum Rust version.
+      - run: rustup toolchain install 1.95.0 --profile minimal && rustup default 1.95.0
+      - name: Install from crates.io, check the downloaded crate and run the packaged examples
+        shell: bash
+        env:
+          VERSION: ${{ inputs.version }}
+          CRATE_SHA256: ${{ inputs.crate_sha256 }}
+        run: |
+          set -euo pipefail
+          cargo install isolyn --version "$VERSION" --locked --features cli --root "$RUNNER_TEMP/root"
+          bin="$RUNNER_TEMP/root/bin/isolyn"
+          "$bin" --version
+          crate=$(ls "$HOME"/.cargo/registry/cache/*/isolyn-"$VERSION".crate)
+          echo "$CRATE_SHA256  $crate" | sha256sum -c
+          src=$(ls -d "$HOME"/.cargo/registry/src/*/isolyn-"$VERSION")
+          cd "$src"
+          result=$(printf 'from crates.io' | "$bin" run --config docs/api/examples/isolyn.toml --workload echo)
+          echo "$result"
+          python3 -c 'import base64, json, sys; r = json.loads(sys.argv[1]); assert r["outcome"] == "succeeded" and base64.b64decode(r["stdout_base64"]) == b"from crates.io", r' "$result"
+          set +e
+          "$bin" run --config docs/api/examples/isolyn.toml --workload echo --runtime gvisor < /dev/null
+          status=$?
+          set -e
+          test "$status" -eq 3
+          "$bin" serve --config docs/api/examples/isolyn.toml 2> "$RUNNER_TEMP/server.log" &
+          server=$!
+          for _ in $(seq 100); do
+            curl --silent --fail http://127.0.0.1:7340/v1/health > /dev/null && break
+            sleep 0.1
+          done
+          sh docs/api/examples/curl.sh
+          python3 docs/api/examples/client.py
+          node docs/api/examples/client.mjs
+          kill -TERM "$server"
+          wait "$server"
+          uname -srm
+          rustc -V
+
+  library:
+    name: crates.io library and embedding example (ubuntu-24.04)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - run: rustup toolchain install 1.95.0 --profile minimal --target wasm32-wasip1 && rustup default 1.95.0
+      - name: Depend on the published crate and run the packaged embedding example
+        shell: bash
+        env:
+          VERSION: ${{ inputs.version }}
+          REPO: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          set -euo pipefail
+          # The example workloads are not part of the crate; take them from the
+          # public repository at the release tag.
+          git clone --quiet --depth 1 --branch "v$VERSION" "$REPO" tagged
+          (cd tagged/examples/workloads && cargo build --release --locked --target wasm32-wasip1)
+          dir="$PWD/tagged/examples/workloads/target/wasm32-wasip1/release"
+          sh tagged/examples/workloads/make-config.sh "$dir"
+          cargo new --quiet --bin consumer
+          cd consumer
+          cargo add --quiet "isolyn@=$VERSION"
+          src=$(cargo metadata --format-version 1 | python3 -c 'import json, sys; m = json.load(sys.stdin); print(next(p["manifest_path"] for p in m["packages"] if p["name"] == "isolyn"))')
+          cp "$(dirname "$src")/examples/embed.rs" src/main.rs
+          cargo run --quiet --release -- "$dir"
+          cargo tree --depth 1
+
+  archives:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+          - runner: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+          - runner: ubuntu-22.04-arm
+            target: aarch64-unknown-linux-gnu
+          - runner: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+    name: Release download (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      attestations: read
+    timeout-minutes: 10
+    steps:
+      - name: Download from the public release, verify and run
+        shell: bash
+        env:
+          VERSION: ${{ inputs.version }}
+          TARGET: ${{ matrix.target }}
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          base="https://github.com/$REPOSITORY/releases/download/v$VERSION"
+          curl -fsSLO "$base/isolyn-$VERSION-$TARGET.tar.gz"
+          curl -fsSLO "$base/SHA256SUMS"
+          sha256sum -c SHA256SUMS --ignore-missing
+          gh attestation verify "isolyn-$VERSION-$TARGET.tar.gz" --repo "$REPOSITORY" --source-ref "refs/tags/v$VERSION"
+          tar -xzf "isolyn-$VERSION-$TARGET.tar.gz"
+          cd "isolyn-$VERSION-$TARGET"
+          ./isolyn --version
+          result=$(printf 'from the release' | ./isolyn run --config examples/isolyn.toml --workload echo)
+          echo "$result"
+          python3 -c 'import json, sys; assert json.loads(sys.argv[1])["outcome"] == "succeeded"' "$result"
+          ldd --version | head -1
