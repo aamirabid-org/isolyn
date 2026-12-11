@@ -38,15 +38,6 @@ jobs:
           test -x "$bin"
           echo "BIN=$bin" >> "$GITHUB_ENV"
           echo "environment: $(uname -srm), $(nproc) CPUs, $(rustc +1.100.1 --version), commit $GITHUB_SHA"
-      - name: Probe connection-slot release
-        shell: bash
-        run: |
-          contend() { for _ in $(seq 1 $(( $(nproc) * 2 ))); do (while :; do :; done) & done; }
-          probe() { PROBE_ROUNDS=5000 "$BIN" probe_connection_release_after_close --ignored --nocapture 2>&1 | grep -E 'PROBE|panicked' || true; }
-          echo "-- idle"; probe; PROBE_WAIT_EOF=1 probe
-          contend
-          echo "-- contended ($(( $(nproc) * 2 )) busy loops)"; probe; PROBE_WAIT_EOF=1 probe
-          kill $(jobs -p)
       - name: Targeted test, consecutive iterations
         shell: bash
         run: |
@@ -56,6 +47,15 @@ jobs:
               fail=$((fail+1)); echo "iteration $i failed:"; grep -A3 panicked out.log; fi
           done
           echo "RESULT targeted iterations=$ITERATIONS passed=$pass failed=$fail"
+      - name: Diagnostic copy of the original test, consecutive iterations
+        shell: bash
+        run: |
+          for i in $(seq 1 200); do
+            "$BIN" diag_original_saturation_extra_slot --ignored --nocapture 2>&1 | grep -E 'DIAG|panicked' | sed "s/^/$i /" >> diag.log || true
+          done
+          grep -c 'DIAG no_extra_slot' diag.log || true
+          grep -v 'DIAG no_extra_slot' diag.log || true
+          echo "RESULT diagnostic iterations=200 extra_slot=$(grep -c 'DIAG extra_slot' diag.log || true) panicked=$(grep -c panicked diag.log || true)"
       - name: Whole interface suite, consecutive iterations
         shell: bash
         run: |

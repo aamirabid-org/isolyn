@@ -312,8 +312,67 @@ fn http_caps_open_connections() {
     assert!(status.success(), "{log}");
 }
 
+/// A keep-alive connection the test holds through the saturated phase. Its
+/// requests reuse one server slot, so the test never depends on when the
+/// server releases the slot of a connection the client has just closed: the
+/// server holds a closed connection's slot until it has finished with it, and
+/// a client that has read the whole response may connect again before then.
+struct Control {
+    stream: TcpStream,
+    host: String,
+}
+
+impl Control {
+    fn open(server: &Server) -> Self {
+        let stream = TcpStream::connect(server.addr).unwrap();
+        stream
+            .set_read_timeout(Some(Duration::from_secs(5)))
+            .unwrap();
+        Self {
+            stream,
+            host: server.host(),
+        }
+    }
+
+    fn send(&mut self, request: &str) -> (u16, Value) {
+        self.stream.write_all(request.as_bytes()).unwrap();
+        let (status, head, body) = read_response(&mut self.stream);
+        assert!(
+            !head.to_ascii_lowercase().contains("connection: close"),
+            "the control connection was closed: {head}"
+        );
+        (status, serde_json::from_slice(&body).unwrap())
+    }
+
+    fn health(&mut self) -> Value {
+        let request = format!("GET /v1/health HTTP/1.1\r\nHost: {}\r\n\r\n", self.host);
+        let (status, health) = self.send(&request);
+        assert_eq!(status, 200, "{health}");
+        health
+    }
+
+    fn post(&mut self, path: &str, body: &str) -> (u16, Value) {
+        let request = format!(
+            "POST {path} HTTP/1.1\r\nHost: {}\r\nContent-Type: application/json\r\n\
+             Content-Length: {}\r\n\r\n{body}",
+            self.host,
+            body.len()
+        );
+        self.send(&request)
+    }
+
+    /// Polls health on this connection until `field` reaches `count`.
+    fn wait_for(&mut self, field: &str, count: u64) {
+        let until = Instant::now() + Duration::from_secs(5);
+        while self.health()[field] != count {
+            assert!(Instant::now() < until, "{field} never reached {count}");
+            thread::sleep(Duration::from_millis(5));
+        }
+    }
+}
+
 /// Saturated admission and slow clients at the same time. One execution runs
-/// and one waits; three slow clients and one idle connection fill the
+/// and one waits; three slow clients and one keep-alive connection fill the
 /// connection cap. New work is still refused at once, a connection over the
 /// cap is refused, the slow clients are dropped at their deadlines while the
 /// executions continue, health is served again during the saturation, and
@@ -330,6 +389,10 @@ fn http_slow_clients_during_saturation_are_bounded_and_release_everything() {
     });
     let server = Arc::new(Server::start(&config));
     let host = server.host();
+    // Every health poll and the refused submission below go over this one
+    // connection, so no connection the client has closed can still hold a
+    // slot while the cap is full.
+    let mut control = Control::open(&server);
     // The queued request's deadline ends before the running one finishes, so
     // it expires in the queue rather than being admitted at the last moment.
     let spin = |server: &Arc<Server>, timeout_ms| {
@@ -337,13 +400,9 @@ fn http_slow_clients_during_saturation_are_bounded_and_release_everything() {
         thread::spawn(move || server.post("/v1/executions", &spin_request(timeout_ms)))
     };
     let running = spin(&server, 3_000);
-    server.wait_for_in_flight(1);
+    control.wait_for("in_flight", 1);
     let queued = spin(&server, 2_500);
-    let until = Instant::now() + Duration::from_secs(5);
-    while server.get("/v1/health").1["queued"] != 1 {
-        assert!(Instant::now() < until, "request never queued");
-        thread::sleep(Duration::from_millis(5));
-    }
+    control.wait_for("queued", 1);
 
     let slow_started = Instant::now();
     let prefixes = [
@@ -369,7 +428,7 @@ fn http_slow_clients_during_saturation_are_bounded_and_release_everything() {
     // Admission is full: new work is refused at once, not held by the
     // connections the slow clients occupy.
     let started = Instant::now();
-    let (status, full) = server.post("/v1/executions", r#"{"workload":"echo"}"#);
+    let (status, full) = control.post("/v1/executions", r#"{"workload":"echo"}"#);
     assert_eq!(
         (status, full["error"]["code"].as_str()),
         (503, Some("queue_full")),
@@ -377,11 +436,10 @@ fn http_slow_clients_during_saturation_are_bounded_and_release_everything() {
     );
     assert!(started.elapsed() < Duration::from_millis(500));
 
-    // Two executions, three slow clients and one idle connection fill the cap.
-    // The server accepts in arrival order, so the idle connection is counted
-    // before the next one. The slow clients hold their slots only until their
-    // 1 s header deadline, so this part must finish well before then.
-    let _idle = TcpStream::connect(server.addr).unwrap();
+    // Two executions, three slow clients and the control connection fill the
+    // cap. The server accepts in arrival order, so the slow clients are
+    // counted before the next connection. They hold their slots only until
+    // their 1 s header deadline, so this part must finish well before then.
     let setup = slow_started.elapsed();
     assert!(
         setup < Duration::from_millis(800),
@@ -415,6 +473,12 @@ fn http_slow_clients_during_saturation_are_bounded_and_release_everything() {
             assert!(text.contains(" 408 "), "{text}");
         }
     }
+    // The control connection, idle since the refused submission, is closed
+    // at its own header deadline. Every connection the cap counted except
+    // the two executions has now been closed by the server.
+    let mut rest = Vec::new();
+    let _ = control.stream.read_to_end(&mut rest);
+    assert!(rest.is_empty(), "{}", String::from_utf8_lossy(&rest));
 
     // The executions are still holding admission, and health is served.
     let (status, health) = server.get("/v1/health");
@@ -859,58 +923,87 @@ fn shutdown_cancels_in_flight_work_and_logs_no_guest_data() {
     assert!(!log.contains(&BASE64.encode(marker)), "{log}");
 }
 
-/// Temporary root-cause probe (validation branch only, not for merge). One
-/// connection is held so the cap of two leaves one free slot. Each round
-/// exchanges one request on a fresh connection A, closes it, and at once opens
-/// B. If the server released A's slot before the client could open B, B is
-/// always served; a too_many_connections answer on B means A's slot was still
-/// held after the client had read A's complete response.
+/// Temporary diagnostic (validation branch only): the original test up to the
+/// refused submission.
 #[test]
 #[ignore]
-fn probe_connection_release_after_close() {
+fn diag_original_saturation_extra_slot() {
     let (_dir, config) = fixture(&Settings {
-        connections: 2,
-        header_ms: 60_000,
+        in_flight: 1,
+        queued: 1,
+        connections: 6,
+        header_ms: 1_000,
+        body_ms: 1_000,
         ..Settings::default()
     });
-    let server = Server::start(&config);
+    let server = Arc::new(Server::start(&config));
     let host = server.host();
-    let _held = TcpStream::connect(server.addr).unwrap();
-    let request = format!("GET /v1/health HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n");
-    let rounds: usize = std::env::var("PROBE_ROUNDS")
-        .ok()
-        .and_then(|v| v.parse().ok())
-        .unwrap_or(2000);
-    let wait_eof = std::env::var("PROBE_WAIT_EOF").is_ok();
-    let (mut a_refused, mut b_refused) = (0, 0);
-    let status_of = |stream: &mut TcpStream| {
-        stream.write_all(request.as_bytes()).unwrap();
-        let (status, _, body) = read_response(stream);
-        if status == 503 {
-            let code = serde_json::from_slice::<Value>(&body).unwrap()["error"]["code"].clone();
-            assert_eq!(code, "too_many_connections");
-        } else {
-            assert_eq!(status, 200);
-        }
-        status
+    // The queued request's deadline ends before the running one finishes, so
+    // it expires in the queue rather than being admitted at the last moment.
+    let spin = |server: &Arc<Server>, timeout_ms| {
+        let server = server.clone();
+        thread::spawn(move || server.post("/v1/executions", &spin_request(timeout_ms)))
     };
-    for _ in 0..rounds {
-        let mut a = TcpStream::connect(server.addr).unwrap();
-        a_refused += usize::from(status_of(&mut a) == 503);
-        if wait_eof {
-            let mut rest = Vec::new();
-            a.read_to_end(&mut rest).unwrap();
-        }
-        drop(a);
-        let mut b = TcpStream::connect(server.addr).unwrap();
-        b_refused += usize::from(status_of(&mut b) == 503);
-        let mut rest = Vec::new();
-        let _ = b.read_to_end(&mut rest);
-        drop(b);
-        // Settle before the next round, so A starts with its slot free.
-        thread::sleep(Duration::from_millis(3));
+    let running = spin(&server, 3_000);
+    server.wait_for_in_flight(1);
+    let queued = spin(&server, 2_500);
+    let until = Instant::now() + Duration::from_secs(5);
+    while server.get("/v1/health").1["queued"] != 1 {
+        assert!(Instant::now() < until, "request never queued");
+        thread::sleep(Duration::from_millis(5));
     }
-    eprintln!(
-        "PROBE rounds={rounds} wait_eof={wait_eof} a_refused={a_refused} b_refused={b_refused}"
-    );
+
+    let slow_started = Instant::now();
+    let prefixes = [
+        Vec::new(),
+        format!("GET /v1/health HTTP/1.1\r\nHost: {host}").into_bytes(),
+        format!(
+            "POST /v1/executions HTTP/1.1\r\nHost: {host}\r\nContent-Type: application/json\r\nContent-Length: 50\r\n\r\n{{\"work"
+        )
+        .into_bytes(),
+    ];
+    let slow: Vec<TcpStream> = prefixes
+        .iter()
+        .map(|prefix| {
+            let mut stream = TcpStream::connect(server.addr).unwrap();
+            stream
+                .set_read_timeout(Some(Duration::from_secs(5)))
+                .unwrap();
+            stream.write_all(prefix).unwrap();
+            stream
+        })
+        .collect();
+
+    // Admission is full: new work is refused at once, not held by the
+    // connections the slow clients occupy.
+    let started = Instant::now();
+    let (status, full) = server.post("/v1/executions", r#"{"workload":"echo"}"#);
+    let first = (status, full["error"]["code"].as_str().map(str::to_owned));
+    if first.1.as_deref() == Some("too_many_connections") {
+        // The original test fails here. Both executions and all three slow
+        // clients still hold their slots (the slow clients until their 1 s
+        // deadline), so a slot that frees now belonged to a connection the
+        // client had already finished with.
+        let refused_at = started.elapsed();
+        let mut attempts = 0;
+        let second = loop {
+            attempts += 1;
+            thread::sleep(Duration::from_millis(2));
+            let (status, again) = server.post("/v1/executions", r#"{"workload":"echo"}"#);
+            let code = again["error"]["code"].as_str().map(str::to_owned);
+            if code.as_deref() != Some("too_many_connections") || attempts == 50 {
+                break (status, code);
+            }
+        };
+        eprintln!(
+            "DIAG extra_slot first={first:?} refused_at={refused_at:?} second={second:?} after={:?} attempts={attempts} slow_elapsed={:?}",
+            started.elapsed(),
+            slow_started.elapsed()
+        );
+    } else {
+        eprintln!("DIAG no_extra_slot first={first:?}");
+    }
+    drop(slow);
+    let _ = running.join();
+    let _ = queued.join();
 }
