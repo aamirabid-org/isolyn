@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""Prepare the mdBook source for the documentation site.
+
+Copies docs/ and the root community files into OUT, rewrites relative links so
+they resolve inside the site, and points links to other repository files at
+GitHub. Usage: build-docs-site.py OUT [REPOSITORY_URL]
+"""
+
+import os
+import re
+import shutil
+import sys
+
+ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
+ROOT_PAGES = [
+    "README.md",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "SUPPORT.md",
+    "CODE_OF_CONDUCT.md",
+]
+LINK = re.compile(r"(\]\()([^)\s]+)(\))")
+BOOK = """[book]
+title = "Isolyn"
+language = "en"
+src = "."
+
+[build]
+build-dir = "{build}"
+create-missing = false
+use-default-preprocessors = false
+
+[output.html]
+git-repository-url = "{repo}"
+no-section-label = true
+"""
+
+
+def site_path(repo_path):
+    """The page's path in the site, or None if it is not part of the site."""
+    if repo_path.startswith("docs/"):
+        return repo_path[len("docs/"):]
+    if repo_path in ROOT_PAGES:
+        return "project/" + repo_path
+    return None
+
+
+def rewrite(text, repo_file, repo_url):
+    here = os.path.dirname(site_path(repo_file))
+
+    def fix(match):
+        target = match.group(2)
+        if re.match(r"^[a-z]+:", target) or target.startswith("#"):
+            return match.group(0)
+        path, sep, anchor = target.partition("#")
+        resolved = os.path.normpath(os.path.join(os.path.dirname(repo_file), path))
+        if resolved.startswith(".."):
+            raise SystemExit(f"{repo_file}: link leaves the repository: {target}")
+        mapped = site_path(resolved)
+        if mapped is None:
+            kind = "tree" if os.path.isdir(os.path.join(ROOT, resolved)) else "blob"
+            new = f"{repo_url}/{kind}/main/{resolved}"
+        else:
+            new = os.path.relpath(mapped, here or ".")
+        return match.group(1) + new + sep + anchor + match.group(3)
+
+    return LINK.sub(fix, text)
+
+
+def main():
+    if len(sys.argv) not in (2, 3):
+        raise SystemExit(__doc__)
+    out = os.path.abspath(sys.argv[1])
+    repo_url = sys.argv[2] if len(sys.argv) == 3 else "https://github.com/aamirabid-org/isolyn"
+    src = os.path.join(out, "src")
+    if os.path.exists(out):
+        shutil.rmtree(out)
+    shutil.copytree(os.path.join(ROOT, "docs"), src)
+    os.makedirs(os.path.join(src, "project"))
+    for page in ROOT_PAGES:
+        shutil.copy(os.path.join(ROOT, page), os.path.join(src, "project", page))
+
+    for dirpath, _, files in os.walk(src):
+        for name in files:
+            if not name.endswith(".md"):
+                continue
+            full = os.path.join(dirpath, name)
+            rel = os.path.relpath(full, src)
+            repo_file = rel[len("project/"):] if rel.startswith("project/") else "docs/" + rel
+            with open(full, encoding="utf-8") as f:
+                text = f.read()
+            with open(full, "w", encoding="utf-8") as f:
+                f.write(rewrite(text, repo_file, repo_url))
+
+    with open(os.path.join(src, "book.toml"), "w", encoding="utf-8") as f:
+        f.write(BOOK.format(build=os.path.join(out, "book"), repo=repo_url))
+
+
+if __name__ == "__main__":
+    main()

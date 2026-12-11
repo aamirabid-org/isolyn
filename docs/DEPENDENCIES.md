@@ -91,6 +91,10 @@ Reviewed on 2026-12-11 at `373b6ee` for M6:
 cargo-deny enforces the allow list on every dependency change and weekly, so a
 new licence fails CI until it is reviewed.
 
+The first release candidate ([run 48802212076](benchmarks/m6-release-candidate-48802212076.log)) generated the notices with cargo-about 0.9.3 and `--fail`, so every crate's licence was resolved. Two points from that run:
+- **The LLVM exception.** cargo-about lists the Wasmtime crates' `Apache-2.0 WITH LLVM-exception` under the Apache-2.0 text. The exception only relaxes Apache-2.0, so that text meets the obligations.
+- **Build-time crates.** The SBOM and the notices also list crates used only at compile time through procedural macros, such as `wast` 35 via `wiggle-macro`. Listing them is conservative.
+
 ### Duplicate versions
 
 | Crate | Versions | Cause |

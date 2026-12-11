@@ -378,8 +378,15 @@ fn http_slow_clients_during_saturation_are_bounded_and_release_everything() {
     assert!(started.elapsed() < Duration::from_millis(500));
 
     // Two executions, three slow clients and one idle connection fill the cap.
+    // The server accepts in arrival order, so the idle connection is counted
+    // before the next one. The slow clients hold their slots only until their
+    // 1 s header deadline, so this part must finish well before then.
     let _idle = TcpStream::connect(server.addr).unwrap();
-    thread::sleep(Duration::from_millis(100));
+    let setup = slow_started.elapsed();
+    assert!(
+        setup < Duration::from_millis(800),
+        "setup took {setup:?}, too close to the slow clients' header deadline"
+    );
     let mut refused = TcpStream::connect(server.addr).unwrap();
     refused
         .set_read_timeout(Some(Duration::from_secs(5)))

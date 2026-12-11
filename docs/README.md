@@ -6,6 +6,7 @@
 - [CLI and local HTTP API](API.md), with its [JSON schema](api/isolyn-v1.schema.json) and [client examples](api/examples/).
 - [Execution contract](EXECUTION_CONTRACT.md): what a workload can rely on.
 - [gVisor native runtime](GVISOR.md): operator requirements and native verification records.
+- [Platform and backend compatibility](COMPATIBILITY.md): what is verified on each platform, and the prebuilt binaries.
 
 ## Design and security
 
@@ -24,6 +25,6 @@
 ## Planning and review
 
 - [Roadmap](ROADMAP.md).
-- Milestone plans: [M3](M3_PLAN.md), [M4](M4_PLAN.md) and [M5](M5_PLAN.md), with the [M5 competitor proposal (checkpoint C1)](M5_C1_COMPETITORS.md), its [Tier C addendum (deferred to a later milestone)](M5_C1_TIER_C_ADDENDUM.md), the [competitive comparison](M5_COMPETITIVE.md) and the [native disconnect root-cause analysis](M5_NATIVE_DISCONNECT.md). The [proposed M6 plan](M6_PLAN.md) awaits owner review.
+- Milestone plans: [M3](M3_PLAN.md), [M4](M4_PLAN.md) and [M5](M5_PLAN.md), with the [M5 competitor proposal (checkpoint C1)](M5_C1_COMPETITORS.md), its [Tier C addendum (deferred to a later milestone)](M5_C1_TIER_C_ADDENDUM.md), the [competitive comparison](M5_COMPETITIVE.md) and the [native disconnect root-cause analysis](M5_NATIVE_DISCONNECT.md). The [M6 plan](M6_PLAN.md) (open-source readiness) is approved and in progress.
 - [Repository review](REPOSITORY_REVIEW.md), [competitive engineering](COMPETITIVE_ANALYSIS.md) and the [v0.1.0 release checklist](RELEASE_CHECKLIST.md).
 - [Name, package and trademark check](NAME_RESEARCH.md).

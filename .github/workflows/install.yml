@@ -1,0 +1,127 @@
+name: Install verification
+
+# Follows the README quick start, the packaged crate and the release archives
+# on fresh hosted runners, and times the quick start from clone to first result.
+on:
+  workflow_dispatch:
+    inputs:
+      release_run:
+        description: Release artefacts run ID whose archives to verify (optional)
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  quick-start:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-22.04, ubuntu-24.04, ubuntu-24.04-arm]
+    name: Quick start (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      # The declared minimum, so the quick start also checks rust-version.
+      - run: rustup toolchain install 1.95.0 --profile minimal && rustup default 1.95.0
+      - name: Clone, build and run, as in the README
+        shell: bash
+        env:
+          REPO: ${{ github.server_url }}/${{ github.repository }}
+          TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          start=$(date +%s)
+          # The repository is private until G3; the token stands in for a public clone.
+          git -c "http.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" \
+            clone --quiet "$REPO" isolyn
+          cd isolyn
+          git checkout --quiet "$SHA"
+          cloned=$(date +%s)
+          cargo build --release --locked --features cli
+          built=$(date +%s)
+          result=$(printf 'hello, isolyn' | target/release/isolyn run \
+            --config docs/api/examples/isolyn.toml --workload echo)
+          done_at=$(date +%s)
+          echo "$result"
+          python3 -c 'import base64, json, sys; r = json.loads(sys.argv[1]); assert r["outcome"] == "succeeded" and base64.b64decode(r["stdout_base64"]) == b"hello, isolyn", r' "$result"
+          set +e
+          target/release/isolyn run --config docs/api/examples/isolyn.toml \
+            --workload echo --runtime gvisor < /dev/null
+          status=$?
+          set -e
+          test "$status" -eq 3
+          {
+            echo "| Runner | vCPUs | Clone | Build | First run | Total |"
+            echo "|---|---:|---:|---:|---:|---:|"
+            echo "| ${{ matrix.runner }} | $(nproc) | $((cloned - start)) s | $((built - cloned)) s | $((done_at - built)) s | $((done_at - start)) s |"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          uname -srm
+          rustc -V
+
+  packaged-crate:
+    name: Packaged crate (ubuntu-24.04)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.95.0 --profile minimal
+      - name: Install the binary from the packaged crate
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo +1.95.0 package --locked --no-verify
+          dir=$(mktemp -d)
+          tar -xzf target/package/isolyn-*.crate -C "$dir"
+          cargo +1.95.0 install --locked --features cli --root "$RUNNER_TEMP/root" --path "$dir"/isolyn-*
+          "$RUNNER_TEMP/root/bin/isolyn" --version
+          cd "$dir"/isolyn-*
+          printf 'from the crate' | "$RUNNER_TEMP/root/bin/isolyn" run \
+            --config docs/api/examples/isolyn.toml --workload echo
+
+  archives:
+    if: inputs.release_run != ''
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+          - runner: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+          - runner: ubuntu-22.04-arm
+            target: aarch64-unknown-linux-gnu
+          - runner: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+    name: Archive (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: release-candidate-*
+          path: candidate
+          merge-multiple: true
+          run-id: ${{ inputs.release_run }}
+          github-token: ${{ github.token }}
+      - name: Verify checksums and run the bundled example
+        working-directory: candidate
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS
+          archive=$(ls isolyn-*-"$TARGET".tar.gz)
+          tar -xzf "$archive"
+          cd "${archive%.tar.gz}"
+          ./isolyn --version
+          result=$(printf 'from the archive' | ./isolyn run --config examples/isolyn.toml --workload echo)
+          echo "$result"
+          python3 -c 'import json, sys; assert json.loads(sys.argv[1])["outcome"] == "succeeded"' "$result"
+          ldd --version | head -1

@@ -27,6 +27,25 @@ jobs:
       # Runs on every change, including evidence-only pushes.
       - name: Check the evidence index
         run: python3 scripts/check-benchmark-index.py
+      # The documentation site must build, and every link and anchor in it
+      # must resolve. External URLs are not fetched. mdBook publishes no
+      # checksum, so its hash was recorded on first download.
+      - name: Build the documentation site and check its links
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -sSfLO https://github.com/rust-lang/mdBook/releases/download/v0.5.4/mdbook-v0.5.4-x86_64-unknown-linux-musl.tar.gz
+          curl -sSfLO https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-x86_64-unknown-linux-musl.tar.gz
+          sha256sum -c - <<'EOF'
+          5222beabd3e37dc5be0d18ff99b79058469354db5c220153a1b92db5ba12be89  mdbook-v0.5.4-x86_64-unknown-linux-musl.tar.gz
+          73657a111819a30c47c08352896796f23d64e4eb2b3ed39b6d32149241566fc5  lychee-x86_64-unknown-linux-musl.tar.gz
+          EOF
+          tar -xzf mdbook-v0.5.4-x86_64-unknown-linux-musl.tar.gz mdbook
+          tar -xzf lychee-x86_64-unknown-linux-musl.tar.gz --strip-components=1 lychee-x86_64-unknown-linux-musl/lychee
+          cd "$GITHUB_WORKSPACE"
+          python3 scripts/build-docs-site.py "$RUNNER_TEMP/site"
+          "$RUNNER_TEMP/mdbook" build "$RUNNER_TEMP/site/src"
+          "$RUNNER_TEMP/lychee" --offline --include-fragments --no-progress \
+            --root-dir "$RUNNER_TEMP/site/book" "$RUNNER_TEMP/site/book/**/*.html"
       # Local agent instruction files stay out of the public tree (O7).
       - name: Refuse agent instruction files
         run: |
