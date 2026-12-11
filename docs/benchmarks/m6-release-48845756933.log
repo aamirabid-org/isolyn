@@ -1,0 +1,53 @@
+# M6 release artefacts at e58625db42ca70c1e32530b60c5d4aa2b1941790 (tag v0.1.0)
+# Run: https://github.com/aamirabid-org/isolyn/actions/runs/48845756933 (Release artefacts, workflow_dispatch on v0.1.0, success; billable 0 ms)
+# Excerpt: pinned tool verification, SBOM summaries, binary format and glibc floor, bundled example run, archive listings, SHA256SUMS and build provenance.
+
+SBOM and third-party notices       | cargo-about-0.9.3-x86_64-unknown-linux-musl.tar.gz: OK
+SBOM and third-party notices       | cargo-cyclonedx-x86_64-unknown-linux-musl.tar.xz: OK
+SBOM and third-party notices       | isolyn-0.1.0-x86_64-unknown-linux-gnu.cdx.json 1.5 192 components
+SBOM and third-party notices       | isolyn-0.1.0-aarch64-unknown-linux-gnu.cdx.json 1.5 190 components
+Binary (aarch64-unknown-linux-gnu) | target/aarch64-unknown-linux-gnu/release/isolyn: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, BuildID[sha1]=49cf2709f7898ab726b25cb1815d02a0e3eeb9
+Binary (aarch64-unknown-linux-gnu) | ldd (Ubuntu GLIBC 2.35-0ubuntu3.18) 2.35
+Binary (aarch64-unknown-linux-gnu) | GLIBC_2.34
+Binary (aarch64-unknown-linux-gnu) | {"admission_us":1,"artifact_sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1","decision":{"candidates":[{"runtime":"wasmtime","status":"selected"},{"runtime":"gvisor","status":"disabled_by_policy"}]
+Binary (aarch64-unknown-linux-gnu) | drwxr-xr-x 0/0               0 2026-12-11 18:05 isolyn-0.1.0-aarch64-unknown-linux-gnu/
+Binary (aarch64-unknown-linux-gnu) | -rw-r--r-- 0/0            3521 2026-12-11 18:05 isolyn-0.1.0-aarch64-unknown-linux-gnu/CHANGELOG.md
+Binary (aarch64-unknown-linux-gnu) | -rw-r--r-- 0/0           11358 2026-12-11 18:05 isolyn-0.1.0-aarch64-unknown-linux-gnu/LICENSE
+Binary (aarch64-unknown-linux-gnu) | -rw-r--r-- 0/0            9129 2026-12-11 18:05 isolyn-0.1.0-aarch64-unknown-linux-gnu/README.md
+Binary (aarch64-unknown-linux-gnu) | -rw-r--r-- 0/0          227778 2026-12-11 18:05 isolyn-0.1.0-aarch64-unknown-linux-gnu/THIRD_PARTY_LICENSES.txt
+Binary (aarch64-unknown-linux-gnu) | drwxr-xr-x 0/0               0 2026-12-11 18:05 isolyn-0.1.0-aarch64-unknown-linux-gnu/examples/
+Binary (aarch64-unknown-linux-gnu) | -rw-r--r-- 0/0             235 2026-12-11 18:05 isolyn-0.1.0-aarch64-unknown-linux-gnu/examples/echo.wasm
+Binary (aarch64-unknown-linux-gnu) | -rw-r--r-- 0/0             997 2026-12-11 18:05 isolyn-0.1.0-aarch64-unknown-linux-gnu/examples/isolyn.toml
+Binary (aarch64-unknown-linux-gnu) | -rwxr-xr-x 0/0        11417712 2026-12-11 18:05 isolyn-0.1.0-aarch64-unknown-linux-gnu/isolyn
+Binary (x86_64-unknown-linux-gnu)  | target/x86_64-unknown-linux-gnu/release/isolyn: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, BuildID[sha1]=26584e9bd9d5a3215272c7
+Binary (x86_64-unknown-linux-gnu)  | ldd (Ubuntu GLIBC 2.35-0ubuntu3.18) 2.35
+Binary (x86_64-unknown-linux-gnu)  | GLIBC_2.34
+Binary (x86_64-unknown-linux-gnu)  | {"admission_us":1,"artifact_sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1","decision":{"candidates":[{"runtime":"wasmtime","status":"selected"},{"runtime":"gvisor","status":"disabled_by_policy"}]
+Binary (x86_64-unknown-linux-gnu)  | drwxr-xr-x 0/0               0 2026-12-11 18:05 isolyn-0.1.0-x86_64-unknown-linux-gnu/
+Binary (x86_64-unknown-linux-gnu)  | -rw-r--r-- 0/0            3521 2026-12-11 18:05 isolyn-0.1.0-x86_64-unknown-linux-gnu/CHANGELOG.md
+Binary (x86_64-unknown-linux-gnu)  | -rw-r--r-- 0/0           11358 2026-12-11 18:05 isolyn-0.1.0-x86_64-unknown-linux-gnu/LICENSE
+Binary (x86_64-unknown-linux-gnu)  | -rw-r--r-- 0/0            9129 2026-12-11 18:05 isolyn-0.1.0-x86_64-unknown-linux-gnu/README.md
+Binary (x86_64-unknown-linux-gnu)  | -rw-r--r-- 0/0          227778 2026-12-11 18:05 isolyn-0.1.0-x86_64-unknown-linux-gnu/THIRD_PARTY_LICENSES.txt
+Binary (x86_64-unknown-linux-gnu)  | drwxr-xr-x 0/0               0 2026-12-11 18:05 isolyn-0.1.0-x86_64-unknown-linux-gnu/examples/
+Binary (x86_64-unknown-linux-gnu)  | -rw-r--r-- 0/0             235 2026-12-11 18:05 isolyn-0.1.0-x86_64-unknown-linux-gnu/examples/echo.wasm
+Binary (x86_64-unknown-linux-gnu)  | -rw-r--r-- 0/0             997 2026-12-11 18:05 isolyn-0.1.0-x86_64-unknown-linux-gnu/examples/isolyn.toml
+Binary (x86_64-unknown-linux-gnu)  | -rwxr-xr-x 0/0        15131440 2026-12-11 18:05 isolyn-0.1.0-x86_64-unknown-linux-gnu/isolyn
+Checksums                          | THIRD_PARTY_LICENSES.txt: OK
+Checksums                          | isolyn-0.1.0-aarch64-unknown-linux-gnu.cdx.json: OK
+Checksums                          | isolyn-0.1.0-aarch64-unknown-linux-gnu.tar.gz: OK
+Checksums                          | isolyn-0.1.0-x86_64-unknown-linux-gnu.cdx.json: OK
+Checksums                          | isolyn-0.1.0-x86_64-unknown-linux-gnu.tar.gz: OK
+Build provenance                   | Attestations: write
+Build provenance                   | Attestation type: Build Provenance
+Build provenance                   | Attestation created for 2 subjects
+Build provenance                   | Attestation signature uploaded to Rekor transparency log
+Build provenance                   | https://search.sigstore.dev?logIndex=4350585641
+Build provenance                   | Attestation uploaded to repository
+Build provenance                   | https://github.com/aamirabid-org/isolyn/attestations/79961956
+
+## SHA256SUMS (attached to the release; identical to the downloaded public file)
+d4d00780559cb26bf3a6d08de950e687353f47267fa35413b9c4a95063271bd4  THIRD_PARTY_LICENSES.txt
+a05cb713ed09f3537a5eea612db3bfd5ce9a5ed6b6d3014605a3972a1a2d15d2  isolyn-0.1.0-aarch64-unknown-linux-gnu.cdx.json
+da3e60f15c4b7588d42e595e1e9bea9e8901b5dc2a4293222ec1e9cd9fc12852  isolyn-0.1.0-aarch64-unknown-linux-gnu.tar.gz
+115bbc3792db1665ed3896ecf98194b053d82cc95ec457880d6738e362d5936c  isolyn-0.1.0-x86_64-unknown-linux-gnu.cdx.json
+92ca3277e886fb88bb0cf6ce21ccb93b3be6d8805f0e763412c870ac64a5257c  isolyn-0.1.0-x86_64-unknown-linux-gnu.tar.gz

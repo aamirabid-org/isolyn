@@ -1,6 +1,6 @@
 # M6 plan: experimental v0.1.0
 
-Status: **approved 2026-12-11 (G0), in progress.** M5 was formally accepted the
+Status: **complete; closed on 2026-12-12** ([acceptance report](M6_ACCEPTANCE.md)). Approved 2026-12-11 (G0). M5 was formally accepted the
 same day. The owner's decisions (§4) and additional requirements (§1.9) are
 part of the plan. G1, G2 and G3 remain mandatory approval gates.
 
@@ -255,13 +255,13 @@ The work order is:
 
 | ID | Risk | Impact | Mitigation | Status |
 |---|---|---|---|---|
-| K1 | The name is not cleared (O1) | Rename after publication | No publication before clearance (G2); the name is used in few places | Open |
+| K1 | The name is not cleared (O1) | Rename after publication | No publication before clearance (G2); the name is used in few places | Accepted by the owner at G2, with the documented trademark limitations ([name check](NAME_RESEARCH.md)) |
 | K2 | Internal instructions, personal data or secrets in history | Exposure when the repository goes public | Full history scan before G1; history is not rewritten, and findings go to the owner | Reviewed: no secrets; three accepted exposures for the owner |
 | K3 | A breaking API change after v0.1.0 | Users hit churn | R16 completed before release (O4); versioning policy | Mitigated: R16 done |
-| K4 | Claims drift from evidence | Misleading the public | Every claim links to evidence; release text is reviewed at G3 | Open |
-| K5 | The Actions cap is exceeded | Blocked runs; no charge, because the budget is $0 | Ledger per run; full CI only where needed | Open: 356 of 700 used at the G2 report |
+| K4 | Claims drift from evidence | Misleading the public | Every claim links to evidence; release text is reviewed at G3 | Release notes reviewed and qualified at G2; announcement text moves to M7 gate L4 |
+| K5 | The Actions cap is exceeded | Blocked runs; no charge, because the budget is $0 | Ledger per run; full CI only where needed | Closed: 356 of 700 private minutes; public runs billed 0 |
 | K6 | Intermittent test failures on ARM64 | A noisy release verification | Investigation in §1.1a | Mitigated: three timing races fixed in the tests, none in the service; watch further ARM64 runs |
-| K7 | Build provenance unavailable while private | Weaker supply-chain evidence | Checksums and SBOM always; attestations once public, where the plan allows | Open |
+| K7 | Build provenance unavailable while private | Weaker supply-chain evidence | Checksums and SBOM always; attestations once public, where the plan allows | Closed: both 0.1.0 archives are attested |
 | K8 | A dependency licence incompatible with Apache-2.0 distribution | Distribution blocked | Licence review; cargo-deny licence allow list | Mitigated: all licences compatible |
 | K9 | Single maintainer | Slow security response | A stated best-effort response target in `SECURITY.md` | Accepted |
 
@@ -285,6 +285,7 @@ The work order is:
 | Presentation phase | Done on `main`, with the engine frozen:<br>• README with tagline, diagram and use cases;<br>• navigation grouped into six sections;<br>• website plan;<br>• brand asset locations;<br>• identity review.<br><br>Only `README.md` differs from `46f25c5` among the shipped files (A6). | [G2 report §22](G2_RELEASE_CANDIDATE.md#22-presentation-phase-2026-12-11) |
 | Presentation acceptance | Done:<br>• description and topics applied;<br>• noreply commit email set for this repository;<br>• direct USPTO and CIPO searches recorded;<br>• custom-domain and brand-asset intake prepared.<br><br>The final candidate waits for the owner's assets and contacts. | [G2 report §24](G2_RELEASE_CANDIDATE.md#24-path-to-the-final-release-candidate) |
 | Final branding consolidation | Committed as the frozen release candidate after the G2 authorisation of 2026-12-11:<br>• assets audited and integrated;<br>• `BRAND_LICENSE.md`;<br>• contacts placed. | [G2 report §25](G2_RELEASE_CANDIDATE.md#25-final-consolidation) |
+| Release and closure | Done:<br>• `e58625d` verified on public runners;<br>• tagged `v0.1.0`;<br>• release files built with provenance;<br>• published as a GitHub pre-release;<br>• crate published by the owner;<br>• both channels verified from their public endpoints;<br>• `isolyn.dev` served over HTTPS. | [M6 acceptance](M6_ACCEPTANCE.md) |
 | G1 closing regression | Done:<br>• Linux CI passed every job on AMD64 and ARM64;<br>• the native gVisor suite passed 17 native and 4 native service tests | [48810809248](https://github.com/aamirabid-org/isolyn/actions/runs/48810809248), [48813315707](https://github.com/aamirabid-org/isolyn/actions/runs/48813315707) |
 
 

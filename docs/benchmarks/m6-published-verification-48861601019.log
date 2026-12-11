@@ -1,0 +1,72 @@
+# M6 published release verification for isolyn 0.1.0 (tag v0.1.0, commit e58625db42ca70c1e32530b60c5d4aa2b1941790)
+# Run: https://github.com/aamirabid-org/isolyn/actions/runs/48861601019 (Published release verification, workflow_dispatch on c509096, version=0.1.0, crate_sha256=09e6b0d3cb66588346c5807ddee62ddc305029c678cffaffeb441d1650d9eb1f, success; billable 0 ms)
+# Uses public channels only: the crate from crates.io and the archives from the public release download URLs. Nothing is built from the repository checkout,
+# except the example WASI workloads, which are not in the crate and are built from the public v0.1.0 tag.
+# gh attestation verify prints nothing in a non-interactive log; each archive job runs under set -e, so a failed verification would have failed the job.
+
+crates.io library and embedding example (ubuntu-24.04) | Note: switching to 'e58625db42ca70c1e32530b60c5d4aa2b1941790'.
+crates.io library and embedding example (ubuntu-24.04) |   Downloaded isolyn v0.1.0
+crates.io library and embedding example (ubuntu-24.04) | csv-to-json: Succeeded [{"a":1.0,"b":"x"}]
+crates.io library and embedding example (ubuntu-24.04) | primes: Succeeded 78498
+crates.io library and embedding example (ubuntu-24.04) | cancelled run: Cancelled after 55.360457ms
+crates.io library and embedding example (ubuntu-24.04) | rejected: [Candidate { runtime: Wasmtime, status: ExcludedByPreference }, Candidate { runtime: Gvisor, status: DisabledByPolicy }]
+crates.io library and embedding example (ubuntu-24.04) | capacity after: Capacity { idle: [2, 0], healthy: [2, 0], in_flight: 0, queued: 0, quarantined: 0, max_in_flight: 2, max_queued: 2 }
+crates.io library and embedding example (ubuntu-24.04) | └── isolyn v0.1.0
+crates.io install (ubuntu-24.04)   |   Downloaded isolyn v0.1.0
+crates.io install (ubuntu-24.04)   |   Installing isolyn v0.1.0
+crates.io install (ubuntu-24.04)   |    Compiling isolyn v0.1.0
+crates.io install (ubuntu-24.04)   |    Installed package `isolyn v0.1.0` (executable `isolyn`)
+crates.io install (ubuntu-24.04)   | isolyn 0.1.0
+crates.io install (ubuntu-24.04)   | /home/runner/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/isolyn-0.1.0.crate: OK
+crates.io install (ubuntu-24.04)   | {"admission_us":1,"artifact_sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1","decision":{"candidates":[{"runtime":"wasmtime","status":"selected"},{"runtime":"gvisor","status":"disabled_by_policy"}]
+crates.io install (ubuntu-24.04)   | {"in_flight":0,"max_in_flight":4,"max_queued":16,"quarantined":0,"queued":0,"runtimes":[{"healthy":4,"idle":4,"runtime":"wasmtime","workers":4}],"status":"ok"}
+crates.io install (ubuntu-24.04)   | {"admission_us":1,"artifact_sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1","decision":{"candidates":[{"runtime":"wasmtime","status":"selected"},{"runtime":"gvisor","status":"disabled_by_policy"}]
+crates.io install (ubuntu-24.04)   | rejected as expected (exit 22)
+crates.io install (ubuntu-24.04)   | rejected: 422 no_eligible_runtime: no runtime satisfies the request
+crates.io install (ubuntu-24.04)   | rejected: 422 no_eligible_runtime: no runtime satisfies the request
+crates.io install (ubuntu-24.04)   | Linux 7.0.0-1018-aws x86_64
+crates.io install (ubuntu-24.04)   | rustc 1.95.0 (59807616e 2026-04-14)
+Release download (ubuntu-22.04)    | isolyn-0.1.0-x86_64-unknown-linux-gnu.tar.gz: OK
+Release download (ubuntu-22.04)    | isolyn 0.1.0
+Release download (ubuntu-22.04)    | {"admission_us":1,"artifact_sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1","decision":{"candidates":[{"runtime":"wasmtime","status":"selected"},{"runtime":"gvisor","status":"disabled_by_policy"}]
+Release download (ubuntu-22.04)    | ldd (Ubuntu GLIBC 2.35-0ubuntu3.18) 2.35
+crates.io install (ubuntu-24.04-arm) |   Downloaded isolyn v0.1.0
+crates.io install (ubuntu-24.04-arm) |   Installing isolyn v0.1.0
+crates.io install (ubuntu-24.04-arm) |    Compiling isolyn v0.1.0
+crates.io install (ubuntu-24.04-arm) |    Installed package `isolyn v0.1.0` (executable `isolyn`)
+crates.io install (ubuntu-24.04-arm) | isolyn 0.1.0
+crates.io install (ubuntu-24.04-arm) | /home/runner/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/isolyn-0.1.0.crate: OK
+crates.io install (ubuntu-24.04-arm) | {"admission_us":1,"artifact_sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1","decision":{"candidates":[{"runtime":"wasmtime","status":"selected"},{"runtime":"gvisor","status":"disabled_by_policy"
+crates.io install (ubuntu-24.04-arm) | {"in_flight":0,"max_in_flight":4,"max_queued":16,"quarantined":0,"queued":0,"runtimes":[{"healthy":4,"idle":4,"runtime":"wasmtime","workers":4}],"status":"ok"}
+crates.io install (ubuntu-24.04-arm) | {"admission_us":2,"artifact_sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1","decision":{"candidates":[{"runtime":"wasmtime","status":"selected"},{"runtime":"gvisor","status":"disabled_by_policy"
+crates.io install (ubuntu-24.04-arm) | rejected as expected (exit 22)
+crates.io install (ubuntu-24.04-arm) | rejected: 422 no_eligible_runtime: no runtime satisfies the request
+crates.io install (ubuntu-24.04-arm) | rejected: 422 no_eligible_runtime: no runtime satisfies the request
+crates.io install (ubuntu-24.04-arm) | Linux 7.0.0-1020-azure aarch64
+crates.io install (ubuntu-24.04-arm) | rustc 1.95.0 (59807616e 2026-04-14)
+Release download (ubuntu-22.04-arm) | isolyn-0.1.0-aarch64-unknown-linux-gnu.tar.gz: OK
+Release download (ubuntu-22.04-arm) | isolyn 0.1.0
+Release download (ubuntu-22.04-arm) | {"admission_us":2,"artifact_sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1","decision":{"candidates":[{"runtime":"wasmtime","status":"selected"},{"runtime":"gvisor","status":"disabled_by_policy"}
+Release download (ubuntu-22.04-arm) | ldd (Ubuntu GLIBC 2.35-0ubuntu3.18) 2.35
+crates.io install (ubuntu-22.04)   |   Downloaded isolyn v0.1.0
+crates.io install (ubuntu-22.04)   |   Installing isolyn v0.1.0
+crates.io install (ubuntu-22.04)   |    Compiling isolyn v0.1.0
+crates.io install (ubuntu-22.04)   |    Installed package `isolyn v0.1.0` (executable `isolyn`)
+crates.io install (ubuntu-22.04)   | isolyn 0.1.0
+crates.io install (ubuntu-22.04)   | /home/runner/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/isolyn-0.1.0.crate: OK
+crates.io install (ubuntu-22.04)   | {"admission_us":2,"artifact_sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1","decision":{"candidates":[{"runtime":"wasmtime","status":"selected"},{"runtime":"gvisor","status":"disabled_by_policy"}]
+crates.io install (ubuntu-22.04)   | {"in_flight":0,"max_in_flight":4,"max_queued":16,"quarantined":0,"queued":0,"runtimes":[{"healthy":4,"idle":4,"runtime":"wasmtime","workers":4}],"status":"ok"}
+crates.io install (ubuntu-22.04)   | {"admission_us":2,"artifact_sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1","decision":{"candidates":[{"runtime":"wasmtime","status":"selected"},{"runtime":"gvisor","status":"disabled_by_policy"}]
+crates.io install (ubuntu-22.04)   | rejected as expected (exit 22)
+crates.io install (ubuntu-22.04)   | rejected: 422 no_eligible_runtime: no runtime satisfies the request
+crates.io install (ubuntu-22.04)   | rejected: 422 no_eligible_runtime: no runtime satisfies the request
+crates.io install (ubuntu-22.04)   | Linux 6.8.0-1073-azure x86_64
+crates.io install (ubuntu-22.04)   | rustc 1.95.0 (59807616e 2026-04-14)
+Release download (ubuntu-24.04-arm) | isolyn-0.1.0-aarch64-unknown-linux-gnu.tar.gz: OK
+Release download (ubuntu-24.04-arm) | isolyn 0.1.0
+Release download (ubuntu-24.04-arm) | {"admission_us":2,"artifact_sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1","decision":{"candidates":[{"runtime":"wasmtime","status":"selected"},{"runtime":"gvisor","status":"disabled_by_policy"}
+Release download (ubuntu-24.04-arm) | ldd (Ubuntu GLIBC 2.39-0ubuntu8.12) 2.39
+Release download (ubuntu-24.04)    | isolyn-0.1.0-x86_64-unknown-linux-gnu.tar.gz: OK
+Release download (ubuntu-24.04)    | isolyn 0.1.0
+Release download (ubuntu-24.04)    | {"admission_us":1,"artifact_sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1","decision":{"candidates":[{"runtime":"wasmtime","status":"selected"},{"runtime":"gvisor","status":"disabled_by_policy"}]
+Release download (ubuntu-24.04)    | ldd (Ubuntu GLIBC 2.39-0ubuntu8.12) 2.39

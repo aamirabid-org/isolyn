@@ -137,9 +137,37 @@ Cap: 700 minutes and $0, approved on 2026-12-11 (O10). The first row ran after t
 | [48819539037](https://github.com/aamirabid-org/isolyn/actions/runs/48819539037) | Release artefacts | `46f25c5` | dispatch | success (G2 release candidate, [evidence](benchmarks/m6-release-candidate-48819539037.log)) | 9 | 5 |
 | [48821718316](https://github.com/aamirabid-org/isolyn/actions/runs/48821718316) | Install verification | `46f25c5` | dispatch | success (G2 candidate, [evidence](benchmarks/m6-install-verification-48821718316.log)) | 22 | 5 |
 | [48823488041](https://github.com/aamirabid-org/isolyn/actions/runs/48823488041) | Linux verification | `4e31f45` | push | not started: GitHub blocked the job because the account's included December minutes are used up and the budget is $0 | 0 | 0 |
+| [48826059712](https://github.com/aamirabid-org/isolyn/actions/runs/48826059712) | Linux verification | `b9bc404` | push | not started: GitHub billing refused the job (private repository, allowance used up) | 0 | 0 |
+| [48828159740](https://github.com/aamirabid-org/isolyn/actions/runs/48828159740) | Linux verification | `b1f08f9` | push | not started: GitHub billing refused the job (private repository, allowance used up) | 0 | 0 |
+| [48843640526](https://github.com/aamirabid-org/isolyn/actions/runs/48843640526) attempt 1 | Linux verification | `e58625d` | push | not started: GitHub billing refused the job (private repository, allowance used up) | 0 | 0 |
+| [48843640540](https://github.com/aamirabid-org/isolyn/actions/runs/48843640540) attempt 1 | Dependency policy | `e58625d` | push | not started: GitHub billing refused the job (private repository, allowance used up) | 0 | 0 |
 
 The Documentation site runs on `9e050d2`, `46f25c5` and `4e31f45` were skipped while private and used no minutes.
 
 On 2026-12-11 the organisation's December usage reached 2,070 minutes: 1,619 Linux and 451 Linux ARM64. That is above the 2,000 included minutes, so GitHub blocks further private runs until the allowance resets on 2027-01-01. The net cost is $0. The M6 cap counts only M6 runs, so the account allowance ran out before the cap was reached.
 
-**Total:** 356 of 700 minutes (281 x64, 75 ARM64), runs completed by 2026-12-11.
+**Total:** 356 of 700 minutes (281 x64, 75 ARM64), runs completed by 2026-12-11. The blocked runs above add 0.
+
+## M6 runs on public runners
+
+The repository became public on 2026-12-11. Every run from then on reported 0 billable minutes on GitHub-hosted standard runners, read from each run's timing API. The minutes below are runner time, each job rounded up to a whole minute, recorded for traceability. They do not count against the M6 cap or the account allowance.
+
+| Run | Workflow | Commit | Event | Result | x64 min | ARM64 min |
+|---|---|---|---|---|---:|---:|
+| [48843640526](https://github.com/aamirabid-org/isolyn/actions/runs/48843640526) attempt 2 | Linux verification | `e58625d` | push (re-run) | success | 19 | 7 |
+| [48843640540](https://github.com/aamirabid-org/isolyn/actions/runs/48843640540) attempt 2 | Dependency policy | `e58625d` | push (re-run) | success | 1 | 0 |
+| [48843753880](https://github.com/aamirabid-org/isolyn/actions/runs/48843753880) | Linux verification | `e58625d` | dispatch | success (release revision, full scope) | 21 | 6 |
+| [48844182966](https://github.com/aamirabid-org/isolyn/actions/runs/48844182966) | Native gVisor verification | `e58625d` | dispatch | success: 17 native and 4 service tests ([evidence](benchmarks/m6-native-public-48844182966.log)) | 6 | 0 |
+| [48844189844](https://github.com/aamirabid-org/isolyn/actions/runs/48844189844) | Dependency policy | `e58625d` | dispatch | success | 1 | 0 |
+| [48844195296](https://github.com/aamirabid-org/isolyn/actions/runs/48844195296) | Documentation site | `e58625d` | dispatch | success: built, link-checked and deployed | 2 | 0 |
+| [48845756933](https://github.com/aamirabid-org/isolyn/actions/runs/48845756933) | Release artefacts | `e58625d` (`v0.1.0`) | dispatch | success, with build provenance ([evidence](benchmarks/m6-release-48845756933.log)) | 7 | 3 |
+| [48846694220](https://github.com/aamirabid-org/isolyn/actions/runs/48846694220) | Install verification | `e58625d` (`v0.1.0`) | dispatch | success: 8 of 8 ([evidence](benchmarks/m6-install-verification-48846694220.log)) | 13 | 5 |
+| [48860335036](https://github.com/aamirabid-org/isolyn/actions/runs/48860335036) | Linux verification | `c509096` | pull request #1 | success (required checks before landing) | 19 | 7 |
+| [48861570119](https://github.com/aamirabid-org/isolyn/actions/runs/48861570119) | Documentation site | `c509096` | push | success | 2 | 0 |
+| [48861570163](https://github.com/aamirabid-org/isolyn/actions/runs/48861570163) | Linux verification | `c509096` | push | success | 21 | 7 |
+| [48861601019](https://github.com/aamirabid-org/isolyn/actions/runs/48861601019) | Published release verification | `c509096` | dispatch | success: 8 of 8 from crates.io and the public release ([evidence](benchmarks/m6-published-verification-48861601019.log)) | 13 | 5 |
+
+The skipped Documentation site push runs on `e58625d` (both attempts) used no minutes.
+
+**Public-runner total:** 165 runner minutes (125 x64, 40 ARM64), billed $0. Runs triggered by the M6 acceptance commit itself are recorded with M7.
+

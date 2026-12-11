@@ -1,0 +1,68 @@
+# M6 public-runner baseline at e58625db42ca70c1e32530b60c5d4aa2b1941790 (frozen release candidate)
+# Run: https://github.com/aamirabid-org/isolyn/actions/runs/48843753880 (Linux verification, workflow_dispatch, success; first run after the repository became public; billable 0 ms)
+# Artifact: m1-matched-linux-amd64-1. Public standard runner: 4 vCPU AMD EPYC 9V74. Earlier private-runner baselines used 2 vCPU runners and are not directly comparable.
+
+## environment.txt (first 22 lines)
+e58625db42ca70c1e32530b60c5d4aa2b1941790
+Linux 7.0.0-1020-azure x86_64
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           48 bits physical, 48 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  4
+On-line CPU(s) list:                     0-3
+Vendor ID:                               AuthenticAMD
+Model name:                              AMD EPYC 9V74 80-Core Processor
+CPU family:                              25
+Model:                                   17
+Thread(s) per core:                      2
+Core(s) per socket:                      2
+Socket(s):                               1
+Stepping:                                1
+BogoMIPS:                                5192.28
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology tsc_reliable nonstop_tsc cpuid extd_apicid aperfmperf tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy svm cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext vmmcall fsgsbase bmi1 avx2 smep bmi2 erms invpcid avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves user_shstk avx512_bf16 clzero xsaveerptr rdpru arat npt nrip_save tsc_scale vmcb_clean flushbyasid decodeassists pausefilter pfthreshold v_vmsave_vmload avx512vbmi umip avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid fsrm
+Virtualization:                          AMD-V
+Hypervisor vendor:                       Microsoft
+Virtualization type:                     full
+L1d cache:                               64 KiB (2 instances)
+
+## summary.txt
+Mode/phase              Percentile   Isolyn µs  Wasmtime µs     Δ µs      Δ %
+warm/execution           p50       122.28       121.90     +0.38     +0.3%
+warm/execution           p95       174.15       175.79     -1.64     -0.9%
+warm/execution           p99       550.02       866.69   -316.67    -36.5%
+cold/execution           p50       544.74       600.26    -55.52     -9.2%
+cold/execution           p95      1631.35      1613.02    +18.33     +1.1%
+cold/execution           p99      1811.14      1822.88    -11.74     -0.6%
+cold/first_run           p50      1869.20      2040.47   -171.27     -8.4%
+cold/first_run           p95      2932.28      2884.32    +47.96     +1.7%
+cold/first_run           p99      3402.68      3152.53   +250.15     +7.9%
+cold/setup               p50       171.70       167.19     +4.52     +2.7%
+cold/setup               p95       228.72       226.97     +1.75     +0.8%
+cold/setup               p99       243.55       233.15    +10.40     +4.5%
+cold/registration        p50      1146.25      1149.79     -3.54     -0.3%
+cold/registration        p95      1405.81      1450.89    -45.08     -3.1%
+cold/registration        p99      1435.24      1514.86    -79.62     -5.3%
+cold/compilation         p50      1133.92      1145.17    -11.25     -1.0%
+cold/compilation         p95      1392.88      1445.17    -52.29     -3.6%
+cold/compilation         p99      1419.49      1508.77    -89.27     -5.9%
+cold/registration_other  p50        13.25         4.74     +8.51   +179.7%
+cold/registration_other  p95        15.74         6.09     +9.65   +158.6%
+cold/registration_other  p99        16.48         7.49     +8.98   +119.9%
+isolyn median concurrent throughput: 11,241.8 runs/s
+wasmtime median concurrent throughput: 11,409.3 runs/s
+
+## service-summary.txt
+Path               p50 µs     p95 µs     p99 µs   paired Δ p50 µs   runs/s
+library             145.47     172.82     251.36             +0.00    11387.4
+http_persistent     258.95     342.62     766.34           +113.03     7681.6
+http_fresh          318.61     376.07     966.73           +171.68     6296.9
+
+## regression.txt
+CPU: AMD EPYC 9V74 80-Core Processor; runs compared: 1
+No baseline for this CPU model: ratios are recorded only.
+Metric            baseline           measured    change  band
+warm_execution           -              1.004         -  recorded
+cold_first_run           -              0.919         -  recorded
+http_persistent          -              1.795         -  recorded
+http_fresh               -              2.197         -  recorded

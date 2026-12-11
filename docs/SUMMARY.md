@@ -44,6 +44,7 @@
 - [Roadmap](ROADMAP.md)
 - [Documentation index](README.md)
 - [Development records](M6_PLAN.md)
+  - [M6 acceptance report](M6_ACCEPTANCE.md)
   - [v0.1.0 release checklist](RELEASE_CHECKLIST.md)
   - [G2 release candidate report](G2_RELEASE_CANDIDATE.md)
   - [Draft 0.1.0 release notes](RELEASE_NOTES_v0.1.0.md)
