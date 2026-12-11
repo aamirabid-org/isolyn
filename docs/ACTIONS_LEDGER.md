@@ -124,5 +124,7 @@ Cap: 700 minutes and $0, approved on 2026-12-11 (O10). The first row ran after t
 | [48804706058](https://github.com/aamirabid-org/isolyn/actions/runs/48804706058) | Linux verification | `29f3564` | push | failure: intermittent ARM64 shutdown-test race ([log](benchmarks/m6-linux-arm64-48804706058-shutdown-race.log)); every other job passed, including the site link check | 29 | 8 |
 | [48805948776](https://github.com/aamirabid-org/isolyn/actions/runs/48805948776) | Install verification | `29f3564` | dispatch | success ([evidence](benchmarks/m6-install-verification-48805948776.log)) | 22 | 7 |
 | [48808080784](https://github.com/aamirabid-org/isolyn/actions/runs/48808080784) | Linux verification | `bde2006` | push | failure: intermittent ARM64 disconnect-test race ([log](benchmarks/m6-linux-arm64-48808080784-disconnect-race.log)); every other job passed | 30 | 7 |
+| [48810809248](https://github.com/aamirabid-org/isolyn/actions/runs/48810809248) | Linux verification | `20dc650` | push | success (G1 closing regression) | 31 | 9 |
+| [48813315707](https://github.com/aamirabid-org/isolyn/actions/runs/48813315707) | Native gVisor verification | `20dc650` | dispatch | success (G1 native regression: 17 native and 4 native service tests) | 9 | 0 |
 
-**Total:** 209 of 700 minutes (160 x64, 49 ARM64).
+**Total:** 258 of 700 minutes (200 x64, 58 ARM64).

@@ -259,7 +259,7 @@ The work order is:
 | K2 | Internal instructions, personal data or secrets in history | Exposure when the repository goes public | Full history scan before G1; history is not rewritten, and findings go to the owner | Reviewed: no secrets; three accepted exposures for the owner |
 | K3 | A breaking API change after v0.1.0 | Users hit churn | R16 completed before release (O4); versioning policy | Mitigated: R16 done |
 | K4 | Claims drift from evidence | Misleading the public | Every claim links to evidence; release text is reviewed at G3 | Open |
-| K5 | The Actions cap is exceeded | Blocked runs; no charge, because the budget is $0 | Ledger per run; full CI only where needed | Open: 209 of 700 used |
+| K5 | The Actions cap is exceeded | Blocked runs; no charge, because the budget is $0 | Ledger per run; full CI only where needed | Open: 258 of 700 used at G1 |
 | K6 | Intermittent test failures on ARM64 | A noisy release verification | Investigation in §1.1a | Mitigated: three timing races fixed in the tests, none in the service; watch further ARM64 runs |
 | K7 | Build provenance unavailable while private | Weaker supply-chain evidence | Checksums and SBOM always; attestations once public, where the plan allows | Open |
 | K8 | A dependency licence incompatible with Apache-2.0 distribution | Distribution blocked | Licence review; cargo-deny licence allow list | Mitigated: all licences compatible |
@@ -281,6 +281,7 @@ The work order is:
 | Install verification and quick-start timing (req. 3, 8) | Done:<br>• all 8 jobs passed;<br>• archives meet the five-minute target in seconds;<br>• from source, the first build takes about 6.5 min on 2-vCPU AMD64 and 4.5 min on ARM64, which the README now states | [Run 48805948776](benchmarks/m6-install-verification-48805948776.log) |
 | ARM64 intermittent tests (K6) | Three test races diagnosed and fixed (slow-client setup; shutdown and disconnect before lease); no service defect found | §1.1a |
 | Wasm tail latency (req. 7) | Investigated; change proposed for G1 | §1.1a |
+| G1 closing regression | Done:<br>• Linux CI passed every job on AMD64 and ARM64;<br>• the native gVisor suite passed 17 native and 4 native service tests | [48810809248](https://github.com/aamirabid-org/isolyn/actions/runs/48810809248), [48813315707](https://github.com/aamirabid-org/isolyn/actions/runs/48813315707) |
 
 
 ## 8. Proposed public repository settings (for G1)
