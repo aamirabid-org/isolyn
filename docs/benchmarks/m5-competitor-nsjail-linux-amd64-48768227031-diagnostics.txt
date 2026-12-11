@@ -1,0 +1,144 @@
+without nothing: exit 255, output b''
+[7369] writeBufToFile():148 Written '15' bytes to '/sys/fs/cgroup/system.slice/isolyn-native-48768227031-1.service/NSJAIL.7370/cpu.max'
+[D][2026-12-11T11:03:56+0000][7369] gidMapSelf():171 Writing '65534 65534 1
+' to '/proc/7370/gid_map'
+[D][2026-12-11T11:03:56+0000][7369] writeBufToFile():148 Written '14' bytes to '/proc/7370/gid_map'
+[D][2026-12-11T11:03:56+0000][7369] uidMapSelf():143 Writing '65534 65534 1
+' to '/proc/7370/uid_map'
+[D][2026-12-11T11:03:56+0000][7369] writeBufToFile():148 Written '14' bytes to '/proc/7370/uid_map'
+[D][2026-12-11T11:03:56+0000][1] setResGid():65 setresgid(65534)
+[D][2026-12-11T11:03:56+0000][1] initNsFromChild():289 setgroups(0, [])
+[D][2026-12-11T11:03:56+0000][1] setResUid():81 setresuid(65534)
+[D][2026-12-11T11:03:56+0000][1] tryCreateDir():157 mkdir('/run/user/0/nsjail/root'): No such file or directory
+[D][2026-12-11T11:03:56+0000][1] tryCreateDir():167 Created directory '/run/user'
+[D][2026-12-11T11:03:56+0000][1] tryCreateDir():157 mkdir('/run/user/nsjail.0.root'): Permission denied
+[D][2026-12-11T11:03:56+0000][1] tryCreateDir():167 Created directory '/tmp'
+[D][2026-12-11T11:03:56+0000][1] tryCreateDir():167 Created directory '/tmp/nsjail.0.root'
+[D][2026-12-11T11:03:56+0000][1] tryCreateDir():157 mkdir('/run/user/0/nsjail/tmp'): No such file or directory
+[D][2026-12-11T11:03:56+0000][1] tryCreateDir():167 Created directory '/run/user'
+[D][2026-12-11T11:03:56+0000][1] tryCreateDir():157 mkdir('/run/user/nsjail.0.tmp'): Permission denied
+[D][2026-12-11T11:03:56+0000][1] tryCreateDir():167 Created directory '/tmp'
+[D][2026-12-11T11:03:56+0000][1] tryCreateDir():167 Created directory '/tmp/nsjail.0.tmp'
+[D][2026-12-11T11:03:56+0000][1] mountSinglePoint():198 Mounting (legacy): '/var/lib/isolyn-native.DrfTGcfA/nsjail-results/jails/echo' -> '/' type:'' options:'' dir:true
+[D][2026-12-11T11:03:56+0000][1] mountSinglePoint():198 Mounting (legacy): '/proc' type:'proc' options:'' dir:true
+[W][2026-12-11T11:03:56+0000][1] createMountTarget():135 mkdir('/tmp/nsjail.0.root//proc'): Permission denied
+[E][2026-12-11T11:03:56+0000][1] buildMountTree():328 Failed to mount mandatory point: '/proc'
+[E][2026-12-11T11:03:56+0000][1] initCloneNs():270 Failed to build mount tree
+[F][2026-12-11T11:03:56+0000][1] runChild():506 Launching child process failed
+[W][2026-12-11T11:03:56+0000][7369] runChild():526 Received error message from the child process before it has been executed
+[E][2026-12-11T11:03:56+0000][7369] standaloneMode():274 Couldn't launch the child process
+[D][2026-12-11T11:03:56+0000][7369] removeCgroup():124 Remove '/sys/fs/cgroup/system.slice/isolyn-native-48768227031-1.service/NSJAIL.7370'
+[I][2026-12-11T11:03:56+0000] pid=7370 ([STANDALONE MODE]) terminated with signal: SIGKILL (9), (PIDs left: 0)
+[D][2026-12-11T11:03:56+0000][7369] removeProc():267 Removed pid=7370 from the queue (IP:'[STANDALONE MODE]', start time:'2026-12-11T11:03:56+0000')
+[D][2026-12-11T11:03:56+0000][7369] main():376 Returning with 255
+
+without ['cgroup']: exit 255, output b''
+process with clone flags:CLONE_NEWNS|CLONE_NEWCGROUP|CLONE_NEWUTS|CLONE_NEWIPC|CLONE_NEWUSER|CLONE_NEWPID|CLONE_NEWNET and exit_signal:SIGCHLD
+[D][2026-12-11T11:03:56+0000][7372] addProc():251 Added pid=7373 with start time 1796987036 to the queue for IP: '[STANDALONE MODE]'
+[D][2026-12-11T11:03:56+0000][7372] gidMapSelf():171 Writing '65534 65534 1
+' to '/proc/7373/gid_map'
+[D][2026-12-11T11:03:56+0000][7372] writeBufToFile():148 Written '14' bytes to '/proc/7373/gid_map'
+[D][2026-12-11T11:03:56+0000][7372] uidMapSelf():143 Writing '65534 65534 1
+' to '/proc/7373/uid_map'
+[D][2026-12-11T11:03:56+0000][7372] writeBufToFile():148 Written '14' bytes to '/proc/7373/uid_map'
+[D][2026-12-11T11:03:56+0000][1] setResGid():65 setresgid(65534)
+[D][2026-12-11T11:03:56+0000][1] initNsFromChild():289 setgroups(0, [])
+[D][2026-12-11T11:03:56+0000][1] setResUid():81 setresuid(65534)
+[D][2026-12-11T11:03:56+0000][1] tryCreateDir():157 mkdir('/run/user/0/nsjail/root'): No such file or directory
+[D][2026-12-11T11:03:56+0000][1] tryCreateDir():167 Created directory '/run/user'
+[D][2026-12-11T11:03:56+0000][1] tryCreateDir():157 mkdir('/run/user/nsjail.0.root'): Permission denied
+[D][2026-12-11T11:03:56+0000][1] tryCreateDir():167 Created directory '/tmp'
+[D][2026-12-11T11:03:56+0000][1] tryCreateDir():167 Created directory '/tmp/nsjail.0.root'
+[D][2026-12-11T11:03:56+0000][1] tryCreateDir():157 mkdir('/run/user/0/nsjail/tmp'): No such file or directory
+[D][2026-12-11T11:03:56+0000][1] tryCreateDir():167 Created directory '/run/user'
+[D][2026-12-11T11:03:56+0000][1] tryCreateDir():157 mkdir('/run/user/nsjail.0.tmp'): Permission denied
+[D][2026-12-11T11:03:56+0000][1] tryCreateDir():167 Created directory '/tmp'
+[D][2026-12-11T11:03:56+0000][1] tryCreateDir():167 Created directory '/tmp/nsjail.0.tmp'
+[D][2026-12-11T11:03:56+0000][1] mountSinglePoint():198 Mounting (legacy): '/var/lib/isolyn-native.DrfTGcfA/nsjail-results/jails/echo' -> '/' type:'' options:'' dir:true
+[D][2026-12-11T11:03:56+0000][1] mountSinglePoint():198 Mounting (legacy): '/proc' type:'proc' options:'' dir:true
+[W][2026-12-11T11:03:56+0000][1] createMountTarget():135 mkdir('/tmp/nsjail.0.root//proc'): Permission denied
+[E][2026-12-11T11:03:56+0000][1] buildMountTree():328 Failed to mount mandatory point: '/proc'
+[E][2026-12-11T11:03:56+0000][1] initCloneNs():270 Failed to build mount tree
+[F][2026-12-11T11:03:56+0000][1] runChild():506 Launching child process failed
+[W][2026-12-11T11:03:56+0000][7372] runChild():526 Received error message from the child process before it has been executed
+[E][2026-12-11T11:03:56+0000][7372] standaloneMode():274 Couldn't launch the child process
+[I][2026-12-11T11:03:56+0000] pid=7373 ([STANDALONE MODE]) terminated with signal: SIGKILL (9), (PIDs left: 0)
+[D][2026-12-11T11:03:56+0000][7372] removeProc():267 Removed pid=7373 from the queue (IP:'[STANDALONE MODE]', start time:'2026-12-11T11:03:56+0000')
+[D][2026-12-11T11:03:56+0000][7372] main():376 Returning with 255
+
+without ['user']: exit 0, output b'diagnose'
+
+[D][2026-12-11T11:03:56+0000][1] tryCreateDir():167 Created directory '/run/user'
+[D][2026-12-11T11:03:56+0000][1] tryCreateDir():167 Created directory '/run/user/nsjail.0.root'
+[D][2026-12-11T11:03:56+0000][1] tryCreateDir():157 mkdir('/run/user/0/nsjail/tmp'): No such file or directory
+[D][2026-12-11T11:03:56+0000][1] tryCreateDir():167 Created directory '/run/user'
+[D][2026-12-11T11:03:56+0000][1] tryCreateDir():167 Created directory '/run/user/nsjail.0.tmp'
+[D][2026-12-11T11:03:56+0000][1] mountSinglePoint():198 Mounting (legacy): '/var/lib/isolyn-native.DrfTGcfA/nsjail-results/jails/echo' -> '/' type:'' options:'' dir:true
+[D][2026-12-11T11:03:56+0000][1] mountSinglePoint():198 Mounting (legacy): '/proc' type:'proc' options:'' dir:true
+[D][2026-12-11T11:03:56+0000][1] remountPt():279 Remounting '/' with flags: MS_RDONLY|MS_REMOUNT|MS_BIND|MS_RELATIME
+[D][2026-12-11T11:03:56+0000][1] remountPt():279 Remounting '/proc' with flags: MS_RDONLY|MS_REMOUNT|MS_BIND|MS_RELATIME
+[D][2026-12-11T11:03:56+0000][1] initNs():35 Setting hostname to 'NSJAIL'
+[D][2026-12-11T11:03:56+0000][1] initNs():252 Adding the following capabilities to the inheritable set:
+[D][2026-12-11T11:03:56+0000][1] initNs():279 Dropped the following capabilities from the bounding set: CAP_CHOWN CAP_DAC_OVERRIDE CAP_DAC_READ_SEARCH CAP_FOWNER CAP_FSETID CAP_KILL CAP_SETGID CAP_SETUID CAP_SETPCAP CAP_LINUX_IMMUTABLE CAP_NET_BIND_SERVICE CAP_NET_BROADCAST CAP_NET_ADMIN CAP_NET_RAW CAP_IPC_LOCK CAP_IPC_OWNER CAP_SYS_MODULE CAP_SYS_RAWIO CAP_SYS_CHROOT CAP_SYS_PTRACE CAP_SYS_PACCT CAP_SYS_ADMIN CAP_SYS_BOOT CAP_SYS_NICE CAP_SYS_RESOURCE CAP_SYS_TIME CAP_SYS_TTY_CONFIG CAP_MKNOD CAP_LEASE CAP_AUDIT_WRITE CAP_AUDIT_CONTROL CAP_SETFCAP CAP_MAC_OVERRIDE CAP_MAC_ADMIN CAP_SYSLOG CAP_WAKE_ALARM CAP_BLOCK_SUSPEND CAP_AUDIT_READ CAP_PERFMON CAP_BPF CAP_CHECKPOINT_RESTORE
+[D][2026-12-11T11:03:56+0000][1] initNs():298 Added the following capabilities to the ambient set:
+[D][2026-12-11T11:03:56+0000][1] initCpu():82 No max_cpus limit set
+[D][2026-12-11T11:03:56+0000][1] containPrepareEnv():121 setpriority(19)
+[D][2026-12-11T11:03:56+0000][1] containMakeFdCOE():239 fd=0 will be passed to the child process
+[D][2026-12-11T11:03:56+0000][1] containMakeFdCOE():239 fd=1 will be passed to the child process
+[D][2026-12-11T11:03:56+0000][1] containMakeFdCOE():239 fd=2 will be passed to the child process
+[I][2026-12-11T11:03:56+0000] Executing '/workload' for '[STANDALONE MODE]'
+[D][2026-12-11T11:03:56+0000][1] newProc():213 Exec: '/workload', Args: ['/workload']
+[D][2026-12-11T11:03:56+0000][7374] removeCgroup():124 Remove '/sys/fs/cgroup/system.slice/isolyn-native-48768227031-1.service/NSJAIL.7375'
+[I][2026-12-11T11:03:56+0000] pid=7375 ([STANDALONE MODE]) exited with status: 0, (PIDs left: 0)
+[D][2026-12-11T11:03:56+0000][7374] removeProc():267 Removed pid=7375 from the queue (IP:'[STANDALONE MODE]', start time:'2026-12-11T11:03:56+0000')
+[D][2026-12-11T11:03:56+0000][7374] main():376 Returning with 0
+
+without ['chroot']: exit 255, output b''
+ectory '/run/user'
+[D][2026-12-11T11:03:56+0000][1] tryCreateDir():167 Created directory '/run/user/nsjail.0.tmp'
+[D][2026-12-11T11:03:56+0000][1] mountSinglePoint():198 Mounting (legacy): '/proc' type:'proc' options:'' dir:true
+[D][2026-12-11T11:03:56+0000][1] remountPt():279 Remounting '/proc' with flags: MS_RDONLY|MS_REMOUNT|MS_BIND|MS_RELATIME
+[D][2026-12-11T11:03:56+0000][1] initNs():35 Setting hostname to 'NSJAIL'
+[D][2026-12-11T11:03:56+0000][1] initNs():252 Adding the following capabilities to the inheritable set:
+[D][2026-12-11T11:03:56+0000][1] initNs():279 Dropped the following capabilities from the bounding set: CAP_CHOWN CAP_DAC_OVERRIDE CAP_DAC_READ_SEARCH CAP_FOWNER CAP_FSETID CAP_KILL CAP_SETGID CAP_SETUID CAP_SETPCAP CAP_LINUX_IMMUTABLE CAP_NET_BIND_SERVICE CAP_NET_BROADCAST CAP_NET_ADMIN CAP_NET_RAW CAP_IPC_LOCK CAP_IPC_OWNER CAP_SYS_MODULE CAP_SYS_RAWIO CAP_SYS_CHROOT CAP_SYS_PTRACE CAP_SYS_PACCT CAP_SYS_ADMIN CAP_SYS_BOOT CAP_SYS_NICE CAP_SYS_RESOURCE CAP_SYS_TIME CAP_SYS_TTY_CONFIG CAP_MKNOD CAP_LEASE CAP_AUDIT_WRITE CAP_AUDIT_CONTROL CAP_SETFCAP CAP_MAC_OVERRIDE CAP_MAC_ADMIN CAP_SYSLOG CAP_WAKE_ALARM CAP_BLOCK_SUSPEND CAP_AUDIT_READ CAP_PERFMON CAP_BPF CAP_CHECKPOINT_RESTORE
+[D][2026-12-11T11:03:56+0000][1] initNs():298 Added the following capabilities to the ambient set:
+[D][2026-12-11T11:03:56+0000][1] initCpu():82 No max_cpus limit set
+[D][2026-12-11T11:03:56+0000][1] containPrepareEnv():121 setpriority(19)
+[D][2026-12-11T11:03:56+0000][1] containMakeFdCOE():239 fd=0 will be passed to the child process
+[D][2026-12-11T11:03:56+0000][1] containMakeFdCOE():239 fd=1 will be passed to the child process
+[D][2026-12-11T11:03:56+0000][1] containMakeFdCOE():239 fd=2 will be passed to the child process
+[I][2026-12-11T11:03:56+0000] Executing '/var/lib/isolyn-native.DrfTGcfA/nsjail-results/jails/echo/workload' for '[STANDALONE MODE]'
+[D][2026-12-11T11:03:56+0000][1] newProc():213 Exec: '/var/lib/isolyn-native.DrfTGcfA/nsjail-results/jails/echo/workload', Args: ['/var/lib/isolyn-native.DrfTGcfA/nsjail-results/jails/echo/workload']
+[E][2026-12-11T11:03:56+0000][1] newProc():232 execve('/var/lib/isolyn-native.DrfTGcfA/nsjail-results/jails/echo/workload') failed: No such file or directory
+[F][2026-12-11T11:03:56+0000][1] runChild():506 Launching child process failed
+[W][2026-12-11T11:03:56+0000][7376] runChild():526 Received error message from the child process before it has been executed
+[E][2026-12-11T11:03:56+0000][7376] standaloneMode():274 Couldn't launch the child process
+[D][2026-12-11T11:03:56+0000][7376] removeCgroup():124 Remove '/sys/fs/cgroup/system.slice/isolyn-native-48768227031-1.service/NSJAIL.7377'
+[I][2026-12-11T11:03:56+0000] pid=7377 ([STANDALONE MODE]) terminated with signal: SIGKILL (9), (PIDs left: 0)
+[D][2026-12-11T11:03:56+0000][7376] removeProc():267 Removed pid=7377 from the queue (IP:'[STANDALONE MODE]', start time:'2026-12-11T11:03:56+0000')
+[D][2026-12-11T11:03:56+0000][7376] main():376 Returning with 255
+
+without ['cgroup', 'user', 'chroot']: exit 255, output b''
+ryCreateDir():157 mkdir('/run/user/0/nsjail/tmp'): No such file or directory
+[D][2026-12-11T11:03:56+0000][1] tryCreateDir():167 Created directory '/run/user'
+[D][2026-12-11T11:03:56+0000][1] tryCreateDir():167 Created directory '/run/user/nsjail.0.tmp'
+[D][2026-12-11T11:03:56+0000][1] mountSinglePoint():198 Mounting (legacy): '/proc' type:'proc' options:'' dir:true
+[D][2026-12-11T11:03:56+0000][1] remountPt():279 Remounting '/proc' with flags: MS_RDONLY|MS_REMOUNT|MS_BIND|MS_RELATIME
+[D][2026-12-11T11:03:56+0000][1] initNs():35 Setting hostname to 'NSJAIL'
+[D][2026-12-11T11:03:56+0000][1] initNs():252 Adding the following capabilities to the inheritable set:
+[D][2026-12-11T11:03:56+0000][1] initNs():279 Dropped the following capabilities from the bounding set: CAP_CHOWN CAP_DAC_OVERRIDE CAP_DAC_READ_SEARCH CAP_FOWNER CAP_FSETID CAP_KILL CAP_SETGID CAP_SETUID CAP_SETPCAP CAP_LINUX_IMMUTABLE CAP_NET_BIND_SERVICE CAP_NET_BROADCAST CAP_NET_ADMIN CAP_NET_RAW CAP_IPC_LOCK CAP_IPC_OWNER CAP_SYS_MODULE CAP_SYS_RAWIO CAP_SYS_CHROOT CAP_SYS_PTRACE CAP_SYS_PACCT CAP_SYS_ADMIN CAP_SYS_BOOT CAP_SYS_NICE CAP_SYS_RESOURCE CAP_SYS_TIME CAP_SYS_TTY_CONFIG CAP_MKNOD CAP_LEASE CAP_AUDIT_WRITE CAP_AUDIT_CONTROL CAP_SETFCAP CAP_MAC_OVERRIDE CAP_MAC_ADMIN CAP_SYSLOG CAP_WAKE_ALARM CAP_BLOCK_SUSPEND CAP_AUDIT_READ CAP_PERFMON CAP_BPF CAP_CHECKPOINT_RESTORE
+[D][2026-12-11T11:03:56+0000][1] initNs():298 Added the following capabilities to the ambient set:
+[D][2026-12-11T11:03:56+0000][1] initCpu():82 No max_cpus limit set
+[D][2026-12-11T11:03:56+0000][1] containPrepareEnv():121 setpriority(19)
+[D][2026-12-11T11:03:56+0000][1] containMakeFdCOE():239 fd=0 will be passed to the child process
+[D][2026-12-11T11:03:56+0000][1] containMakeFdCOE():239 fd=1 will be passed to the child process
+[D][2026-12-11T11:03:56+0000][1] containMakeFdCOE():239 fd=2 will be passed to the child process
+[I][2026-12-11T11:03:56+0000] Executing '/var/lib/isolyn-native.DrfTGcfA/nsjail-results/jails/echo/workload' for '[STANDALONE MODE]'
+[D][2026-12-11T11:03:56+0000][1] newProc():213 Exec: '/var/lib/isolyn-native.DrfTGcfA/nsjail-results/jails/echo/workload', Args: ['/var/lib/isolyn-native.DrfTGcfA/nsjail-results/jails/echo/workload']
+[E][2026-12-11T11:03:56+0000][1] newProc():232 execve('/var/lib/isolyn-native.DrfTGcfA/nsjail-results/jails/echo/workload') failed: No such file or directory
+[F][2026-12-11T11:03:56+0000][1] runChild():506 Launching child process failed
+[W][2026-12-11T11:03:56+0000][7378] runChild():526 Received error message from the child process before it has been executed
+[E][2026-12-11T11:03:56+0000][7378] standaloneMode():274 Couldn't launch the child process
+[I][2026-12-11T11:03:56+0000] pid=7379 ([STANDALONE MODE]) terminated with signal: SIGKILL (9), (PIDs left: 0)
+[D][2026-12-11T11:03:56+0000][7378] removeProc():267 Removed pid=7379 from the queue (IP:'[STANDALONE MODE]', start time:'2026-12-11T11:03:56+0000')
+[D][2026-12-11T11:03:56+0000][7378] main():376 Returning with 255

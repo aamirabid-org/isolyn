@@ -124,6 +124,9 @@ class Jail:
         os.chmod(chroot, 0o755)
         shutil.copy(binary, chroot / "workload")
         os.chmod(chroot / "workload", 0o555)
+        # nsjail creates its /proc mount point after switching to the guest
+        # user, which cannot write the root-owned chroot (run 48768227031).
+        (chroot / "proc").mkdir(mode=0o555)
 
 
 class Service:
