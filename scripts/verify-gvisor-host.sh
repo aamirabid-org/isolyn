@@ -2,6 +2,7 @@
 set -euo pipefail
 
 stage=${1:?expected the root-owned verification stage}
+mode=${2:-verify}
 test "$(id -u)" = 0
 test "$(uname -m)" = x86_64
 test "$(stat -fc %T /sys/fs/cgroup)" = cgroup2fs
@@ -40,22 +41,15 @@ export ISOLYN_NATIVE_SERVICE="$stage/service.csv"
 export ISOLYN_NATIVE_CONCURRENCY="$stage/concurrency.csv"
 export TOKIO_WORKER_THREADS=2
 
-# This address is reachable only inside the verifier's private namespace.
-ip addr add 192.0.2.2/32 dev lo scope host
-trap 'ip addr del 192.0.2.2/32 dev lo' EXIT
-ISOLYN_NATIVE_DIAGNOSTICS=1 "$stage/native-tests" --ignored --nocapture --test-threads=1
-ip addr del 192.0.2.2/32 dev lo
-trap - EXIT
-ISOLYN_BIN="$stage/isolyn" "$stage/interface-tests" --ignored native:: --skip native_service_overhead_benchmark --nocapture --test-threads=1
-
-# The example workloads, built from one source as WASI modules and as static
-# executables, must give the same bytes through the CLI on both runtimes.
+# Configuration for the example workloads as static executables on gVisor,
+# used by the cross-runtime comparison and by the native soak.
 examples="$stage/examples"
 {
     printf '[policy]\npriority = ["gvisor"]\nallow_sandbox_loopback = true\n\n'
-    printf '[admission]\nmax_in_flight = 1\nmax_queued = 0\n\n'
+    printf '[admission]\nmax_in_flight = 2\nmax_queued = 4\n\n'
     printf '[limits]\ntimeout_ms = 10000\nmemory_bytes = 134217728\noutput_bytes = 65536\n\n'
-    printf '[gvisor]\nworkers = 1\nrunsc_dir = "%s"\nscratch = "%s"\ncgroup_parent = "%s"\n\n' \
+    printf '[defaults]\ntimeout_ms = 5000\nmemory_bytes = 67108864\noutput_bytes = 65536\n\n'
+    printf '[gvisor]\nworkers = 2\nrunsc_dir = "%s"\nscratch = "%s"\ncgroup_parent = "%s"\n\n' \
         "$ISOLYN_RUNSC_DIR" "$ISOLYN_GVISOR_SCRATCH" "$cgroup"
     printf '[service]\nlisten = "127.0.0.1:0"\n'
     for binary in csv_to_json primes order_router; do
@@ -65,6 +59,40 @@ examples="$stage/examples"
         printf '\n[[workloads]]\nname = "%s"\nvariants = ["%s"]\n' "$name" "$name"
     done
 } > "$examples/native/isolyn.toml"
+
+if [ "$mode" = soak ]; then
+    # Workload cgroups, scratch entries, scratch mounts and processes in this
+    # service must be the same before and after the soak.
+    snapshot() {
+        printf 'workload_cgroups %s\n' "$(find "$cgroup" -mindepth 1 -maxdepth 1 -type d ! -name supervisor | wc -l)"
+        printf 'scratch_entries %s\n' "$(find "$ISOLYN_GVISOR_SCRATCH" -mindepth 1 -maxdepth 1 | wc -l)"
+        printf 'scratch_mounts %s\n' "$(grep -c " $ISOLYN_GVISOR_SCRATCH" /proc/self/mountinfo || true)"
+        # Every process in the delegated tree except this script's shells and
+        # the snapshot's own tools.
+        printf 'processes %s\n' "$(cat "$cgroup"/*/cgroup.procs | while read -r pid; do
+            cat "/proc/$pid/comm" 2>/dev/null || true
+        done | grep -cvE '^(bash|cat|find|grep|sort|wc)$' || true)"
+    }
+    mkdir -p "$stage/soak"
+    before=$(snapshot)
+    status=0
+    python3 "$stage/soak.py" --binary "$stage/isolyn" --config "$examples/native/isolyn.toml" \
+        --duration "${3:?soak seconds}" --rate "${4:?soak rate}" --seed "${5:?soak seed}" \
+        --out "$stage/soak" || status=$?
+    after=$(snapshot)
+    printf 'before\n%s\nafter\n%s\n' "$before" "$after" | tee "$stage/soak/snapshots.txt"
+    test "$before" = "$after" || { echo "the soak left sandbox state behind" >&2; exit 1; }
+    exit "$status"
+fi
+
+# This address is reachable only inside the verifier's private namespace.
+ip addr add 192.0.2.2/32 dev lo scope host
+trap 'ip addr del 192.0.2.2/32 dev lo' EXIT
+ISOLYN_NATIVE_DIAGNOSTICS=1 "$stage/native-tests" --ignored --nocapture --test-threads=1
+ip addr del 192.0.2.2/32 dev lo
+trap - EXIT
+ISOLYN_BIN="$stage/isolyn" "$stage/interface-tests" --ignored native:: --skip native_service_overhead_benchmark --nocapture --test-threads=1
+
 compare() {
     for runtime in wasm native; do
         printf '%b' "$2" | "$stage/isolyn" run --config "$examples/$runtime/isolyn.toml" --workload "$1" \

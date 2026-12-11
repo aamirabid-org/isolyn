@@ -1,6 +1,17 @@
 name: Native gVisor verification
 
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      soak_seconds:
+        description: Run only a native service soak of this many seconds (0 runs the verification suite)
+        default: "0"
+      soak_rate:
+        description: Soak requests per second
+        default: "4"
+      soak_seed:
+        description: Soak workload-mix seed
+        default: "1"
 
 permissions:
   contents: read
@@ -9,7 +20,7 @@ jobs:
   verify:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: ${{ inputs.soak_seconds != '0' && 50 || 30 }}
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
@@ -87,6 +98,7 @@ jobs:
           sudo -n install -m 0555 examples/workloads/target/x86_64-unknown-linux-musl/release/{csv_to_json,primes,order_router} \
             "$stage/examples/native/"
           sudo -n install -m 0555 scripts/verify-gvisor-host.sh "$stage/verify"
+          sudo -n install -m 0444 benches/soak.py "$stage/soak.py"
           python3 - "$RUNNER_TEMP/isolyn-native-build.json" "$stage" <<'PY'
           import json
           import subprocess
@@ -116,6 +128,7 @@ jobs:
           PY
           printf 'ISOLYN_NATIVE_STAGE=%s\n' "$stage" >> "$GITHUB_ENV"
       - name: Run native tests and benchmark in a delegated service
+        if: inputs.soak_seconds == '0'
         shell: bash
         run: |
           out="$RUNNER_TEMP/isolyn-native-results"
@@ -146,6 +159,34 @@ jobs:
             sudo -n cat "$ISOLYN_NATIVE_STAGE/$name.csv" > "$out/$name.csv"
           done
           python3 benches/summarize_native.py "$out/service.csv" "$out/concurrency.csv" | tee -a "$out/summary.txt"
+      - name: Soak the native service in a delegated service
+        if: inputs.soak_seconds != '0'
+        shell: bash
+        env:
+          SOAK_SECONDS: ${{ inputs.soak_seconds }}
+          SOAK_RATE: ${{ inputs.soak_rate }}
+          SOAK_SEED: ${{ inputs.soak_seed }}
+        run: |
+          out="$RUNNER_TEMP/isolyn-native-results"
+          case "$SOAK_SECONDS$SOAK_RATE$SOAK_SEED" in *[!0-9.]*) echo "numeric inputs only" >&2; exit 1 ;; esac
+          limit=$(( SOAK_SECONDS / 60 + 8 ))
+          status=0
+          sudo -n systemd-run --wait --pipe --collect \
+            --unit="isolyn-native-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            --slice=system.slice \
+            --property=Type=exec --property=Delegate=yes --property=DelegateSubgroup=supervisor \
+            --property=PrivateNetwork=yes --property=PrivateMounts=yes --property=KillMode=control-group \
+            --property=CPUQuota=200% --property=MemoryMax=2G --property=TasksMax=512 \
+            --property=RuntimeMaxSec=${limit}min --property=TimeoutStopSec=15s \
+            /usr/bin/env -i PATH=/usr/bin:/bin "$ISOLYN_NATIVE_STAGE/verify" "$ISOLYN_NATIVE_STAGE" \
+              soak "$SOAK_SECONDS" "$SOAK_RATE" "$SOAK_SEED" \
+            2>&1 | tee "$out/soak.log" || status=$?
+          for name in requests.csv samples.csv summary.txt snapshots.txt; do
+            if sudo -n test -f "$ISOLYN_NATIVE_STAGE/soak/$name"; then
+              sudo -n cat "$ISOLYN_NATIVE_STAGE/soak/$name" > "$out/soak-$name"
+            fi
+          done
+          exit "$status"
       - name: Preserve partial benchmark data
         if: failure()
         shell: bash
