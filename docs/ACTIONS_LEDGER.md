@@ -43,7 +43,41 @@ GitHub's billing summary lags behind completed runs.
 | [48697141950](https://github.com/aamirabid-org/isolyn/actions/runs/48697141950) | Linux verification | `6363cd6` | push | cancelled, superseded | 19 | 9 |
 | [48698071331](https://github.com/aamirabid-org/isolyn/actions/runs/48698071331) | Native gVisor verification | `00aa311` | dispatch | failure: one disconnect not released within 10 s (under investigation) | 7 | 0 |
 | [48698071482](https://github.com/aamirabid-org/isolyn/actions/runs/48698071482) | Linux verification | `00aa311` | push | cancelled, superseded | 20 | 8 |
+| [48699336591](https://github.com/aamirabid-org/isolyn/actions/runs/48699336591) | Linux verification | `0a86b51` | push | cancelled, superseded | 18 | 9 |
+| [48699336597](https://github.com/aamirabid-org/isolyn/actions/runs/48699336597) | Native gVisor verification | `0a86b51` | dispatch | failure: startup-cancel test left an empty workload cgroup (disconnect blocker) | 7 | 0 |
+| [48700306112](https://github.com/aamirabid-org/isolyn/actions/runs/48700306112) | Linux verification | `5f26f5e` | push | success | 22 | 8 |
+| [48700306392](https://github.com/aamirabid-org/isolyn/actions/runs/48700306392) | Native gVisor verification | `5f26f5e` | dispatch | failure: concurrency benchmark asked for a 30 s timeout above the gVisor ceiling | 7 | 0 |
+| [48700963144](https://github.com/aamirabid-org/isolyn/actions/runs/48700963144) | Linux verification | `b26f8c1` | push | success | 27 | 7 |
+| [48700978340](https://github.com/aamirabid-org/isolyn/actions/runs/48700978340) | Competitor comparison | `b26f8c1` | dispatch | success (KVM probe: device present, access denied) | 1 | 0 |
+| [48702053915](https://github.com/aamirabid-org/isolyn/actions/runs/48702053915) | Linux verification | `987bf81` | push | success | 23 | 9 |
+| [48702063455](https://github.com/aamirabid-org/isolyn/actions/runs/48702063455) | Competitor comparison | `987bf81` | dispatch | success (KVM probe with udev rule: VM and vCPU created) | 1 | 0 |
+| [48702067893](https://github.com/aamirabid-org/isolyn/actions/runs/48702067893) | Native gVisor verification | `987bf81` | dispatch | failure: startup cancellation left an empty cgroup (evidence kept) | 6 | 0 |
+| [48702958973](https://github.com/aamirabid-org/isolyn/actions/runs/48702958973) | Dependency policy | `59ef599` | push | success | 1 | 0 |
+| [48702959125](https://github.com/aamirabid-org/isolyn/actions/runs/48702959125) | Linux verification | `59ef599` | push | failure: evidence index check (unindexed files) | 1 | 0 |
+| [48702969441](https://github.com/aamirabid-org/isolyn/actions/runs/48702969441) | Competitor comparison | `59ef599` | dispatch | success (Extism session 1) | 11 | 0 |
+| [48703238493](https://github.com/aamirabid-org/isolyn/actions/runs/48703238493) | Linux verification | `0d2e0d5` | push | failure: evidence index check (unindexed files) | 1 | 0 |
+| [48703249343](https://github.com/aamirabid-org/isolyn/actions/runs/48703249343) | Native gVisor verification | `0d2e0d5` | dispatch | failure, intended: regression test reproduces the orphaned cgroup before the fix | 6 | 0 |
+| [48705295258](https://github.com/aamirabid-org/isolyn/actions/runs/48705295258) | Linux verification | `09c738a` | push | failure: evidence index check (unindexed files) | 1 | 0 |
+| [48705306765](https://github.com/aamirabid-org/isolyn/actions/runs/48705306765) | Native gVisor verification | `09c738a` | dispatch | success (disconnect fix verified) | 8 | 0 |
+| [48705311105](https://github.com/aamirabid-org/isolyn/actions/runs/48705311105) | Competitor comparison | `09c738a` | dispatch | success (Extism session 2) | 13 | 0 |
+| [48705315732](https://github.com/aamirabid-org/isolyn/actions/runs/48705315732) | Competitor comparison | `09c738a` | dispatch | success (Extism session 3) | 13 | 0 |
+| [48712626645](https://github.com/aamirabid-org/isolyn/actions/runs/48712626645) | Linux verification | `47ba938` | push | success | 1 | 0 |
+| [48734386420](https://github.com/aamirabid-org/isolyn/actions/runs/48734386420) | Linux verification | `01613a7` | push | success | 1 | 0 |
+| [48751710743](https://github.com/aamirabid-org/isolyn/actions/runs/48751710743) | Linux verification | `7af1965` | push | success | 1 | 0 |
+| [48751721963](https://github.com/aamirabid-org/isolyn/actions/runs/48751721963) | Native gVisor verification | `7af1965` | dispatch | success (15-minute native soak) | 24 | 0 |
+| [48751811594](https://github.com/aamirabid-org/isolyn/actions/runs/48751811594) | Service soak | `7af1965` | dispatch | success (admission contention) | 11 | 0 |
+| [48752490170](https://github.com/aamirabid-org/isolyn/actions/runs/48752490170) | Linux verification | `6c60b14` | push | success | 28 | 7 |
+| [48752502543](https://github.com/aamirabid-org/isolyn/actions/runs/48752502543) | Native gVisor verification | `6c60b14` | dispatch | failure: nsjail results directory collided with the staged binary | 8 | 0 |
+| [48756551346](https://github.com/aamirabid-org/isolyn/actions/runs/48756551346) | Linux verification | `29666a3` | push | success | 1 | 0 |
+| [48756595601](https://github.com/aamirabid-org/isolyn/actions/runs/48756595601) | Linux verification | `ebbd4f8` | push | success | 26 | 8 |
+| [48756606955](https://github.com/aamirabid-org/isolyn/actions/runs/48756606955) | Native gVisor verification | `ebbd4f8` | dispatch | failure: nsjail output check exceeded the service body limit | 8 | 0 |
+| [48765386329](https://github.com/aamirabid-org/isolyn/actions/runs/48765386329) | Linux verification | `cc2a716` | push | success | 1 | 0 |
+| [48766398832](https://github.com/aamirabid-org/isolyn/actions/runs/48766398832) | Linux verification | `82b6429` | push | cancelled, superseded | 24 | 8 |
+| [48766409159](https://github.com/aamirabid-org/isolyn/actions/runs/48766409159) | Native gVisor verification | `82b6429` | dispatch | completed, but invalid: nsjail could not launch any child (exit 255); results discarded | 9 | 0 |
+| [48767961706](https://github.com/aamirabid-org/isolyn/actions/runs/48767961706) | Linux verification | `b9f0664` | push | cancelled, superseded | 10 | 6 |
+| [48768014787](https://github.com/aamirabid-org/isolyn/actions/runs/48768014787) | Native gVisor verification | `b9f0664` | dispatch | cancelled: nsjail session 2 stopped after session 1 was found invalid | 1 | 0 |
+| [48768020714](https://github.com/aamirabid-org/isolyn/actions/runs/48768020714) | Native gVisor verification | `b9f0664` | dispatch | cancelled: nsjail session 3 stopped after session 1 was found invalid | 1 | 0 |
 
-**Total:** 372 of 1,500 minutes (294 x64, 78 ARM64).
+**Total:** 756 of 1,500 minutes (616 x64, 140 ARM64), runs completed by 2026-12-11 11:05 UTC.
 
 Superseded runs are cancelled once a newer commit carries the same checks, and commits are batched before pushing, to save minutes.
