@@ -223,8 +223,8 @@ jobs:
             /usr/bin/env -i PATH=/usr/bin:/bin "$ISOLYN_NATIVE_STAGE/verify" "$ISOLYN_NATIVE_STAGE" nsjail 5 20 \
             2>&1 | tee "$out/nsjail.log" || status=$?
           for name in samples.csv checks.txt operational.txt service.log isolyn.toml; do
-            if sudo -n test -f "$ISOLYN_NATIVE_STAGE/nsjail/$name"; then
-              sudo -n cat "$ISOLYN_NATIVE_STAGE/nsjail/$name" > "$out/nsjail-$name"
+            if sudo -n test -f "$ISOLYN_NATIVE_STAGE/nsjail-results/$name"; then
+              sudo -n cat "$ISOLYN_NATIVE_STAGE/nsjail-results/$name" > "$out/nsjail-$name"
             fi
           done
           exit "$status"
