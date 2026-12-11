@@ -1,0 +1,16 @@
+isolyn: median 74.572 ms over 12 fresh sandboxes
+direct_runsc: median 75.449 ms over 12 fresh sandboxes
+service library: median 75.066 ms, p95 85.686 ms over 120 fresh sandboxes
+service http_persistent: median 76.328 ms, p95 86.575 ms over 120 fresh sandboxes
+service http_fresh: median 76.055 ms, p95 82.486 ms over 120 fresh sandboxes
+service http_persistent minus library: +1.262 ms median
+service http_fresh minus library: +0.989 ms median
+concurrency engine workers=1 clients=1: median batch 483.6 ms, 12.41 executions/s
+concurrency engine workers=1 clients=2: median batch 915.5 ms, 13.11 executions/s
+concurrency engine workers=1 clients=4: median batch 1894.1 ms, 12.67 executions/s
+concurrency engine workers=2 clients=1: median batch 462.0 ms, 12.99 executions/s
+concurrency engine workers=2 clients=2: median batch 721.4 ms, 16.63 executions/s
+concurrency engine workers=2 clients=4: median batch 1446.1 ms, 16.60 executions/s
+concurrency direct_launcher workers=1 clients=1: median batch 469.5 ms, 12.78 executions/s
+concurrency direct_launcher workers=2 clients=2: median batch 699.4 ms, 17.16 executions/s
+concurrency direct_launcher workers=4 clients=4: median batch 1536.8 ms, 15.62 executions/s

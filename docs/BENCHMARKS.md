@@ -455,3 +455,50 @@ Results against Extism, nsjail and OpenSandbox, with methods, raw samples,
 enforcement checks and operational records, are in
 [M5_COMPETITIVE.md](M5_COMPETITIVE.md). They are reported per isolation class
 and are not a single ranking.
+
+## M5 native concurrency and service overhead
+
+Run [48705306765](https://github.com/aamirabid-org/isolyn/actions/runs/48705306765)
+on `09c738a` (two-vCPU Xeon 6975P-C, gVisor `20261207.3` systrap), after the
+disconnect correction. Every execution starts and deletes a fresh sandbox
+running the static echo fixture.
+
+Service overhead, 120 sandboxes per path:
+
+| Path | Median | P95 |
+| --- | --- | --- |
+| Library (managed engine) | 75.07 ms | 85.69 ms |
+| HTTP, persistent connection | 76.33 ms | 86.58 ms |
+| HTTP, new connection per request | 76.06 ms | 82.49 ms |
+
+The HTTP service added +1.26 ms (persistent) and +0.99 ms (new connection) at
+the median, about 1.3% of a fresh sandbox.
+
+Concurrency, three batches of six executions per configuration:
+
+| Path | Workers | Clients | Median batch | Executions/s |
+| --- | --- | --- | --- | --- |
+| Engine | 1 | 1 | 483.6 ms | 12.41 |
+| Engine | 1 | 2 | 915.5 ms | 13.11 |
+| Engine | 1 | 4 | 1,894.1 ms | 12.67 |
+| Engine | 2 | 1 | 462.0 ms | 12.99 |
+| Engine | 2 | 2 | 721.4 ms | 16.63 |
+| Engine | 2 | 4 | 1,446.1 ms | 16.60 |
+| Direct launcher | 1 | 1 | 469.5 ms | 12.78 |
+| Direct launcher | 2 | 2 | 699.4 ms | 17.16 |
+| Direct launcher | 4 | 4 | 1,536.8 ms | 15.62 |
+
+On two vCPUs, a second worker raises throughput by about a third (12.4 to
+16.6 executions/s); four clients on two workers queue without further gain,
+and four direct launchers are no faster than two. The engine is within 3% of
+the direct launcher at matched worker counts. The batches are small (three
+per configuration), so these are indicative rates for one runner, not
+capacity figures. The matched echo pair in the same run recorded 74.57 ms
+(Isolyn) and 75.45 ms (direct runsc) medians over 12 sandboxes.
+
+[Summary](benchmarks/m5-native-linux-amd64-48705306765-summary.txt) ·
+[Service samples](benchmarks/m5-native-linux-amd64-48705306765-service.csv) ·
+[Concurrency samples](benchmarks/m5-native-linux-amd64-48705306765-concurrency.csv) ·
+[Matched samples](benchmarks/m5-native-linux-amd64-48705306765-matched.csv) ·
+[Runner metadata](benchmarks/m5-native-linux-amd64-48705306765-environment.txt) ·
+[Test results](benchmarks/m5-native-linux-amd64-48705306765-results.log)

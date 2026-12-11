@@ -1,0 +1,67 @@
+09c738a15703e6c5c2081480ab247b6c95944b31
+Linux 7.0.0-1018-aws x86_64
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           48 bits physical, 48 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  2
+On-line CPU(s) list:                     0,1
+Vendor ID:                               GenuineIntel
+Model name:                              Intel(R) Xeon(R) 6975P-C
+CPU family:                              6
+Model:                                   173
+Thread(s) per core:                      2
+Core(s) per socket:                      1
+Socket(s):                               1
+Stepping:                                1
+BogoMIPS:                                5400.00
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc arch_perfmon rep_good nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq monitor vmx ssse3 fma cx16 pdcm pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch cpuid_fault ssbd ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves avx_vnni avx512_bf16 wbnoinvd ida arat vnmi avx512vbmi umip pku ospke waitpkg avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg tme avx512_vpopcntdq rdpid bus_lock_detect cldemote movdiri movdir64b md_clear serialize amx_bf16 avx512_fp16 amx_tile amx_int8 flush_l1d arch_capabilities
+Virtualization:                          VT-x
+Hypervisor vendor:                       KVM
+Virtualization type:                     full
+L1d cache:                               48 KiB (1 instance)
+L1i cache:                               64 KiB (1 instance)
+L2 cache:                                2 MiB (1 instance)
+L3 cache:                                480 MiB (1 instance)
+NUMA node(s):                            1
+NUMA node0 CPU(s):                       0,1
+Vulnerability Gather data sampling:      Not affected
+Vulnerability Ghostwrite:                Not affected
+Vulnerability Indirect target selection: Not affected
+Vulnerability Itlb multihit:             Not affected
+Vulnerability L1tf:                      Not affected
+Vulnerability Mds:                       Not affected
+Vulnerability Meltdown:                  Not affected
+Vulnerability Mmio stale data:           Not affected
+Vulnerability Old microcode:             Not affected
+Vulnerability Reg file data sampling:    Not affected
+Vulnerability Retbleed:                  Not affected
+Vulnerability Spec rstack overflow:      Not affected
+Vulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl
+Vulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+Vulnerability Spectre v2:                Mitigation; Enhanced / Automatic IBRS; IBPB conditional; PBRSB-eIBRS Not affected; BHI BHI_DIS_S
+Vulnerability Srbds:                     Not affected
+Vulnerability Tsa:                       Not affected
+Vulnerability Tsx async abort:           Not affected
+Vulnerability Vmscape:                   Not affected
+systemd 255 (255.4-1ubuntu8.19)
++PAM +AUDIT +SELINUX +APPARMOR +IMA +SMACK +SECCOMP +GCRYPT -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 -IDN +IPTC +KMOD +LIBCRYPTSETUP +LIBFDISK +PCRE2 -PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD -BPF_FRAMEWORK -XKBCOMMON +UTMP +SYSVINIT default-hierarchy=unified
+cpuset cpu io memory hugetlb pids rdma misc dmem
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-unknown-linux-gnu
+release: 1.100.1
+LLVM version: 23.1.5
+74447d1112670c00baa2e5a9683153c1c09a37ad4ce88f5bf9999c5991f3be88  Cargo.lock
+395e4dce748440df9182dfcbe9ef73d221696833844daeccd2552dabb1bd6c3f  /home/runner/work/_temp/isolyn-native-echo
+5d174cf7b89d2008160e7628bdd5dd97a5855d19caae0a52914e9738f2fd3c02  /home/runner/work/_temp/isolyn-cgroup-pressure
+e5706ce687368c68024c2c8f1e0ab11b585070b0e032ec20c41ada16b0185782  /home/runner/work/_temp/isolyn-native-probe
+1beb4aad5f88904b9bf51826823b223c634ea7e7d7befcc84345df772050780e  wasm32-wasip1/release/csv_to_json.wasm
+b8f62045941a41902305ad8dbf9263b4ace8263c41d0640eb2ba58050b6c3ed6  wasm32-wasip1/release/echo.wasm
+0866ce5a7ccc2a9af3320d75ec67fcd0314e7dcc011049dcdca8498b90b72533  wasm32-wasip1/release/order_router.wasm
+3720e07b2898fb9d0d464b47bcd84a669e804fb678ba777f8583c00c298e769c  wasm32-wasip1/release/primes.wasm
+a33016c9cfa28d26115819df020e428573baa51183285ef0462465272a64874d  x86_64-unknown-linux-musl/release/csv_to_json
+96732b12e4e67e7ff440c7bc07619213aa9deb659a8aa5c82ac70fba680d101c  x86_64-unknown-linux-musl/release/primes
+0fafa03867ab1246738afd3daed9bc2adb7bc02378fdda6a194d633863011982  x86_64-unknown-linux-musl/release/order_router
