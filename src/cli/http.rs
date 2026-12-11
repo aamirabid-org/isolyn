@@ -303,11 +303,27 @@ fn is_json(headers: &HeaderMap) -> bool {
         && parts.all(|parameter| parameter.eq_ignore_ascii_case("charset=utf-8"))
 }
 
+/// hyper removes chunked framing but passes any other transfer coding, and
+/// every content coding, through undecoded. Isolyn decodes neither.
+fn has_unsupported_coding(headers: &HeaderMap) -> bool {
+    headers.contains_key(header::CONTENT_ENCODING)
+        || headers
+            .get_all(header::TRANSFER_ENCODING)
+            .iter()
+            .any(|value| !value.as_bytes().eq_ignore_ascii_case(b"chunked"))
+}
+
 async fn read_prepared(state: &State, request: Request<Incoming>) -> Result<Prepared, Rejection> {
     if !is_json(request.headers()) {
         return Err(Rejection::new(
             Code::UnsupportedMediaType,
             "Content-Type must be application/json",
+        ));
+    }
+    if has_unsupported_coding(request.headers()) {
+        return Err(Rejection::new(
+            Code::UnsupportedMediaType,
+            "content codings and transfer codings other than chunked are not supported",
         ));
     }
     let too_large = || {

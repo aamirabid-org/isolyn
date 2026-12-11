@@ -70,7 +70,7 @@ Every rejection has the shape `{"error": {"code": ..., "message": ...}}`. It may
 | `runtime_unavailable` | 503 | 3 | The selected runtime lost its last healthy worker while queued |
 | `capacity_quarantined` | 503 | 3 | All global capacity is held by executions with unconfirmed cleanup |
 | `not_found` / `method_not_allowed` | 404 / 405 | — | Unknown path, or the wrong method (with `Allow`) |
-| `unsupported_media_type` | 415 | — | `Content-Type` is not `application/json`, optionally with `; charset=utf-8` |
+| `unsupported_media_type` | 415 | — | `Content-Type` is not `application/json`, optionally with `; charset=utf-8`; or the request has a `Content-Encoding`, or a `Transfer-Encoding` other than `chunked` |
 | `payload_too_large` | 413 | 3 | Body above the limit below |
 | `request_timeout` | 408 | — | The body did not arrive within `body_timeout_ms` |
 | `invalid_host` | 421 | — | `Host` does not name the listener, or the request uses absolute form |

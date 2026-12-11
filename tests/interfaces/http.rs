@@ -381,6 +381,239 @@ fn client_disconnect_cancels_execution_and_returns_capacity_after_cleanup() {
     eprintln!("disconnect released capacity in {released:?}");
 }
 
+/// Ambiguous or malformed framing is refused, or framed one way and the
+/// connection closed, so bytes after the first request never run as a second
+/// one. Each case is followed by a smuggled `spin` request on its connection.
+#[test]
+fn http_framing_is_unambiguous_and_smuggled_requests_never_run() {
+    let (_dir, config) = fixture(&Settings::default());
+    let server = Server::start(&config);
+    let host = server.host();
+    let echo = r#"{"workload":"echo"}"#;
+    let json = "Content-Type: application/json\r\n";
+    let spin = spin_request(1_000);
+    let smuggled = format!(
+        "POST /v1/executions HTTP/1.1\r\nHost: {host}\r\n{json}Content-Length: {}\r\n\r\n{spin}",
+        spin.len()
+    );
+    let chunked = format!("{:x}\r\n{echo}\r\n0\r\n\r\n", echo.len());
+    let request = |version: &str, headers: &str, body: &str| {
+        format!(
+            "POST /v1/executions HTTP/{version}\r\nHost: {host}\r\n{json}{headers}\r\n{body}{smuggled}"
+        )
+    };
+    let length = echo.len();
+    let cases = [
+        (
+            "conflicting lengths",
+            request(
+                "1.1",
+                &format!(
+                    "Content-Length: {length}\r\nContent-Length: {}\r\n",
+                    length + 1
+                ),
+                echo,
+            ),
+            400,
+        ),
+        (
+            "signed length",
+            request("1.1", &format!("Content-Length: +{length}\r\n"), echo),
+            400,
+        ),
+        (
+            "folded length",
+            request("1.1", &format!("Content-Length: {length}\r\n 5\r\n"), echo),
+            400,
+        ),
+        (
+            "space before colon",
+            request("1.1", &format!("Content-Length : {length}\r\n"), echo),
+            400,
+        ),
+        (
+            "invalid chunk size",
+            request(
+                "1.1",
+                "Transfer-Encoding: chunked\r\n",
+                &format!("zz\r\n{echo}\r\n0\r\n\r\n"),
+            ),
+            400,
+        ),
+        (
+            "oversized chunk size",
+            request(
+                "1.1",
+                "Transfer-Encoding: chunked\r\n",
+                &format!("ffffffffffffffffff\r\n{echo}"),
+            ),
+            400,
+        ),
+        (
+            "chunked not last",
+            request("1.1", "Transfer-Encoding: chunked, gzip\r\n", &chunked),
+            400,
+        ),
+        (
+            "identity coding",
+            request(
+                "1.1",
+                &format!("Transfer-Encoding: identity\r\nContent-Length: {length}\r\n"),
+                echo,
+            ),
+            400,
+        ),
+        (
+            "chunked in HTTP/1.0",
+            request("1.0", "Transfer-Encoding: chunked\r\n", &chunked),
+            400,
+        ),
+        (
+            "too many headers",
+            request(
+                "1.1",
+                &format!("{}Content-Length: {length}\r\n", "X-A: a\r\n".repeat(200)),
+                echo,
+            ),
+            431,
+        ),
+    ];
+    for (name, raw, expected) in &cases {
+        let (status, head, _) = exchange(server.addr, raw.as_bytes());
+        assert_eq!(status, *expected, "{name}: {head}");
+    }
+
+    // Codings Isolyn does not decode are refused. Their framing is valid, so
+    // these carry no trailing request.
+    for (name, headers, body) in [
+        (
+            "undecoded transfer coding",
+            "Transfer-Encoding: gzip, chunked\r\n".to_string(),
+            chunked.as_str(),
+        ),
+        (
+            "content coding",
+            format!("Content-Encoding: gzip\r\nContent-Length: {length}\r\n"),
+            echo,
+        ),
+    ] {
+        let raw = format!(
+            "POST /v1/executions HTTP/1.1\r\nHost: {host}\r\n{json}{headers}Connection: close\r\n\r\n{body}"
+        );
+        let (status, head, response) = exchange(server.addr, raw.as_bytes());
+        let response: Value = serde_json::from_slice(&response).unwrap();
+        assert_eq!(
+            (status, response["error"]["code"].as_str()),
+            (415, Some("unsupported_media_type")),
+            "{name}: {head}"
+        );
+    }
+
+    // With both headers, chunked framing wins and the connection closes after
+    // the response, so the trailing bytes are never read as a request.
+    for (name, headers, body) in [
+        (
+            "length and chunked",
+            format!(
+                "Content-Length: {}\r\nTransfer-Encoding: chunked\r\n",
+                chunked.len()
+            ),
+            &chunked,
+        ),
+        (
+            "chunked and short length",
+            "Transfer-Encoding: chunked\r\nContent-Length: 4\r\n".to_string(),
+            &chunked,
+        ),
+    ] {
+        let mut stream = TcpStream::connect(server.addr).unwrap();
+        stream
+            .set_read_timeout(Some(Duration::from_secs(5)))
+            .unwrap();
+        stream
+            .write_all(request("1.1", &headers, body).as_bytes())
+            .unwrap();
+        let (status, head, response) = read_response(&mut stream);
+        let response: Value = serde_json::from_slice(&response).unwrap();
+        assert_eq!(
+            (status, response["outcome"].as_str()),
+            (200, Some("succeeded")),
+            "{name}: {head}"
+        );
+        let mut rest = Vec::new();
+        stream.read_to_end(&mut rest).unwrap();
+        assert!(
+            rest.is_empty(),
+            "{name}: {}",
+            String::from_utf8_lossy(&rest)
+        );
+    }
+
+    let (status, log) = server.stop();
+    assert!(status.success(), "{log}");
+    assert!(!log.contains("workload=spin"), "{log}");
+}
+
+/// Pins the documented pipelining limitation (docs/M5_PLAN.md §3.3). hyper
+/// stops watching for end-of-file once a second request is buffered, so a
+/// pipelining client's disconnect is not seen. The execution is still bounded
+/// by its deadline, after which capacity returns and the service stays healthy.
+#[test]
+fn pipelined_disconnect_is_bounded_by_the_deadline_and_cleans_up() {
+    let (_dir, config) = fixture(&Settings {
+        in_flight: 1,
+        queued: 0,
+        ..Settings::default()
+    });
+    let server = Server::start(&config);
+    let timeout = Duration::from_millis(1_500);
+    let body = spin_request(timeout.as_millis() as u64);
+    let host = server.host();
+    let mut stream = TcpStream::connect(server.addr).unwrap();
+    write!(
+        stream,
+        "POST /v1/executions HTTP/1.1\r\nHost: {host}\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n{body}\
+         GET /v1/health HTTP/1.1\r\nHost: {host}\r\n\r\n",
+        body.len()
+    )
+    .unwrap();
+    server.wait_for_in_flight(1);
+    let disconnected = Instant::now();
+    stream.shutdown(Shutdown::Both).unwrap();
+    drop(stream);
+
+    // Unlike a plain disconnect, the execution keeps its slot.
+    thread::sleep(Duration::from_millis(500));
+    assert_eq!(server.get("/v1/health").1["in_flight"], 1);
+
+    let until = disconnected + timeout + Duration::from_secs(2);
+    while server.get("/v1/health").1["in_flight"] != 0 {
+        assert!(
+            Instant::now() < until,
+            "capacity was not returned after the deadline"
+        );
+        thread::sleep(Duration::from_millis(10));
+    }
+    let released = disconnected.elapsed();
+    assert!(released >= Duration::from_millis(500), "{released:?}");
+
+    let (status, echo) = server.post(
+        "/v1/executions",
+        &json!({"workload": "echo", "input_base64": BASE64.encode(b"next")}).to_string(),
+    );
+    assert_eq!((status, echo["outcome"].as_str()), (200, Some("succeeded")));
+    let (status, log) = server.stop();
+    assert!(status.success(), "{log}");
+    let spin: Vec<&str> = log
+        .lines()
+        .filter(|line| line.contains("workload=spin"))
+        .collect();
+    assert_eq!(spin.len(), 1, "{log}");
+    assert!(spin[0].contains("outcome=timed_out"), "{log}");
+    assert!(log.contains("drained=true quarantined=0"), "{log}");
+    eprintln!("pipelined disconnect released capacity in {released:?}");
+}
+
 #[test]
 fn shutdown_cancels_in_flight_work_and_logs_no_guest_data() {
     let (_dir, config) = fixture(&Settings::default());
