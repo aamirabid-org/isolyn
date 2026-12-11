@@ -1,5 +1,6 @@
 //! The native gVisor interface check, run only on the dedicated worker.
 
+use crate::schema::*;
 use crate::support::*;
 
 fn native_leftovers() -> Vec<std::ffi::OsString> {
@@ -208,5 +209,225 @@ variants = ["echo-native", "echo-wasm"]
     let (exit, cli) = run_cli(&config, &echo);
     assert_eq!(exit, 0, "{cli}");
     assert_eq!(without_timing(cli), without_timing(native));
+    assert!(native_leftovers().is_empty(), "{:?}", native_leftovers());
+}
+
+/// Request, outcome, exit code, stdout and whether stdout was truncated.
+type RanCase<'a> = (Value, &'a str, Option<i64>, &'a [u8], bool);
+/// Request, HTTP status, error code, candidate statuses and a message fragment.
+type RejectedCase<'a> = (Value, u16, &'a str, Option<[&'a str; 2]>, &'a str);
+
+/// The shared conformance cases on the native runtime: each request gives the
+/// same result through HTTP and `isolyn run`, valid against the schema.
+#[test]
+#[ignore = "requires a dedicated disposable AMD64 Linux worker with pinned runsc"]
+fn native_cli_and_http_agree_on_the_shared_cases() {
+    assert_eq!(std::env::var("ISOLYN_DISPOSABLE_LINUX").as_deref(), Ok("1"));
+    let setting = |name: &str| {
+        let value = std::env::var(name).unwrap_or_else(|_| panic!("{name} is required"));
+        format!("{value:?}")
+    };
+    let fixture = std::env::var("ISOLYN_NATIVE_FIXTURE").unwrap();
+    let elf = std::fs::read(&fixture).unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let config = dir.path().join("isolyn.toml");
+    std::fs::write(
+        &config,
+        format!(
+            r#"[policy]
+priority = ["gvisor"]
+
+[admission]
+max_in_flight = 1
+max_queued = 0
+
+[limits]
+timeout_ms = 10000
+memory_bytes = 67108864
+output_bytes = 65536
+
+[gvisor]
+workers = 1
+runsc_dir = {}
+scratch = {}
+cgroup_parent = {}
+
+[service]
+listen = "127.0.0.1:0"
+
+[[artifacts]]
+name = "echo-native"
+runtime = "gvisor"
+path = {fixture:?}
+sha256 = "{}"
+
+[[workloads]]
+name = "echo"
+variants = ["echo-native"]
+"#,
+            setting("ISOLYN_RUNSC_DIR"),
+            setting("ISOLYN_GVISOR_SCRATCH"),
+            setting("ISOLYN_GVISOR_CGROUP"),
+            hex(&Sha256::digest(&elf)),
+        ),
+    )
+    .unwrap();
+    let server = Server::start(&config);
+    let input = |bytes: &[u8]| BASE64.encode(bytes);
+    let ran: Vec<RanCase> = vec![
+        (
+            json!({"workload": "echo", "input_base64": input(b"hello")}),
+            "succeeded",
+            Some(0),
+            b"hello",
+            false,
+        ),
+        (
+            json!({"workload": "echo", "input_base64": input(&[b'z', 0, 255, 10])}),
+            "succeeded",
+            Some(0),
+            &[b'z', 0, 255, 10],
+            false,
+        ),
+        (
+            json!({"workload": "echo", "input_base64": input(&[b'a'; 100]), "limits": {"output_bytes": 10}}),
+            "succeeded",
+            Some(0),
+            &[b'a'; 10],
+            true,
+        ),
+        (
+            json!({"workload": "echo", "input_base64": input(&[4, 7])}),
+            "guest_failed",
+            Some(7),
+            b"out",
+            false,
+        ),
+        (
+            json!({"workload": "echo", "input_base64": input(&[0]), "limits": {"timeout_ms": 500}}),
+            "timed_out",
+            None,
+            b"ready",
+            false,
+        ),
+        (
+            json!({"workload": "echo", "input_base64": input(&[3])}),
+            "resource_exhausted",
+            None,
+            b"",
+            false,
+        ),
+    ];
+    for (request, outcome, exit_code, stdout, truncated) in &ran {
+        let text = request.to_string();
+        let (status, http) = server.post("/v1/executions", &text);
+        validate_response(status, &http);
+        assert_eq!(
+            (status, http["outcome"].as_str()),
+            (200, Some(*outcome)),
+            "{http}"
+        );
+        assert_eq!(http["decision"]["selected"], "gvisor");
+        assert_eq!(http["exit_code"].as_i64(), *exit_code, "{http}");
+        assert_eq!(
+            BASE64
+                .decode(http["stdout_base64"].as_str().unwrap())
+                .unwrap(),
+            *stdout,
+            "{http}"
+        );
+        assert_eq!(http["stdout_truncated"], *truncated, "{http}");
+        if *outcome == "resource_exhausted" {
+            assert_eq!(http["exhausted_limit"], "memory_bytes", "{http}");
+        }
+        let (exit, cli) = run_cli(&config, &text);
+        assert_eq!(exit, if *outcome == "succeeded" { 0 } else { 1 }, "{cli}");
+        assert_eq!(without_timing(cli), without_timing(http));
+    }
+
+    let (status, illegal) = server.post(
+        "/v1/executions",
+        &json!({"workload": "echo", "input_base64": input(&[5])}).to_string(),
+    );
+    validate_response(status, &illegal);
+    assert_eq!(
+        (status, illegal["outcome"].as_str()),
+        (200, Some("guest_failed")),
+        "{illegal}"
+    );
+
+    let rejected: Vec<RejectedCase> = vec![
+        (
+            json!({"workload": "missing"}),
+            404,
+            "unknown_workload",
+            None,
+            "",
+        ),
+        (
+            json!({"workload": "echo", "runtime": "wasmtime"}),
+            422,
+            "no_eligible_runtime",
+            Some(["disabled_by_policy", "excluded_by_preference"]),
+            "",
+        ),
+        (
+            json!({"workload": "echo", "requirements": {"isolation": "in_process_wasm"}}),
+            422,
+            "no_eligible_runtime",
+            Some(["disabled_by_policy", "unsupported"]),
+            "",
+        ),
+        (
+            json!({"workload": "echo", "limits": {"timeout_ms": 10001}}),
+            422,
+            "no_eligible_runtime",
+            Some(["disabled_by_policy", "invalid_limits"]),
+            "gvisor: timeout_ms 10001 exceeds 10000",
+        ),
+        (
+            json!({"workload": "echo", "limits": {"memory_bytes": 16777216}}),
+            422,
+            "no_eligible_runtime",
+            Some(["disabled_by_policy", "invalid_limits"]),
+            "gvisor: memory_bytes 16777216 is below 67108864",
+        ),
+    ];
+    for (request, expected_status, code, candidates, message) in &rejected {
+        let text = request.to_string();
+        let (status, http) = server.post("/v1/executions", &text);
+        validate_response(status, &http);
+        assert_eq!(
+            (status, http["error"]["code"].as_str()),
+            (*expected_status, Some(*code)),
+            "{http}"
+        );
+        if let Some([wasmtime, gvisor]) = candidates {
+            assert_eq!(
+                http["decision"]["candidates"][0]["status"], *wasmtime,
+                "{http}"
+            );
+            assert_eq!(
+                http["decision"]["candidates"][1]["status"], *gvisor,
+                "{http}"
+            );
+        }
+        assert!(
+            http["error"]["message"].as_str().unwrap().contains(message),
+            "{http}"
+        );
+        let (exit, cli) = run_cli(&config, &text);
+        assert_eq!(exit, 3, "{cli}");
+        assert_eq!(without_timing(cli), without_timing(http));
+    }
+
+    let (_, health) = server.get("/v1/health");
+    assert_eq!(
+        (health["in_flight"].as_u64(), health["quarantined"].as_u64()),
+        (Some(0), Some(0)),
+        "{health}"
+    );
+    let (status, log) = server.stop();
+    assert!(status.success(), "{log}");
     assert!(native_leftovers().is_empty(), "{:?}", native_leftovers());
 }
