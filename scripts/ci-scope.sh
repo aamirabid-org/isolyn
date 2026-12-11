@@ -1,0 +1,23 @@
+#!/bin/sh
+# Reads changed paths on standard input and prints "full" unless every path is
+# documentation that no build, test, example or policy reads. An empty list
+# also means "full", so an unknown change is always verified.
+set -eu
+
+full=false
+seen=false
+while IFS= read -r path; do
+    [ -n "$path" ] || continue
+    seen=true
+    case "$path" in
+        docs/api/*) full=true ;;
+        docs/*.md | docs/*/*.md | docs/benchmarks/*) ;;
+        *.md | LICENSE) case "$path" in */*) full=true ;; esac ;;
+        *) full=true ;;
+    esac
+done
+if [ "$seen" = false ] || [ "$full" = true ]; then
+    echo full
+else
+    echo docs
+fi

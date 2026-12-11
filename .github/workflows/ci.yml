@@ -10,7 +10,45 @@ permissions:
   contents: read
 
 jobs:
+  # Documentation-only changes skip the heavy jobs. Skipped jobs count as
+  # successful for required checks. Anything else, or an unknown base, runs
+  # everything (scripts/ci-scope.sh).
+  scope:
+    name: Change scope
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      scope: ${{ steps.scope.outputs.scope }}
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: scope
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          case "$EVENT" in
+            push) base="$BEFORE" ;;
+            pull_request) base="$BASE" ;;
+            *) base="" ;;
+          esac
+          if [ -n "$base" ] && git cat-file -e "$base^{commit}" 2>/dev/null; then
+            git diff --name-only "$base" "$HEAD_SHA" | tee "$RUNNER_TEMP/changed.txt"
+            scope=$(sh scripts/ci-scope.sh < "$RUNNER_TEMP/changed.txt")
+          else
+            scope=full
+          fi
+          echo "scope=$scope" >> "$GITHUB_OUTPUT"
+          echo "Change scope: $scope"
+
   verify:
+    needs: scope
+    if: needs.scope.outputs.scope == 'full'
     strategy:
       fail-fast: false
       matrix:
@@ -35,6 +73,8 @@ jobs:
         run: sh scripts/verify-linux.sh "$PLATFORM" "$SUITE"
 
   benchmark:
+    needs: scope
+    if: needs.scope.outputs.scope == 'full'
     name: Matched echo (linux/amd64)
     runs-on: ubuntu-24.04
     timeout-minutes: 35
@@ -43,6 +83,14 @@ jobs:
         with:
           persist-credentials: false
       - run: rustup toolchain install 1.100.1 --profile minimal
+      - name: Check crate package contents
+        shell: bash
+        run: |
+          cargo +1.100.1 package --list --locked > "$RUNNER_TEMP/package.txt"
+          if grep -E '^(docs/benchmarks/|\.github/|scripts/|AGENTS\.md|CLAUDE\.md|START_HERE\.md)|\.DS_Store' "$RUNNER_TEMP/package.txt"; then
+            echo "development-only files are in the crate package" >&2
+            exit 1
+          fi
       - name: Measure Isolyn and direct Wasmtime
         shell: bash
         run: |

@@ -5,6 +5,20 @@ edition = "2024"
 license = "Apache-2.0"
 description = "An execution engine for registered workloads"
 publish = false
+# Ship the code, its tests and the published API contract. Benchmark evidence,
+# CI and agent files stay in the repository only.
+include = [
+    "/Cargo.toml",
+    "/Cargo.lock",
+    "/LICENSE",
+    "/README.md",
+    "/src/**/*.rs",
+    "/tests/**/*.rs",
+    "/tests/fixtures/*",
+    "/benches/*.rs",
+    "/docs/api/isolyn-v1.schema.json",
+    "/docs/api/examples/*",
+]
 
 [dependencies]
 sha2 = "0.10.9"

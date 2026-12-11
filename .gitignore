@@ -1,1 +1,6 @@
 /target/
+# Operating system and editor files
+.DS_Store
+*.swp
+.idea/
+.vscode/
