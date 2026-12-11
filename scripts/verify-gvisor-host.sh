@@ -47,6 +47,48 @@ ISOLYN_NATIVE_DIAGNOSTICS=1 "$stage/native-tests" --ignored --nocapture --test-t
 ip addr del 192.0.2.2/32 dev lo
 trap - EXIT
 ISOLYN_BIN="$stage/isolyn" "$stage/interface-tests" --ignored native:: --skip native_service_overhead_benchmark --nocapture --test-threads=1
+
+# The example workloads, built from one source as WASI modules and as static
+# executables, must give the same bytes through the CLI on both runtimes.
+examples="$stage/examples"
+{
+    printf '[policy]\npriority = ["gvisor"]\n\n'
+    printf '[admission]\nmax_in_flight = 1\nmax_queued = 0\n\n'
+    printf '[limits]\ntimeout_ms = 10000\nmemory_bytes = 134217728\noutput_bytes = 65536\n\n'
+    printf '[gvisor]\nworkers = 1\nrunsc_dir = "%s"\nscratch = "%s"\ncgroup_parent = "%s"\n\n' \
+        "$ISOLYN_RUNSC_DIR" "$ISOLYN_GVISOR_SCRATCH" "$cgroup"
+    printf '[service]\nlisten = "127.0.0.1:0"\n'
+    for binary in csv_to_json primes order_router; do
+        name=${binary//_/-}
+        printf '\n[[artifacts]]\nname = "%s"\nruntime = "gvisor"\npath = "%s"\nsha256 = "%s"\n' \
+            "$name" "$binary" "$(sha256sum "$examples/native/$binary" | cut -d' ' -f1)"
+        printf '\n[[workloads]]\nname = "%s"\nvariants = ["%s"]\n' "$name" "$name"
+    done
+} > "$examples/native/isolyn.toml"
+compare() {
+    for runtime in wasm native; do
+        printf '%b' "$2" | "$stage/isolyn" run --config "$examples/$runtime/isolyn.toml" --workload "$1" \
+            > "$examples/$runtime/$1.json" || { cat "$examples/$runtime/$1.json"; exit 1; }
+    done
+    python3 - "$examples/wasm/$1.json" "$examples/native/$1.json" <<'PY'
+import base64
+import json
+import sys
+
+wasm, native = (json.load(open(path)) for path in sys.argv[1:])
+assert wasm["decision"]["selected"] == "wasmtime", wasm["decision"]
+assert native["decision"]["selected"] == "gvisor", native["decision"]
+assert wasm["outcome"] == native["outcome"] == "succeeded", (wasm, native)
+assert wasm["stdout_base64"] == native["stdout_base64"], (wasm, native)
+size = len(base64.b64decode(native["stdout_base64"]))
+print(f"{native['workload']}: same {size}-byte output on wasmtime ({wasm['elapsed_us']} us) "
+      f"and gvisor ({native['elapsed_us']} us)")
+PY
+}
+compare csv-to-json 'sku,qty\nA-1,3\nB-2,0.5\n'
+compare primes '1000000\n'
+compare order-router '{"id":"o-1","total":5,"country":"US","items":[]}\n'
+
 "$stage/native-bench" --ignored --exact gvisor::launcher::tests::matched_runsc_benchmark --test-threads=1
 test -s "$ISOLYN_NATIVE_BENCHMARK"
 "$stage/native-bench" --ignored --exact gvisor::launcher::tests::concurrent_runsc_benchmark --test-threads=1

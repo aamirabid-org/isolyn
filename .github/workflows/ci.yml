@@ -177,6 +177,22 @@ jobs:
           echo '{"id":"o-1","total":5,"country":"US","items":[]}' \
             | target/release/isolyn run --config "$dir/isolyn.toml" --workload order-router
           cargo +1.100.1 run --release --locked --offline --example embed -- "$dir"
+          # The same workloads as static, non-PIE executables for the gVisor
+          # profile. The native workflow runs them under runsc.
+          rustup +1.100.1 target add x86_64-unknown-linux-musl
+          (
+            cd examples/workloads
+            RUSTFLAGS="-C target-feature=+crt-static -C relocation-model=static" \
+              cargo +1.100.1 build --release --locked --target x86_64-unknown-linux-musl
+          )
+          for binary in csv_to_json primes order_router; do
+            elf=examples/workloads/target/x86_64-unknown-linux-musl/release/$binary
+            readelf -h "$elf" | grep -Eq 'Type:[[:space:]]+EXEC'
+            if readelf -l "$elf" | grep -Eq 'INTERP|DYNAMIC'; then
+              echo "$elf is not a static executable" >&2
+              exit 1
+            fi
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
