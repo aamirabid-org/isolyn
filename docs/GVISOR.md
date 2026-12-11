@@ -123,4 +123,6 @@ The earlier run 48681678003 on `1696e45` released capacity in 24.5 ms. [Acceptan
 
 ### M5 verification
 
-Pending: the native suite on `20261207.3`.
+Run 48689796628 tested revision `a78ac14` with runsc `20261207.3` on a hosted AMD64 runner. The workflow verified the archive's SHA-512 before extraction, and the launcher accepted the new binary hashes. All ten native engine tests passed. `native_http_matches_cli_and_cancels_on_disconnect` passed, and capacity returned 22.7 ms after the client disconnected. The matched benchmark ran 12 fresh sandboxes per path. The Isolyn median was 90.4 ms and the direct runsc median was 91.5 ms.
+
+These medians are lower than M4's (about 118 ms), but this run used an AMD EPYC 9V45 runner where M4 used an EPYC 7763. The difference is not attributed to the gVisor upgrade. [Run](https://github.com/aamirabid-org/isolyn/actions/runs/48689796628) · [Artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48689796628/artifacts/16476107271) · [Verification log](benchmarks/m5-native-linux-amd64-48689796628-verification.log) · [Runner metadata](benchmarks/m5-native-linux-amd64-48689796628-environment.txt) · [Matched samples](benchmarks/m5-native-linux-amd64-48689796628-matched.csv)
