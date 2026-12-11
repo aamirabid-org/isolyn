@@ -16,7 +16,8 @@ use isolyn::engine::{
     CompletedExecution, Engine as ManagedEngine, Policy, Preference, Request, Runtime, Variant,
     Worker,
 };
-use isolyn::{CancellationToken, CapturedStream, Executor, Limits, Outcome, Sha256Digest};
+use isolyn::wasmtime::WasmtimeExecutor;
+use isolyn::{CancellationToken, CapturedStream, Limits, Outcome, Sha256Digest};
 use sha2::{Digest, Sha256};
 use wasmtime::{Engine, InstancePre, Module};
 
@@ -44,7 +45,7 @@ impl Kind {
 }
 
 enum Runner {
-    Isolyn(Executor),
+    Isolyn(WasmtimeExecutor),
     Wasmtime(Engine, InstancePre<profile::State>),
 }
 
@@ -53,7 +54,7 @@ impl Runner {
         let start = Instant::now();
         match kind {
             Kind::Isolyn => {
-                let mut runner = Executor::new().unwrap();
+                let mut runner = WasmtimeExecutor::new().unwrap();
                 let setup = start.elapsed();
                 let start = Instant::now();
                 let registration = runner.register("echo", wasm, digest).unwrap();
@@ -232,7 +233,7 @@ fn main() -> io::Result<()> {
 fn measure_managed(out: &mut impl Write, wasm: &[u8], digest: Sha256Digest) -> io::Result<()> {
     let limits = Limits::default();
     let prepare = || {
-        let mut worker = Executor::new().unwrap();
+        let mut worker = WasmtimeExecutor::new().unwrap();
         worker.register("echo", wasm, digest).unwrap();
         worker
     };

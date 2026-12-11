@@ -8,7 +8,8 @@ use std::path::{Path, PathBuf};
 use std::thread;
 use std::time::Duration;
 
-use isolyn::{CancellationToken, Executor, Limits, Outcome, gvisor::GvisorExecutor};
+use isolyn::wasmtime::WasmtimeExecutor;
+use isolyn::{CancellationToken, Limits, Outcome, gvisor::GvisorExecutor};
 use sha2::{Digest, Sha256};
 
 fn setting(name: &str) -> PathBuf {
@@ -248,7 +249,7 @@ fn native_active_cancellation_stops_work_and_cleans_up() {
 #[ignore = "requires a dedicated disposable AMD64 Linux worker with pinned runsc"]
 fn wasm_and_native_echo_share_result_semantics() {
     let mut native = native_executor();
-    let mut wasm = Executor::new().unwrap();
+    let mut wasm = WasmtimeExecutor::new().unwrap();
     let module = wat::parse_str(include_str!("fixtures/echo.wat")).unwrap();
     wasm.register("echo", &module, Sha256::digest(&module).into())
         .unwrap();
@@ -289,7 +290,7 @@ fn managed_selection_preserves_guarantees_and_guest_failure() {
     let native = native_executor();
     let native_digest =
         Sha256::digest(std::fs::read(setting("ISOLYN_NATIVE_FIXTURE")).unwrap()).into();
-    let mut wasm = Executor::new().unwrap();
+    let mut wasm = WasmtimeExecutor::new().unwrap();
     let module = wat::parse_str(include_str!("fixtures/echo.wat")).unwrap();
     let wasm_digest = Sha256::digest(&module).into();
     wasm.register("echo", &module, wasm_digest).unwrap();

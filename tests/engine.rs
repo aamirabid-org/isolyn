@@ -2,27 +2,27 @@ use std::sync::Barrier;
 use std::thread;
 use std::time::Duration;
 
+use isolyn::wasmtime::{WasmtimeError, WasmtimeExecutor};
 use isolyn::{
-    CancellationToken, ExecutionError, Executor, Limits, MAX_ARTIFACT_BYTES,
-    MAX_ARTIFACT_NAME_BYTES, MAX_INPUT_BYTES, MAX_REGISTERED_ARTIFACTS, MAX_REGISTERED_WASM_BYTES,
-    Outcome,
+    CancellationToken, Limits, MAX_ARTIFACT_BYTES, MAX_ARTIFACT_NAME_BYTES, MAX_INPUT_BYTES,
+    MAX_REGISTERED_ARTIFACTS, MAX_REGISTERED_WASM_BYTES, Outcome,
 };
 use sha2::{Digest, Sha256};
 
-fn register(engine: &mut Executor, name: &str, wat: &str) {
+fn register(engine: &mut WasmtimeExecutor, name: &str, wat: &str) {
     let wasm = wat::parse_str(wat).unwrap();
     engine
         .register(name, &wasm, Sha256::digest(&wasm).into())
         .unwrap();
 }
 
-fn echo(engine: &mut Executor) {
+fn echo(engine: &mut WasmtimeExecutor) {
     register(engine, "echo", include_str!("fixtures/echo.wat"));
 }
 
 #[test]
 fn registered_echo_has_fresh_streams_and_preserves_binary_input() {
-    let mut engine = Executor::new().unwrap();
+    let mut engine = WasmtimeExecutor::new().unwrap();
     echo(&mut engine);
     let input = [0, 255, 42].repeat(2_000);
     let first = engine
@@ -41,7 +41,7 @@ fn registered_echo_has_fresh_streams_and_preserves_binary_input() {
 
 #[test]
 fn output_limit_retains_prefix_and_flags_only_discarded_bytes() {
-    let mut engine = Executor::new().unwrap();
+    let mut engine = WasmtimeExecutor::new().unwrap();
     echo(&mut engine);
     let limits = Limits {
         output_bytes: 3,
@@ -70,7 +70,7 @@ fn output_limit_retains_prefix_and_flags_only_discarded_bytes() {
 
 #[test]
 fn stdout_and_stderr_share_the_retention_budget() {
-    let mut engine = Executor::new().unwrap();
+    let mut engine = WasmtimeExecutor::new().unwrap();
     register(
         &mut engine,
         "streams",
@@ -101,29 +101,29 @@ fn stdout_and_stderr_share_the_retention_budget() {
 
 #[test]
 fn invalid_registration_and_request_are_rejected() {
-    let mut engine = Executor::new().unwrap();
+    let mut engine = WasmtimeExecutor::new().unwrap();
     let invalid = b"not a Wasm module";
     assert!(matches!(
         engine.register("echo", invalid, Sha256::digest(invalid).into()),
-        Err(ExecutionError::InvalidArtifact(_))
+        Err(WasmtimeError::InvalidArtifact(_))
     ));
     let wasm = wat::parse_str(include_str!("fixtures/echo.wat")).unwrap();
     assert!(matches!(
         engine.register("echo", &wasm, [0; 32]),
-        Err(ExecutionError::DigestMismatch)
+        Err(WasmtimeError::DigestMismatch)
     ));
     assert!(matches!(
         engine.execute("echo", vec![], Limits::default()),
-        Err(ExecutionError::UnknownArtifact)
+        Err(WasmtimeError::UnknownArtifact)
     ));
     echo(&mut engine);
     assert!(matches!(
         engine.register("echo", &wasm, Sha256::digest(&wasm).into()),
-        Err(ExecutionError::DuplicateArtifact)
+        Err(WasmtimeError::DuplicateArtifact)
     ));
     assert!(matches!(
         engine.execute("echo", vec![0; MAX_INPUT_BYTES + 1], Limits::default()),
-        Err(ExecutionError::InputTooLarge)
+        Err(WasmtimeError::InputTooLarge)
     ));
     let limits = Limits {
         timeout: Duration::ZERO,
@@ -131,13 +131,13 @@ fn invalid_registration_and_request_are_rejected() {
     };
     assert!(matches!(
         engine.execute("echo", vec![], limits),
-        Err(ExecutionError::InvalidLimits)
+        Err(WasmtimeError::InvalidLimits)
     ));
 }
 
 #[test]
 fn unsupported_imports_and_wrong_entrypoint_fail_registration() {
-    let mut engine = Executor::new().unwrap();
+    let mut engine = WasmtimeExecutor::new().unwrap();
     for source in [
         r#"(module (import "wasi:sockets/tcp" "connect" (func)) (func (export "_start")))"#,
         r#"(module (import "wasi_snapshot_preview1" "poll_oneoff" (func)) (func (export "_start")))"#,
@@ -148,14 +148,14 @@ fn unsupported_imports_and_wrong_entrypoint_fail_registration() {
         let wasm = wat::parse_str(source).unwrap();
         assert!(matches!(
             engine.register("invalid", &wasm, Sha256::digest(&wasm).into()),
-            Err(ExecutionError::InvalidArtifact(_))
+            Err(WasmtimeError::InvalidArtifact(_))
         ));
     }
 }
 
 #[test]
 fn initial_memory_limit_rejects_echo_and_next_run_can_succeed() {
-    let mut engine = Executor::new().unwrap();
+    let mut engine = WasmtimeExecutor::new().unwrap();
     echo(&mut engine);
     let limits = Limits {
         memory_bytes: 65535,
@@ -172,7 +172,7 @@ fn initial_memory_limit_rejects_echo_and_next_run_can_succeed() {
 
 #[test]
 fn guest_exit_code_is_reported() {
-    let mut engine = Executor::new().unwrap();
+    let mut engine = WasmtimeExecutor::new().unwrap();
     register(
         &mut engine,
         "exit",
@@ -188,17 +188,17 @@ fn guest_exit_code_is_reported() {
 
 #[test]
 fn rejects_oversized_artifacts_and_bounds_registry_entries() {
-    let mut engine = Executor::new().unwrap();
+    let mut engine = WasmtimeExecutor::new().unwrap();
     let wasm = wat::parse_str(r#"(module (func (export "_start")))"#).unwrap();
     let digest = Sha256::digest(&wasm).into();
     let oversized = vec![0; MAX_ARTIFACT_BYTES + 1];
     assert!(matches!(
         engine.register("oversized", &oversized, [0; 32]),
-        Err(ExecutionError::InvalidArtifact("oversized module"))
+        Err(WasmtimeError::InvalidArtifact("oversized module"))
     ));
     assert!(matches!(
         engine.register(&"x".repeat(MAX_ARTIFACT_NAME_BYTES + 1), &wasm, digest),
-        Err(ExecutionError::InvalidArtifact(
+        Err(WasmtimeError::InvalidArtifact(
             "invalid artifact name length"
         ))
     ));
@@ -207,13 +207,13 @@ fn rejects_oversized_artifacts_and_bounds_registry_entries() {
     }
     assert!(matches!(
         engine.register("extra", &wasm, digest),
-        Err(ExecutionError::RegistryFull)
+        Err(WasmtimeError::RegistryFull)
     ));
 }
 
 #[test]
 fn registry_charges_only_successful_registrations_to_its_source_byte_budget() {
-    let mut engine = Executor::new().unwrap();
+    let mut engine = WasmtimeExecutor::new().unwrap();
     let mut wasm = wat::parse_str(r#"(module (func (export "_start")))"#).unwrap();
     // Pad a valid module to the exact per-artifact byte ceiling with a custom section.
     let payload = MAX_ARTIFACT_BYTES - wasm.len() - 5;
@@ -225,7 +225,7 @@ fn registry_charges_only_successful_registrations_to_its_source_byte_budget() {
     wasm.resize(MAX_ARTIFACT_BYTES, 0);
     assert!(matches!(
         engine.register("first", &wasm, [0; 32]),
-        Err(ExecutionError::DigestMismatch)
+        Err(WasmtimeError::DigestMismatch)
     ));
     let digest = Sha256::digest(&wasm).into();
     for i in 0..MAX_REGISTERED_WASM_BYTES / MAX_ARTIFACT_BYTES {
@@ -233,13 +233,13 @@ fn registry_charges_only_successful_registrations_to_its_source_byte_budget() {
     }
     assert!(matches!(
         engine.register("extra", &wasm, digest),
-        Err(ExecutionError::RegistryFull)
+        Err(WasmtimeError::RegistryFull)
     ));
 }
 
 #[test]
 fn inclusive_input_ceiling_and_upper_request_limits() {
-    let mut engine = Executor::new().unwrap();
+    let mut engine = WasmtimeExecutor::new().unwrap();
     echo(&mut engine);
     let limits = Limits::default();
     let input = vec![b'a'; MAX_INPUT_BYTES];
@@ -263,14 +263,14 @@ fn inclusive_input_ceiling_and_upper_request_limits() {
     ] {
         assert!(matches!(
             engine.execute("echo", vec![], excess),
-            Err(ExecutionError::InvalidLimits)
+            Err(WasmtimeError::InvalidLimits)
         ));
     }
 }
 
 #[test]
 fn trap_and_precancel_leave_the_executor_reusable() {
-    let mut engine = Executor::new().unwrap();
+    let mut engine = WasmtimeExecutor::new().unwrap();
     register(
         &mut engine,
         "trap",
@@ -303,7 +303,7 @@ fn concurrent_executors_keep_streams_and_limits_separate() {
         for worker in 0..4 {
             let start = &start;
             scope.spawn(move || {
-                let mut engine = Executor::new().unwrap();
+                let mut engine = WasmtimeExecutor::new().unwrap();
                 echo(&mut engine);
                 start.wait();
                 for len in 1..=8 {
@@ -337,7 +337,7 @@ fn require_disposable_linux() {
 #[ignore = "requires a disposable Linux environment"]
 fn infinite_loop_times_out_and_next_run_succeeds() {
     require_disposable_linux();
-    let mut engine = Executor::new().unwrap();
+    let mut engine = WasmtimeExecutor::new().unwrap();
     echo(&mut engine);
     register(
         &mut engine,
@@ -374,7 +374,7 @@ fn infinite_loop_times_out_and_next_run_succeeds() {
 #[ignore = "requires a disposable Linux environment"]
 fn guest_memory_growth_traps_at_the_configured_limit() {
     require_disposable_linux();
-    let mut engine = Executor::new().unwrap();
+    let mut engine = WasmtimeExecutor::new().unwrap();
     register(
         &mut engine,
         "grow",
@@ -395,7 +395,7 @@ fn guest_memory_growth_traps_at_the_configured_limit() {
 #[ignore = "requires a disposable Linux environment"]
 fn no_environment_directory_or_socket_is_available() {
     require_disposable_linux();
-    let mut engine = Executor::new().unwrap();
+    let mut engine = WasmtimeExecutor::new().unwrap();
     register(&mut engine, "probe", include_str!("fixtures/denied.wat"));
     let result = engine.execute("probe", vec![], Limits::default()).unwrap();
     assert_eq!(result.outcome, Outcome::Succeeded);
@@ -405,14 +405,14 @@ fn no_environment_directory_or_socket_is_available() {
 #[ignore = "requires a disposable Linux environment"]
 fn cancelling_an_active_guest_does_not_interrupt_another_executor() {
     require_disposable_linux();
-    let mut cancelled = Executor::new().unwrap();
+    let mut cancelled = WasmtimeExecutor::new().unwrap();
     register(
         &mut cancelled,
         "spin",
         include_str!("fixtures/write-then-spin.wat"),
     );
     echo(&mut cancelled);
-    let mut peer = Executor::new().unwrap();
+    let mut peer = WasmtimeExecutor::new().unwrap();
     register(
         &mut peer,
         "spin",
@@ -464,7 +464,7 @@ fn managed_cancellation_releases_the_worker_for_the_next_request() {
     };
 
     require_disposable_linux();
-    let mut worker = Executor::new().unwrap();
+    let mut worker = WasmtimeExecutor::new().unwrap();
     let mut digests = Vec::new();
     for (name, fixture) in [
         ("spin", include_str!("fixtures/write-then-spin.wat")),

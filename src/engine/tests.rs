@@ -6,7 +6,7 @@ use super::*;
 use crate::{IsolationBoundary, Outcome};
 
 fn worker(wasm: &[u8]) -> Worker {
-    let mut worker = Executor::new().unwrap();
+    let mut worker = WasmtimeExecutor::new().unwrap();
     worker
         .register("wasm-echo", wasm, Sha256::digest(wasm).into())
         .unwrap();
@@ -62,7 +62,7 @@ fn request() -> Request<'static> {
     }
 }
 
-fn completed(report: Report) -> Execution {
+fn completed(report: Report) -> WasmExecution {
     assert_eq!(report.decision.selected, Some(Runtime::Wasmtime));
     match report.execution.unwrap() {
         CompletedExecution::Wasmtime(execution) => execution,
@@ -351,8 +351,8 @@ fn completed_execution_accessors_match_the_runtime_result() {
     let failed = Report {
         decision: report.decision,
         admission_elapsed: report.admission_elapsed,
-        execution: Err(BackendError::Wasmtime(CheckedExecutionError::Execution(
-            ExecutionError::CleanupFailed {
+        execution: Err(BackendError::Wasmtime(CheckedWasmtimeError::Execution(
+            WasmtimeError::CleanupFailed {
                 original: Outcome::Succeeded,
             },
         ))),
@@ -375,7 +375,7 @@ fn runtime_errors_keep_every_cause_without_exposing_wasmtime() {
         "instantiation failed: guest linear memory limit exceeded"
     );
     assert_eq!(
-        ExecutionError::Runtime(error).to_string(),
+        WasmtimeError::Runtime(error).to_string(),
         "Wasmtime error: instantiation failed: guest linear memory limit exceeded"
     );
 }
@@ -591,7 +591,7 @@ fn random_cancellation_races_leave_capacity_whole() {
     let spin = wat::parse_str(include_str!("../../tests/fixtures/write-then-spin.wat")).unwrap();
     let workers = (0..2)
         .map(|_| {
-            let mut executor = Executor::new().unwrap();
+            let mut executor = WasmtimeExecutor::new().unwrap();
             executor
                 .register("echo", &echo, Sha256::digest(&echo).into())
                 .unwrap();

@@ -11,9 +11,10 @@ use isolyn::engine::{
     BackendError, CandidateStatus, Decision, Engine, EngineError, Preference, Report, Request,
     Runtime,
 };
+use isolyn::wasmtime::{CheckedWasmtimeError, WasmtimeError};
 use isolyn::{
-    Access, ArtifactKind, CancellationToken, CapturedStream, CheckedExecutionError, ExecutionError,
-    Interruption, IsolationBoundary, Limits, MemoryAccounting, Outcome, Requirement,
+    Access, ArtifactKind, CancellationToken, CapturedStream, Interruption, IsolationBoundary,
+    Limits, MemoryAccounting, Outcome, Requirement,
 };
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
@@ -617,9 +618,9 @@ fn error_json(code: Code, message: String) -> Value {
 
 fn backend_error(error: &BackendError) -> (Code, Option<Outcome>) {
     match error {
-        BackendError::Wasmtime(CheckedExecutionError::Execution(
-            ExecutionError::CleanupFailed { original },
-        )) => (Code::CleanupFailed, Some(*original)),
+        BackendError::Wasmtime(CheckedWasmtimeError::Execution(WasmtimeError::CleanupFailed {
+            original,
+        })) => (Code::CleanupFailed, Some(*original)),
         #[cfg(unix)]
         BackendError::Gvisor(isolyn::gvisor::GvisorError::CleanupFailed { original, .. }) => {
             (Code::CleanupFailed, Some(*original))
@@ -944,15 +945,17 @@ mod tests {
         let report = |outcome| Report {
             decision,
             admission_elapsed: Duration::ZERO,
-            execution: Ok(CompletedExecution::Wasmtime(isolyn::Execution {
-                artifact_digest: [0; 32],
-                outcome,
-                exit_code: None,
-                stdout: CapturedStream::default(),
-                stderr: CapturedStream::default(),
-                elapsed: Duration::from_millis(1),
-                infrastructure_error: None,
-            })),
+            execution: Ok(CompletedExecution::Wasmtime(
+                isolyn::wasmtime::WasmExecution {
+                    artifact_digest: [0; 32],
+                    outcome,
+                    exit_code: None,
+                    stdout: CapturedStream::default(),
+                    stderr: CapturedStream::default(),
+                    elapsed: Duration::from_millis(1),
+                    infrastructure_error: None,
+                },
+            )),
         };
         let exhausted = report_json("id", "w", &report(Outcome::ResourceExhausted));
         assert_eq!(exhausted["outcome"], "resource_exhausted");

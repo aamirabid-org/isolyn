@@ -11,7 +11,8 @@ use std::thread;
 use std::time::Duration;
 
 use isolyn::engine::{Engine, EngineError, Policy, Preference, Request, Runtime, Variant, Worker};
-use isolyn::{Access, CancellationToken, Executor, Limits, Outcome, Requirement};
+use isolyn::wasmtime::WasmtimeExecutor;
+use isolyn::{Access, CancellationToken, Limits, Outcome, Requirement};
 
 const WORKLOADS: [(&str, &str); 3] = [
     ("csv-to-json", "csv_to_json.wasm"),
@@ -53,7 +54,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Two workers, each holding its own prepared copy of every artifact.
     let mut workers = Vec::new();
     for _ in 0..2 {
-        let mut executor = Executor::new()?;
+        let mut executor = WasmtimeExecutor::new()?;
         for (name, wasm, digest) in &artifacts {
             executor.register(name, wasm, *digest)?;
         }

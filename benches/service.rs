@@ -19,7 +19,8 @@ use base64::engine::general_purpose::STANDARD as BASE64;
 use isolyn::engine::{
     CompletedExecution, Engine, Policy, Preference, Request, Runtime, Variant, Worker,
 };
-use isolyn::{CancellationToken, Executor, Limits, Outcome};
+use isolyn::wasmtime::WasmtimeExecutor;
+use isolyn::{CancellationToken, Limits, Outcome};
 use sha2::{Digest, Sha256};
 
 const INPUT: [u8; 256] = [b'x'; 256];
@@ -127,7 +128,7 @@ fn library_engine(wasm: &[u8]) -> Engine {
     let digest = Sha256::digest(wasm).into();
     let workers = (0..WORKERS)
         .map(|_| {
-            let mut executor = Executor::new().unwrap();
+            let mut executor = WasmtimeExecutor::new().unwrap();
             executor.register("echo", wasm, digest).unwrap();
             Worker::Wasmtime(executor)
         })

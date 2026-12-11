@@ -1,21 +1,27 @@
-# M6 plan: experimental v0.1.0 (proposal)
+# M6 plan: experimental v0.1.0
 
-Status: **proposal for owner review, not started.** Prepared on 2026-12-11 at
-M5 closure. Nothing below has been run. Owner approval is needed before:
-- any step that publishes, changes repository visibility, registers names or
-  domains, or spends money;
-- the plan itself.
+Status: **approved 2026-12-11 (G0), in progress.** M5 was formally accepted the
+same day. The owner's decisions (§4) and additional requirements (§1.9) are
+part of the plan. G1, G2 and G3 remain mandatory approval gates.
 
-The release scope is the verified M1–M5 product, as it stands. M6 adds no
-runtime, isolation model or API capability. It makes the existing product
-installable, documented, supportable and verifiable by someone who is not its
-author. It ends with a v0.1.0 release candidate, held for the owner's
-decision to publish.
+Until the relevant gate is approved:
+- the repository's visibility does not change;
+- no package or public binary is released;
+- no name is registered;
+- nothing is purchased or announced.
 
-Inputs: the [release checklist](RELEASE_CHECKLIST.md), the
-[repository review](REPOSITORY_REVIEW.md) (R1, R12, R13, R16), the
-[M5 limitations](ROADMAP.md#m5-acceptance) and the
-[competitive comparison](M5_COMPETITIVE.md).
+The release scope is the verified M1–M5 product. M6 adds no runtime,
+isolation model or API capability. Any significant architectural or product
+change needs separate approval. M6 makes the existing product installable,
+documented, supportable and verifiable by someone who is not its author. It
+ends with a v0.1.0 release candidate, held for the owner's decision to
+publish.
+
+Inputs:
+- the [release checklist](RELEASE_CHECKLIST.md);
+- the [repository review](REPOSITORY_REVIEW.md) (R1, R12, R13, R16);
+- the [M5 limitations](ROADMAP.md#m5-acceptance);
+- the [competitive comparison](M5_COMPETITIVE.md).
 
 ## 1. Workstreams
 
@@ -24,10 +30,10 @@ Inputs: the [release checklist](RELEASE_CHECKLIST.md), the
 | Item | Work | Exit criterion |
 |---|---|---|
 | Contributor onboarding (R12) | Replace `START_HERE.md` and `CONTRIBUTING.md` with: how to build, the test tiers, why native and adversarial tests run only in CI, the evidence rules and commit conventions. Add issue and pull-request templates. | A new contributor can build and run the standard tests from `CONTRIBUTING.md` alone, checked on a clean hosted runner |
-| Agent instruction files | Decide whether `AGENTS.md` and `CLAUDE.md` stay in a public repository (decision O7) | Decision recorded and applied |
+| Agent instruction files | O7: exclude `AGENTS.md`, `CLAUDE.md` and `START_HERE.md` from the public tree and from every distribution artifact. They stay as untracked local files and are ignored by Git. Their past exposure in history is reviewed, and history is not rewritten. | Files absent from the tree, the crate and the release archives; CI checks this; history exposure recorded in the review |
 | History and content review | Scan the full history for secrets, personal data and absolute local paths before visibility changes. Check every evidence file for runner or account details that should not be public. Never rewrite history: anything found is reported to the owner first. | Scan report recorded; owner sign-off |
 | Repository settings | Proposed for the owner to apply: description, topics, branch protection on `main` with the required checks, private vulnerability reporting, Dependabot alerts. Nothing changes until approved. | Settings proposal reviewed |
-| Community files | Support statement (experimental, best effort). A code of conduct only if the owner wants one (O8). | Files present |
+| Community files | Support statement (experimental, best effort). Contributor Covenant as the code of conduct (O8). | Files present |
 
 ### 1.1a Carried-over engineering items
 
@@ -63,13 +69,13 @@ A compilation cache and warm-sandbox pools are product changes. They are not in 
 
 ### 1.4 Distribution
 
-Proposed channels, each subject to owner decision O2 or O3:
+Channels follow decisions O2 and O3:
 
 | Channel | Proposal | Notes |
 |---|---|---|
 | Source | `git clone` and `cargo build --features cli` | Always available |
 | crates.io | Publish the `isolyn` crate as 0.1.0 | Irreversible: a published version can be yanked but not deleted. Requires the name decision (O1). |
-| Prebuilt binaries | `x86_64-unknown-linux-gnu` (Wasmtime and gVisor), and optionally `aarch64-unknown-linux-gnu` (Wasmtime only), on GitHub Releases | No macOS or Windows binaries in v0.1.0; macOS stays a source build for development |
+| Prebuilt binaries | `x86_64-unknown-linux-gnu` (Wasmtime and gVisor) and `aarch64-unknown-linux-gnu` (Wasmtime only), on GitHub Releases | macOS binaries are evaluated, but they do not block the release. No Windows binaries. |
 | Container image | Not proposed for v0.1.0 | The native profile needs a dedicated root worker, which an image would obscure |
 | Package managers (Homebrew, apt and others) | Not proposed for v0.1.0 | Revisit after feedback |
 
@@ -122,11 +128,26 @@ No example implies multi-tenant or production hostile use.
 - No statement of general performance superiority or equivalent security. The comparison wording follows [M5_COMPETITIVE.md §4.9](M5_COMPETITIVE.md#49-positioning).
 - Where and when to announce is the owner's decision (O9). Nothing is posted without approval.
 
+### 1.9 Additional requirements (owner, 2026-12-11)
+
+| # | Requirement | Where it is met |
+|---|---|---|
+| 1 | Positioning, target users, use cases and differentiation, each supported by evidence | README and the site's overview page, with every claim linked to M5 evidence |
+| 2 | A professional README and documentation website | §1.6, the README rewrite |
+| 3 | First successful execution within five minutes on a supported, prepared environment | A quick start whose commands CI times on a clean runner, using a prebuilt binary or a source build that is already cached |
+| 4 | SBOM, SHA-256 checksums, third-party licence notices, dependency auditing and build provenance where supported | The release workflow (§1.3). Provenance applies only where the plan supports it (§3). |
+| 5 | The project licence and dependency licence compatibility verified | A licence review recorded in [DEPENDENCIES.md](DEPENDENCIES.md) |
+| 6 | An explicit platform and isolation-backend compatibility matrix | One page, linked from the README |
+| 7 | The intermittent ARM64 test and the Wasm tail latency investigated, without weakening guarantees | §1.1a, with findings recorded |
+| 8 | Installation and examples validated from clean environments | §1.5 and §1.7 |
+| 9 | The repository history and public-facing content reviewed for secrets, personal information, internal instructions and development artifacts | §1.1; the review report lands at G1 |
+| 10 | Release claims accurate, reproducible and supported by evidence | §1.8; every claim links to evidence |
+
 ## 2. Sequence and approval gates
 
 | Gate | Before | Owner decision |
 |---|---|---|
-| G0 | Any M6 work | Approve this plan, its budget and the decisions marked "now" in §4 |
+| G0 | Any M6 work | Approved 2026-12-11 |
 | G1 | Changing repository visibility | History and content scan reviewed; settings proposal approved; O5, O7 and O8 decided |
 | G2 | Publishing to crates.io or creating a public release | Release candidate verified (§1.3), name decision O1, distribution decisions O2 and O3 |
 | G3 | Any announcement | Final release notes and announcement text approved (O9) |
@@ -148,22 +169,22 @@ The work order is:
 | Actions after the repository is public | Standard GitHub-hosted runners do not count against the allowance for public repositories. The cap would then apply only to work done while private. To be confirmed against GitHub's billing page at that time. |
 | Build provenance | GitHub artifact attestations are expected to be available for public repositories on the current plan. For private repositories they need a higher plan. If the repository stays private, the release ships SHA-256 checksums only, and that is stated. |
 
-## 4. Decisions for the owner
+## 4. Owner decisions (2026-12-11)
 
-| ID | Decision | Recommendation | When |
-|---|---|---|---|
-| O1 | Keep the name "Isolyn" for the public release, given that [NAME_RESEARCH.md](NAME_RESEARCH.md) is not legal clearance | Obtain a qualified clearance opinion, or accept the risk explicitly | Before G2 |
-| O2 | Publish to crates.io, or release on GitHub only | GitHub release first; crates.io once the API decisions (O4) are final | Before G2 |
-| O3 | Prebuilt binary targets | Linux AMD64 only, with ARM64 (Wasmtime only) optional | Now |
-| O4 | R16 breaking rename before v0.1.0 | Decide now; making the change later costs a breaking 0.y release | Now |
-| O5 | Vulnerability reporting channel | GitHub private vulnerability reporting, plus a stated response target | Before G1 |
-| O6 | Documentation hosting | GitHub Pages under the organization domain, after the repository is public | Before G1 |
-| O7 | Keep `AGENTS.md` and `CLAUDE.md` in the public repository | Keep: they document how the project is developed; they hold no secrets | Before G1 |
-| O8 | Code of conduct | Owner preference | Before G1 |
-| O9 | Launch channels and timing | Owner decision; nothing is posted without approval | Before G3 |
-| O10 | M6 Actions cap of 700 job-minutes | Approve | Now |
+| ID | Decision |
+|---|---|
+| O1 | Keep the name "Isolyn" provisionally, pending name clearance. Clearance is a G2 condition. |
+| O2 | Prepare both GitHub Releases and crates.io distribution. Publishing either needs G2. |
+| O3 | Ship Linux AMD64 and ARM64 binaries, each with its verified backend capabilities stated: AMD64 has Wasmtime and gVisor; ARM64 has Wasmtime only. Evaluate macOS binaries, but they do not block the release. |
+| O4 | Complete the R16 breaking rename before v0.1.0, documenting the exact changes and updating every affected reference. |
+| O5 | GitHub private vulnerability reporting, with `SECURITY.md` |
+| O6 | GitHub Pages |
+| O7 | Exclude internal agent instruction files from the public repository and from distribution artifacts. Review their historical exposure without rewriting history. |
+| O8 | Contributor Covenant |
+| O9 | Announcement channels and timing deferred to G3 |
+| O10 | A 700-minute Actions cap and $0 expenditure |
 
-## 5. Acceptance criteria (proposed)
+## 5. Acceptance criteria
 
 - Every blocking item in the [release checklist](RELEASE_CHECKLIST.md) is done, or recorded as an owner decision.
 - The installation workflow passes on every listed platform from source, from the packaged crate and from the draft release binaries.
@@ -173,3 +194,31 @@ The work order is:
 - `SECURITY.md`, the limitations page and the changelog are complete and consistent with M5 evidence.
 - A full release verification run passes on the release-candidate commit, and its run IDs are recorded.
 - The release candidate is presented to the owner, unpublished.
+- Every additional requirement in §1.9 is met, with evidence recorded.
+- The G1 report presents:
+  - the completed work;
+  - its verification evidence;
+  - the remaining risks;
+  - budget use;
+  - the proposed public repository settings.
+
+## 6. Risk register
+
+| ID | Risk | Impact | Mitigation | Status |
+|---|---|---|---|---|
+| K1 | The name is not cleared (O1) | Rename after publication | No publication before clearance (G2); the name is used in few places | Open |
+| K2 | Internal instructions, personal data or secrets in history | Exposure when the repository goes public | Full history scan before G1; history is not rewritten, and findings go to the owner | Open |
+| K3 | A breaking API change after v0.1.0 | Users hit churn | R16 completed before release (O4); versioning policy | Mitigated: R16 done |
+| K4 | Claims drift from evidence | Misleading the public | Every claim links to evidence; release text is reviewed at G3 | Open |
+| K5 | The Actions cap is exceeded | Blocked runs; no charge, because the budget is $0 | Ledger per run; full CI only where needed | Open |
+| K6 | Intermittent test failure on ARM64 | A noisy release verification | Investigation in §1.1a | Open |
+| K7 | Build provenance unavailable while private | Weaker supply-chain evidence | Checksums and SBOM always; attestations once public, where the plan allows | Open |
+| K8 | A dependency licence incompatible with Apache-2.0 distribution | Distribution blocked | Licence review; cargo-deny licence allow list | Open |
+| K9 | Single maintainer | Slow security response | A stated best-effort response target in `SECURITY.md` | Accepted |
+
+## 7. Progress
+
+| Item | State | Evidence |
+|---|---|---|
+| R16 rename (O4) | Done | [CHANGELOG](../CHANGELOG.md#breaking-changes) |
+

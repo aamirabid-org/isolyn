@@ -10,7 +10,8 @@ use std::fs;
 use std::io::{BufWriter, Write};
 use std::time::{Duration, Instant};
 
-use isolyn::{Executor, Limits, Outcome, sha256};
+use isolyn::wasmtime::WasmtimeExecutor;
+use isolyn::{Limits, Outcome, sha256};
 use sha2::Digest;
 
 const WORKLOADS: [(&str, &str); 4] = [
@@ -50,7 +51,7 @@ fn main() {
     .unwrap();
 
     let started = Instant::now();
-    let mut executor = Executor::new().unwrap();
+    let mut executor = WasmtimeExecutor::new().unwrap();
     let setup_ns = started.elapsed().as_nanos();
     writeln!(
         csv,

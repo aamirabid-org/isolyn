@@ -4,8 +4,8 @@ use std::time::Instant;
 use sha2::{Digest, Sha256};
 
 use super::*;
+use crate::wasmtime::{CheckedWasmtimeError, WasmtimeError, WasmtimeExecutor};
 use crate::wasmtime_backend::WasmtimeBackend;
-use crate::{CheckedExecutionError, ExecutionError, Executor};
 
 fn echo() -> Vec<u8> {
     wat::parse_str(include_str!("../../tests/fixtures/echo.wat")).unwrap()
@@ -88,7 +88,7 @@ fn wasmtime_conforms_to_the_blocking_backend_contract() {
 
 #[test]
 fn checked_executor_rejects_unsupported_requirements_before_execution() {
-    let mut executor = Executor::new().unwrap();
+    let mut executor = WasmtimeExecutor::new().unwrap();
     let wasm = echo();
     executor
         .register("echo", &wasm, Sha256::digest(&wasm).into())
@@ -106,7 +106,7 @@ fn checked_executor_rejects_unsupported_requirements_before_execution() {
     ] {
         assert!(matches!(
             executor.execute_checked("echo", b"never run".to_vec(), limits, &[requirement], None),
-            Err(CheckedExecutionError::UnsupportedRequirement(rejected)) if rejected == requirement
+            Err(CheckedWasmtimeError::UnsupportedRequirement(rejected)) if rejected == requirement
         ));
     }
 
@@ -130,8 +130,8 @@ fn checked_executor_rejects_unsupported_requirements_before_execution() {
     };
     assert!(matches!(
         executor.execute_checked("echo", vec![], unsupported_limit, &required, None),
-        Err(CheckedExecutionError::Execution(
-            ExecutionError::InvalidLimits
+        Err(CheckedWasmtimeError::Execution(
+            WasmtimeError::InvalidLimits
         ))
     ));
     let result = executor

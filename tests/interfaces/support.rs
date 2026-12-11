@@ -16,7 +16,8 @@ pub(crate) use isolyn::engine::{
     CandidateStatus, CompletedExecution, Engine, EngineError, Policy, Report, Runtime, Variant,
     Worker,
 };
-pub(crate) use isolyn::{Access, Executor, Limits, MAX_INPUT_BYTES, Outcome, Requirement};
+pub(crate) use isolyn::wasmtime::WasmtimeExecutor;
+pub(crate) use isolyn::{Access, Limits, MAX_INPUT_BYTES, Outcome, Requirement};
 pub(crate) use serde_json::{Value, json};
 pub(crate) use sha2::{Digest, Sha256};
 
@@ -119,7 +120,7 @@ body_timeout_ms = {}
 pub(crate) fn library_engine() -> Engine {
     let mut workers = Vec::new();
     for _ in 0..2 {
-        let mut executor = Executor::new().unwrap();
+        let mut executor = WasmtimeExecutor::new().unwrap();
         for (name, source) in FIXTURES {
             let wasm = wat::parse_str(source).unwrap();
             executor

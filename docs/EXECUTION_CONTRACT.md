@@ -16,7 +16,7 @@ The private M2 backend interface covers capability declarations, typed artifact 
 
 ## M1 library profile
 
-`Executor::register` accepts a binary module and an operator-supplied SHA-256 digest. Registration verifies the digest and validates the command and imports before saving a compiled artifact under an immutable name. Each artifact can contain up to 16 MiB of Wasm. Names contain 1–128 bytes. One executor admits at most 64 artifacts and 64 MiB of accepted Wasm source. Failed registrations consume no budget. Registration reports time spent in Wasmtime validation and compilation. It runs outside the execution deadline, with no enforced compiler time or resident-memory budget.
+`wasmtime::WasmtimeExecutor::register` accepts a binary module and an operator-supplied SHA-256 digest. Registration verifies the digest and validates the command and imports before saving a compiled artifact under an immutable name. Each artifact can contain up to 16 MiB of Wasm. Names contain 1–128 bytes. One executor admits at most 64 artifacts and 64 MiB of accepted Wasm source. Failed registrations consume no budget. Registration reports time spent in Wasmtime validation and compilation. It runs outside the execution deadline, with no enforced compiler time or resident-memory budget.
 
 | Limit | M1 behavior |
 |---|---|
@@ -42,7 +42,7 @@ The launcher sets the Linux opt-in only in the adversarial container. The contai
 
 ## M2 checked execution
 
-`Executor::capabilities` returns the active profile. `Executor::execute_checked` runs only if every supplied `Requirement` matches that profile. Numeric limits are still validated against the declared ceilings. Network and host filesystem requests are exact policy predicates. The checked path rejects access requirements that exceed the profile and would also reject a profile that grants access where a caller requires denial.
+`WasmtimeExecutor::capabilities` returns the active profile. `WasmtimeExecutor::execute_checked` runs only if every supplied `Requirement` matches that profile. Numeric limits are still validated against the declared ceilings. Network and host filesystem requests are exact policy predicates. The checked path rejects access requirements that exceed the profile and would also reject a profile that grants access where a caller requires denial.
 
 The Wasmtime profile accepts WASI Preview 1, provides in-process Wasm isolation, bounds guest linear memory, and interrupts cooperatively. Network and host filesystem access are denied. Requests for an OCI bundle, gVisor, host RSS, workload cgroup memory or supervisor-enforced interruption fail before guest execution. The existing `register`, `execute` and `execute_cancellable` paths keep their M1 signatures and behavior.
 

@@ -11,9 +11,10 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use isolyn::engine::{Engine, Policy, Runtime, Variant, Worker};
+use isolyn::wasmtime::WasmtimeExecutor;
 use isolyn::{
-    BackendCapabilities, Executor, Limits, MAX_ARTIFACT_BYTES, MAX_ARTIFACT_NAME_BYTES,
-    MAX_INPUT_BYTES, MAX_REGISTERED_ARTIFACTS, Sha256Digest,
+    BackendCapabilities, Limits, MAX_ARTIFACT_BYTES, MAX_ARTIFACT_NAME_BYTES, MAX_INPUT_BYTES,
+    MAX_REGISTERED_ARTIFACTS, Sha256Digest,
 };
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
@@ -443,7 +444,8 @@ fn build(file: ConfigFile, base: &Path, create: Workers) -> Result<Config, Strin
     };
     if let Some(count) = workers[0] {
         for _ in 0..created(count) {
-            let mut executor = Executor::new().map_err(|e| format!("wasmtime worker: {e}"))?;
+            let mut executor =
+                WasmtimeExecutor::new().map_err(|e| format!("wasmtime worker: {e}"))?;
             for artifact in artifacts.iter().filter(|a| a.runtime == Runtime::Wasmtime) {
                 executor
                     .register(&artifact.name, &artifact.bytes, artifact.digest)

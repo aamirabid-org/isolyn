@@ -8,10 +8,10 @@ use std::num::NonZeroUsize;
 use std::sync::{Condvar, Mutex};
 use std::time::{Duration, Instant};
 
+use crate::wasmtime::{CheckedWasmtimeError, WasmExecution, WasmtimeError, WasmtimeExecutor};
 use crate::{
-    Access, BackendCapabilities, CancellationToken, CapturedStream, CheckedExecutionError,
-    Execution, ExecutionError, Executor, Limits, MAX_ARTIFACT_NAME_BYTES, MAX_REGISTERED_ARTIFACTS,
-    Outcome, Requirement, Sha256Digest,
+    Access, BackendCapabilities, CancellationToken, CapturedStream, Limits,
+    MAX_ARTIFACT_NAME_BYTES, MAX_REGISTERED_ARTIFACTS, Outcome, Requirement, Sha256Digest,
 };
 
 use admission::Admission;
@@ -51,7 +51,7 @@ pub enum Preference {
 
 /// Each worker owns one executor and runs up to one request at a time.
 pub enum Worker {
-    Wasmtime(Executor),
+    Wasmtime(WasmtimeExecutor),
     #[cfg(unix)]
     Gvisor(crate::gvisor::GvisorExecutor),
 }
@@ -253,7 +253,7 @@ impl std::error::Error for EngineError {}
 
 #[derive(Debug)]
 pub enum CompletedExecution {
-    Wasmtime(Execution),
+    Wasmtime(WasmExecution),
     #[cfg(unix)]
     Gvisor(crate::gvisor::NativeExecution),
 }
@@ -315,7 +315,7 @@ impl CompletedExecution {
 
 #[derive(Debug)]
 pub enum BackendError {
-    Wasmtime(CheckedExecutionError),
+    Wasmtime(CheckedWasmtimeError),
     #[cfg(unix)]
     Gvisor(crate::gvisor::GvisorError),
 }
@@ -325,7 +325,7 @@ impl BackendError {
         match self {
             Self::Wasmtime(error) => matches!(
                 error,
-                CheckedExecutionError::Execution(ExecutionError::CleanupFailed { .. })
+                CheckedWasmtimeError::Execution(WasmtimeError::CleanupFailed { .. })
             ),
             #[cfg(unix)]
             Self::Gvisor(error) => matches!(

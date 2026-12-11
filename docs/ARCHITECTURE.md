@@ -8,7 +8,7 @@ flowchart TD
   J --> P
   A[Operator prepares runtime-specific artifacts] --> P[Engine workload registry and policy]
   P --> Q[Bounded admission]
-  Q --> B[Wasmtime Executor]
+  Q --> B[wasmtime::WasmtimeExecutor]
   Q --> C[gVisorExecutor on Linux AMD64]
   B --> D[WASI validation and fresh store]
   C --> E[Static ELF validation and fixed OCI bundles]
