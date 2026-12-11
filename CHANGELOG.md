@@ -7,16 +7,41 @@ Isolyn follows [Semantic Versioning](https://semver.org/) for 0.x releases:
 The HTTP contract is versioned separately, as `/v1` with its published JSON
 schema.
 
-## 0.1.0 (unreleased)
+## 0.1.0
 
-The first release candidate. It is experimental and not for hostile
-multi-tenant production use. No independent security review has been carried
-out.
+The first release. Isolyn is experimental and is not intended for hostile
+multi-tenant production use. It has not been independently security reviewed.
+The [limitations](docs/LIMITATIONS.md) page lists what it does not do.
 
 ### Added
 
-- `isolyn --version` and `isolyn --help`.
-- The package declares `rust-version = "1.95"`. CI builds the crate with Rust 1.95.0, and builds and tests the packaged crate.
+- **Execution engine.** One lifecycle, policy and result format for two runtimes:
+  - WASI Preview 1 modules on Wasmtime 48.0.11, in process;
+  - static Linux AMD64 executables in gVisor (runsc `20261207.3`, systrap platform), with a fresh sandbox for every execution.
+- **Operator configuration.** Artifacts are registered by name and pinned by SHA-256. Workloads list their variants. The configuration sets runtime priority, ceilings and defaults for deadline, memory and output, and admission bounds.
+- **Policy.**
+  - Network, host filesystem and environment access are denied by default.
+  - A request can narrow the policy but never widen it.
+  - A request that no runtime can meet is refused with a stable error code, never run with weaker isolation.
+- **Results.**
+  - Outcomes: `succeeded`, `guest_failed`, `timed_out`, `cancelled`, `resource_exhausted` and `infrastructure_error`.
+  - A failed teardown is reported as `cleanup_failed`, which keeps the original outcome.
+  - Captured output is bounded and marked when truncated.
+  - The routing decision is reported with every result.
+- **Cleanup and capacity.**
+  - A result is final only after teardown is confirmed.
+  - A worker whose cleanup fails is quarantined.
+  - The worker pool and queue are bounded.
+- **Interfaces.** Three interfaces return the same results and errors:
+  - the Rust library;
+  - the CLI, with `check`, `run`, `serve`, `--version` and `--help`;
+  - the loopback HTTP service, with `/v1` routes and a published JSON schema.
+- **Verification.**
+  - A security verification matrix names the test for each guarantee.
+  - Native gVisor and adversarial suites run in CI.
+  - A benchmark regression gate runs in CI.
+- **Toolchain.** The package declares `rust-version = "1.95"`. CI builds the crate with Rust 1.95.0, and builds and tests the packaged crate.
+- **Release artefacts.** Linux AMD64 and ARM64 binaries, each with an SBOM, third-party licence notices and SHA-256 checksums.
 
 ### Breaking changes
 

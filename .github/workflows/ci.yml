@@ -139,6 +139,10 @@ jobs:
           tar -xzf target/package/isolyn-0.1.0.crate -C "$RUNNER_TEMP/crate"
           cd "$RUNNER_TEMP/crate/isolyn-0.1.0"
           CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target" cargo +1.100.1 test --locked --features cli
+      # Checks what crates.io would accept, without a token and without
+      # uploading anything. Publication itself needs owner approval (G2).
+      - name: Dry-run publication
+        run: cargo +1.100.1 publish --dry-run --locked
 
   benchmark:
     needs: scope

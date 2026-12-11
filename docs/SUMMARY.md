@@ -39,6 +39,8 @@
 - [Documentation index](README.md)
 - [Roadmap](ROADMAP.md)
 - [Release checklist](RELEASE_CHECKLIST.md)
+- [G2 release candidate report](G2_RELEASE_CANDIDATE.md)
+- [Draft 0.1.0 release notes](RELEASE_NOTES_v0.1.0.md)
 - [Repository review](REPOSITORY_REVIEW.md)
 - [Name check](NAME_RESEARCH.md)
 - [Competitive engineering](COMPETITIVE_ANALYSIS.md)

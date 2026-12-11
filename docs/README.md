@@ -27,5 +27,5 @@
 
 - [Roadmap](ROADMAP.md).
 - Milestone plans: [M3](M3_PLAN.md), [M4](M4_PLAN.md) and [M5](M5_PLAN.md), with the [M5 competitor proposal (checkpoint C1)](M5_C1_COMPETITORS.md), its [Tier C addendum (deferred to a later milestone)](M5_C1_TIER_C_ADDENDUM.md), the [competitive comparison](M5_COMPETITIVE.md) and the [native disconnect root-cause analysis](M5_NATIVE_DISCONNECT.md). The [M6 plan](M6_PLAN.md) (open-source readiness) is approved and in progress.
-- [Repository review](REPOSITORY_REVIEW.md), [competitive engineering](COMPETITIVE_ANALYSIS.md) and the [v0.1.0 release checklist](RELEASE_CHECKLIST.md).
+- [Repository review](REPOSITORY_REVIEW.md), [competitive engineering](COMPETITIVE_ANALYSIS.md) and the [v0.1.0 release checklist](RELEASE_CHECKLIST.md), with the [G2 release candidate report](G2_RELEASE_CANDIDATE.md) and the [draft release notes](RELEASE_NOTES_v0.1.0.md).
 - [Name, package and trademark check](NAME_RESEARCH.md).

@@ -71,6 +71,13 @@ target/release/isolyn run --config docs/api/examples/isolyn.toml \
 # {"error":{"code":"no_eligible_runtime",...},...}   exit status 3
 ```
 
+Prebuilt binaries for Linux AMD64 and ARM64 are attached to each
+[GitHub release](https://github.com/aamirabid-org/isolyn/releases), with
+checksums. They need glibc 2.34 or later; see
+[COMPATIBILITY.md](docs/COMPATIBILITY.md#prebuilt-binaries). You can also
+install the CLI from crates.io, which compiles it locally:
+`cargo install isolyn --locked --features cli`.
+
 **Next steps:**
 - **Serve over HTTP:** run `isolyn serve --config docs/api/examples/isolyn.toml`,
   then call it with [curl](docs/api/examples/curl.sh),

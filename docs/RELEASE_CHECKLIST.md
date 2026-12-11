@@ -1,6 +1,6 @@
-# v0.1.0 release checklist (preliminary)
+# v0.1.0 release checklist
 
-Status: preliminary, prepared on December 11, 2026, for M6. The current-state column was updated at M5 closure. M6 has not started. Publishing anything requires the owner's approval. The proposed M6 plan is in [M6_PLAN.md](M6_PLAN.md).
+Status: updated for G2 on December 11, 2026. G1 was approved on that date. Publishing anything requires the owner's G2 approval. The plan is in [M6_PLAN.md](M6_PLAN.md), and the [G2 report](G2_RELEASE_CANDIDATE.md) has the release candidate and its evidence.
 
 The first public release is experimental. Its documentation must describe only verified capabilities, and must state the security and platform limits in the same place as the features.
 
@@ -8,16 +8,16 @@ The first public release is experimental. Its documentation must describe only v
 
 | Area | Requirement | Current state |
 |---|---|---|
-| Name | Package and trademark clearance for "Isolyn" on crates.io and GitHub | Pending, per the README |
-| Security disclosure | `SECURITY.md` with a private reporting channel, supported versions and response targets. Private vulnerability reporting enabled on the public repository. | `SECURITY.md` describes the current model and asks for private reports; the channel, supported versions and response targets are still to be published with the release (R1) |
-| Known limitations | One limitations section linked from the README, API reference and release notes, covering the [M5 classification](M5_PLAN.md#5-limitations-and-release-classification) | Spread across the threat model, API and roadmap |
-| Claims | Every performance or security statement in the README and release notes links to M5 evidence, with its isolation class and runner | M5 evidence is complete: [competitive comparison](M5_COMPETITIVE.md), [benchmarks](BENCHMARKS.md), [security matrix](SECURITY_VERIFICATION.md). Release text not yet written. |
-| Crate packaging | `include` list; metadata (`repository`, `readme`, `keywords`, `categories`, a tested `rust-version`); `cargo package` passes in CI; `cargo publish --dry-run` reviewed | `include` list in place and checked in CI (R2): 56 files, 131 KiB compressed at M5 closure, with no agent files or evidence. `publish = false`; metadata missing (R13); no `cargo publish --dry-run` yet |
-| Public API | A decision on R6 and R16 made before the first publication. `cargo doc` with no broken links. Rustdoc on every public item. | R6 done in M5: results expose Isolyn's own `RuntimeError`. R16 (renaming the Wasmtime executor types) undecided |
-| Dependencies | M5 dependency policy passing. Third-party license notices for the binary. | Policy passing in CI ([DEPENDENCIES.md](DEPENDENCIES.md)); third-party notices for the binary not yet generated |
-| Release binaries | A decision on whether to ship binaries. If shipped: `isolyn` built for `x86_64-unknown-linux-gnu`, and possibly `aarch64-unknown-linux-gnu`, Wasmtime only on ARM64. Built in CI from a tag, with SHA-256 checksums and build provenance. | Not started |
-| Versioning | SemVer 0.x policy: what may break in 0.y, and the stability of the JSON contract (`/v1` and schema version) | Contract is versioned as `/v1`. Crate policy unwritten. |
-| Changelog | `CHANGELOG.md` with a v0.1.0 entry summarizing M1–M5 | Not started (R13) |
+| Name | Package and trademark clearance for "Isolyn" on crates.io and GitHub | Refreshed on 2026-12-11. All package names are free, and no ISOLYN registration was found. Two small open-source projects share the name. These are preliminary searches, not legal clearance. Owner decision at G2 (A4) ([NAME_RESEARCH](NAME_RESEARCH.md#refresh-before-g2-m6-2026-12-11)). |
+| Security disclosure | `SECURITY.md` with a private reporting channel, supported versions and response targets. Private vulnerability reporting enabled on the public repository. | Done. `SECURITY.md` has the channel, supported versions and best-effort targets of 7, 14 and 90 days. Private vulnerability reporting is enabled by `scripts/apply-public-settings.sh` once the repository is public. |
+| Known limitations | One limitations section linked from the README, API reference and release notes, covering the [M5 classification](M5_PLAN.md#5-limitations-and-release-classification) | Done: [LIMITATIONS.md](LIMITATIONS.md) |
+| Claims | Every performance or security statement in the README and release notes links to M5 evidence, with its isolation class and runner | Done for the README, and for the release notes in the G2 report |
+| Crate packaging | `include` list; metadata (`repository`, `readme`, `keywords`, `categories`, a tested `rust-version`); `cargo package` passes in CI; `cargo publish --dry-run` reviewed | Done. The metadata is complete, `publish = false` is removed, and CI runs `cargo package`, tests the packaged crate and runs `cargo publish --dry-run` |
+| Public API | A decision on R6 and R16 made before the first publication. `cargo doc` with no broken links. Rustdoc on every public item. | R6 done in M5; R16 done in M6 (O4) |
+| Dependencies | M5 dependency policy passing. Third-party license notices for the binary. | Done: the policy passes in CI, and `THIRD_PARTY_LICENSES.txt` is generated by `release.yml` |
+| Release binaries | A decision on whether to ship binaries. If shipped: `isolyn` built for `x86_64-unknown-linux-gnu`, and possibly `aarch64-unknown-linux-gnu`, Wasmtime only on ARM64. Built in CI from a tag, with SHA-256 checksums and build provenance. | Done: AMD64 and ARM64 binaries, each with an SBOM and checksums, built by `release.yml`. Provenance attestations start once the repository is public. |
+| Versioning | SemVer 0.x policy: what may break in 0.y, and the stability of the JSON contract (`/v1` and schema version) | Done: [CHANGELOG](../CHANGELOG.md) |
+| Changelog | `CHANGELOG.md` with a v0.1.0 entry summarizing M1–M5 | Done |
 
 ## Required for a usable first release
 

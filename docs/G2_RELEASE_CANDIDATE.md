@@ -1,0 +1,308 @@
+# G2 report: Isolyn 0.1.0 release candidate
+
+Prepared on 2026-12-11 for the owner's G2 decision. Nothing in this report has been published:
+- the repository is private;
+- no tag, GitHub release, crate, domain or announcement exists.
+
+Sections marked **pending** are filled from the release verification runs on the candidate commit (§1).
+
+## 1. Release commit and tag
+
+| Item | Proposal |
+|---|---|
+| Release commit | The commit that adds this report. Its hash, and the green runs on it, are recorded in §4 once verification completes. |
+| Tag | `v0.1.0`, annotated, with the message `Isolyn 0.1.0`, on that commit |
+| Version | `0.1.0` in `Cargo.toml`, `isolyn --version`, the changelog and the archive names |
+| Later commits | Only documentation that records the verification results. The tag stays on the verified commit. |
+
+The release commit also changes:
+- `publish = false` is removed from `Cargo.toml`, because `cargo publish --dry-run` refuses to run while it is set. The tag must point at the commit that will be published.
+  - Nothing can publish by accident: publishing needs a crates.io token and an explicit `cargo publish`, and no workflow holds a token or runs that command.
+- CI runs `cargo publish --dry-run --locked` in the packaged-crate job.
+- The changelog entry becomes `## 0.1.0` and summarises M1–M5.
+- The README names the release archives and `cargo install`.
+
+## 2. Repository visibility and settings
+
+Applied on 2026-12-11 and read back ([M6_PLAN §8.1](M6_PLAN.md#81-applied-settings)):
+- description and topics;
+- Issues on; Discussions, Projects and Wiki off;
+- squash and rebase merging only, with branches deleted after merge;
+- the `GITHUB_TOKEN` is read-only by default;
+- Dependabot alerts and security updates on.
+
+Prepared for the moment the repository is public, in [`scripts/apply-public-settings.sh`](../scripts/apply-public-settings.sh):
+- the `main` ruleset with seven required checks, no deletion, no force pushes, linear history and an owner bypass;
+- private vulnerability reporting;
+- secret scanning with push protection;
+- approval of workflow runs from first-time contributors;
+- GitHub Pages with Actions as the source;
+- the homepage URL.
+
+The script prints its plan by default and refuses `--apply` while the repository is private. Its dry run was tested on 2026-12-11.
+
+Recommended, not approved:
+- **A tag ruleset** blocking update and deletion of `v*` tags, so a published tag cannot be moved.
+- **Required SHA pinning** for actions. The workflows already comply.
+
+## 3. Package metadata and publication commands
+
+`Cargo.toml` declares:
+- name `isolyn`, version `0.1.0`, edition 2024;
+- `rust-version = "1.95"` and the Apache-2.0 licence;
+- the description, repository, readme, keywords and categories.
+
+The `include` list ships:
+- the code and its tests;
+- the published API schema and examples;
+- `CHANGELOG.md`, `LICENSE` and `README.md`.
+
+The listing has 58 files. CI checks that no evidence, CI or agent files are included.
+
+Local `cargo publish --dry-run --locked` on 2026-12-11 packaged, verified and built the crate, then stopped at "aborting upload due to dry run".
+
+The publication commands are in §15.
+
+- **crates.io:** the owner runs them from their own machine with their own crates.io token. The token is never given to CI or to an agent.
+- **GitHub release:** created with `gh` from the verified workflow artefacts, never rebuilt locally.
+
+## 4. Release verification on the candidate commit
+
+**Pending.** For each run this section records its ID, its result and the commit it ran on.
+
+| Check | Workflow | Run |
+|---|---|---|
+| Linux CI on AMD64 and ARM64:<br>• standard and adversarial suites;<br>• minimum Rust;<br>• packaged crate and publish dry run;<br>• matched-echo regression gate;<br>• documentation site and link check | `ci.yml` | pending |
+| Native gVisor suite | `gvisor-native.yml` | pending |
+| Dependency policy (licences, advisories, sources) | `deps.yml` | pending |
+| Release artefacts | `release.yml` | pending |
+| Clean-environment installation | `install.yml` | pending |
+
+## 5. Release binaries and checksums
+
+`release.yml` builds `x86_64-unknown-linux-gnu` and `aarch64-unknown-linux-gnu` with Rust 1.100.1, with symbols stripped. For each target it:
+- checks `--version` and `--help`;
+- records the glibc floor, 2.34;
+- runs the bundled example from the staged archive;
+- writes a reproducibly ordered archive, with fixed owners and an mtime taken from the commit.
+
+The checksums job writes and verifies `SHA256SUMS` over every file.
+
+**Pending:** the `SHA256SUMS` of the candidate commit. For reference, the second candidate ([48804532588](https://github.com/aamirabid-org/isolyn/actions/runs/48804532588)) is superseded:
+
+| File | SHA-256 prefix |
+|---|---|
+| `THIRD_PARTY_LICENSES.txt` | `d4d00780` |
+| `isolyn-0.1.0-aarch64-unknown-linux-gnu.cdx.json` | `4020ad1e` |
+| `isolyn-0.1.0-aarch64-unknown-linux-gnu.tar.gz` | `e9167e48` |
+| `isolyn-0.1.0-x86_64-unknown-linux-gnu.cdx.json` | `aff5f476` |
+| `isolyn-0.1.0-x86_64-unknown-linux-gnu.tar.gz` | `15e7fe04` |
+
+Bit-for-bit reproducibility of the binaries between runs has not been verified, and it is not claimed.
+
+## 6. SBOMs and third-party notices
+
+Both are generated in `release.yml` by pinned tools:
+- `cargo-about` 0.9.3;
+- `cargo-cyclonedx` 0.5.10.
+
+Each tool's SHA-256 is checked before it runs. The output is:
+- one CycloneDX 1.5 SBOM per target, with the `cli` feature (192 and 190 components in the second candidate);
+- one `THIRD_PARTY_LICENSES.txt`, which is also included in each archive.
+
+Every dependency licence is compatible with Apache-2.0 distribution ([DEPENDENCIES](DEPENDENCIES.md#compatibility-with-isolyns-licence)).
+
+## 7. Build provenance
+
+GitHub artifact attestations are not available for private repositories on the current plan. While the repository is private:
+- the `provenance` job is skipped;
+- the release candidate carries checksums and SBOMs only.
+
+Once the repository is public, `release.yml` runs the provenance job on the tag. It uses `actions/attest-build-provenance` v4.2.2, pinned by commit, which attests each archive. The job alone holds `id-token: write` and `attestations: write`.
+
+Verification after publication, by anyone:
+
+```sh
+gh attestation verify isolyn-0.1.0-x86_64-unknown-linux-gnu.tar.gz --repo aamirabid-org/isolyn
+gh attestation verify isolyn-0.1.0-aarch64-unknown-linux-gnu.tar.gz --repo aamirabid-org/isolyn
+```
+
+The provenance step itself has not yet run, because it cannot run while the repository is private. Step 7 of the publication sequence runs and verifies it before the release is published.
+
+## 8. Clean-environment installation
+
+The last complete run is [48805948776](https://github.com/aamirabid-org/isolyn/actions/runs/48805948776), on `29f3564`. Its 8 jobs passed ([evidence](benchmarks/m6-install-verification-48805948776.log)):
+
+| Path | Environment | Result |
+|---|---|---|
+| README quick start from source, Rust 1.95.0, timed from clone to first result | Ubuntu 22.04 and 24.04 AMD64; 24.04 ARM64 (2 vCPU) | 383 s, 379 s and 258 s |
+| Packaged crate | Ubuntu 24.04 AMD64 | Installed and ran |
+| Release archives | Ubuntu 22.04 and 24.04, AMD64 and ARM64 (glibc 2.35 and 2.39) | Checksums verified; the example ran from the archive |
+
+**Pending:** the same workflow on the candidate commit's release run.
+
+`cargo install isolyn` from crates.io can only be tested after publication. Step 11 of §15 runs it.
+
+## 9. Documentation website
+
+Every CI run builds the site from `docs/SUMMARY.md` with the pinned mdBook v0.5.4, and checks its links with the pinned lychee v0.24.2.
+
+[`pages.yml`](../.github/workflows/pages.yml) deploys it to `https://aamirabid-org.github.io/isolyn/`:
+- on pushes to `main` and on manual dispatch;
+- only when the repository is public, since Pages is not available for private repositories on this plan.
+
+Its deploy job alone holds `pages: write` and `id-token: write`. It has not run yet; step 6 of §15 runs it.
+
+## 10. README and release notes
+
+- **README:** final for 0.1.0. It covers:
+  - the experimental status and its links;
+  - who Isolyn is for, and what it is not;
+  - a quick start tested in CI;
+  - the install options;
+  - its guarantees, each linked to the verification matrix;
+  - the competitive summary, with its caveats;
+  - the platform matrix.
+- **Release notes:** [RELEASE_NOTES_v0.1.0.md](RELEASE_NOTES_v0.1.0.md) is the draft release body. Its evidence section is filled with the §4 run IDs.
+- **Announcement text:** not written; it is a G3 item.
+
+## 11. Practical examples
+
+The examples in [`examples/`](../examples/README.md) are maintained versions of the [evaluation guide](EVALUATION_GUIDE.md):
+- a CSV-to-JSON transformation that rejects malformed input;
+- a prime sieve that exercises memory and time limits;
+- an order-event router that decides follow-up actions;
+- `embed.rs`, which embeds the library: parallel runs, cancellation, a policy rejection and capacity reporting.
+
+They were run on the release-candidate tree on 2026-12-11 ([evidence](benchmarks/m6-examples-macos-arm64-c6653d9.log)), and every result matched the documentation:
+- the malformed CSV failed with `row 2: expected 2 fields, found 1`;
+- the cancelled run stopped after about 55 ms;
+- capacity returned to 2 idle workers.
+
+CI builds and runs them on Linux. CI also runs the HTTP clients in `docs/api/examples` (curl, Python and Node.js) against a running service.
+
+## 12. Security disclosures and known limitations
+
+- [SECURITY.md](../SECURITY.md) covers:
+  - private vulnerability reporting, once the repository is public;
+  - supported versions: 0.1.x;
+  - best-effort targets of 7 days to acknowledge, 14 days to assess and 90 days to disclosure;
+  - the security model.
+- [LIMITATIONS.md](LIMITATIONS.md) has the full list. The most important limitations:
+  - **No independent security review.**
+  - **Wasmtime shares the host process.** Interruption is cooperative, and there is no hard limit on host memory.
+  - **gVisor runs only on Linux AMD64.** It needs a prepared root worker and the pinned runsc.
+  - **No interactive sessions, uploads, networking or file APIs.**
+
+## 13. Remaining risks and deferred items
+
+| ID | Risk or item | Status |
+|---|---|---|
+| K1 | **Name.** Two small projects use the name for sandboxing tools. | Owner decision A4 |
+| K6 | **Intermittent ARM64 test timing.** Three races were fixed in the tests; none was in the service. | Watched in the §4 runs |
+| K7 | **No provenance until the repository is public.** | Step 7 |
+| K9 | **Single maintainer.** | Accepted; the targets are best effort |
+| – | **No independent security review.** | Stated in the README, the release notes and `SECURITY.md` |
+| – | **Dependabot security-update pull requests run the full CI** while the repository is private. | Counted in the ledger; free once the repository is public |
+| P1 | **Per-execution deadline thread.** It adds about 24 µs to the median and widens the tail. | Deferred to after 0.1.0. Needs dedicated security and concurrency regression verification ([roadmap](ROADMAP.md#after-v010)). |
+| P2 | **Compilation cache.** | After 0.1.0 |
+| – | **macOS binaries and Apple signing.** | Deferred (G1) |
+| – | **Discussions.** | Reconsider in M7 |
+
+## 14. Owner decisions for G2
+
+| ID | Decision | Recommendation |
+|---|---|---|
+| A1 | The initial commit's author email becomes public with the history. | Confirm, or keep the repository private |
+| A2 | The commit email for future commits | GitHub noreply address |
+| A3 | The Code of Conduct contact | A free, dedicated, monitored mailbox |
+| A4 | Keep the name for 0.1.0 | Keep, or obtain formal clearance first |
+| A5 | Authorise the sequence in §15, all of it or only part | The whole sequence, in order |
+
+Details are in [M6_PLAN §9](M6_PLAN.md#9-g1-decisions-and-g2-approval-items) and [NAME_RESEARCH](NAME_RESEARCH.md#refresh-before-g2-m6-2026-12-11).
+
+## 15. Publication sequence
+
+Each step starts only after the previous one is verified. Steps 3, 8 and 10 cannot be fully undone (§16).
+
+1. **Confirm the decisions.** The owner confirms A1 to A5. If A3 is approved, `CODE_OF_CONDUCT.md` gets the new contact in a documentation-only commit.
+2. **Re-check the release commit.**
+   - `main` still has the release commit, with only documentation commits after it, and §4 is green.
+   - `gh api repos/aamirabid-org/isolyn/dependabot/alerts --jq 'map(select(.state=="open"))|length'` returns `0`.
+3. **Make the repository public.**
+   ```sh
+   gh repo edit aamirabid-org/isolyn --visibility public --accept-visibility-change-consequences
+   ```
+4. **Apply the public settings.**
+   ```sh
+   scripts/apply-public-settings.sh          # review the plan
+   scripts/apply-public-settings.sh --apply  # then read back the settings
+   ```
+5. **Tag the release commit.**
+   ```sh
+   git tag -a v0.1.0 <release-commit> -m "Isolyn 0.1.0"
+   git push origin v0.1.0
+   ```
+6. **Deploy the documentation site** and check that `https://aamirabid-org.github.io/isolyn/` loads.
+   ```sh
+   gh workflow run pages.yml --ref main
+   ```
+7. **Build the release from the tag.** Provenance now runs.
+   ```sh
+   gh workflow run release.yml --ref v0.1.0
+   gh run download <run> --name release-candidate-0.1.0 --dir dist
+   (cd dist && sha256sum -c SHA256SUMS)
+   gh attestation verify dist/isolyn-0.1.0-x86_64-unknown-linux-gnu.tar.gz --repo aamirabid-org/isolyn
+   gh attestation verify dist/isolyn-0.1.0-aarch64-unknown-linux-gnu.tar.gz --repo aamirabid-org/isolyn
+   gh workflow run install.yml --ref v0.1.0 -f release_run=<run>
+   ```
+   Every check must pass before step 8.
+8. **Publish the GitHub release.** Create it as a draft, review it, then publish.
+   ```sh
+   gh release create v0.1.0 --verify-tag --draft --title "Isolyn 0.1.0" \
+     --notes-file <final release notes> dist/*
+   gh release edit v0.1.0 --draft=false
+   ```
+9. **Owner review.** The owner reviews the published release page and the site.
+10. **Publish the crate.** The owner runs this on their own machine, from a clean checkout of the tag:
+    ```sh
+    git checkout v0.1.0
+    cargo publish --dry-run --locked
+    cargo publish --locked
+    ```
+11. **Verify the published crate** on a clean hosted runner with `cargo install isolyn --version 0.1.0 --locked --features cli`. The crate page must show the right README and metadata.
+12. **Stop at G3.** No announcement is made.
+
+The order runs from the most recoverable step to the least. Visibility comes first, because provenance, private vulnerability reporting and Pages all need it. The crate is published last, because it cannot be withdrawn.
+
+## 16. Recovery and corrective releases
+
+| Step | Can it be undone? | Recovery |
+|---|---|---|
+| Visibility (3) | Only partly | The repository can be made private again. Clones, forks, caches and archives made while it was public remain. Exposure of the history, including A1, is permanent. Stars and watchers are lost on the way back. |
+| Settings (4) | Yes | Edit or remove them through the API |
+| Tag (5) | Yes, until the release is published | Before step 8, a wrong tag is deleted (`git push origin :refs/tags/v0.1.0`) and recreated. After step 8 a tag is never moved; the fix is a new version. |
+| Pages (6) | Yes | Disable Pages or redeploy. Search engines may keep cached copies. |
+| GitHub release (8) | Partly | The release can be edited or deleted. Archives already downloaded remain. A wrong release is corrected with a new one, and the faulty release is marked in its notes. |
+| crates.io (10) | No | crates.io keeps a published version permanently. `cargo yank --version 0.1.0` stops new projects from resolving to it, but existing lockfiles still download it, and the version number can never be reused. Deletion is possible only under crates.io's narrow conditions; check its policy at the time, and never rely on it. |
+
+**Corrective release (0.1.1):**
+1. Fix on `main` through a pull request with all required checks.
+2. Bump the version to `0.1.1` and add a changelog entry.
+3. Run the full §4 verification on the new commit.
+4. Repeat steps 5 to 11 with the new version.
+
+A security problem is handled through `SECURITY.md`:
+- a private GitHub security advisory and the fix;
+- yank the affected version once the fix is available;
+- a RustSec advisory where it applies.
+
+## 17. Actions ledger
+
+| | Minutes |
+|---|---:|
+| Used through G1 and the last documentation run ([ledger](ACTIONS_LEDGER.md#m6-runs)) | 259 of 700 |
+| Estimate for §4: CI, native, dependency policy, release and installation | about 95 |
+| Expected at G2 | about 355 of 700 |
+
+The ledger is updated with the actual minutes once each run completes. Standard hosted runners on public repositories do not count against the allowance, so the steps after visibility should add nothing to the cap. Billing is to be confirmed on the billing page at that time. No charges are authorised or expected.
