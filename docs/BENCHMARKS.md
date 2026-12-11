@@ -391,3 +391,31 @@ leak.
 [Samples](benchmarks/m5-soak-wasmtime-linux-amd64-48694614077-samples.csv) ·
 [Requests (gzip)](benchmarks/m5-soak-wasmtime-linux-amd64-48694614077-requests.csv.gz) ·
 [Runner metadata](benchmarks/m5-soak-wasmtime-linux-amd64-48694614077-environment.txt)
+
+## M5 admission contention
+
+Run [48751811594](https://github.com/aamirabid-org/isolyn/actions/runs/48751811594)
+(`soak.yml`, Intel Xeon Platinum 8573C, 2 vCPUs) ran `benches/admission.py`
+against the Wasmtime service with `max_in_flight = 2` and `max_queued = 2`.
+The workload is `primes` with input 2,000,000. A single client measured the
+median service time (13.41 ms), giving an estimated capacity of
+2 / 13.41 ms = 149.2 requests/s. Poisson arrivals at 0.5×, 1× and 2× that
+rate then ran for 30 s each while `/v1/health` was sampled every 10 ms.
+
+| Offered load | Requests | Succeeded | `queue_full` | Admission wait p50 / p95 / p99 (ms) | Latency p50 of successes | Rejection latency p50 / p99 / max (ms) |
+|---|---|---|---|---|---|---|
+| 0.5× (74.6/s) | 2,245 | 1,938 | 307 (13.7%) | 0.39 / 22.2 / 25.6 | 26.4 ms | 0.46 / 2.44 / 3.48 |
+| 1× (149.2/s) | 4,427 | 2,324 | 2,103 (47.5%) | 16.0 / 24.1 / 25.4 | 43.9 ms | 0.47 / 2.44 / 8.15 |
+| 2× (298.3/s) | 9,024 | 2,279 | 6,745 (74.7%) | 21.3 / 25.8 / 26.9 | 50.1 ms | 0.47 / 2.41 / 9.47 |
+
+Across 8,319 health samples the peak was 2 in flight and 2 queued, never
+above the bounds, and every request ended either succeeded or `queue_full`.
+Throughput saturates at about 76–78 successful executions per second, not the
+149 estimated: two CPU-bound executions plus the load generator share two
+vCPUs, so concurrency does not scale linearly. With only two queue slots,
+Poisson bursts are rejected even at half the estimated rate. This is the
+bounded queue working as specified; operators should size `max_queued` and
+expect capacity below `max_in_flight / service time` on small hosts.
+Evidence: [summary](benchmarks/m5-admission-wasmtime-linux-amd64-48751811594-summary.txt),
+[requests](benchmarks/m5-admission-wasmtime-linux-amd64-48751811594-requests.csv.gz),
+[health](benchmarks/m5-admission-wasmtime-linux-amd64-48751811594-health.csv.gz).

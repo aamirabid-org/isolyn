@@ -1,0 +1,7 @@
+bounds: max_in_flight=2 max_queued=2
+single-client service time: median 13.41 ms; capacity 149.2 requests/s
+load 0.5x (74.6/s offered): 2245 requests {'queue_full': 307, 'succeeded': 1938}; queue_full rate 13.7%; admission_us p50 394 p95 22210 p99 25624 max 47781; latency p50 26.41 ms
+load 1.0x (149.2/s offered): 4427 requests {'queue_full': 2103, 'succeeded': 2324}; queue_full rate 47.5%; admission_us p50 16037 p95 24114 p99 25408 max 30263; latency p50 43.91 ms
+load 2.0x (298.3/s offered): 9024 requests {'queue_full': 6745, 'succeeded': 2279}; queue_full rate 74.7%; admission_us p50 21336 p95 25801 p99 26935 max 43737; latency p50 50.12 ms
+health: 8319 samples; peak in_flight 2, peak queued 2
+PASS
