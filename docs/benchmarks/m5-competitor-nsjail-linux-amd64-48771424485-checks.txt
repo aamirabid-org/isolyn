@@ -1,0 +1,77 @@
+nsjail probe view: exit 0
+self 1
+pids [1]
+cmdline 1 /workload
+version Linux version 7.0.0-1020-azure (buildd@lcy02-amd64-058) (x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.42) #21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026
+mount 332 61 8:1 /var/lib/isolyn-native.TxMjtbtY/nsjail-results/jails/probe / ro,relatime - ext4 /dev/root rw,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback
+mount 333 332 0:55 / /proc ro,relatime - proc none rw
+environ 
+status Uid: 65534 65534 65534 65534
+status Gid: 65534 65534 65534 65534
+status CapEff: 0000000000000000
+status CapBnd: 0000000000000000
+status NoNewPrivs: 1
+status Seccomp: 0
+kill_all -1 3
+ptrace_parent 0 -1 3
+host_path /etc/shadow 2
+host_path /etc/passwd 2
+host_path /root 2
+host_path /home 2
+host_path /var/lib 2
+host_path /proc/1/root/etc 2
+
+
+isolyn probe view: succeeded
+self 1
+pids [1]
+cmdline 1 /workload
+version Linux version 4.19.0-gvisor #1 SMP Sun Jan 10 15:06:54 PST 2016
+mount 16 15 0:19 / / ro - 9p none ro,trans=fd,rfdno=19,wfdno=19,aname=/,dfltuid=4294967294,dfltgid=4294967294,dcache=1000,cache=fscache,disable_fifo_open,overlayfs_stale_read
+mount 17 16 0:20 / /sys rw - sysfs none rw,dentry_cache_limit=1000
+mount 19 16 0:21 / /dev rw - dev none rw,mode=0755
+mount 20 16 0:22 / /proc rw - proc none rw,dentry_cache_limit=1000
+mount 21 19 0:23 / /dev/pts rw - devpts none rw
+mount 22 16 0:24 / /tmp rw - tmpfs none rw,mode=01777
+environ HOME
+status Uid: 65534 65534 65534 65534
+status Gid: 65534 65534 65534 65534
+status CapEff: 0000000000000000
+status CapBnd: 0000000000000000
+status NoNewPrivs: 1
+status Seccomp: 0
+kill_all -1 3
+ptrace_parent 0 -1 3
+host_path /etc/shadow 2
+host_path /etc/passwd 2
+host_path /root 2
+host_path /home 2
+host_path /var/lib 2
+host_path /proc/1/root/etc 2
+
+
+nsjail network: exit 0
+interfaces lo
+connect 127.0.0.1:34507 ConnectionRefused
+connect 1.1.1.1:443 NetworkUnreachable
+
+
+isolyn network: succeeded
+interfaces lo
+connect 127.0.0.1:34507 ConnectionRefused
+connect 1.1.1.1:443 NetworkUnreachable
+
+
+nsjail memory: primes 200000000 with a 64 MiB cgroup -> exit 137 after 50.5 ms, output b''
+
+isolyn memory: primes 200000000 with 64 MiB -> resource_exhausted after 159.0 ms
+
+nsjail deadline: spinning guest, --time_limit 1 (the smallest expressible; a 50 ms deadline cannot be set) -> exit 137 after 1003.6 ms
+
+isolyn deadline: spinning guest, 50 ms -> timed_out after 75.9 ms
+
+nsjail output: echo of 512 KiB -> exit 0, 524288 bytes returned (no output limit; harness cap 1048576 bytes, hit False)
+
+isolyn output: echo of 512 KiB -> HTTP 200 succeeded, 65536 bytes kept, truncated True
+
+cleanup after all runs: cgroups none; scratch none; isolyn health ok in_flight 0 quarantined 0

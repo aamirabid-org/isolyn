@@ -1,0 +1,106 @@
+bootstrap: 10000 resamples, seed 20261211; times in microseconds
+
+== session 48769633938
+outputs csv-to-json: identical across systems
+outputs echo: identical across systems
+outputs order-router: identical across systems
+outputs primes: identical across systems
+system   path               workload          n    median       p95       p99  95% CI median
+isolyn   isolyn_cli         csv-to-json     100  271223.2  281543.5  287297.4  [270200.7, 272359.6]
+isolyn   isolyn_http        csv-to-json     100  120412.1  130839.2  134583.6  [119216.6, 121118.8]
+nsjail   nsjail             csv-to-json     100    7149.6    9954.7   10132.7  [6718.7, 7744.3]
+isolyn   isolyn_cli         echo            100  265457.7  277089.5  281134.6  [264026.3, 266655.4]
+isolyn   isolyn_http        echo            100  115478.4  131006.0  307485.9  [114526.9, 116694.8]
+nsjail   nsjail             echo            100    5722.0    9438.0   10167.8  [5604.1, 6216.9]
+isolyn   isolyn_cli         order-router    100  265254.3  280097.2  300016.5  [264739.2, 267025.4]
+isolyn   isolyn_http        order-router    100  114858.9  123676.3  135295.1  [114117.5, 115754.2]
+nsjail   nsjail             order-router    100    6187.7    9085.4   10512.3  [5782.2, 6668.9]
+isolyn   isolyn_cli         primes          100  264397.5  273047.4  287262.2  [262769.0, 265431.7]
+isolyn   isolyn_http        primes          100  114855.9  128953.3  131131.4  [113973.4, 116587.1]
+nsjail   nsjail             primes          100    6055.2    8939.4    9946.2  [5868.6, 6712.3]
+
+== session 48771418644
+outputs csv-to-json: identical across systems
+outputs echo: identical across systems
+outputs order-router: identical across systems
+outputs primes: identical across systems
+system   path               workload          n    median       p95       p99  95% CI median
+isolyn   isolyn_cli         csv-to-json     100  272529.9  285489.7  299888.7  [271746.4, 274121.4]
+isolyn   isolyn_http        csv-to-json     100  103162.1  112405.0  120145.4  [101641.6, 103666.5]
+nsjail   nsjail             csv-to-json     100    5531.4    9412.1   10029.2  [5376.7, 6093.6]
+isolyn   isolyn_cli         echo            100  269121.8  277451.6  284763.3  [267781.7, 269789.4]
+isolyn   isolyn_http        echo            100   99993.4  108538.8  109695.1  [98469.6, 101157.7]
+nsjail   nsjail             echo            100    4716.9    8057.3    8899.6  [4435.8, 5361.6]
+isolyn   isolyn_cli         order-router    100  269624.2  280640.7  295910.2  [268667.1, 270849.0]
+isolyn   isolyn_http        order-router    100   99681.8  109017.6  113302.5  [98750.8, 100594.4]
+nsjail   nsjail             order-router    100    4514.9    8197.4    8969.0  [4390.2, 5142.5]
+isolyn   isolyn_cli         primes          100  270078.1  280980.5  294500.2  [269093.2, 270790.6]
+isolyn   isolyn_http        primes          100  100034.9  107907.4  114235.8  [98450.4, 101133.5]
+nsjail   nsjail             primes          100    4961.8    8331.2    9482.2  [4882.6, 5604.3]
+
+== session 48771424485
+outputs csv-to-json: identical across systems
+outputs echo: identical across systems
+outputs order-router: identical across systems
+outputs primes: identical across systems
+system   path               workload          n    median       p95       p99  95% CI median
+isolyn   isolyn_cli         csv-to-json     100  259642.1  269550.0  271675.2  [258649.4, 260510.2]
+isolyn   isolyn_http        csv-to-json     100  100705.8  107991.7  120232.7  [99636.2, 101833.2]
+nsjail   nsjail             csv-to-json     100    5275.2    8201.3    9023.3  [5165.2, 5783.2]
+isolyn   isolyn_cli         echo            100  256659.9  268056.6  290542.3  [255686.4, 257548.3]
+isolyn   isolyn_http        echo            100   95544.8  106118.6  111195.9  [95119.0, 96762.1]
+nsjail   nsjail             echo            100    4682.3    8594.3    9583.5  [4421.9, 5222.4]
+isolyn   isolyn_cli         order-router    100  255862.1  265573.3  277474.8  [254545.2, 257541.9]
+isolyn   isolyn_http        order-router    100   95840.3  101083.5  102627.7  [94830.0, 97221.1]
+nsjail   nsjail             order-router    100    4460.1    7960.2    8841.7  [4326.1, 5094.8]
+isolyn   isolyn_cli         primes          100  257442.2  270158.8  572603.5  [256196.4, 257845.4]
+isolyn   isolyn_http        primes          100   96693.8  103939.1  109342.9  [94955.2, 97944.1]
+nsjail   nsjail             primes          100    5424.6    8191.0    8553.2  [4889.1, 6011.2]
+
+== paired differences (second minus first), from per-round medians
+csv-to-json: isolyn/isolyn_cli -> nsjail/nsjail: second faster
+  48769633938: 5 rounds, median -264211.8 [-265401.2, -262051.0]
+  48771418644: 5 rounds, median -267049.0 [-270413.8, -266171.9]
+  48771424485: 5 rounds, median -254343.9 [-255083.6, -253183.2]
+echo: isolyn/isolyn_cli -> nsjail/nsjail: second faster
+  48769633938: 5 rounds, median -259831.5 [-261743.0, -256642.9]
+  48771418644: 5 rounds, median -264589.5 [-264796.9, -262707.4]
+  48771424485: 5 rounds, median -251610.7 [-252866.1, -250239.8]
+order-router: isolyn/isolyn_cli -> nsjail/nsjail: second faster
+  48769633938: 5 rounds, median -258743.7 [-261689.1, -256428.0]
+  48771418644: 5 rounds, median -265043.8 [-266546.0, -263839.4]
+  48771424485: 5 rounds, median -252393.6 [-253046.6, -248407.2]
+primes: isolyn/isolyn_cli -> nsjail/nsjail: second faster
+  48769633938: 5 rounds, median -258245.2 [-259082.3, -257136.4]
+  48771418644: 5 rounds, median -265018.2 [-265873.0, -264141.5]
+  48771424485: 5 rounds, median -252439.1 [-253231.3, -250255.9]
+csv-to-json: isolyn/isolyn_http -> nsjail/nsjail: second faster
+  48769633938: 5 rounds, median -113570.6 [-113872.5, -111854.8]
+  48771418644: 5 rounds, median -97762.7 [-97979.9, -95184.6]
+  48771424485: 5 rounds, median -95382.3 [-95959.0, -94845.9]
+echo: isolyn/isolyn_http -> nsjail/nsjail: second faster
+  48769633938: 5 rounds, median -109938.5 [-111437.2, -107920.9]
+  48771418644: 5 rounds, median -95591.1 [-96849.3, -92358.9]
+  48771424485: 5 rounds, median -90526.1 [-91961.0, -90000.4]
+order-router: isolyn/isolyn_http -> nsjail/nsjail: second faster
+  48769633938: 5 rounds, median -108415.3 [-110074.1, -106391.4]
+  48771418644: 5 rounds, median -95635.5 [-96483.8, -93877.4]
+  48771424485: 5 rounds, median -90754.9 [-92662.3, -88047.3]
+primes: isolyn/isolyn_http -> nsjail/nsjail: second faster
+  48769633938: 5 rounds, median -108651.1 [-110674.0, -107770.9]
+  48771418644: 5 rounds, median -94600.1 [-96661.3, -91934.9]
+  48771424485: 5 rounds, median -91133.9 [-92612.3, -88036.4]
+
+== cross-session variability of the median
+isolyn   isolyn_cli         csv-to-json   medians 271223.2, 272529.9, 259642.1  spread 4.8%
+isolyn   isolyn_http        csv-to-json   medians 120412.1, 103162.1, 100705.8  spread 19.1%
+nsjail   nsjail             csv-to-json   medians 7149.6, 5531.4, 5275.2  spread 33.9%
+isolyn   isolyn_cli         echo          medians 265457.7, 269121.8, 256659.9  spread 4.7%
+isolyn   isolyn_http        echo          medians 115478.4, 99993.4, 95544.8  spread 19.9%
+nsjail   nsjail             echo          medians 5722.0, 4716.9, 4682.3  spread 22.0%
+isolyn   isolyn_cli         order-router  medians 265254.3, 269624.2, 255862.1  spread 5.2%
+isolyn   isolyn_http        order-router  medians 114858.9, 99681.8, 95840.3  spread 19.1%
+nsjail   nsjail             order-router  medians 6187.7, 4514.9, 4460.1  spread 38.3%
+isolyn   isolyn_cli         primes        medians 264397.5, 270078.1, 257442.2  spread 4.8%
+isolyn   isolyn_http        primes        medians 114855.9, 100034.9, 96693.8  spread 18.2%
+nsjail   nsjail             primes        medians 6055.2, 4961.8, 5424.6  spread 20.2%

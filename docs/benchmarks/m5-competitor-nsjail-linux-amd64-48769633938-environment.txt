@@ -1,0 +1,78 @@
+e16111103d44f467defa809414a84bbde8ab6d0c
+Linux 7.0.0-1020-azure x86_64
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           48 bits physical, 48 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  2
+On-line CPU(s) list:                     0,1
+Vendor ID:                               AuthenticAMD
+Model name:                              AMD EPYC 7763 64-Core Processor
+CPU family:                              25
+Model:                                   1
+Thread(s) per core:                      2
+Core(s) per socket:                      1
+Socket(s):                               1
+Stepping:                                1
+BogoMIPS:                                4890.85
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good nopl tsc_reliable nonstop_tsc cpuid extd_apicid aperfmperf tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy svm cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext vmmcall fsgsbase bmi1 avx2 smep bmi2 erms invpcid rdseed adx smap clflushopt clwb sha_ni xsaveopt xsavec xgetbv1 xsaves user_shstk clzero xsaveerptr rdpru arat npt nrip_save tsc_scale vmcb_clean flushbyasid decodeassists pausefilter pfthreshold v_vmsave_vmload umip vaes vpclmulqdq rdpid fsrm
+Virtualization:                          AMD-V
+Hypervisor vendor:                       Microsoft
+Virtualization type:                     full
+L1d cache:                               32 KiB (1 instance)
+L1i cache:                               32 KiB (1 instance)
+L2 cache:                                512 KiB (1 instance)
+L3 cache:                                32 MiB (1 instance)
+NUMA node(s):                            1
+NUMA node0 CPU(s):                       0,1
+Vulnerability Gather data sampling:      Not affected
+Vulnerability Ghostwrite:                Not affected
+Vulnerability Indirect target selection: Not affected
+Vulnerability Itlb multihit:             Not affected
+Vulnerability L1tf:                      Not affected
+Vulnerability Mds:                       Not affected
+Vulnerability Meltdown:                  Not affected
+Vulnerability Mmio stale data:           Not affected
+Vulnerability Old microcode:             Not affected
+Vulnerability Reg file data sampling:    Not affected
+Vulnerability Retbleed:                  Not affected
+Vulnerability Spec rstack overflow:      Vulnerable: Safe RET, no microcode
+Vulnerability Spec store bypass:         Vulnerable
+Vulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+Vulnerability Spectre v2:                Mitigation; Retpolines; STIBP disabled; RSB filling; PBRSB-eIBRS Not affected; BHI Not affected
+Vulnerability Srbds:                     Not affected
+Vulnerability Tsa:                       Vulnerable: No microcode
+Vulnerability Tsx async abort:           Not affected
+Vulnerability Vmscape:                   Not affected
+systemd 255 (255.4-1ubuntu8.19)
++PAM +AUDIT +SELINUX +APPARMOR +IMA +SMACK +SECCOMP +GCRYPT -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 -IDN +IPTC +KMOD +LIBCRYPTSETUP +LIBFDISK +PCRE2 -PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD -BPF_FRAMEWORK -XKBCOMMON +UTMP +SYSVINIT default-hierarchy=unified
+cpuset cpu io memory hugetlb pids rdma misc dmem
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-unknown-linux-gnu
+release: 1.100.1
+LLVM version: 23.1.5
+74447d1112670c00baa2e5a9683153c1c09a37ad4ce88f5bf9999c5991f3be88  Cargo.lock
+327b4c5e7080af993c10769f1ad2d7c4dafe77db04c41bd3c93c07a86c12a9ee  /home/runner/work/_temp/isolyn-native-echo
+5d174cf7b89d2008160e7628bdd5dd97a5855d19caae0a52914e9738f2fd3c02  /home/runner/work/_temp/isolyn-cgroup-pressure
+285e67779519c0e673fa180ca00eb3ce9b31d06f5aa806dbc4c36b45c18fed99  /home/runner/work/_temp/isolyn-native-probe
+1beb4aad5f88904b9bf51826823b223c634ea7e7d7befcc84345df772050780e  wasm32-wasip1/release/csv_to_json.wasm
+b8f62045941a41902305ad8dbf9263b4ace8263c41d0640eb2ba58050b6c3ed6  wasm32-wasip1/release/echo.wasm
+0866ce5a7ccc2a9af3320d75ec67fcd0314e7dcc011049dcdca8498b90b72533  wasm32-wasip1/release/order_router.wasm
+3720e07b2898fb9d0d464b47bcd84a669e804fb678ba777f8583c00c298e769c  wasm32-wasip1/release/primes.wasm
+b4f4ec35374861b4663c2324d2acb2679865222a038509b48312d3623fbac6ef  x86_64-unknown-linux-musl/release/echo
+a33016c9cfa28d26115819df020e428573baa51183285ef0462465272a64874d  x86_64-unknown-linux-musl/release/csv_to_json
+96732b12e4e67e7ff440c7bc07619213aa9deb659a8aa5c82ac70fba680d101c  x86_64-unknown-linux-musl/release/primes
+0fafa03867ab1246738afd3daed9bc2adb7bc02378fdda6a194d633863011982  x86_64-unknown-linux-musl/release/order_router
+nsjail commit f78475530b46d0186111a9096b30725f816b55fe
+ 76d0f41bf3eb5c4008713d64b9767b461a9129a3 kafel (76d0f41)
+ Usage: /home/runner/work/_temp/nsjail/nsjail [options] -- path_to_command [args]
+ Options:
+  --help|-h 
+2a740ac196d27176216788f6213d585cd5b5933f83f2c9bff31ce95cd64939d4  /home/runner/work/_temp/nsjail/nsjail
+libnl-route-3-dev:amd64	3.7.0-0.3build1.1
+libprotobuf-dev:amd64	3.21.12-8.2ubuntu0.4
+protobuf-compiler	3.21.12-8.2ubuntu0.4
+setup seconds: build dependencies 13, nsjail build 27

@@ -1,0 +1,5 @@
+isolyn serve: listening after 0.159 s
+isolyn serve idle 30 s: 0.000 CPU-s, RSS 12492 -> 12492 KiB
+nsjail: no resident process; each execution is one nsjail process
+nsjail first echo: exit 0, 9.6 ms, output b'first'
+isolyn http first echo: status 200, 112.7 ms, outcome succeeded

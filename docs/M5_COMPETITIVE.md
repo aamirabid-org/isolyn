@@ -6,7 +6,7 @@ verification). Results are grouped by isolation class and never combined into
 a single ranking. Every number below comes from hosted GitHub runners; raw
 samples are under [benchmarks/](benchmarks/README.md).
 
-Status: Extism complete. nsjail and OpenSandbox pending. Tier C (microVMs)
+Status: Extism and nsjail complete; OpenSandbox in progress. Tier C (microVMs)
 awaits a separate addendum: the KVM probe showed `/dev/kvm` usable on hosted
 runners ([session 1](benchmarks/m5-kvm-probe-linux-amd64-48700978340.txt),
 [session 2](benchmarks/m5-kvm-probe-linux-amd64-48702063455.txt)).
@@ -147,6 +147,137 @@ Cargo's checksums. Reproduce with the `extism` job of
 `.github/workflows/competitors.yml`; `summarize.py` takes the session
 directories after `gunzip` of the sample files.
 
-## 2. Fresh sandbox per execution: nsjail 3.6 (pending)
+## 2. Fresh sandbox per execution: nsjail 3.6 vs Isolyn gVisor
+
+**What is compared.** One new sandbox per execution, the same four static
+AMD64 executables and inputs, the same delegated cgroup on the same runner,
+root inside the verification service. nsjail 3.6 (`f784755`) puts the guest
+in Linux namespaces with cgroup v2 limits and **shares the host kernel**;
+Isolyn runs it under gVisor (runsc `20261207.3`, systrap), whose guest talks
+to a user-space kernel. These are **different isolation classes**: this
+section measures what each costs, not which is safer.
+
+Paths, rotated in order every round:
+
+- `nsjail`: one `nsjail --mode o` process per execution: `--chroot` to a
+  directory holding only the executable, `--user/--group 65534`,
+  `--time_limit 2`, cgroup v2 memory 64 MiB with zero swap, 32 PIDs, 1 CPU.
+  nsjail's default seccomp policy is none (`Seccomp: 0` in the probe).
+- `isolyn_http`: `isolyn serve` on loopback, one request per execution on a
+  persistent connection; every request starts and deletes a fresh gVisor
+  sandbox (2 s, 64 MiB, 64 KiB output).
+- `isolyn_cli`: one `isolyn run` process per execution, which also loads the
+  configuration, digests and registers the artifacts and creates the worker.
+
+Sessions: runs
+[48769633938](https://github.com/aamirabid-org/isolyn/actions/runs/48769633938)
+(AMD EPYC 7763),
+[48771418644](https://github.com/aamirabid-org/isolyn/actions/runs/48771418644)
+(Xeon Platinum 8370C) and
+[48771424485](https://github.com/aamirabid-org/isolyn/actions/runs/48771424485)
+(Xeon Platinum 8573C). Each: 5 rounds × 20 samples, n = 100 per path and
+workload per session, 1,200 samples per session, all `ok`. Outputs were
+byte-identical across all three paths in every session.
+
+Excluded, with evidence kept: run
+[48766409159](https://github.com/aamirabid-org/isolyn/actions/runs/48766409159)
+completed but every nsjail execution exited 255
+([checks](benchmarks/m5-competitor-nsjail-linux-amd64-48766409159-invalid-checks.txt)).
+Verbose runs in
+[48768227031](https://github.com/aamirabid-org/isolyn/actions/runs/48768227031)
+([diagnostics](benchmarks/m5-competitor-nsjail-linux-amd64-48768227031-diagnostics.txt))
+showed nsjail creating the `/proc` mount point after switching to UID 65534,
+which cannot write the root-owned chroot; the harness now creates the mount
+point. That run also recorded three Isolyn samples as failed: the service
+closes a keep-alive connection that sends nothing for 5 s
+(`service.header_timeout_ms`), and the client did not reconnect. The client
+now opens a new connection, outside the timed interval, after 4 s idle.
+Earlier failed setups (48752502543, 48756606955) are in the
+[Actions ledger](ACTIONS_LEDGER.md).
+
+### 2.1 Latency (ms, per session)
+
+| Workload | Path | Median s1 / s2 / s3 | p95 s1 / s2 / s3 | p99 s1 / s2 / s3 |
+|---|---|---|---|---|
+| echo | nsjail | 5.7 / 4.7 / 4.7 | 9.4 / 8.1 / 8.6 | 10.2 / 8.9 / 9.6 |
+| echo | isolyn_http | 115.5 / 100.0 / 95.5 | 131.0 / 108.5 / 106.1 | 307.5 / 109.7 / 111.2 |
+| echo | isolyn_cli | 265.5 / 269.1 / 256.7 | 277.1 / 277.5 / 268.1 | 281.1 / 284.8 / 290.5 |
+| csv-to-json | nsjail | 7.1 / 5.5 / 5.3 | 10.0 / 9.4 / 8.2 | 10.1 / 10.0 / 9.0 |
+| csv-to-json | isolyn_http | 120.4 / 103.2 / 100.7 | 130.8 / 112.4 / 108.0 | 134.6 / 120.1 / 120.2 |
+| csv-to-json | isolyn_cli | 271.2 / 272.5 / 259.6 | 281.5 / 285.5 / 269.6 | 287.3 / 299.9 / 271.7 |
+| primes | nsjail | 6.1 / 5.0 / 5.4 | 8.9 / 8.3 / 8.2 | 9.9 / 9.5 / 8.6 |
+| primes | isolyn_http | 114.9 / 100.0 / 96.7 | 129.0 / 107.9 / 103.9 | 131.1 / 114.2 / 109.3 |
+| primes | isolyn_cli | 264.4 / 270.1 / 257.4 | 273.0 / 281.0 / 270.2 | 287.3 / 294.5 / 572.6 |
+| order-router | nsjail | 6.2 / 4.5 / 4.5 | 9.1 / 8.2 / 8.0 | 10.5 / 9.0 / 8.8 |
+| order-router | isolyn_http | 114.9 / 99.7 / 95.8 | 123.7 / 109.0 / 101.1 | 135.3 / 113.3 / 102.6 |
+| order-router | isolyn_cli | 265.3 / 269.6 / 255.9 | 280.1 / 280.6 / 265.6 | 300.0 / 295.9 / 277.5 |
+
+Paired differences of per-round medians (`isolyn_http` minus `nsjail`), with
+95% bootstrap intervals, are 90–114 ms for every workload in every session,
+none including zero ([summary](benchmarks/m5-competitor-nsjail-summary.txt)).
+The cross-session spread of medians is 18–20% for `isolyn_http`, 20–38% for
+nsjail and about 5% for `isolyn_cli`.
+
+**Finding: an nsjail execution is about 20 times faster than a fresh Isolyn
+gVisor sandbox** (≈5 ms against ≈100 ms), consistently and well outside the
+intervals. Almost all of Isolyn's time is gVisor sandbox startup and
+teardown: the service's own reported execution time is within 0.6 ms of the
+client's (medians 115.9/100.0/96.7 ms server against 116.5/100.6/97.2 ms
+client), and the matched runsc baseline in [BENCHMARKS](BENCHMARKS.md)
+measured Isolyn within a few percent of direct runsc through the same
+launcher. `isolyn run` adds a further ≈155–170 ms per call for process start,
+configuration, artifact digests and worker creation; a resident service
+avoids it.
+
+**Connection handling does not distort these figures.** On the
+`isolyn_http` path the first request after a path switch can follow an idle
+reconnect; the reconnect itself is outside the timing. For those requests
+the client-minus-server overhead was 0.50–1.49 ms against a median of
+0.50–0.54 ms for all others, on ≈100 ms executions.
+
+### 2.2 Enforcement, observed
+
+Identical in all three sessions
+([s1](benchmarks/m5-competitor-nsjail-linux-amd64-48769633938-checks.txt),
+[s2](benchmarks/m5-competitor-nsjail-linux-amd64-48771418644-checks.txt),
+[s3](benchmarks/m5-competitor-nsjail-linux-amd64-48771424485-checks.txt)):
+
+| Check | Isolyn (gVisor) | nsjail |
+|---|---|---|
+| Guest identity | UID/GID 65534, no capabilities, `NoNewPrivs` 1 | UID/GID 65534, no capabilities, `NoNewPrivs` 1 |
+| Kernel seen by the guest | gVisor's (`4.19.0-gvisor`) | **the host's** (`7.0.0-…-azure`) |
+| Syscall filter on the guest | gVisor Sentry (guest syscalls never reach the host kernel directly) | none by default (`Seccomp: 0`); nsjail supports Kafel policies, not configured here |
+| Processes, host paths | own PID 1 only; no probed host path visible | own PID 1 only; no probed host path visible |
+| Mounts | read-only root, own `/proc`, `/sys`, `/dev`, `/tmp` | read-only bind of the chroot, `/proc` |
+| Environment | `HOME` only | empty |
+| Network | `lo` only; loopback port refused; 1.1.1.1 unreachable | `lo` only; same outcomes |
+| 200 MB allocation, 64 MiB | `resource_exhausted` after 159–199 ms | killed (exit 137) after 48–62 ms |
+| Spinning guest | `timed_out` at a 50 ms deadline, 74–77 ms end to end | killed at 1,003–1,004 ms: `--time_limit` is whole seconds, so **a 50 ms deadline cannot be expressed** |
+| 512 KiB of output | 64 KiB kept, `truncated` flagged | all 512 KiB returned; **no output limit** (harness cap 1 MiB not reached) |
+| Cleanup | no workload cgroups or scratch left; health `in_flight` 0, `quarantined` 0 | no `NSJAIL.*` cgroups left |
+
+Both enforce memory through cgroup v2 in the same delegated subtree. The
+difference that matters is the boundary: an nsjail guest makes system calls
+to the host kernel, so a host-kernel vulnerability reachable through them is
+in scope; a gVisor guest's calls are served by the Sentry. That is a design
+property of each system, not something these checks measure.
+
+### 2.3 Operational record
+
+| | Isolyn | nsjail |
+|---|---|---|
+| Build on a clean runner | part of the Isolyn build | apt build dependencies 12–13 s, `make` 26–27 s; links libprotobuf and libnl |
+| Resident process | `isolyn serve`: listening in 0.15–0.18 s; idle 30 s: 0.000 CPU-s, RSS ≈12.5 MiB unchanged | none; one process per execution |
+| First execution | HTTP 113–603 ms (first sandbox) | 9.4–9.8 ms |
+| Privileges | root for runsc and cgroups (delegated service) | root for namespaces and cgroups (same service) |
+| Configuration | one TOML file (artifacts pinned by digest, limits, policy) | command-line flags per execution |
+| Harness | one 346-line Python harness drives both (`benches/competitors/nsjail/bench.py`) | |
+
+nsjail is a mature, single-binary jail with fine-grained options (Kafel
+seccomp policies, rlimits, mounts) and very low per-execution cost. It has no
+service, admission control, artifact registry, output limit or sub-second
+deadline; a caller building those around it would write them. Isolyn
+provides those, and a user-space kernel between guest and host, at about
+100 ms per fresh sandbox.
 
 ## 3. Container platform: OpenSandbox release-1.3.0, runc and gVisor (pending)
