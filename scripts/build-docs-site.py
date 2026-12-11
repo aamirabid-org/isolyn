@@ -21,6 +21,8 @@ ROOT_PAGES = [
     "CODE_OF_CONDUCT.md",
 ]
 LINK = re.compile(r"(\]\()([^)\s]+)(\))")
+# Relative paths in HTML src and srcset attributes, such as the README logo.
+ATTR = re.compile(r'((?:src|srcset)=")([^"\s]+)(")')
 BOOK = """[book]
 title = "Isolyn"
 language = "en"
@@ -69,7 +71,7 @@ def rewrite(text, repo_file, repo_url):
             new = os.path.relpath(mapped, here or ".")
         return match.group(1) + new + sep + anchor + match.group(3)
 
-    return LINK.sub(fix, text)
+    return ATTR.sub(fix, LINK.sub(fix, text))
 
 
 def main():

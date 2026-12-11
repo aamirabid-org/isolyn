@@ -67,7 +67,7 @@ Cloudflare Pages is not recommended for v0.1.0. It adds an account, and its main
 
 ## Custom domain (isolyn.dev)
 
-Prepared, but not active. It depends on the owner registering the domain and confirming it. GitHub's documented setup for a site deployed by a custom Actions workflow is:
+`isolyn.dev` is the official domain. The owner registered it through Cloudflare Registrar, and Cloudflare manages its DNS and email routing. GitHub organisation domain verification is complete, and its TXT record stays in place. The website records are added DNS-only (not proxied) at deployment. GitHub's documented setup for a site deployed by a custom Actions workflow is:
 
 1. **Register the domain** (owner).
 2. **Verify it for the organisation** in organisation **Settings → Pages → Verified domains**. GitHub gives a TXT record named `_github-pages-challenge-aamirabid-org.isolyn.dev`. Verification stops other GitHub accounts from claiming the domain or its subdomains.
@@ -86,4 +86,4 @@ The site uses relative links, so it works at the `github.io/isolyn/` path and at
 
 ## Brand assets
 
-The owner will supply the logo (light and dark), the favicon and the social preview. [`docs/assets/brand/`](assets/brand/README.md) lists the files, their specifications and the integration steps.
+The approved assets are in [`docs/assets/brand/`](assets/brand/README.md), with the favicon in `docs/theme/`. Their use is governed by the [brand licence](../BRAND_LICENSE.md).

@@ -29,11 +29,13 @@ Run hostile or adversarial workloads only in disposable environments without cre
 | Latest 0.1.x release | Security fixes |
 | Earlier releases and unreleased revisions | No |
 
-Isolyn has no release yet. Until 0.1.0 is published, fixes land on `main` only.
+Fixes are published as new 0.1.x releases. Revisions on `main` between releases are not supported.
 
 ## Reporting a vulnerability
 
-Report suspected vulnerabilities through GitHub private vulnerability reporting: open the repository's **Security** tab and choose **Report a vulnerability**. Do not use a public issue, pull request or discussion.
+Report suspected vulnerabilities through GitHub private vulnerability reporting: open the repository's **Security** tab and choose **Report a vulnerability**. This is the preferred channel.
+
+If you cannot use GitHub, email security@isolyn.dev instead. Do not use a public issue, pull request or discussion.
 
 Include:
 

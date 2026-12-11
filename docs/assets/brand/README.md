@@ -1,47 +1,53 @@
-# Brand assets and project contacts
+# Brand assets
 
-This page lists what the owner will supply and where each item goes. Nothing listed here exists yet. Until it does, the README and the site use the name and the tagline in text only, and no file references a missing asset.
+The official Isolyn visual identity, approved by the owner. Use of these files
+and of the name is governed by the [brand licence](../../../BRAND_LICENSE.md), not by
+the Apache License 2.0 that covers the software.
 
-The tagline is **"One interface. Multiple runtimes."**
+- **Name:** Isolyn. The wordmark is set in lower case: `isolyn`.
+- **Tagline:** One interface. Multiple runtimes.
+- **Website:** https://isolyn.dev
 
-## Assets
+## Colours
 
-| Asset | File | Specification | Where it is used |
-|---|---|---|---|
-| Logo, for light backgrounds | `docs/assets/brand/logo-light.svg` | SVG with a transparent background and no embedded raster images; legible from 24 px high | README header; website |
-| Logo, for dark backgrounds | `docs/assets/brand/logo-dark.svg` | The same, for dark backgrounds | README header in GitHub's dark theme |
-| Mark only (optional) | `docs/assets/brand/mark.svg` | A square symbol without the word | Favicon source |
-| Favicon | `docs/theme/favicon.svg` and `docs/theme/favicon.png` | A square SVG, and a 32 × 32 px PNG fallback | Documentation site. mdBook reads `theme/` in its source directory, which is `docs/`. |
-| Social preview | `docs/assets/brand/social-preview.png` | 1280 × 640 px PNG, under 1 MB, with key content in the central 1200 × 600 px. It shows the logo and the tagline. | Uploaded by hand under repository **Settings → General → Social preview**. GitHub offers no API for it. |
-
-Guidelines:
-- Do not use another project's marks, including the WebAssembly, Wasmtime, gVisor or Rust logos.
-- State the licence for each asset. Original artwork can be licensed with the project under Apache-2.0, or the owner can keep the logo under separate terms; record which.
-
-## Contacts
-
-| Purpose | What is needed | Files to change |
+| Name | Hex | Use |
 |---|---|---|
-| Code of Conduct enforcement | A dedicated private address, for example `conduct@isolyn.dev`, monitored by a named person | `CODE_OF_CONDUCT.md`, section "Enforcement": replace the GitHub profile with the address |
-| Security reports | GitHub private vulnerability reporting stays the primary channel. Optional fallback: `security@isolyn.dev`. | `SECURITY.md`, section "Reporting a vulnerability": add the fallback address, if there is one |
-| Project website | `https://isolyn.dev`, if registered | Repository homepage only, through `scripts/apply-public-settings.sh --domain isolyn.dev` |
+| Navy | `#0F172A` | Wordmark and icon on light backgrounds; background of the favicon and the social preview |
+| Teal | `#14B8A6` | Icon frame and middle layer; accent text |
+| Off-white | `#F8FAFC` | Wordmark and icon on dark backgrounds |
 
-Each address is tested before it is published: a test message must reach the person named for it.
+## Files
 
-## Integration steps, once the assets arrive
+| File | Size | Use |
+|---|---|---|
+| `logo-light.svg`, `logo-light.png` | 500 × 160 (PNG 1000 × 320) | Logo with wordmark, for light backgrounds |
+| `logo-dark.svg`, `logo-dark.png` | 500 × 160 (PNG 1000 × 320) | Logo with wordmark, for dark backgrounds |
+| `logo-tile.svg` | 540 × 196 | The light logo on an off-white (`#F8FAFC`) rounded tile. A neutral fallback that is legible on light and dark pages, where light and dark switching is not supported. Derived from `logo-light.svg` without changing the logo. |
+| `icon-light.svg`, `icon-light.png` | 160 × 160 (PNG 512 × 512) | Icon alone, for light backgrounds and small placements |
+| `icon-dark.svg`, `icon-dark.png` | 160 × 160 (PNG 512 × 512) | Icon alone, for dark backgrounds |
+| `favicon.ico` | 16, 32, 48 and 64 px | Browsers and tools that need ICO |
+| `../../theme/favicon.svg`, `../../theme/favicon.png` | 64 × 64 | Favicon of the documentation site. mdBook reads these files from its theme directory. |
+| `social-preview.svg`, `social-preview.png` | 1280 × 640 | GitHub social preview and link cards |
 
-1. **Check the files.**
-   - Validate each SVG as XML. Render the logos and the favicon on light and dark backgrounds.
-   - Check the PNG sizes.
-2. **README header.** Add this above the tagline. It shows the dark logo in GitHub's dark theme; crates.io shows the light one.
-   ```html
-   <picture>
-     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/logo-dark.svg">
-     <img alt="Isolyn" src="docs/assets/brand/logo-light.svg" height="72">
-   </picture>
-   ```
-3. **Site favicon.** Add `docs/theme/favicon.svg` and `favicon.png`.
-4. **Contacts.** Update `CODE_OF_CONDUCT.md` and `SECURITY.md` as in the table.
-5. **Social preview.** Upload the image after the visibility change. It is not part of a commit.
-6. **Domain**, if registered (see [the website plan](../../WEBSITE_PLAN.md#custom-domain-isolyndev)).
-7. **Freeze and verify.** Freeze the result as the final release candidate and run the full verification on it ([G2 report §24](../../G2_RELEASE_CANDIDATE.md#24-path-to-the-final-release-candidate)).
+Every logo and icon has a transparent background, except `logo-tile.svg`.
+The favicon and the social preview have a navy background. Text is converted to outlines, so no font is
+needed.
+
+## Usage
+
+- Use the light variants on light backgrounds and the dark variants on dark backgrounds. A variant on the wrong background is almost invisible.
+- Keep clear space around the logo of at least one icon stroke width.
+- Below about 40 px high, use the icon instead of the logo.
+- Do not recolour, stretch, rotate or add effects to the logo.
+
+Where the logo is used in the project:
+- the README header uses `<picture>`. Readers see the dark logo when their system is in dark mode and the light logo otherwise. Renderers that ignore `<source>`, such as some package registries, show `logo-tile.svg`.
+- the documentation site uses the same header, and the favicon from `docs/theme/`;
+- the social preview is uploaded by hand under repository **Settings → General → Social preview**, because GitHub has no API for it.
+
+## Provenance
+
+- The assets were supplied by the owner on 2026-12-11 and audited before integration:
+  - SVGs contain no scripts, external references, embedded images, metadata or generator comments;
+  - PNGs carry no text, EXIF or ICC metadata.
+- The wordmark letterforms come from the Inter typeface (SIL Open Font License 1.1), converted to outlines. See the [brand licence](../../../BRAND_LICENSE.md#third-party-notice).

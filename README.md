@@ -1,6 +1,17 @@
-# Isolyn
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/logo-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/brand/logo-light.svg">
+    <img alt="Isolyn" src="docs/assets/brand/logo-tile.svg" width="300">
+  </picture>
+</h1>
 
 **One interface. Multiple runtimes.**
+
+[Website and documentation](https://isolyn.dev) ·
+[Releases](https://github.com/aamirabid-org/isolyn/releases) ·
+[crates.io](https://crates.io/crates/isolyn) ·
+[Security](SECURITY.md)
 
 Isolyn runs short-lived, operator-registered workloads with explicit limits
 and denied-by-default capabilities. You call it from a Rust library, a CLI
@@ -182,4 +193,5 @@ Everything else, including the roadmap and the development records, is in the
 - **Changes:** see the [changelog](CHANGELOG.md). Isolyn is pre-1.0, so a 0.y
   release may change the Rust API.
 
-Licensed under [Apache-2.0](LICENSE).
+The software is licensed under [Apache-2.0](LICENSE). The Isolyn name and logo
+are covered by the separate [brand licence](BRAND_LICENSE.md).

@@ -256,7 +256,7 @@ Each step starts only after the previous one is verified. Steps 3, 8 and 10 cann
 4. **Apply the public settings.**
    ```sh
    scripts/apply-public-settings.sh          # review the plan
-   scripts/apply-public-settings.sh --apply  # then read back the settings
+   scripts/apply-public-settings.sh --apply --domain isolyn.dev  # then read back the settings
    ```
 5. **Tag the release commit.**
    ```sh
@@ -513,10 +513,13 @@ The `Cargo.toml` description is unchanged, because it is part of the candidate.
    Optionally, align the `Cargo.toml` description with the new repository description. That is package metadata, not engine code, and it is the only non-documentation change allowed.
 2. **Check the scope against `46f25c5`:**
    ```sh
-   git diff --stat 46f25c5 <final> -- . ':!docs/*' ':!README.md' ':!CODE_OF_CONDUCT.md' ':!SECURITY.md' ':!Cargo.toml'
-   git diff 46f25c5 <final> -- Cargo.toml
+   git diff --stat 46f25c5 <final> -- . ':!docs/*' ':!README.md' ':!CODE_OF_CONDUCT.md' ':!SECURITY.md' ':!SUPPORT.md' ':!BRAND_LICENSE.md' ':!Cargo.toml' ':!scripts/build-docs-site.py' ':!scripts/apply-public-settings.sh'
+   git diff 46f25c5 <final> -- Cargo.toml Cargo.lock
    ```
-   The first command must print nothing. The second may show only the `description` line.
+   - The first command must print nothing.
+   - The second may show only the `description` and `homepage` lines of `Cargo.toml`.
+   - `scripts/build-docs-site.py` may only gain the rewriting of HTML `src` and `srcset` paths (§25).
+   - `scripts/apply-public-settings.sh` may only carry its `--domain` option, from `b1f08f9`.
 3. **Record the final commit** as the release candidate in this report.
 4. **Verify it fully once runners are available,** on public runners after step 3 of §15 or after the 2027-01-01 reset:
    - Linux CI on AMD64 and ARM64;
@@ -531,3 +534,82 @@ The `Cargo.toml` description is unchanged, because it is part of the candidate.
 Until then:
 - the repository stays private;
 - there are no tags, releases, packages, Pages deployment, domains or announcements.
+
+## 25. Final consolidation
+
+Prepared from the owner's branding package. After the owner's G2 authorisation on 2026-12-11, it was committed as the single final consolidation commit, and that commit is the frozen release candidate. Its SHA, and the verification on it, are recorded in the [M6 acceptance record](M6_PLAN.md). `b1f08f9` and `46f25c5` are unchanged.
+
+### Asset audit
+
+| Check | Result |
+|---|---|
+| Inventory | Logo light and dark (SVG, and 1000 × 320 PNG). Icon light and dark (SVG, and 512 × 512 PNG). Favicon (64 × 64 SVG and PNG; ICO with 16, 32, 48 and 64 px images). Social preview (1280 × 640 SVG, and an opaque RGB PNG of 46 KB). |
+| SVG safety | Each SVG was read in full. None has a script, external reference, embedded raster, `<metadata>` or comment. They use only paths, rectangles and groups, and the text is converted to outlines. |
+| Raster metadata | No `tEXt`, `iTXt`, `zTXt`, `eXIf`, `tIME` or `iCCP` chunks, so no generator attribution. Each PNG has only a `bKGD` background hint, which is harmless. |
+| Transparency | Logos and icons have transparent backgrounds and corners. The favicon is a navy tile with rounded, transparent corners. The social preview is opaque. |
+| Rendering | All SVGs were rendered on white and on GitHub's dark background (`#0D1117`): logos at 160, 80 and 40 px high, icons at 160, 48 and 24 px, and the favicon at 64, 32 and 16 px. Each variant is clear on its intended background. A variant on the wrong background nearly disappears, so switching between light and dark is required. |
+| Favicon readability | Recognisable at 16 px as a layered hexagon on navy. The `</>` detail shows from 32 px. On a dark tab the navy tile has little contrast (1.06:1), but the teal and white mark inside it stays visible. |
+| Contrast | The wordmark is 17.9:1 on white and 18.1:1 on GitHub's dark background. Teal on navy is 7.2:1. The decorative teal frame on white is 2.5:1. |
+| Social preview | The logo, the tagline "One interface. Multiple runtimes." and `isolyn.dev` sit inside the central 1200 × 600 px safe area. The file is under 1 MB. |
+| Third-party terms | The wordmark letterforms come from Inter (SIL Open Font License 1.1), as outlines. No font software is included, so the licence imposes no notice requirement; a courtesy acknowledgement is in `BRAND_LICENSE.md`. No other third-party material was found. |
+
+### File changes
+
+| File | Change |
+|---|---|
+| `docs/assets/brand/` | Added the logos, icons, `favicon.ico` and the social preview, byte-identical to the supplied files. The README becomes the brand guide: palette, files, usage, provenance. |
+| `docs/theme/favicon.svg`, `favicon.png` | Added. mdBook serves them as the site favicon. |
+| `BRAND_LICENSE.md` (new) | Brand licence, revised on 2026-12-11. It covers:<ul><li>explicitly, no limit on Apache-2.0 rights, on required notices, or on accurate "based on Isolyn" attribution by forks;</li><li>permissive use of the unmodified assets to refer to the project;</li><li>protection against confusing branding and false endorsement;</li><li>rights reserved only to the extent legally held, with no claim of trademark registration, legal clearance or exclusive authorship;</li><li>the Inter notice.</li></ul> |
+| `docs/assets/brand/logo-tile.svg` (new) | A neutral fallback: the unchanged light logo on an approved off-white (`#F8FAFC`) rounded tile. Rendered and legible on white and on GitHub's dark background. |
+| `README.md` | The logo header: `<picture>` with a dark source and a light source, and the tile as the `<img>` fallback for renderers that ignore `<source>`; the tagline; links to isolyn.dev, releases, crates.io and security; the licence line names the brand licence. |
+| `SECURITY.md` | `security@isolyn.dev` as the fallback, with private vulnerability reporting still primary. The pre-release "no release yet" sentence is replaced. |
+| `CODE_OF_CONDUCT.md` | The enforcement contact becomes `conduct@isolyn.dev`. |
+| `SUPPORT.md` | GitHub Issues first, then `support@isolyn.dev`. Security and conduct link to their policy files and give no address in `SUPPORT.md`. `hello@` covers general and brand questions, and `aamir@` the maintainer. |
+| `Cargo.toml` | `description` aligned with the approved repository description; `homepage = "https://isolyn.dev"`. No dependency change, and `Cargo.lock` is unchanged. |
+| `scripts/build-docs-site.py` | Also rewrites relative `src` and `srcset` paths in HTML, so the README logo resolves on the site. |
+| Documentation records | This section, the website plan and the M6 plan. |
+
+`isolyn-brand/`, the owner's source copy of the package, stays untracked and is not part of the commit.
+
+### Local validation
+
+- **Site links:** the site source built, and the offline link check passed for all 41 chapters. The check now also covers HTML `src` and `srcset` attributes. It flagged an injected, unrewritten logo path.
+- **Package:** `cargo publish --dry-run --locked` packaged and verified the crate with the new metadata.
+- **Brand assets:** none is in the crate, whose `include` list is unchanged. On crates.io the README logo loads from the repository once it is public.
+- **Not run on this host:** the mdBook HTML build and lychee. They run in CI on the final candidate.
+
+### Third-party notices
+
+- **Dependency notices.** None of the 193 crates in the shipped dependency graph (`cli` feature, Linux) has a `NOTICE` file, so Apache-2.0 §4(d) adds nothing to reproduce. `release.yml` generates `THIRD_PARTY_LICENSES.txt`, which carries every dependency's licence text, and puts it in each archive.
+- **The Inter acknowledgement** stays in `BRAND_LICENSE.md`.
+- **Nothing is removed.** No existing notice is removed or changed.
+
+### Final scope review against `46f25c5`
+
+| Paths | Files | Nature |
+|---|---:|---|
+| `docs/*.md`, `docs/benchmarks/*` | 11 | Records, evidence and plans, from `4e31f45` to `b1f08f9` and this batch |
+| `docs/assets/*`, `docs/theme/*` | 16 | The architecture diagram, the brand assets with their guide, and the favicons |
+| `README.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `SUPPORT.md`, `BRAND_LICENSE.md` | 5 | Presentation, contacts and the brand licence. `README.md` is the only one shipped in the crate and the archives. |
+| `Cargo.toml` | 1 | **Package metadata only:** `description` changed and `homepage = "https://isolyn.dev"` added. No dependency, feature, version or `include` change; `Cargo.lock` is unchanged. This changes the crates.io page. |
+| `scripts/build-docs-site.py` | 1 | **Documentation tooling only:** also rewrites relative HTML `src` and `srcset` paths, so the README logo resolves on the site. It does not run in the engine or in its tests. |
+| `scripts/apply-public-settings.sh` | 1 | **Repository settings tooling only,** from `b1f08f9`: the `--domain` option for the Pages custom domain. |
+| `src/`, `tests/`, `benches/`, `examples/`, `.github/`, `Cargo.lock`, `deny.toml` | 0 | Unchanged |
+
+In total 35 paths differ from `46f25c5`. The untracked source folder `isolyn-brand/` is excluded. The release verification on the final candidate re-runs the packaged-crate checks for the metadata change, and the documentation site build and link check for the script change.
+
+### Owner decisions (resolved at G2 authorisation)
+
+| # | Item | Resolution on 2026-12-11 |
+|---|---|---|
+| 1 | Delivery tests for the five addresses | Confirmed by the owner. The owner monitors security and conduct reports. Cloudflare Email Routing forwards inbound mail only; no authenticated outbound mail from the domain is configured. |
+| 2 | `BRAND_LICENSE.md` terms | Approved. The assets are distributed under the brand licence without asserting unverified ownership or exclusive authorship. |
+| 3 | A1: exposure of the personal email in the history | Accepted by the owner |
+| 4 | Final authorisation | G2 authorised: consolidation, freeze, public visibility, verification and a draft release |
+| 5 | Runners for verification | Public runners after the visibility change |
+
+### Known presentation limits
+
+- **Logo switching** follows the operating system's colour scheme, not mdBook's theme picker. A reader who sets a dark mdBook theme on a light system sees the light logo on a dark page.
+- **Renderers without `<source>` support,** possibly including crates.io, show the neutral tile. It is legible on light and dark pages. How crates.io actually renders it can only be checked after publication.
+- **The Pages domain** (§15, step 4) is set with `scripts/apply-public-settings.sh --apply --domain isolyn.dev`. The website DNS records are added DNS-only at that time.
