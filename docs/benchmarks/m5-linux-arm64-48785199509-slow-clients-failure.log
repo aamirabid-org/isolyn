@@ -1,0 +1,41 @@
+# Linux verification run 48785199509 on eecdb74, job 'standard (linux/arm64)', first attempt: interface test output
+# Source: https://github.com/aamirabid-org/isolyn/actions/runs/48785199509/job/149983716848
+2026-12-11T12:49:56.7204478Z      Running tests/interfaces/main.rs (target/debug/build/isolyn/cd0938b2e988bca2/out/interfaces-cd0938b2e988bca2)
+2026-12-11T12:49:56.7204958Z 
+2026-12-11T12:49:56.7205049Z running 20 tests
+2026-12-11T12:49:56.8686009Z test config::artifacts_are_verified_at_startup_and_a_later_swap_cannot_change_what_runs ... ok
+2026-12-11T12:49:57.0138438Z test config::startup_rejects_unsafe_or_oversized_configuration ... ok
+2026-12-11T12:49:57.0867193Z test conformance::published_examples_match_the_fixture_and_configuration_rules ... ok
+2026-12-11T12:49:57.1947156Z test http::client_disconnect_cancels_execution_and_returns_capacity_after_cleanup ... ok
+2026-12-11T12:49:58.1925487Z test conformance::library_cli_and_http_agree_on_results_and_errors ... ok
+2026-12-11T12:49:58.7687991Z test http::http_admission_is_bounded_and_queue_time_counts_against_the_deadline ... ok
+2026-12-11T12:49:58.9297262Z test http::http_caps_open_connections ... ok
+2026-12-11T12:49:58.9982638Z test http::http_framing_is_unambiguous_and_smuggled_requests_never_run ... ok
+2026-12-11T12:49:59.0773617Z test http::http_rejects_non_local_and_non_json_requests ... ok
+2026-12-11T12:49:59.1674040Z test http::http_bounds_request_bodies_and_slow_clients ... ok
+2026-12-11T12:49:59.2418085Z test http::ipv6_loopback_listener_accepts_only_its_own_host ... ok
+2026-12-11T12:50:00.2591811Z test http::http_slow_clients_during_saturation_are_bounded_and_release_everything ... FAILED
+2026-12-11T12:50:00.4507533Z test http::shutdown_cancels_in_flight_work_and_logs_no_guest_data ... ok
+2026-12-11T12:50:00.4517730Z test native::native_cli_and_http_agree_on_the_shared_cases ... ignored, requires a dedicated disposable AMD64 Linux worker with pinned runsc
+2026-12-11T12:50:00.4519756Z test native::native_disconnects_throughout_startup_release_capacity_and_spare_peers ... ignored, requires a dedicated disposable AMD64 Linux worker with pinned runsc
+2026-12-11T12:50:00.4523644Z test native::native_http_matches_cli_and_cancels_on_disconnect ... ignored, requires a dedicated disposable AMD64 Linux worker with pinned runsc
+2026-12-11T12:50:00.4526836Z test native::native_scratch_removal_failure_retires_one_worker_and_health_reports_it ... ignored, requires a dedicated disposable AMD64 Linux worker with pinned runsc
+2026-12-11T12:50:00.4529593Z test native::native_service_overhead_benchmark ... ignored, requires a dedicated disposable AMD64 Linux worker with pinned runsc
+2026-12-11T12:50:00.4542530Z test schema::schema_validation_rejects_contract_violations ... ok
+2026-12-11T12:50:00.8193193Z test http::pipelined_disconnect_is_bounded_by_the_deadline_and_cleans_up ... ok
+2026-12-11T12:50:00.8197562Z 
+2026-12-11T12:50:00.8197923Z failures:
+2026-12-11T12:50:00.8198188Z 
+2026-12-11T12:50:00.8198742Z ---- http::http_slow_clients_during_saturation_are_bounded_and_release_everything stdout ----
+2026-12-11T12:50:00.8199257Z 
+2026-12-11T12:50:00.8199844Z thread 'http::http_slow_clients_during_saturation_are_bounded_and_release_everything' (6182) panicked at tests/interfaces/support.rs:291:22:
+2026-12-11T12:50:00.8200648Z incomplete response ""
+2026-12-11T12:50:00.8201239Z note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+2026-12-11T12:50:00.8201784Z 
+2026-12-11T12:50:00.8201972Z 
+2026-12-11T12:50:00.8202216Z failures:
+2026-12-11T12:50:00.8204969Z     http::http_slow_clients_during_saturation_are_bounded_and_release_everything
+2026-12-11T12:50:00.8205528Z 
+2026-12-11T12:50:00.8205943Z test result: FAILED. 14 passed; 1 failed; 5 ignored; 0 measured; 0 filtered out; finished in 4.10s
+2026-12-11T12:50:00.8206442Z 
+2026-12-11T12:50:00.8243044Z error: test failed, to rerun pass `--test interfaces`

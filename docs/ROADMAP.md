@@ -95,10 +95,12 @@ M5 completed on December 11, 2026, with implementation and test revision `676483
 - native verification [48782848465](https://github.com/aamirabid-org/isolyn/actions/runs/48782848465): 17 native engine tests and 4 native service tests;
 - the dependency policy [48783595128](https://github.com/aamirabid-org/isolyn/actions/runs/48783595128), against the advisory database current on that date.
 
+The documentation commit `eecdb74` that followed also ran the full Linux suite, because the security matrix changed. On its first attempt, `http_slow_clients_during_saturation_are_bounded_and_release_everything` failed once on ARM64 with an empty response. A rerun of only that job passed on the same commit ([run](https://github.com/aamirabid-org/isolyn/actions/runs/48785199509), [log](benchmarks/m5-linux-arm64-48785199509-slow-clients-failure.log)). This test had passed in every earlier run, and 20-way parallel stress on macOS did not reproduce it. The suspected cause is the test's timing assumption, not the service: its setup must finish inside the 1 s header window, and the interface tests run in parallel on 2 vCPUs. It is recorded as a test-robustness item for M6.
+
 | Criterion | Verified evidence |
 |---|---|
 | Competitive comparison | All Tier B systems (Extism, nsjail, OpenSandbox with runc and gVisor) ran in the configurations approved at C1, three valid sessions each. Every system has raw data, harness scripts, runner metadata and labels within its isolation class. Excluded runs keep their evidence and root causes. Tier C is deferred by decision (KVM probe evidence kept). Tier D is a written source comparison. [Comparison](M5_COMPETITIVE.md) |
-| Reproducibility | Every figure is computed by checked-in scripts from checked-in raw data, and the index lists all 125 evidence files. CI fails on an unindexed file. [Index](benchmarks/README.md) |
+| Reproducibility | Every figure is computed by checked-in scripts from checked-in raw data, and the index lists all 126 evidence files. CI fails on an unindexed file. [Index](benchmarks/README.md) |
 | Regression detection | CI compares ratios against per-CPU baselines with the D8 bands. A throwaway branch showed both the warning and the failure. The closing run landed on a CPU model without a baseline, so its ratios were recorded only. [Gate](BENCHMARKS.md#m5-regression-gate) |
 | Sustained execution | **Wasmtime, 30 minutes:** 37,200 requests, every one ending as expected; RSS +0.3%; threads and descriptors back to baseline. **Native, 15 minutes:** 3,840 requests; 361 disconnects matched by 361 cancellations; RSS +0.3%; snapshots clean. [Wasmtime soak](BENCHMARKS.md#m5-wasmtime-service-soak) · [Native soak](BENCHMARKS.md#m5-native-service-soak) |
 | Native concurrency and overhead | One and two workers at client concurrency 1, 2 and 4 against direct runsc, on 2 vCPUs. HTTP adds 1.26 ms (persistent connection) and 0.99 ms (new connection). [Results](BENCHMARKS.md#m5-native-concurrency-and-service-overhead) |
@@ -111,7 +113,7 @@ M5 completed on December 11, 2026, with implementation and test revision `676483
 | Developer experience | `examples/` is built and run in CI. The evaluation guide was rerun in full at `6764833` on macOS ARM64. Its sample output now shows the more specific rejection messages added in M5. [Guide](EVALUATION_GUIDE.md) |
 | Documentation accuracy | README, API, contract, threat model, architecture, benchmarks, release checklist and roadmap were updated at closure. Every claim links to evidence. |
 
-M5 used 1,141 of the 1,500 approved Actions job-minutes at $0. [Ledger](ACTIONS_LEDGER.md)
+M5 used 1,178 of the 1,500 approved Actions job-minutes at $0, including 77 of the 100-minute closure allowance. [Ledger](ACTIONS_LEDGER.md)
 
 The following remain documented limitations or deferred items, not M5 blockers.
 
@@ -136,6 +138,7 @@ Operations:
 Service:
 - A pipelining client is not detected as disconnected until its deadline.
 - There is no authentication, TLS or HTTP/2.
+- One interface test, `http_slow_clients_during_saturation_are_bounded_and_release_everything`, failed intermittently once on ARM64 (see above); its timing margin is an M6 test-robustness item.
 
 Release:
 - Name clearance is pending.

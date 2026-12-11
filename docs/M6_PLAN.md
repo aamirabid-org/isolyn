@@ -29,6 +29,15 @@ Inputs: the [release checklist](RELEASE_CHECKLIST.md), the
 | Repository settings | Proposed for the owner to apply: description, topics, branch protection on `main` with the required checks, private vulnerability reporting, Dependabot alerts. Nothing changes until approved. | Settings proposal reviewed |
 | Community files | Support statement (experimental, best effort). A code of conduct only if the owner wants one (O8). | Files present |
 
+### 1.1a Carried-over engineering items
+
+The work is limited to what release quality needs:
+
+- The timing margin of `http_slow_clients_during_saturation_are_bounded_and_release_everything`, which failed once on ARM64. Make its setup independent of the 1 s header window without weakening any bound it asserts.
+- Investigate the Wasm p95 and p99 tail ([M5_COMPETITIVE §1.3](M5_COMPETITIVE.md#13-tails-an-isolyn-weakness)) before the release text makes any latency statement.
+
+A compilation cache and warm-sandbox pools are product changes. They are not in M6 unless the owner approves them.
+
 ### 1.2 Security disclosure
 
 - Complete `SECURITY.md` (R1):

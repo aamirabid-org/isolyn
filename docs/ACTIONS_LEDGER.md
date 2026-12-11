@@ -101,7 +101,8 @@ GitHub's billing summary lags behind completed runs.
 | [48782848076](https://github.com/aamirabid-org/isolyn/actions/runs/48782848076) | Linux verification | `6764833` | push | success (closure regression) | 24 | 6 |
 | [48782848465](https://github.com/aamirabid-org/isolyn/actions/runs/48782848465) | Native gVisor verification | `6764833` | dispatch | success (cleanup fault injection and closure native regression) | 8 | 0 |
 | [48783595128](https://github.com/aamirabid-org/isolyn/actions/runs/48783595128) | Dependency policy | `6764833` | dispatch | success (current advisory database) | 1 | 0 |
+| [48785199509](https://github.com/aamirabid-org/isolyn/actions/runs/48785199509) | Linux verification | `eecdb74` | push | attempt 1: one intermittent ARM64 interface-test failure ([log](benchmarks/m5-linux-arm64-48785199509-slow-clients-failure.log)); attempt 2, failed job only: success | 23 | 14 |
 
-**Total:** 1,141 of 1,500 minutes (940 x64, 201 ARM64), runs completed by 2026-12-11 12:42 UTC. The M5 closure allowance of 100 minutes approved on 2026-12-11 covers the last four runs (40 minutes).
+**Total:** 1,178 of 1,500 minutes (963 x64, 215 ARM64), runs completed by 2026-12-11 13:07 UTC. The M5 closure allowance of 100 minutes approved on 2026-12-11 covers the last five runs (77 minutes). For a rerun, `scripts/actions-minutes.sh` also lists the jobs carried over from the first attempt; the row above counts each job once.
 
 Superseded runs are cancelled once a newer commit carries the same checks, and commits are batched before pushing, to save minutes.
