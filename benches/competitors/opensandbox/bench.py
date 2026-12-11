@@ -172,7 +172,7 @@ class Execd:
         boundary = secrets.token_hex(12)
         metadata = json.dumps({"path": path, "mode": 644})
         body = (
-            f'--{boundary}\r\nContent-Disposition: form-data; name="metadata"\r\n'
+            f'--{boundary}\r\nContent-Disposition: form-data; name="metadata"; filename="metadata.json"\r\n'
             f"Content-Type: application/json\r\n\r\n{metadata}\r\n"
             f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="input"\r\n'
             "Content-Type: application/octet-stream\r\n\r\n"
