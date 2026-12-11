@@ -236,17 +236,63 @@ fn simultaneous_native_workers_keep_peer_cancellation_and_cleanup_separate() {
 
 /// Inspects every host process in an active workload cgroup. The launcher
 /// clears the environment and passes only the guest's pipes, so no worker
-/// credential or file reaches the sandbox processes. Their identities and
-/// capabilities are printed as evidence of the privileges runsc keeps.
+/// credential or file reaches the sandbox processes. Descriptors are compared
+/// by device and inode, since runsc processes see paths in their own mount
+/// namespaces: every regular file on a host filesystem must belong to the
+/// bundle, the fixture or the runsc release, and no directory may be a host home or the worker's own root or
+/// working directory. Identities and capabilities are printed as evidence of
+/// the privileges runsc keeps.
 #[cfg(target_os = "linux")]
 #[test]
 #[ignore = "requires a dedicated disposable AMD64 Linux worker with pinned runsc"]
 fn native_sandbox_processes_inherit_no_credentials_or_worker_files() {
+    use std::collections::HashSet;
+    use std::os::unix::fs::MetadataExt;
+
+    fn identity(meta: &fs::Metadata) -> (u64, u64) {
+        (meta.dev(), meta.ino())
+    }
+    fn tree(root: &Path, into: &mut HashSet<(u64, u64)>) {
+        let meta = fs::symlink_metadata(root).unwrap();
+        into.insert(identity(&meta));
+        if meta.is_dir() {
+            for entry in fs::read_dir(root).unwrap() {
+                tree(&entry.unwrap().path(), into);
+            }
+        }
+    }
+
     let mut worker = native_executor();
     let cancel = CancellationToken::default();
     thread::scope(|scope| {
         let run = scope.spawn(|| spin(&mut worker, b'E', &cancel));
         let group = active_group(None);
+        let mut granted = HashSet::new();
+        tree(
+            &setting("ISOLYN_GVISOR_SCRATCH").join(group.file_name().unwrap()),
+            &mut granted,
+        );
+        tree(&setting("ISOLYN_RUNSC_DIR"), &mut granted);
+        tree(&setting("ISOLYN_NATIVE_FIXTURE"), &mut granted);
+        let host_devices: HashSet<u64> = ["/", "/root", "/home", "/var/lib", "/tmp"]
+            .into_iter()
+            .chain([setting("ISOLYN_GVISOR_SCRATCH").to_str().unwrap()])
+            .filter_map(|path| fs::metadata(path).ok())
+            .map(|meta| meta.dev())
+            .collect();
+        let mut forbidden_dirs = HashSet::new();
+        for dir in ["/root", "/home", "/proc/self/root", "/proc/self/cwd"] {
+            if let Ok(meta) = fs::metadata(dir) {
+                forbidden_dirs.insert(identity(&meta));
+            }
+        }
+        if let Ok(homes) = fs::read_dir("/home") {
+            for home in homes.filter_map(Result::ok) {
+                if let Ok(meta) = fs::metadata(home.path()) {
+                    forbidden_dirs.insert(identity(&meta));
+                }
+            }
+        }
         let pids: Vec<String> = fs::read_to_string(group.join("cgroup.procs"))
             .unwrap()
             .lines()
@@ -282,14 +328,24 @@ fn native_sandbox_processes_inherit_no_credentials_or_worker_files() {
             let mut targets = Vec::new();
             if let Ok(entries) = fs::read_dir(proc.join("fd")) {
                 for entry in entries.filter_map(Result::ok) {
-                    if let Ok(target) = fs::read_link(entry.path()) {
-                        let target = target.to_string_lossy().into_owned();
-                        assert!(
-                            !target.starts_with("/home/") && !target.starts_with("/root/"),
-                            "pid {pid} holds {target}"
-                        );
-                        targets.push(target);
+                    let Ok(target) = fs::read_link(entry.path()) else {
+                        continue; // closed between listing and reading
+                    };
+                    let target = target.to_string_lossy().into_owned();
+                    if let Ok(meta) = fs::metadata(entry.path()) {
+                        if meta.is_file() && host_devices.contains(&meta.dev()) {
+                            assert!(
+                                granted.contains(&identity(&meta)),
+                                "pid {pid} holds {target}, outside the bundle and runsc release"
+                            );
+                        } else if meta.is_dir() {
+                            assert!(
+                                !forbidden_dirs.contains(&identity(&meta)),
+                                "pid {pid} holds the worker directory {target}"
+                            );
+                        }
                     }
+                    targets.push(target);
                 }
             }
             targets.sort();
