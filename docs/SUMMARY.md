@@ -14,14 +14,16 @@
 
 - [Execution contract](reference/execution-contract.md)
 - [CLI, HTTP API and configuration](reference/api.md)
+  - [API client examples](reference/api-examples.md)
 - [gVisor runtime and operator setup](reference/gvisor.md)
 
 # Architecture
 
 - [Architecture](architecture/architecture.md)
 - [Product requirements](architecture/prd.md)
-- [Decision: foundation](architecture/adr/0001-foundation.md)
-- [Decision: runtime backend](architecture/adr/0002-runtime-backend.md)
+- [Architecture decisions](architecture/adr/README.md)
+  - [Decision: foundation](architecture/adr/0001-foundation.md)
+  - [Decision: runtime backend](architecture/adr/0002-runtime-backend.md)
 
 # Security
 
@@ -37,28 +39,32 @@
 - [Competitive comparison](performance/m5-competitive.md)
 - [Raw evidence index](benchmarks/README.md)
 
-# Development and Roadmap
+# Project
 
 - [Contributing](../CONTRIBUTING.md)
 - [Code of conduct](../CODE_OF_CONDUCT.md)
 - [Roadmap](project/roadmap.md)
 - [Documentation index](README.md)
-- [Development records](records/m6/M6_PLAN.md)
+- [v0.1.0 release checklist](project/release-checklist.md)
+- [Website plan](project/website-plan.md)
+- [GitHub Actions usage](project/actions-ledger.md)
+- [Brand assets](assets/brand/README.md)
+- [Competitive engineering](architecture/competitive-analysis.md)
+
+# Development Records
+
+- [Development records](records/README.md)
   - [M7 plan](records/m7/M7_PLAN.md)
   - [M7 CI and repository governance](records/m7/M7_CI_GOVERNANCE.md)
+  - [M6 plan](records/m6/M6_PLAN.md)
   - [M6 acceptance report](records/m6/M6_ACCEPTANCE.md)
-  - [v0.1.0 release checklist](project/release-checklist.md)
   - [G2 release candidate report](records/m6/G2_RELEASE_CANDIDATE.md)
   - [Draft 0.1.0 release notes](records/m6/RELEASE_NOTES_v0.1.0.md)
-  - [Website plan](project/website-plan.md)
-  - [Brand assets](assets/brand/README.md)
-  - [Repository review](records/m5/REPOSITORY_REVIEW.md)
-  - [Name check](records/m5/NAME_RESEARCH.md)
-  - [Competitive engineering](architecture/competitive-analysis.md)
-  - [GitHub Actions usage](project/actions-ledger.md)
-  - [M3 plan](records/m3/M3_PLAN.md)
-  - [M4 plan](records/m4/M4_PLAN.md)
   - [M5 plan](records/m5/M5_PLAN.md)
   - [M5 competitor proposal](records/m5/M5_C1_COMPETITORS.md)
   - [M5 Tier C addendum](records/m5/M5_C1_TIER_C_ADDENDUM.md)
   - [M5 native disconnect analysis](records/m5/M5_NATIVE_DISCONNECT.md)
+  - [Repository review](records/m5/REPOSITORY_REVIEW.md)
+  - [Name check](records/m5/NAME_RESEARCH.md)
+  - [M4 plan](records/m4/M4_PLAN.md)
+  - [M3 plan](records/m3/M3_PLAN.md)
