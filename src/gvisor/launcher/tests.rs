@@ -95,6 +95,38 @@ fn registry_requires_static_amd64_and_verified_digest() {
     assert!(run.stdout.bytes.is_empty());
 }
 
+/// A worker whose cleanup was not confirmed refuses every later execution
+/// before it creates scratch, cgroups or runtime state, even when called
+/// directly rather than through the engine. A pre-cancelled request would
+/// otherwise return `Cancelled`, so the refusal comes first.
+#[test]
+fn quarantined_worker_refuses_every_later_execution() {
+    let mut executor = super::super::GvisorExecutor {
+        backend: Launcher {
+            runsc: "/nonexistent".into(),
+            scratch: "/nonexistent".into(),
+            cgroup_parent: "/nonexistent".into(),
+            quarantined: true,
+        },
+        artifacts: Default::default(),
+        registered_bytes: 0,
+    };
+    let bytes = elf();
+    executor
+        .register("echo", &bytes, Sha256::digest(&bytes).into())
+        .unwrap();
+    assert!(executor.is_quarantined());
+    let cancel = CancellationToken::default();
+    cancel.cancel();
+    for cancellation in [None, Some(&cancel)] {
+        assert!(matches!(
+            executor.execute_checked("echo", b"x".to_vec(), PROFILE.limits, &[], cancellation),
+            Err(GvisorError::Quarantined)
+        ));
+    }
+    assert!(executor.is_quarantined());
+}
+
 #[test]
 fn oci_bundle_does_not_admit_caller_configuration() {
     let spec = workload_config("isolyn-test");

@@ -580,16 +580,8 @@ fn native_service_overhead_benchmark() {
     assert!(native_leftovers().is_empty(), "{:?}", native_leftovers());
 }
 
-/// Client disconnects at every point of native sandbox startup. Each request
-/// asks for a 10 s spinning guest and is abandoned after 0 to 119 ms, which
-/// spans request parsing, admission, `runsc create`, `start` and the running
-/// guest. Capacity must return within 3 s every time, so a cancellation that
-/// is lost and left to the deadline fails the test. The second phase cancels
-/// while a peer execution runs on the other worker; the peer must succeed.
-#[test]
-#[ignore = "requires a dedicated disposable AMD64 Linux worker with pinned runsc"]
-fn native_disconnects_throughout_startup_release_capacity_and_spare_peers() {
-    const RELEASE: Duration = Duration::from_secs(3);
+/// A gVisor-only service with two workers, two global slots and no queue.
+fn native_only_config(dir: &Path) -> PathBuf {
     assert_eq!(std::env::var("ISOLYN_DISPOSABLE_LINUX").as_deref(), Ok("1"));
     let setting = |name: &str| {
         let value = std::env::var(name).unwrap_or_else(|_| panic!("{name} is required"));
@@ -597,8 +589,7 @@ fn native_disconnects_throughout_startup_release_capacity_and_spare_peers() {
     };
     let fixture = std::env::var("ISOLYN_NATIVE_FIXTURE").unwrap();
     let elf = std::fs::read(&fixture).unwrap();
-    let dir = tempfile::tempdir().unwrap();
-    let config = dir.path().join("isolyn.toml");
+    let config = dir.join("isolyn.toml");
     std::fs::write(
         &config,
         format!(
@@ -646,6 +637,22 @@ variants = ["echo-native"]
         ),
     )
     .unwrap();
+    config
+}
+
+/// Client disconnects at every point of native sandbox startup. Each request
+/// asks for a 10 s spinning guest and is abandoned after 0 to 119 ms, which
+/// spans request parsing, admission, `runsc create`, `start` and the running
+/// guest. Capacity must return within 3 s every time, so a cancellation that
+/// is lost and left to the deadline fails the test. The second phase cancels
+/// while a peer execution runs on the other worker; the peer must succeed.
+#[test]
+#[ignore = "requires a dedicated disposable AMD64 Linux worker with pinned runsc"]
+fn native_disconnects_throughout_startup_release_capacity_and_spare_peers() {
+    const RELEASE: Duration = Duration::from_secs(3);
+    assert_eq!(std::env::var("ISOLYN_DISPOSABLE_LINUX").as_deref(), Ok("1"));
+    let dir = tempfile::tempdir().unwrap();
+    let config = native_only_config(dir.path());
     let server = Server::start(&config);
     let spin = json!({"workload": "echo", "input_base64": BASE64.encode([6, b'H'])}).to_string();
     // Alternate a fragmented request (one write per format piece, as in the
@@ -768,4 +775,177 @@ variants = ["echo-native"]
     summary("startup sweep release", &mut sweep);
     summary("concurrent release", &mut concurrent);
     eprintln!("admitted and cancelled by disconnect: {cancelled} of 160");
+}
+
+/// A file in a native scratch bundle that even root cannot remove: the
+/// immutable attribute makes removing the bundle fail after the runtime has
+/// deleted the sandbox and its cgroup. Dropping it clears the attribute.
+struct ImmutableFile(PathBuf);
+
+impl ImmutableFile {
+    fn create(path: PathBuf) -> Self {
+        std::fs::write(&path, b"").unwrap();
+        let pinned = Self(path);
+        pinned.chattr("+i");
+        assert_eq!(
+            std::fs::remove_file(&pinned.0).unwrap_err().kind(),
+            std::io::ErrorKind::PermissionDenied,
+            "the immutable attribute did not prevent removal"
+        );
+        pinned
+    }
+
+    fn chattr(&self, flag: &str) {
+        let status = Command::new("/usr/bin/chattr")
+            .arg(flag)
+            .arg(&self.0)
+            .status()
+            .unwrap();
+        assert!(status.success(), "chattr {flag} {:?}: {status}", self.0);
+    }
+}
+
+impl Drop for ImmutableFile {
+    fn drop(&mut self) {
+        let _ = Command::new("/usr/bin/chattr")
+            .arg("-i")
+            .arg(&self.0)
+            .status();
+    }
+}
+
+/// Scratch removal fails after a guest times out. The client receives
+/// `cleanup_failed` with the original `timed_out` outcome; the worker is
+/// retired and its slot stays charged; health reports the service degraded
+/// with exact counts; the other worker keeps serving and is never handed the
+/// retired worker's requests; admission counts the retained slot; removing the
+/// leftovers by hand does not return the slot; and shutdown reports failure.
+#[test]
+#[ignore = "requires a dedicated disposable AMD64 Linux worker with pinned runsc"]
+fn native_scratch_removal_failure_retires_one_worker_and_health_reports_it() {
+    let dir = tempfile::tempdir().unwrap();
+    let server = Server::start(&native_only_config(dir.path()));
+    let scratch = PathBuf::from(std::env::var_os("ISOLYN_GVISOR_SCRATCH").unwrap());
+    let parent = PathBuf::from(std::env::var_os("ISOLYN_GVISOR_CGROUP").unwrap());
+    let spin = |timeout_ms: u64| {
+        json!({"workload": "echo", "input_base64": BASE64.encode([6, b'S']),
+               "limits": {"timeout_ms": timeout_ms}})
+        .to_string()
+    };
+    let echo = json!({"workload": "echo", "input_base64": BASE64.encode(b"peer")}).to_string();
+    let running_group = || {
+        let until = Instant::now() + Duration::from_secs(10);
+        loop {
+            let populated = std::fs::read_dir(&parent).unwrap().find_map(|entry| {
+                let path = entry.unwrap().path();
+                let events = std::fs::read_to_string(path.join("cgroup.events")).ok()?;
+                (path.file_name()?.to_string_lossy().starts_with("isolyn-")
+                    && events.contains("populated 1"))
+                .then_some(path)
+            });
+            if let Some(group) = populated {
+                return group;
+            }
+            assert!(Instant::now() < until, "native guest never started");
+            thread::sleep(Duration::from_millis(10));
+        }
+    };
+    let gvisor_health = |health: &Value| {
+        (
+            health["runtimes"][0]["healthy"].as_u64(),
+            health["runtimes"][0]["idle"].as_u64(),
+        )
+    };
+
+    let (status, health) = server.get("/v1/health");
+    assert_eq!(status, 200);
+    assert_eq!(health["status"], "ok", "{health}");
+    assert_eq!(gvisor_health(&health), (Some(2), Some(2)), "{health}");
+
+    let (failed, bundle, pin) = thread::scope(|scope| {
+        let run = scope.spawn(|| server.post("/v1/executions", &spin(2000)));
+        let group = running_group();
+        let bundle = scratch.join(group.file_name().unwrap());
+        let pin = ImmutableFile::create(bundle.join("verification-immutable"));
+        let (status, body) = run.join().unwrap();
+        assert_eq!(status, 200, "{body}");
+        assert!(!group.exists(), "runtime cleanup left {group:?}");
+        (body, bundle, pin)
+    });
+    assert_eq!(failed["error"]["code"], "cleanup_failed", "{failed}");
+    assert_eq!(failed["original_outcome"], "timed_out", "{failed}");
+    assert_eq!(failed["outcome"], "infrastructure_error", "{failed}");
+    assert!(bundle.join("verification-immutable").exists());
+
+    let (status, health) = server.get("/v1/health");
+    assert_eq!(status, 200);
+    assert_eq!(health["status"], "degraded", "{health}");
+    assert_eq!(health["quarantined"], 1, "{health}");
+    assert_eq!(health["in_flight"], 1, "{health}");
+    assert_eq!(health["queued"], 0, "{health}");
+    assert_eq!(health["runtimes"][0]["workers"], 2, "{health}");
+    assert_eq!(gvisor_health(&health), (Some(1), Some(1)), "{health}");
+
+    // Every later request runs on the remaining worker. A request handed to
+    // the retired worker would return `worker_quarantined` instead.
+    for _ in 0..3 {
+        let (status, body) = server.post("/v1/executions", &echo);
+        assert_eq!(
+            (status, body["outcome"].as_str()),
+            (200, Some("succeeded")),
+            "{body}"
+        );
+        assert_eq!(
+            BASE64
+                .decode(body["stdout_base64"].as_str().unwrap())
+                .unwrap(),
+            b"peer"
+        );
+    }
+
+    // With the remaining worker busy, the retained slot fills the global limit
+    // of two and the request is rejected at once rather than queued.
+    thread::scope(|scope| {
+        let busy = scope.spawn(|| server.post("/v1/executions", &spin(2000)));
+        server.wait_for_in_flight(2);
+        let (status, body) = server.post("/v1/executions", &echo);
+        assert_eq!(
+            (status, body["error"]["code"].as_str()),
+            (503, Some("queue_full")),
+            "{body}"
+        );
+        let (status, body) = busy.join().unwrap();
+        assert_eq!(
+            (status, body["outcome"].as_str()),
+            (200, Some("timed_out")),
+            "{body}"
+        );
+    });
+
+    // The operator removes the leftovers. Capacity stays retained until the
+    // service restarts, because the service cannot confirm the removal.
+    drop(pin);
+    std::fs::remove_dir_all(&bundle).unwrap();
+    assert!(native_leftovers().is_empty(), "{:?}", native_leftovers());
+    let (_, health) = server.get("/v1/health");
+    assert_eq!(health["status"], "degraded", "{health}");
+    assert_eq!(health["quarantined"], 1, "{health}");
+    assert_eq!(health["in_flight"], 1, "{health}");
+    let (status, body) = server.post("/v1/executions", &echo);
+    assert_eq!(
+        (status, body["outcome"].as_str()),
+        (200, Some("succeeded")),
+        "{body}"
+    );
+
+    let (status, log) = server.stop();
+    assert!(!status.success(), "{log}");
+    assert!(
+        log.contains("isolyn: stopped drained=true quarantined=1"),
+        "{log}"
+    );
+    eprintln!(
+        "native scratch removal fault: {}",
+        failed["error"]["message"]
+    );
 }
