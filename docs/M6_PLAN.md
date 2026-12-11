@@ -87,7 +87,11 @@ This changes a verified security control, so it waits for owner approval.
 - Shutdown arrived in that gap, so the request was cancelled before execution (`code=cancelled`) rather than during it (`outcome=cancelled`).
 - The service behaved correctly; the test stopped too early.
 
-The test now also waits for a Wasmtime worker to be busy, using the health `idle` count. The assertions are unchanged. The other callers of `wait_for_in_flight` need only admission, or expect `timed_out` either way.
+The test now also waits for a Wasmtime worker to be busy, using the health `idle` count. The assertions are unchanged.
+
+Run 48808080784 then failed `client_disconnect_cancels_execution_and_returns_capacity_after_cleanup` on ARM64 for the same reason ([log](benchmarks/m6-linux-arm64-48808080784-disconnect-race.log)). Even after a whole `queue_full` request round trip, the worker had not yet been leased: parallel tests running CPU-bound guests on 2 vCPUs can starve the leasing thread. That test now waits the same way.
+
+The remaining callers of `wait_for_in_flight` need only admission, or assert `timed_out` or `admission_timed_out`, which hold whenever the lease happens.
 
 ### 1.2 Security disclosure
 
@@ -255,8 +259,8 @@ The work order is:
 | K2 | Internal instructions, personal data or secrets in history | Exposure when the repository goes public | Full history scan before G1; history is not rewritten, and findings go to the owner | Reviewed: no secrets; three accepted exposures for the owner |
 | K3 | A breaking API change after v0.1.0 | Users hit churn | R16 completed before release (O4); versioning policy | Mitigated: R16 done |
 | K4 | Claims drift from evidence | Misleading the public | Every claim links to evidence; release text is reviewed at G3 | Open |
-| K5 | The Actions cap is exceeded | Blocked runs; no charge, because the budget is $0 | Ledger per run; full CI only where needed | Open: 172 of 700 used |
-| K6 | Intermittent test failures on ARM64 | A noisy release verification | Investigation in §1.1a | Mitigated: two timing races fixed in the tests, none in the service; watch further ARM64 runs |
+| K5 | The Actions cap is exceeded | Blocked runs; no charge, because the budget is $0 | Ledger per run; full CI only where needed | Open: 209 of 700 used |
+| K6 | Intermittent test failures on ARM64 | A noisy release verification | Investigation in §1.1a | Mitigated: three timing races fixed in the tests, none in the service; watch further ARM64 runs |
 | K7 | Build provenance unavailable while private | Weaker supply-chain evidence | Checksums and SBOM always; attestations once public, where the plan allows | Open |
 | K8 | A dependency licence incompatible with Apache-2.0 distribution | Distribution blocked | Licence review; cargo-deny licence allow list | Mitigated: all licences compatible |
 | K9 | Single maintainer | Slow security response | A stated best-effort response target in `SECURITY.md` | Accepted |
@@ -275,7 +279,7 @@ The work order is:
 | README and compatibility matrix (req. 1, 2, 6) | Done | [README](../README.md), [COMPATIBILITY](COMPATIBILITY.md) |
 | Documentation site (O6) | Built and link-checked in CI; Pages deployment waits for a public repository | `scripts/build-docs-site.py`, `docs/SUMMARY.md` |
 | Install verification and quick-start timing (req. 3, 8) | Done:<br>• all 8 jobs passed;<br>• archives meet the five-minute target in seconds;<br>• from source, the first build takes about 6.5 min on 2-vCPU AMD64 and 4.5 min on ARM64, which the README now states | [Run 48805948776](benchmarks/m6-install-verification-48805948776.log) |
-| ARM64 intermittent tests (K6) | Two races diagnosed and addressed; the slow-clients test passed on ARM64 in run 48804706058 | §1.1a |
+| ARM64 intermittent tests (K6) | Three test races diagnosed and fixed (slow-client setup; shutdown and disconnect before lease); no service defect found | §1.1a |
 | Wasm tail latency (req. 7) | Investigated; change proposed for G1 | §1.1a |
 
 

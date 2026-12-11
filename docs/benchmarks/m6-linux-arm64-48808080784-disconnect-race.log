@@ -1,0 +1,42 @@
+Linux verification run 48808080784 on bde2006, 2026-12-11, job standard (linux/arm64).
+https://github.com/aamirabid-org/isolyn/actions/runs/48808080784
+Intermittent failure of client_disconnect_cancels_execution_and_returns_capacity_after_cleanup: the client disconnected after admission but before a worker was leased, so the request was cancelled before execution (code=cancelled) instead of during it (outcome=cancelled). Same cause as m6-linux-arm64-48804706058-shutdown-race.log; the shutdown test itself passed in this job.
+
+test http::client_disconnect_cancels_execution_and_returns_capacity_after_cleanup ... FAILED
+test conformance::library_cli_and_http_agree_on_results_and_errors ... ok
+test http::http_admission_is_bounded_and_queue_time_counts_against_the_deadline ... ok
+test http::http_caps_open_connections ... ok
+test http::http_bounds_request_bodies_and_slow_clients ... ok
+test http::http_framing_is_unambiguous_and_smuggled_requests_never_run ... ok
+test http::http_rejects_non_local_and_non_json_requests ... ok
+test http::ipv6_loopback_listener_accepts_only_its_own_host ... ok
+test http::pipelined_disconnect_is_bounded_by_the_deadline_and_cleans_up ... ok
+test http::shutdown_cancels_in_flight_work_and_logs_no_guest_data ... ok
+test native::native_cli_and_http_agree_on_the_shared_cases ... ignored, requires a dedicated disposable AMD64 Linux worker with pinned runsc
+test native::native_disconnects_throughout_startup_release_capacity_and_spare_peers ... ignored, requires a dedicated disposable AMD64 Linux worker with pinned runsc
+test native::native_http_matches_cli_and_cancels_on_disconnect ... ignored, requires a dedicated disposable AMD64 Linux worker with pinned runsc
+test native::native_scratch_removal_failure_retires_one_worker_and_health_reports_it ... ignored, requires a dedicated disposable AMD64 Linux worker with pinned runsc
+test native::native_service_overhead_benchmark ... ignored, requires a dedicated disposable AMD64 Linux worker with pinned runsc
+test schema::schema_validation_rejects_contract_violations ... ok
+test http::http_slow_clients_during_saturation_are_bounded_and_release_everything ... ok
+
+failures:
+
+---- http::client_disconnect_cancels_execution_and_returns_capacity_after_cleanup stdout ----
+
+thread 'http::client_disconnect_cancels_execution_and_returns_capacity_after_cleanup' (6073) panicked at tests/interfaces/http.rs:549:5:
+isolyn: listening on http://127.0.0.1:38237
+isolyn: execution id=18f02c9e60ee3ac4-2 status=503 workload=- runtime=- outcome=- code=queue_full admission_us=- elapsed_us=-
+isolyn: execution id=18f02c9e60ee3ac4-1 cancelled: client disconnected
+isolyn: execution id=18f02c9e60ee3ac4-1 status=503 workload=spin runtime=- outcome=- code=cancelled admission_us=- elapsed_us=-
+isolyn: execution id=18f02c9e60ee3ac4-3 status=200 workload=echo runtime=wasmtime outcome=succeeded code=- admission_us=10 elapsed_us=606
+isolyn: shutting down; cancelled in-flight executions
+isolyn: stopped drained=true quarantined=0
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    http::client_disconnect_cancels_execution_and_returns_capacity_after_cleanup
+
+test result: FAILED. 14 passed; 1 failed; 5 ignored; 0 measured; 0 filtered out; finished in 5.17s

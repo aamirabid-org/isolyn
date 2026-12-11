@@ -520,6 +520,9 @@ fn client_disconnect_cancels_execution_and_returns_capacity_after_cleanup() {
     )
     .unwrap();
     server.wait_for_in_flight(1);
+    // Disconnect only once the guest holds a worker, so the disconnect cancels
+    // a running execution rather than one still being admitted.
+    server.wait_for_idle("wasmtime", 1);
     let (status, full) = server.post("/v1/executions", r#"{"workload":"echo"}"#);
     assert_eq!(
         (status, full["error"]["code"].as_str()),
