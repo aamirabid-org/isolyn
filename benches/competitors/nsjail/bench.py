@@ -136,9 +136,19 @@ class Service:
             "limits": {"timeout_ms": timeout_ms, "memory_bytes": MEMORY, "output_bytes": OUTPUT},
         })
         started = time.perf_counter_ns()
-        self.connection.request("POST", "/v1/executions", body, {"Content-Type": "application/json"})
-        response = self.connection.getresponse()
-        payload = json.loads(response.read())
+        try:
+            self.connection.request("POST", "/v1/executions", body, {"Content-Type": "application/json"})
+            response = self.connection.getresponse()
+            payload = json.loads(response.read())
+        except (OSError, http.client.HTTPException) as error:
+            # The service closes a connection after some rejections; record
+            # the failure and continue on a new connection.
+            self.connection.close()
+            self.connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
+            return time.perf_counter_ns() - started, 0, {"outcome": f"connection_error:{type(error).__name__}"}
+        if response.will_close:
+            self.connection.close()
+            self.connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
         return time.perf_counter_ns() - started, response.status, payload
 
     def health(self):
@@ -246,12 +256,13 @@ def main():
     note(f"nsjail deadline: spinning guest, --time_limit 1 (the smallest expressible; a 50 ms deadline cannot be set) -> exit {code} after {elapsed / 1e6:.1f} ms")
     elapsed, status, payload = service.execute("spin", b"\0", timeout_ms=50)
     note(f"isolyn deadline: spinning guest, 50 ms -> {payload.get('outcome')} after {elapsed / 1e6:.1f} ms")
-    big = b"x" * HARNESS_OUTPUT_CAP
+    # 512 KiB: base64 of a full 1 MiB input exceeds the service's body limit.
+    big = b"x" * (512 * 1024)
     _, code, output, capped, _ = run_bounded(jail.command("echo"), big, 30)
-    note(f"nsjail output: echo of 1 MiB -> exit {code}, {len(output)} bytes returned (no output limit; harness cap {HARNESS_OUTPUT_CAP} bytes, hit {capped})")
+    note(f"nsjail output: echo of 512 KiB -> exit {code}, {len(output)} bytes returned (no output limit; harness cap {HARNESS_OUTPUT_CAP} bytes, hit {capped})")
     _, status, payload = service.execute("echo", big)
     kept = len(base64.b64decode(payload.get("stdout_base64", "")))
-    note(f"isolyn output: echo of 1 MiB -> {payload.get('outcome')}, {kept} bytes kept, truncated {payload.get('stdout_truncated')}")
+    note(f"isolyn output: echo of 512 KiB -> HTTP {status} {payload.get('outcome')}, {kept} bytes kept, truncated {payload.get('stdout_truncated')}")
 
     # Timed rounds.
     rows = ["system,path,workload,round,trial,phase_ns,total_ns,status,output_bytes,output_sha256"]
