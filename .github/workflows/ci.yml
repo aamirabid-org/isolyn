@@ -47,6 +47,7 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           python3 scripts/build-docs-site.py "$RUNNER_TEMP/site"
           "$RUNNER_TEMP/mdbook" build "$RUNNER_TEMP/site/src"
+          python3 scripts/keep-legacy-assets.py "$RUNNER_TEMP/site/book"
           "$RUNNER_TEMP/lychee" --offline --include-fragments --no-progress \
             --root-dir "$RUNNER_TEMP/site/book" "$RUNNER_TEMP/site/book/**/*.html"
           python3 scripts/check-legacy-urls.py "$RUNNER_TEMP/site/book"
