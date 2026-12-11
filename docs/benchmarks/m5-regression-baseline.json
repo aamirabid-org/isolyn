@@ -1,31 +1,31 @@
 {
-  "min_runs": 3,
-  "runners": {
-    "AMD EPYC 7763 64-Core Processor": {
-      "runs": [
-        48692179006
-      ],
-      "metrics": {
-        "warm_execution": 1.0048,
-        "cold_first_run": 0.9896,
-        "http_persistent": 1.68,
-        "http_fresh": 2.0268
+   "min_runs": 3,
+   "runners": {
+      "AMD EPYC 7763 64-Core Processor": {
+         "runs": [
+            48692179006
+         ],
+         "metrics": {
+            "warm_execution": 1.0048,
+            "cold_first_run": 0.9896,
+            "http_persistent": 1.68,
+            "http_fresh": 2.0268
+         }
+      },
+      "Intel(R) Xeon(R) 6975P-C": {
+         "runs": [
+            48683721810,
+            48685548174,
+            48688009800,
+            48689758520,
+            48694600007
+         ],
+         "metrics": {
+            "warm_execution": 1.0092,
+            "cold_first_run": 0.9551,
+            "http_persistent": 1.4708,
+            "http_fresh": 1.9264
+         }
       }
-    },
-    "Intel(R) Xeon(R) 6975P-C": {
-      "runs": [
-        48683721810,
-        48685548174,
-        48688009800,
-        48689758520,
-        48694600007
-      ],
-      "metrics": {
-        "warm_execution": 1.0092,
-        "cold_first_run": 0.9551,
-        "http_persistent": 1.4708,
-        "http_fresh": 1.9264
-      }
-    }
-  }
+   }
 }
