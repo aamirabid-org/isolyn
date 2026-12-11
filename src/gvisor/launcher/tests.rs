@@ -263,3 +263,146 @@ fn matched_runsc_benchmark() {
     }
     samples.flush().unwrap();
 }
+
+/// Native throughput at client concurrency 1, 2 and 4: the managed engine with
+/// one or two gVisor workers, against the same number of direct launcher
+/// threads, each with its own fresh sandbox per execution and the same cgroup
+/// limits. The hosted runner has 2 vCPUs, which bounds every result.
+#[test]
+#[ignore = "requires a dedicated disposable AMD64 Linux worker with pinned runsc"]
+fn concurrent_runsc_benchmark() {
+    use std::io::{BufWriter, Write};
+    use std::num::NonZeroUsize;
+    use std::thread;
+
+    use crate::engine::{Engine, Policy, Preference, Request, Runtime, Variant, Worker};
+
+    const PER_CLIENT: usize = 6;
+    const TRIALS: usize = 3;
+    assert_eq!(std::env::var("ISOLYN_DISPOSABLE_LINUX").as_deref(), Ok("1"));
+    let setting = |name: &str| PathBuf::from(std::env::var_os(name).expect(name));
+    let release = setting("ISOLYN_RUNSC_DIR");
+    let scratch = setting("ISOLYN_GVISOR_SCRATCH");
+    let cgroup = setting("ISOLYN_GVISOR_CGROUP");
+    let elf = fs::read(setting("ISOLYN_NATIVE_FIXTURE")).unwrap();
+    let digest: [u8; 32] = Sha256::digest(&elf).into();
+    let limits = crate::Limits {
+        timeout: Duration::from_secs(30),
+        memory_bytes: 128 * 1024 * 1024,
+        ..crate::Limits::default()
+    };
+    let payload = [b'x'; 256];
+    let check = |outcome: Outcome, stdout: &[u8]| {
+        assert_eq!(outcome, Outcome::Succeeded);
+        assert_eq!(stdout, payload);
+    };
+
+    let engine = |workers: usize| {
+        let pool = (0..workers)
+            .map(|_| {
+                let mut executor =
+                    super::super::GvisorExecutor::open(&release, &scratch, &cgroup).unwrap();
+                executor.register("echo", &elf, digest).unwrap();
+                Worker::Gvisor(executor)
+            })
+            .collect();
+        let policy = Policy::new(&[Runtime::Gvisor], &[], limits, false).unwrap();
+        let mut engine = Engine::new(policy, pool, NonZeroUsize::new(workers).unwrap(), 4);
+        engine
+            .register_workload(
+                "echo",
+                &[Variant {
+                    runtime: Runtime::Gvisor,
+                    artifact: "echo",
+                    digest,
+                }],
+            )
+            .unwrap();
+        engine
+    };
+    let engines = [engine(1), engine(2)];
+    let mut launchers: Vec<_> = (0..4)
+        .map(|_| {
+            let launcher = Launcher::open(&release, &scratch, &cgroup).unwrap();
+            let (prepared, _) = launcher
+                .prepare(ArtifactKind::LinuxStaticElf, &elf)
+                .unwrap();
+            (launcher, prepared)
+        })
+        .collect();
+
+    let mut samples =
+        BufWriter::new(fs::File::create(setting("ISOLYN_NATIVE_CONCURRENCY")).unwrap());
+    writeln!(
+        samples,
+        "path,workers,concurrency,trial,executions,elapsed_ns"
+    )
+    .unwrap();
+    for trial in 1..=TRIALS {
+        for concurrency in [1, 2, 4] {
+            // Rotate the order of the three paths between trials.
+            for offset in 0..3 {
+                let path = (trial + offset) % 3;
+                let started = Instant::now();
+                if path < 2 {
+                    let engine = &engines[path];
+                    thread::scope(|scope| {
+                        for _ in 0..concurrency {
+                            scope.spawn(|| {
+                                for _ in 0..PER_CLIENT {
+                                    let report = engine
+                                        .execute(Request {
+                                            workload: "echo",
+                                            preference: Preference::Auto,
+                                            input: payload.to_vec(),
+                                            limits,
+                                            requirements: &[],
+                                            cancellation: None,
+                                        })
+                                        .unwrap();
+                                    let execution = report.execution.unwrap();
+                                    check(execution.outcome(), &execution.stdout().bytes);
+                                }
+                            });
+                        }
+                    });
+                } else {
+                    thread::scope(|scope| {
+                        for (launcher, prepared) in launchers.iter_mut().take(concurrency) {
+                            scope.spawn(move || {
+                                for _ in 0..PER_CLIENT {
+                                    let started = Instant::now();
+                                    let run = launcher
+                                        .execute(
+                                            prepared,
+                                            Invocation {
+                                                input: payload.to_vec(),
+                                                limits,
+                                                deadline: started + limits.timeout,
+                                                cancellation: None,
+                                            },
+                                        )
+                                        .unwrap();
+                                    check(run.outcome, &run.stdout.bytes);
+                                }
+                            });
+                        }
+                    });
+                }
+                let elapsed = started.elapsed().as_nanos();
+                let (name, workers) = match path {
+                    0 => ("engine", 1),
+                    1 => ("engine", 2),
+                    _ => ("direct_launcher", concurrency),
+                };
+                writeln!(
+                    samples,
+                    "{name},{workers},{concurrency},{trial},{},{elapsed}",
+                    concurrency * PER_CLIENT
+                )
+                .unwrap();
+            }
+        }
+    }
+    samples.flush().unwrap();
+}

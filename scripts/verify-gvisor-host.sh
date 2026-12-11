@@ -36,6 +36,8 @@ export ISOLYN_GVISOR_CGROUP="$cgroup"
 export ISOLYN_NATIVE_FIXTURE="$stage/echo"
 export ISOLYN_CGROUP_PRESSURE="$stage/cgroup-pressure"
 export ISOLYN_NATIVE_BENCHMARK="$stage/matched.csv"
+export ISOLYN_NATIVE_SERVICE="$stage/service.csv"
+export ISOLYN_NATIVE_CONCURRENCY="$stage/concurrency.csv"
 export TOKIO_WORKER_THREADS=2
 
 # This address is reachable only inside the verifier's private namespace.
@@ -44,6 +46,10 @@ trap 'ip addr del 192.0.2.2/32 dev lo' EXIT
 ISOLYN_NATIVE_DIAGNOSTICS=1 "$stage/native-tests" --ignored --nocapture --test-threads=1
 ip addr del 192.0.2.2/32 dev lo
 trap - EXIT
-ISOLYN_BIN="$stage/isolyn" "$stage/interface-tests" --ignored native:: --nocapture --test-threads=1
+ISOLYN_BIN="$stage/isolyn" "$stage/interface-tests" --ignored native:: --skip native_service_overhead_benchmark --nocapture --test-threads=1
 "$stage/native-bench" --ignored --exact gvisor::launcher::tests::matched_runsc_benchmark --test-threads=1
 test -s "$ISOLYN_NATIVE_BENCHMARK"
+"$stage/native-bench" --ignored --exact gvisor::launcher::tests::concurrent_runsc_benchmark --test-threads=1
+test -s "$ISOLYN_NATIVE_CONCURRENCY"
+ISOLYN_BIN="$stage/isolyn" "$stage/interface-tests" --ignored --exact native::native_service_overhead_benchmark --test-threads=1
+test -s "$ISOLYN_NATIVE_SERVICE"

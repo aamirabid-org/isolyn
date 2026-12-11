@@ -107,7 +107,7 @@ jobs:
             --property=Type=exec --property=Delegate=yes --property=DelegateSubgroup=supervisor \
             --property=PrivateNetwork=yes --property=PrivateMounts=yes --property=KillMode=control-group \
             --property=CPUQuota=200% --property=MemoryMax=2G --property=TasksMax=512 \
-            --property=RuntimeMaxSec=5min --property=TimeoutStopSec=15s \
+            --property=RuntimeMaxSec=10min --property=TimeoutStopSec=15s \
             /usr/bin/env -i PATH=/usr/bin:/bin "$ISOLYN_NATIVE_STAGE/verify" "$ISOLYN_NATIVE_STAGE" \
             2>&1 | tee "$out/verification.log"
           sudo -n cat "$ISOLYN_NATIVE_STAGE/matched.csv" > "$out/matched.csv"
@@ -124,13 +124,19 @@ jobs:
               assert set(samples) == set(range(1, 13)) and min(samples.values()) > 0
               print(f"{path}: median {statistics.median(samples.values()) / 1e6:.3f} ms over 12 fresh sandboxes")
           PY
+          for name in service concurrency; do
+            sudo -n cat "$ISOLYN_NATIVE_STAGE/$name.csv" > "$out/$name.csv"
+          done
+          python3 benches/summarize_native.py "$out/service.csv" "$out/concurrency.csv" | tee -a "$out/summary.txt"
       - name: Preserve partial benchmark data
         if: failure()
         shell: bash
         run: |
-          if [ -n "${ISOLYN_NATIVE_STAGE:-}" ] && sudo -n test -f "$ISOLYN_NATIVE_STAGE/matched.csv"; then
-            sudo -n cat "$ISOLYN_NATIVE_STAGE/matched.csv" > "$RUNNER_TEMP/isolyn-native-results/matched.csv"
-          fi
+          for name in matched service concurrency; do
+            if [ -n "${ISOLYN_NATIVE_STAGE:-}" ] && sudo -n test -f "$ISOLYN_NATIVE_STAGE/$name.csv"; then
+              sudo -n cat "$ISOLYN_NATIVE_STAGE/$name.csv" > "$RUNNER_TEMP/isolyn-native-results/$name.csv"
+            fi
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

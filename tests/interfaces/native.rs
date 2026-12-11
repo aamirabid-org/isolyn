@@ -431,3 +431,136 @@ variants = ["echo-native"]
     assert!(status.success(), "{log}");
     assert!(native_leftovers().is_empty(), "{:?}", native_leftovers());
 }
+
+/// Native service overhead: the same echo through the in-process engine, HTTP
+/// on one persistent connection and HTTP with a fresh connection per request.
+/// Every call starts a fresh sandbox. Paths rotate per trial.
+#[test]
+#[ignore = "requires a dedicated disposable AMD64 Linux worker with pinned runsc"]
+fn native_service_overhead_benchmark() {
+    use std::io::BufWriter;
+
+    use isolyn::gvisor::GvisorExecutor;
+
+    const WARMUP: usize = 5;
+    const TRIALS: usize = 120;
+    assert_eq!(std::env::var("ISOLYN_DISPOSABLE_LINUX").as_deref(), Ok("1"));
+    let path = |name: &str| PathBuf::from(std::env::var_os(name).expect(name));
+    let elf = std::fs::read(path("ISOLYN_NATIVE_FIXTURE")).unwrap();
+    let digest: [u8; 32] = Sha256::digest(&elf).into();
+    let dir = tempfile::tempdir().unwrap();
+    let config = dir.path().join("isolyn.toml");
+    std::fs::write(
+        &config,
+        format!(
+            "[policy]\npriority = [\"gvisor\"]\n\n[admission]\nmax_in_flight = 1\nmax_queued = 0\n\n\
+             [limits]\ntimeout_ms = 10000\nmemory_bytes = 134217728\noutput_bytes = 65536\n\n\
+             [gvisor]\nworkers = 1\nrunsc_dir = {:?}\nscratch = {:?}\ncgroup_parent = {:?}\n\n\
+             [service]\nlisten = \"127.0.0.1:0\"\n\n\
+             [[artifacts]]\nname = \"echo\"\nruntime = \"gvisor\"\npath = {:?}\nsha256 = \"{}\"\n\n\
+             [[workloads]]\nname = \"echo\"\nvariants = [\"echo\"]\n",
+            path("ISOLYN_RUNSC_DIR"),
+            path("ISOLYN_GVISOR_SCRATCH"),
+            path("ISOLYN_GVISOR_CGROUP"),
+            path("ISOLYN_NATIVE_FIXTURE"),
+            hex(&digest)
+        ),
+    )
+    .unwrap();
+    let server = Server::start(&config);
+
+    let mut executor = GvisorExecutor::open(
+        &path("ISOLYN_RUNSC_DIR"),
+        &path("ISOLYN_GVISOR_SCRATCH"),
+        &path("ISOLYN_GVISOR_CGROUP"),
+    )
+    .unwrap();
+    executor.register("echo", &elf, digest).unwrap();
+    let limits = Limits {
+        timeout: Duration::from_secs(10),
+        memory_bytes: 128 * 1024 * 1024,
+        output_bytes: 65536,
+    };
+    let policy = Policy::new(&[Runtime::Gvisor], &[], limits, false).unwrap();
+    let mut engine = Engine::new(policy, vec![Worker::Gvisor(executor)], NonZeroUsize::MIN, 0);
+    engine
+        .register_workload(
+            "echo",
+            &[Variant {
+                runtime: Runtime::Gvisor,
+                artifact: "echo",
+                digest,
+            }],
+        )
+        .unwrap();
+
+    let payload = [b'x'; 256];
+    let body = json!({"workload": "echo", "input_base64": BASE64.encode(payload),
+                      "limits": {"memory_bytes": 134217728}})
+    .to_string();
+    let request = format!(
+        "POST /v1/executions HTTP/1.1\r\nHost: {}\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n{body}",
+        server.host(),
+        body.len()
+    );
+    let check_http = |status: u16, response: &[u8]| {
+        assert_eq!(status, 200);
+        let value: Value = serde_json::from_slice(response).unwrap();
+        assert_eq!(value["outcome"], "succeeded", "{value}");
+        assert_eq!(
+            BASE64
+                .decode(value["stdout_base64"].as_str().unwrap())
+                .unwrap(),
+            payload
+        );
+    };
+    let mut persistent = TcpStream::connect(server.addr).unwrap();
+    persistent.set_nodelay(true).unwrap();
+    let mut samples = BufWriter::new(std::fs::File::create(path("ISOLYN_NATIVE_SERVICE")).unwrap());
+    writeln!(samples, "path,trial,elapsed_ns").unwrap();
+    for trial in 0..WARMUP + TRIALS {
+        for offset in 0..3 {
+            let which = (trial + offset) % 3;
+            let started = Instant::now();
+            match which {
+                0 => {
+                    let report = engine
+                        .execute(isolyn::engine::Request {
+                            workload: "echo",
+                            preference: isolyn::engine::Preference::Auto,
+                            input: payload.to_vec(),
+                            limits,
+                            requirements: &[],
+                            cancellation: None,
+                        })
+                        .unwrap();
+                    let execution = report.execution.unwrap();
+                    assert_eq!(execution.outcome(), Outcome::Succeeded);
+                    assert_eq!(execution.stdout().bytes, payload);
+                }
+                1 => {
+                    persistent.write_all(request.as_bytes()).unwrap();
+                    let (status, _, response) = read_response(&mut persistent);
+                    check_http(status, &response);
+                }
+                _ => {
+                    let mut fresh = TcpStream::connect(server.addr).unwrap();
+                    fresh.set_nodelay(true).unwrap();
+                    fresh.write_all(request.as_bytes()).unwrap();
+                    let (status, _, response) = read_response(&mut fresh);
+                    check_http(status, &response);
+                }
+            }
+            let elapsed = started.elapsed().as_nanos();
+            if trial >= WARMUP {
+                let name = ["library", "http_persistent", "http_fresh"][which];
+                writeln!(samples, "{name},{},{elapsed}", trial - WARMUP + 1).unwrap();
+            }
+        }
+    }
+    samples.flush().unwrap();
+    drop(persistent);
+    let (status, log) = server.stop();
+    assert!(status.success(), "{log}");
+    assert!(native_leftovers().is_empty(), "{:?}", native_leftovers());
+}
