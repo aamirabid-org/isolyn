@@ -10,9 +10,11 @@ permissions:
   contents: read
 
 jobs:
-  # Documentation-only changes skip the heavy jobs. Skipped jobs count as
-  # successful for required checks. Anything else, or an unknown base, runs
-  # everything (scripts/ci-scope.sh).
+  # Every change builds and link-checks the documentation here. Changes that
+  # are documentation only skip the engineering jobs; anything else, an
+  # unknown base or a manual run gets every job (scripts/ci-scope.sh). The
+  # "Required checks" job at the end is the one check the main ruleset
+  # requires; it passes only if each job ended as the scope requires.
   scope:
     name: Change scope
     runs-on: ubuntu-24.04
@@ -63,6 +65,10 @@ jobs:
             echo "::error::the throwaway regression-gate demonstration must not be merged"
             exit 1
           fi
+      - name: Test the change classification and the required-checks gate
+        run: |
+          sh scripts/test-ci-scope.sh
+          python3 scripts/test_ci_gate.py
       - id: scope
         shell: bash
         env:
@@ -277,3 +283,30 @@ jobs:
             ${{ runner.temp }}/isolyn-benchmark/examples-server.log
             ${{ runner.temp }}/isolyn-benchmark/environment.txt
           if-no-files-found: error
+
+  # The dependency policy for every engineering change, not only for changes
+  # to the manifest. The same workflow also runs weekly on its own.
+  dependencies:
+    needs: scope
+    if: needs.scope.outputs.scope == 'full'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/deps.yml
+
+  # The single check the main ruleset requires. It runs even when a job it
+  # depends on fails or is cancelled, and fails unless every job ended as
+  # the change scope requires (scripts/ci-gate.py).
+  required:
+    needs: [scope, verify, package, benchmark, dependencies]
+    if: always()
+    name: Required checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - name: Require every job the change scope calls for
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: python3 -I scripts/ci-gate.py

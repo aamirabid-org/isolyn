@@ -32,50 +32,14 @@ if [ "$visibility" != "public" ]; then
     $apply && exit 1
 fi
 
-ruleset=$(cat <<'EOF'
-{
-  "name": "main",
-  "target": "branch",
-  "enforcement": "active",
-  "conditions": { "ref_name": { "include": ["~DEFAULT_BRANCH"], "exclude": [] } },
-  "bypass_actors": [
-    { "actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always" }
-  ],
-  "rules": [
-    { "type": "deletion" },
-    { "type": "non_fast_forward" },
-    { "type": "required_linear_history" },
-    {
-      "type": "required_status_checks",
-      "parameters": {
-        "strict_required_status_checks_policy": false,
-        "required_status_checks": [
-          { "context": "Change scope" },
-          { "context": "standard (linux/amd64)" },
-          { "context": "standard (linux/arm64)" },
-          { "context": "adversarial (linux/amd64)" },
-          { "context": "adversarial (linux/arm64)" },
-          { "context": "Minimum Rust and packaged crate (linux/amd64)" },
-          { "context": "Matched echo (linux/amd64)" }
-        ]
-      }
-    }
-  ]
-}
-EOF
-)
 
 run() {
     echo "+ $*"
     if $apply; then "$@"; fi
 }
 
-echo "Ruleset for main: required checks, no force pushes or deletion, linear history, admin bypass"
-if $apply; then
-    printf '%s' "$ruleset" | gh api -X POST "repos/$repo/rulesets" --input - --jq '.id'
-else
-    printf '%s\n' "$ruleset"
-fi
+echo "Ruleset for main (.github/rulesets/main.json): the Required checks gate, no force pushes or deletion, linear history, no bypass"
+if $apply; then sh scripts/apply-ruleset.sh --apply; else sh scripts/apply-ruleset.sh; fi
 
 echo "Private vulnerability reporting (O5)"
 run gh api -X PUT "repos/$repo/private-vulnerability-reporting"

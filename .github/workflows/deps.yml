@@ -1,11 +1,9 @@
 name: Dependency policy
 
+# Called by Linux verification for every engineering change, and run weekly
+# so new advisories are found without a change.
 on:
-  pull_request:
-    paths: [Cargo.toml, Cargo.lock, deny.toml, .github/workflows/deps.yml]
-  push:
-    branches: [main]
-    paths: [Cargo.toml, Cargo.lock, deny.toml, .github/workflows/deps.yml]
+  workflow_call:
   schedule:
     - cron: "17 6 * * 1"
   workflow_dispatch:
