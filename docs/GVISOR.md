@@ -104,3 +104,17 @@ The cgroup pressure helper is a trusted test binary. It joins the already-create
 The overlap test observes CPU progress in two separate workload cgroups, cancels the first job, and follows the surviving peer before cancelling it separately. The cleanup fault test bind-mounts a controlled file inside private host scratch. It confirms the managed engine retains capacity after the cleanup error and removes the test mount with ordinary unmount in the verifier's private mount namespace.
 
 The manual workflow also records a [matched direct `runsc` benchmark](BENCHMARKS.md#matched-native-runsc-baseline). It publishes runner metadata, the test log and any completed benchmark data as a workflow artifact.
+
+### M4 interface verification
+
+Run 48683779409 tested revision `6913fdf` with pinned runsc `20261207.1` on a hosted AMD64 runner. All ten native tests passed again. `native_http_matches_cli_and_cancels_on_disconnect` started the `isolyn` binary with a native-first policy and checked the following:
+
+- The native echo run succeeded through HTTP with the expected digest and output.
+- The Wasmtime variant produced identical output.
+- A request that required a gVisor sandbox but asked for Wasmtime was rejected with its decision.
+- A client disconnect cancelled a running native guest. Capacity returned 33.3 ms later, after the workload cgroup had been removed and no scratch remained.
+- Shutdown was clean.
+- `isolyn run` produced the same result as HTTP, apart from timing fields.
+
+The earlier run 48681678003 on `1696e45` released capacity in 24.5 ms. [Acceptance run](https://github.com/aamirabid-org/isolyn/actions/runs/48683779409) · [Artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48683779409/artifacts/16474221149) · [Verification log](benchmarks/m4-native-linux-amd64-48683779409-verification.log) · [Runner metadata](benchmarks/m4-native-linux-amd64-48683779409-environment.txt) · [Earlier run](https://github.com/aamirabid-org/isolyn/actions/runs/48681678003)
+

@@ -270,3 +270,20 @@ The M3 native workflow repeated the existing per-backend benchmark on `0af1f84`.
 Revision `f902694` repeated both hosted benchmarks. In the managed Wasmtime harness, 300 uncontended pairs measured 106.050 / 146.175 / 210.028 µs through the engine at p50 / p95 / p99. The standalone checked path measured 104.519 / 155.836 / 910.779 µs, and the median paired difference was +1.343 µs. The matched Wasmtime batch recorded median concurrent throughput of 12,657.2 runs/s through the standalone Isolyn executor and 12,543.4 runs/s through direct Wasmtime. [Linux CI](https://github.com/aamirabid-org/isolyn/actions/runs/48670755646) · [CI artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48670755646/artifacts/16465998905) · [Raw managed samples](benchmarks/m3-managed-linux-amd64-48670755646.csv) · [Raw Wasmtime samples](benchmarks/m3-matched-wasmtime-linux-amd64-48670755646.csv) · [Runner metadata](benchmarks/m3-wasmtime-linux-amd64-48670755646-environment.txt)
 
 The native acceptance run measured 12 fresh-sandbox pairs. The Isolyn executor measured 106.306 / 115.590 / 115.590 ms at p50 / p95 / p99, and direct runsc measured 108.675 / 115.650 / 115.650 ms. The median difference was −2.370 ms (−2.18%). The earlier run on `e32afe3` measured 127.055 ms and 125.682 ms, a difference of +1.373 ms (+1.09%). The sign changes between runs, so these samples show no consistent launcher overhead in either direction. Native concurrent throughput was not measured. [Native CI artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48670765603/artifacts/16466823038) · [Raw native timings](benchmarks/m3-native-linux-amd64-48670765603-matched.csv) · [Earlier raw timings](benchmarks/m3-native-linux-amd64-48666677742-matched.csv)
+
+## M4 service overhead
+
+`benches/service.rs` compares three paths on one release build: an in-process `Engine::execute`, HTTP over one persistent connection, and HTTP with a fresh connection per request. All three use the same managed engine and echo workload. Each trial rotates the order of the paths. Latency uses 300 uncontended paired trials after 30 warm-up runs. Throughput uses nine batches in which four clients each send 100 requests. `benches/summarize_service.py` computes nearest-rank percentiles, median paired differences against the library path and median batch throughput from the raw CSV.
+
+Revision `6913fdf` on a hosted Linux AMD64 runner (Intel Xeon 6975P-C, 2 vCPUs):
+
+| Path | p50 µs | p95 µs | p99 µs | Median paired Δ µs | Median runs/s |
+|---|---:|---:|---:|---:|---:|
+| Library | 114.09 | 178.83 | 559.98 | +0.00 | 15,292.1 |
+| HTTP, persistent connection | 166.74 | 277.21 | 916.81 | +52.83 | 8,532.0 |
+| HTTP, fresh connection | 217.68 | 395.58 | 1,211.83 | +107.91 | 6,547.4 |
+
+The raw samples reproduce these figures. The earlier run on `1696e45` measured median differences of +50.67 µs and +99.03 µs. The service adds about 50 µs per request on a reused connection and about 100 µs with connection setup. The benchmark client and server share two vCPUs, so the throughput figures include client cost and are not a capacity estimate. Native service overhead was not benchmarked. [Linux CI](https://github.com/aamirabid-org/isolyn/actions/runs/48683721810) · [CI artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48683721810/artifacts/16473946927) · [Raw service samples](benchmarks/m4-service-linux-amd64-48683721810.csv) · [Runner metadata](benchmarks/m4-service-linux-amd64-48683721810-environment.txt) · [Earlier run](https://github.com/aamirabid-org/isolyn/actions/runs/48680889937)
+
+The native run on the same revision measured 12 fresh-sandbox pairs. The Isolyn executor measured a median of 118.757 ms and direct runsc 119.928 ms, a median paired difference of −0.485 ms (−0.40%). [Native CI](https://github.com/aamirabid-org/isolyn/actions/runs/48683779409) · [Raw native timings](benchmarks/m4-native-linux-amd64-48683779409-matched.csv)
+

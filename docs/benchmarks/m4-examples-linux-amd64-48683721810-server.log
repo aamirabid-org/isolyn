@@ -1,0 +1,9 @@
+isolyn: listening on http://127.0.0.1:7340
+isolyn: execution id=18f0799b58d082bb-1 status=200 workload=echo runtime=wasmtime outcome=succeeded code=- admission_us=3 elapsed_us=381
+isolyn: execution id=18f0799b58d082bb-2 status=422 workload=echo runtime=- outcome=- code=no_eligible_runtime admission_us=- elapsed_us=-
+isolyn: execution id=18f0799b58d082bb-3 status=200 workload=echo runtime=wasmtime outcome=succeeded code=- admission_us=3 elapsed_us=268
+isolyn: execution id=18f0799b58d082bb-4 status=422 workload=echo runtime=- outcome=- code=no_eligible_runtime admission_us=- elapsed_us=-
+isolyn: execution id=18f0799b58d082bb-5 status=200 workload=echo runtime=wasmtime outcome=succeeded code=- admission_us=4 elapsed_us=296
+isolyn: execution id=18f0799b58d082bb-6 status=422 workload=echo runtime=- outcome=- code=no_eligible_runtime admission_us=- elapsed_us=-
+isolyn: shutting down; cancelled in-flight executions
+isolyn: stopped drained=true quarantined=0

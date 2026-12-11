@@ -8,7 +8,7 @@ One permanent codebase. Benchmark and test as features land. Dates are estimates
 | M1 / weeks 2-3 | Wasmtime engine | Complete. Registered WASI execution and its deadline, memory, output and capability checks passed on Linux AMD64 and ARM64. |
 | M2 / weeks 4-5 | Runtime abstraction and gVisor | Complete. Both runtime profiles passed their scoped verification and matched benchmark checks. |
 | M3 / weeks 6-7 | Policy and admission | Complete. Fail-closed selection, bounded admission, cancellation and cleanup accounting passed with both runtime profiles, including native CPU, PID and concurrency enforcement. [Implementation plan](M3_PLAN.md) |
-| M4 / weeks 8-9 | CLI and local API | Same contract across interfaces; loopback default; no public exposure. [Proposed plan](M4_PLAN.md) |
+| M4 / weeks 8-9 | CLI and local API | Complete. The library, CLI and loopback HTTP API passed shared conformance and negative-path tests with both runtime profiles, and the service overhead was measured. [Implementation plan](M4_PLAN.md) |
 | M5 / weeks 10-11 | Competitive engineering | Reproducible comparisons, dependency review and security regression suite |
 | M6 / week 12 | Experimental v0.1.0 | Examples, documented limitations, release checks and owner approval |
 
@@ -65,3 +65,26 @@ The managed engine now binds immutable prepared variants, explains deterministic
 The first Linux run failed in the new cancellation test on both architectures. Its echo probe could acquire the only idle worker before the spin request, which then had no queue slot. Revision `9c0f0f1` starts the spin workload without that competing probe. The gated test verifies active cancellation from the guest's ready marker and confirms that the worker subsequently runs echo. [Initial CI](https://github.com/aamirabid-org/isolyn/actions/runs/48663202388) · [Passing replay](https://github.com/aamirabid-org/isolyn/actions/runs/48664177819)
 
 M3 closed on December 11, 2026, with implementation and test revision `f902694`. The first native pass on `e32afe3` recorded only a single CPU throttle event. The test was strengthened to require sustained enforcement before acceptance. Native concurrent throughput, native ARM64 and limits across separate engine instances remain unmeasured. The PID cap bounds host tasks and does not establish a guest process limit. [Threat model](THREAT_MODEL.md#managed-execution) · [Execution contract](EXECUTION_CONTRACT.md#m3-managed-execution) · [M3 implementation plan](M3_PLAN.md)
+
+## M4 acceptance
+
+M4 closed on December 11, 2026, with revision `6913fdf`. The optional `isolyn` binary runs the managed engine through `isolyn run` and a loopback HTTP API. Selection, policy and admission stay in the engine. [API reference](API.md) · [Execution contract](EXECUTION_CONTRACT.md#m4-interfaces) · [Threat model](THREAT_MODEL.md#local-service)
+
+| Criterion | Verified evidence |
+|---|---|
+| Same contract across interfaces | A table-driven suite sends 12 cases through the library, `isolyn run` and HTTP. It compares decisions, outcomes, exit codes, streams, truncation and error codes. Every response is validated against the published JSON schema. The suite passed with Wasmtime on Linux AMD64 and ARM64 and on macOS ARM64. On the native worker, HTTP and the CLI matched for the gVisor variant, and a policy rejection carried its decision. Native library behavior is covered by the existing native suite, not by the shared table. [Linux CI](https://github.com/aamirabid-org/isolyn/actions/runs/48683721810) · [Native CI](https://github.com/aamirabid-org/isolyn/actions/runs/48683779409) |
+| Negative paths | All are tested: non-loopback binds, foreign and duplicate `Host`, browser origins and non-JSON bodies, oversized and slow bodies, the connection cap, unknown fields and workloads, limits above ceilings, an explicit runtime blocked by policy, and queue saturation. Also tested: deadlines that include queue time, startup rejection of unsafe or oversized configuration and digest mismatch, and logs free of guest data. |
+| Disconnect and shutdown | A client disconnect cancelled the running execution. Capacity returned only after cleanup: with Wasmtime in CI, and with gVisor on the native worker in 33.3 ms with no cgroup or scratch left. Shutdown cancelled in-flight work and exited cleanly only when it had drained with no quarantined workers. [Native record](GVISOR.md#m4-interface-verification) |
+| Runtime regressions | On `6913fdf`, 47 standard Linux AMD64 tests and 48 ARM64 tests passed, with all five gated Wasmtime tests on each. All ten native tests, the native interface test and the matched runsc benchmark passed. Formatting, Clippy with and without the `cli` feature, and all tests passed on macOS ARM64. |
+| Dependency boundary | The default library build excludes `hyper`, `hyper-util`, `toml` and `base64`, and the CI container fails otherwise. The `cli` feature adds 15 packages on Linux. |
+| Published contract | The JSON schema, an example configuration and curl, Python and Node.js clients are published. CI started the release binary with the example configuration and ran all three clients against it. [Example server log](benchmarks/m4-examples-linux-amd64-48683721810-server.log) |
+| Service benchmark | The median paired overhead over in-process execution was 52.83 µs with a persistent connection and 107.91 µs with a fresh connection. [Benchmark record](BENCHMARKS.md#m4-service-overhead) |
+
+The following remain documented limitations:
+
+- Native concurrent throughput, native ARM64 support and resource accounting across separate engine instances.
+- Native service overhead was not benchmarked.
+- A pipelining client is not detected as disconnected until its deadline.
+- The service has no authentication, TLS or HTTP/2, and trusts local callers.
+- Production hostile multi-tenant use still requires independent security review.
+

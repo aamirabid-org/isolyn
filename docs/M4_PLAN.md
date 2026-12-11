@@ -1,6 +1,6 @@
 # M4 interface plan
 
-Status: approved on December 11, 2026, with decisions D1–D5 and the refinements below. Implementation is in progress.
+Status: complete. Approved on December 11, 2026, with decisions D1–D5 and the refinements below. Closed on December 11, 2026, with revision `6913fdf`. [Acceptance record](ROADMAP.md#m4-acceptance)
 
 Approved refinements:
 
