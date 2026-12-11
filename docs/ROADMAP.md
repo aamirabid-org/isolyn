@@ -9,7 +9,7 @@ One permanent codebase. Benchmark and test as features land. Dates are estimates
 | M2 / weeks 4-5 | Runtime abstraction and gVisor | Complete. Both runtime profiles passed their scoped verification and matched benchmark checks. |
 | M3 / weeks 6-7 | Policy and admission | Complete. Fail-closed selection, bounded admission, cancellation and cleanup accounting passed with both runtime profiles, including native CPU, PID and concurrency enforcement. [Implementation plan](M3_PLAN.md) |
 | M4 / weeks 8-9 | CLI and local API | Complete. The library, CLI and loopback HTTP API passed shared conformance and negative-path tests with both runtime profiles, and the service overhead was measured. [Implementation plan](M4_PLAN.md) |
-| M5 / weeks 10-11 | Competitive engineering | Reproducible comparisons, performance verification, dependency policy and a traceable security verification matrix. [Revised plan, under review](M5_PLAN.md) |
+| M5 / weeks 10-11 | Competitive engineering | Reproducible comparisons, performance verification, dependency policy and a traceable security verification matrix. [Plan](M5_PLAN.md); in progress: native disconnect blocker fixed and verified, native soak and admission results recorded, competitor comparison under way ([C1](M5_C1_COMPETITORS.md), [results](M5_COMPETITIVE.md)). |
 | M6 / week 12 | Experimental v0.1.0 | Examples, documented limitations, release checks and owner approval. [Preliminary checklist](RELEASE_CHECKLIST.md) |
 
 ## First implementation slice
