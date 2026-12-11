@@ -127,6 +127,26 @@ jobs:
           cargo +1.100.1 bench --bench echo --locked --offline --quiet -- --managed > "$out/managed.csv"
           cargo +1.100.1 bench --bench service --features cli --locked --offline --quiet > "$out/service.csv"
           python3 benches/summarize_service.py "$out/service.csv" | tee "$out/service-summary.txt"
+      # Decision D8: compare paired ratios with the baseline for this CPU
+      # model. A run at 25% or more is repeated once and counts only if the
+      # repeat confirms it; 100% or more then fails the job.
+      - name: Compare with the regression baseline
+        shell: bash
+        run: |
+          out="$RUNNER_TEMP/isolyn-benchmark"
+          baseline=docs/benchmarks/m5-regression-baseline.json
+          status=0
+          python3 benches/regression.py check "$baseline" "$out" | tee "$out/regression.txt" || status=$?
+          if [ "$status" = 3 ]; then
+            repeat="$out/repeat"
+            mkdir -p "$repeat"
+            cp "$out/environment.txt" "$repeat/"
+            cargo +1.100.1 bench --bench echo --locked --offline --quiet > "$repeat/matched.csv"
+            cargo +1.100.1 bench --bench service --features cli --locked --offline --quiet > "$repeat/service.csv"
+            status=0
+            python3 benches/regression.py check "$baseline" "$out" "$repeat" | tee -a "$out/regression.txt" || status=$?
+          fi
+          exit "$status"
       - name: Run the published API examples
         shell: bash
         run: |
@@ -158,6 +178,7 @@ jobs:
             | target/release/isolyn run --config "$dir/isolyn.toml" --workload order-router
           cargo +1.100.1 run --release --locked --offline --example embed -- "$dir"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
         with:
           name: m1-matched-linux-amd64-${{ github.run_attempt }}
           path: |
@@ -166,6 +187,8 @@ jobs:
             ${{ runner.temp }}/isolyn-benchmark/managed.csv
             ${{ runner.temp }}/isolyn-benchmark/service.csv
             ${{ runner.temp }}/isolyn-benchmark/service-summary.txt
+            ${{ runner.temp }}/isolyn-benchmark/regression.txt
+            ${{ runner.temp }}/isolyn-benchmark/repeat/
             ${{ runner.temp }}/isolyn-benchmark/examples-server.log
             ${{ runner.temp }}/isolyn-benchmark/environment.txt
           if-no-files-found: error

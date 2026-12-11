@@ -5,7 +5,9 @@ Raw evidence for every published figure and verification result. Files are never
 Summaries are recomputed by:
 - `benches/summarize.py` for the matched Wasmtime samples;
 - `benches/summarize_service.py` for the service overhead samples;
-- the native workflow's inline summary for the native matched samples.
+- the native workflow's inline summary for the native matched samples;
+- `benches/summarize_native.py` for the native service and concurrency samples;
+- `benches/regression.py` for the regression gate and its baseline.
 
 Earlier files without a run ID predate the naming rule. Their run is identified in the document that cites them.
 
@@ -62,3 +64,4 @@ Earlier files without a run ID predate the naming rule. Their run is identified 
 | [`m5-native-linux-amd64-48689796628-environment.txt`](m5-native-linux-amd64-48689796628-environment.txt) | M5 | Runner and toolchain metadata | Linux AMD64 (hosted) | [48689796628](https://github.com/aamirabid-org/isolyn/actions/runs/48689796628) | [GVISOR.md](../GVISOR.md) |
 | [`m5-native-linux-amd64-48689796628-matched.csv`](m5-native-linux-amd64-48689796628-matched.csv) | M5 | Matched Isolyn and launcher samples | Linux AMD64 (hosted) | [48689796628](https://github.com/aamirabid-org/isolyn/actions/runs/48689796628) | [GVISOR.md](../GVISOR.md) |
 | [`m5-native-linux-amd64-48689796628-verification.log`](m5-native-linux-amd64-48689796628-verification.log) | M5 | Native verification log | Linux AMD64 (hosted) | [48689796628](https://github.com/aamirabid-org/isolyn/actions/runs/48689796628) | [GVISOR.md](../GVISOR.md) |
+| [`m5-regression-baseline.json`](m5-regression-baseline.json) | M5 | Regression gate baseline ratios per CPU model | Linux AMD64 (hosted) | six runs, listed in the file | [BENCHMARKS.md](../BENCHMARKS.md) |

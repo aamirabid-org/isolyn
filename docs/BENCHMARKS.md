@@ -287,3 +287,46 @@ The raw samples reproduce these figures. The earlier run on `1696e45` measured m
 
 The native run on the same revision measured 12 fresh-sandbox pairs. The Isolyn executor measured a median of 118.757 ms and direct runsc 119.928 ms, a median paired difference of −0.485 ms (−0.40%). [Native CI](https://github.com/aamirabid-org/isolyn/actions/runs/48683779409) · [Raw native timings](benchmarks/m4-native-linux-amd64-48683779409-matched.csv)
 
+
+## M5 regression gate
+
+Every full Linux CI run compares its benchmark with
+[`m5-regression-baseline.json`](benchmarks/m5-regression-baseline.json)
+(`benches/regression.py`, decision D8). Hosted runners differ in speed, so
+the gate never compares absolute times. It compares four ratios measured
+within one run:
+
+| Metric | Ratio |
+| --- | --- |
+| `warm_execution` | median Isolyn / median direct Wasmtime, warm executions |
+| `cold_first_run` | median Isolyn / median direct Wasmtime, first runs |
+| `http_persistent` | median per-trial HTTP over a persistent connection / library |
+| `http_fresh` | median per-trial HTTP over a fresh connection / library |
+
+A regression is the increase of a ratio over the baseline for the same CPU
+model:
+
+| Increase | Action |
+| --- | --- |
+| below 10% | recorded |
+| 10–25% | notice: investigate |
+| 25–50% | CI warning |
+| 50–100% | CI warning: mandatory engineering review |
+| 100% or more | job fails |
+
+A run at 25% or more is measured again in the same job. It counts only if
+the repeat confirms it (the smaller increase is used), so one noisy sample
+cannot warn or fail. A CPU model with fewer than three baseline runs is
+recorded but never gates.
+
+The baseline was derived with `regression.py baseline` from the CI artifacts
+of six runs on main. Five ran on Intel Xeon 6975P-C runners: 48683721810,
+48685548174, 48688009800, 48689758520 and 48694600007. One ran on AMD EPYC
+7763: 48692179006. The EPYC entry is provisional until it has three runs.
+Checked one at a time against the baseline, the Xeon runs moved by at most
++10.6% (`cold_first_run` in 48685548174) and every other ratio by under 4%,
+which leaves the 25% warning band well clear of run-to-run noise.
+
+On the EPYC runner the HTTP ratios are 14% (persistent) and 5% (fresh)
+higher than on the Xeon runners. This is why baselines are kept per CPU
+model.
