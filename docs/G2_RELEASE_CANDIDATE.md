@@ -10,7 +10,7 @@ Sections marked **pending** are filled from the release verification runs on the
 
 | Item | Proposal |
 |---|---|
-| Release commit | The commit that adds this report. Its hash, and the green runs on it, are recorded in §4 once verification completes. |
+| Release commit | The candidate commit named in §4, with the green runs on it. `9e050d2` added this report; it was superseded because its site link check found one wrong anchor. |
 | Tag | `v0.1.0`, annotated, with the message `Isolyn 0.1.0`, on that commit |
 | Version | `0.1.0` in `Cargo.toml`, `isolyn --version`, the changelog and the archive names |
 | Later commits | Only documentation that records the verification results. The tag stays on the verified commit. |
