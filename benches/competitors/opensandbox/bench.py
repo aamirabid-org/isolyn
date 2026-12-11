@@ -319,7 +319,7 @@ def checks(server, a, note, operational):
     runtime = server.runtime
     image = a.image
 
-    def in_sandbox(label, data, command, timeout_ms=TIMEOUT_MS, extra_inspect=False):
+    def in_sandbox(label, data, command, timeout_ms=TIMEOUT_MS, extra_inspect=False, then=None):
         status, body = server.create(image, 600)
         if status not in (200, 201, 202):
             note(f"{runtime} {label}: create rejected {status} {body}")
@@ -331,15 +331,24 @@ def checks(server, a, note, operational):
             started = time.perf_counter_ns()
             result, stdout, stderr, capped = execd.run(command, timeout_ms)
             elapsed = (time.perf_counter_ns() - started) / 1e6
-            execd.close()
             text = stdout[:4096].decode(errors="replace")
+            # Whether the sandbox's control plane survived what the guest did.
+            alive = "yes" if execd.ping() else "no"
+            if then and alive == "yes":
+                follow, out2, err2, _ = execd.run(then)
+                text += f"[{then}: {follow}]\n" + out2[:4096].decode(errors="replace") + err2[:400]
+            execd.close()
             more = f"\n  container {inspect(container_of(sandbox_id))}" if extra_inspect else ""
             note(f"{runtime} {label}: {result} after {elapsed:.1f} ms, {len(stdout)} bytes"
-                 f"{' (harness cap hit)' if capped else ''}{more}\n{text}{stderr[:400]}")
+                 f"{' (harness cap hit)' if capped else ''}; execd answers afterwards: {alive}{more}\n{text}{stderr[:400]}")
         finally:
             delete(server, sandbox_id)
 
-    in_sandbox("probe view", b"p", "/w/probe < /tmp/in", extra_inspect=True)
+    # The probe signals every process it may; as root in the container that
+    # includes the shell and execd's helpers, so its report goes to a file
+    # and is read back by a second command.
+    in_sandbox("probe view", b"p", "/w/probe < /tmp/in > /tmp/probe.out 2>&1", extra_inspect=True,
+               then="cat /tmp/probe.out")
     in_sandbox("network probe", b"n8090", "/w/probe < /tmp/in")
     targets = [f"{a.gateway} {PORT}", f"{a.runner_ip} 22", "1.1.1.1 443"]
     script = "; ".join(f'echo "nc {t}: $(nc -w 2 {t} </dev/null 2>&1; echo exit $?)"' for t in targets)
@@ -403,6 +412,16 @@ def main():
         operational.append(f"idle 60 s {name}: {cpu / hz:.3f} CPU-s, RSS "
                            f"{sum(x[1] for x in before[name])} -> {sum(x[1] for x in after)} KiB")
     checks(server, a, notes.append, operational)
+    connects = []
+    for _ in range(200):
+        started = time.perf_counter_ns()
+        sock = socket.create_connection(("127.0.0.1", PORT))
+        connects.append(time.perf_counter_ns() - started)
+        sock.close()
+    connects.sort()
+    operational.append(f"loopback TCP connect to the server: median {connects[100] / 1000:.1f} us, "
+                       f"max {connects[-1] / 1000:.1f} us over 200; each lifecycle API call opens one, and "
+                       "each fresh sandbox's first execd call opens one to a new port (inside the ready phase)")
     server.stop()
     server = Server("gvisor", a, out)
     checks(server, a, notes.append, operational)
