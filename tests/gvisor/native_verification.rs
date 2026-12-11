@@ -375,6 +375,37 @@ fn native_sandbox_processes_inherit_no_credentials_or_worker_files() {
     assert_clean();
 }
 
+/// Cancels native executions at points spread across sandbox creation,
+/// start and the guest's first instructions. Every call ends as cancelled
+/// within three seconds and leaves no bundle or cgroup behind.
+#[cfg(target_os = "linux")]
+#[test]
+#[ignore = "requires a dedicated disposable AMD64 Linux worker with pinned runsc"]
+fn native_cancellation_during_startup_returns_promptly_and_cleans_up() {
+    let mut worker = native_executor();
+    for delay_ms in [0, 1, 5, 10, 20, 40, 80, 160] {
+        let cancel = CancellationToken::default();
+        let started = Instant::now();
+        let result = thread::scope(|scope| {
+            scope.spawn(|| {
+                thread::sleep(Duration::from_millis(delay_ms));
+                cancel.cancel();
+            });
+            worker
+                .execute_checked("echo", vec![6, b'S'], native_limits(), &[], Some(&cancel))
+                .unwrap()
+        });
+        let took = started.elapsed();
+        eprintln!(
+            "cancelled {delay_ms} ms after submission: {:?} after {took:?}",
+            result.outcome
+        );
+        assert_eq!(result.outcome, Outcome::Cancelled, "{result:?}");
+        assert!(took < Duration::from_secs(3), "{took:?}");
+        assert_clean();
+    }
+}
+
 #[cfg(target_os = "linux")]
 fn native_probe(worker: &mut GvisorExecutor) {
     let elf = fs::read(setting("ISOLYN_NATIVE_PROBE")).unwrap();
