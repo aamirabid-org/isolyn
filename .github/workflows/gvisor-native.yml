@@ -47,10 +47,10 @@ jobs:
         run: |
           work=$(mktemp -d "$RUNNER_TEMP/isolyn-native.XXXXXXXX")
           curl --fail --silent --show-error --location --max-time 120 \
-            https://storage.googleapis.com/gvisor/releases/release/20261207.1/x86_64/gvisor.tar.bz2 \
+            https://storage.googleapis.com/gvisor/releases/release/20261207.3/x86_64/gvisor.tar.bz2 \
             --output "$work/runsc.tar.bz2"
           printf '%s  %s\n' \
-            '76c12315dd379cca1b1f387ea0138e2375c7431e5889ce1c5c18d4f4e16156c30bca52404a90fab341deafd9b3e317e7d2b731919e285b5ad260a80f9fdf1f44' \
+            '6cad8708a0adcbf4e197749c8e32247f0ece8f9c9871182a96a09f32688aded71b5511fae22e7091d99153d478de6037518b4fffac47f4bd28fa35388914f6b9' \
             "$work/runsc.tar.bz2" | sha512sum --check
           tar -xjf "$work/runsc.tar.bz2" -C "$work" runsc gvisor-bin
           stage=$(sudo -n mktemp -d /run/isolyn-native.XXXXXXXX)

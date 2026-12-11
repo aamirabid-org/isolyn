@@ -11,19 +11,19 @@ use super::GvisorError;
 const FILES: &[(&str, &str)] = &[
     (
         "runsc",
-        "15b0e3718438e51222fc20522b6e24c4a22c1cefaaadd33da6fc7499fd63baad",
+        "d73e907af05c58a8098c9fb178e5f6ddf04391842e577510030ee2f5c33a1abc",
     ),
     (
         "gvisor-bin/checkpointgofer",
-        "22fe398cab88fc213ebb61845579ee91958bef6ae938e267ef02914e484a4e63",
+        "ebcce65a29b1792b52027d201c4908f5bf070174ec1ff7effd2bd0069f3e9c2d",
     ),
     (
         "gvisor-bin/runsc-metric-server",
-        "fac6848694507692070fd56601cee87b3d916e249a8b49631d2d89dd7411066c",
+        "8395dcf17266b0e2e8b40f968e30464e3a76702d173aa6e03f01196a0678fdbf",
     ),
     (
         "gvisor-bin/runsc-netgofer",
-        "04dc3e7908eeb48cb93661310c1670103243633772d196ea80295678d08e923e",
+        "0ad48077f5013b9c7be57ff940329a574d059f45a03ab4d270bf7d3ba19f3baf",
     ),
     (
         "gvisor-bin/runsc-fd-parking",
@@ -39,7 +39,7 @@ const FILES: &[(&str, &str)] = &[
     ),
     (
         "gvisor-bin/gvisor_sentry",
-        "b106b06acd5bc3e0a0e50e16b9ad032fe894af73be7e612d401a5046dc5066bb",
+        "a6d5180d87b4a7703bb9991f44bef503596bcc94f543fed858b76af8b417ef1b",
     ),
 ];
 

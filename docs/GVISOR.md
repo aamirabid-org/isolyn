@@ -6,12 +6,14 @@ The native worker runs one registered, statically linked Linux AMD64 ELF executa
 
 `GvisorExecutor::open` checks for Linux AMD64 and a root worker, verifies the official `runsc` binary and companion hashes, and checks the operator-owned scratch directory and cgroup v2 delegation. Keep this worker on a dedicated disposable Linux host or VM. The embedding application needs a separately controlled boundary if it runs without host privileges. No daemon socket or setuid program is installed by Isolyn.
 
-Use gVisor release `20261207.1`. The downloaded official AMD64 archive passed its published SHA-512 verification. The implementation pins hashes for the launcher and all seven companion binaries used by the release. The verified archive was inspected locally without executing it. [Pinned gVisor release](https://github.com/gvisor/gvisor/releases/tag/release-20261207.1) · [Official installation and verification](https://gvisor.dev/docs/user_guide/install/#point-release)
+Use gVisor release `20261207.3`. The downloaded official AMD64 archive passed its published SHA-512 verification. The implementation pins hashes for the launcher and all seven companion binaries used by the release. The verified archive was inspected locally without executing it. [Pinned gVisor release](https://github.com/gvisor/gvisor/releases/tag/release-20261207.3) · [Official installation and verification](https://gvisor.dev/docs/user_guide/install/#point-release)
 
 ```text
-archive  https://storage.googleapis.com/gvisor/releases/release/20261207.1/x86_64/gvisor.tar.bz2
-sha512   76c12315dd379cca1b1f387ea0138e2375c7431e5889ce1c5c18d4f4e16156c30bca52404a90fab341deafd9b3e317e7d2b731919e285b5ad260a80f9fdf1f44
+archive  https://storage.googleapis.com/gvisor/releases/release/20261207.3/x86_64/gvisor.tar.bz2
+sha512   6cad8708a0adcbf4e197749c8e32247f0ece8f9c9871182a96a09f32688aded71b5511fae22e7091d99153d478de6037518b4fffac47f4bd28fa35388914f6b9
 ```
+
+M2 through M4 were verified on `20261207.1`. M5 moved to `20261207.3` on December 11, 2026, after reviewing both patch releases. Release `.2` audits and tightens all seccomp filters, drops all capabilities from systrap stub processes, sets `madvdontneed=0` with a tighter `madvise` filter, and seals read-only Sentry binary mappings. Release `.3` tightens the systrap `arch_prctl` filter, makes stubs non-dumpable, and fixes memory-file teardown and netgofer end-of-stream handling. Isolyn uses systrap, so the stub hardening applies directly. No change affects the launcher's command-line flags or bundle format. `runsc`, `gvisor_sentry`, `checkpointgofer`, `runsc-netgofer` and `runsc-metric-server` changed; the other three companion binaries are byte-identical to `.1`. The native suite on the new release is recorded in [M5 verification](#m5-verification). [`.2` notes](https://github.com/gvisor/gvisor/releases/tag/release-20261207.2) · [`.3` notes](https://github.com/gvisor/gvisor/releases/tag/release-20261207.3)
 
 The runtime files and their directory trees must be root-owned and protected from modification by other users. The scratch directory must have private permissions. Configure a dedicated cgroup v2 parent below `/sys/fs/cgroup` with `cpu`, `memory` and `pids` enabled for children. This requires prior operator approval. The worker uses the host namespace and mount permissions required by official rootful `runsc` and selects `systrap` explicitly.
 
@@ -118,3 +120,7 @@ Run 48683779409 tested revision `6913fdf` with pinned runsc `20261207.1` on a ho
 
 The earlier run 48681678003 on `1696e45` released capacity in 24.5 ms. [Acceptance run](https://github.com/aamirabid-org/isolyn/actions/runs/48683779409) · [Artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48683779409/artifacts/16474221149) · [Verification log](benchmarks/m4-native-linux-amd64-48683779409-verification.log) · [Runner metadata](benchmarks/m4-native-linux-amd64-48683779409-environment.txt) · [Earlier run](https://github.com/aamirabid-org/isolyn/actions/runs/48681678003)
 
+
+### M5 verification
+
+Pending: the native suite on `20261207.3`.

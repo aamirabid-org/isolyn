@@ -17,9 +17,10 @@ use crate::{
     MAX_REGISTERED_ARTIFACTS, MemoryAccounting, Outcome, Requirement, Sha256Digest,
 };
 
-pub const RUNSC_RELEASE: &str = "20261207.1";
+pub const RUNSC_RELEASE: &str = "20261207.3";
 
-const MIN_MEMORY_BYTES: usize = 64 * 1024 * 1024;
+/// The smallest memory limit the native profile accepts.
+pub const MIN_MEMORY_BYTES: usize = 64 * 1024 * 1024;
 const MAX_REGISTERED_NATIVE_BYTES: usize = 64 * 1024 * 1024;
 const PROFILE: BackendCapabilities = BackendCapabilities {
     artifact: ArtifactKind::LinuxStaticElf,
