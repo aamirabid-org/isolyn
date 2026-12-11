@@ -1,0 +1,60 @@
+name: Service soak
+
+# Sustained load on the Wasmtime service with the maintained example
+# workloads. On demand only: a full soak costs about 40 runner minutes.
+on:
+  workflow_dispatch:
+    inputs:
+      duration:
+        description: Measured load in seconds
+        default: "1800"
+      rate:
+        description: Requests per second
+        default: "20"
+      seed:
+        description: Workload-mix seed
+        default: "1"
+
+permissions:
+  contents: read
+
+jobs:
+  soak:
+    name: Wasmtime service soak (linux/amd64)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.100.1 --profile minimal --target wasm32-wasip1
+      - name: Build the service and the example workloads
+        run: |
+          cargo +1.100.1 build --release --features cli --locked
+          (cd examples/workloads && cargo +1.100.1 build --release --locked --target wasm32-wasip1)
+          sh examples/workloads/make-config.sh examples/workloads/target/wasm32-wasip1/release
+      - name: Soak
+        env:
+          DURATION: ${{ inputs.duration }}
+          RATE: ${{ inputs.rate }}
+          SEED: ${{ inputs.seed }}
+        run: |
+          out="$RUNNER_TEMP/soak"
+          mkdir -p "$out"
+          {
+            git rev-parse HEAD
+            uname -srm
+            lscpu
+            free -b
+            rustc +1.100.1 -vV
+            sha256sum Cargo.lock examples/workloads/Cargo.lock
+          } > "$out/environment.txt"
+          python3 benches/soak.py --binary target/release/isolyn \
+            --config examples/workloads/target/wasm32-wasip1/release/isolyn.toml \
+            --duration "$DURATION" --rate "$RATE" --seed "$SEED" --out "$out"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: soak-wasmtime-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/soak
+          if-no-files-found: error
