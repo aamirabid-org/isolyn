@@ -93,6 +93,15 @@ ISOLYN_NATIVE_DIAGNOSTICS=1 "$stage/native-tests" --ignored --nocapture --test-t
 ip addr del 192.0.2.2/32 dev lo
 trap - EXIT
 ISOLYN_BIN="$stage/isolyn" "$stage/interface-tests" --ignored native:: --skip native_service_overhead_benchmark --nocapture --test-threads=1
+# Run 48698071331 saw one disconnect whose capacity was not released within
+# 10 s. Repeat that test with the service's lifecycle diagnostics enabled.
+for attempt in 1 2 3 4 5; do
+    echo "disconnect repeat $attempt"
+    ISOLYN_NATIVE_DIAGNOSTICS=1 ISOLYN_BIN="$stage/isolyn" "$stage/interface-tests" --ignored --exact \
+        native::native_http_matches_cli_and_cancels_on_disconnect --nocapture --test-threads=1 2>&1 \
+        | grep -E '^(test |thread |capacity|service log|isolyn:|  guest|  cgroup\.events|native lifecycle (before cgroup kill|after runtime delete))|released|panicked' || true
+    test "${PIPESTATUS[0]}" = 0
+done
 
 compare() {
     for runtime in wasm native; do

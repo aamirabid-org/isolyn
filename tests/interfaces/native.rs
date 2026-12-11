@@ -182,7 +182,21 @@ variants = ["echo-native", "echo-wasm"]
     drop(stream);
     let until = Instant::now() + Duration::from_secs(10);
     while server.get("/v1/health").1["in_flight"] != 0 {
-        assert!(Instant::now() < until, "capacity was not released");
+        if Instant::now() >= until {
+            // Record whether the guest was still running, then let the
+            // execution end so the service log shows its final outcome.
+            let events = std::fs::read_to_string(group.join("cgroup.events")).ok();
+            let late = Instant::now() + Duration::from_secs(15);
+            while server.get("/v1/health").1["in_flight"] != 0 && Instant::now() < late {
+                thread::sleep(Duration::from_millis(50));
+            }
+            panic!(
+                "capacity was not released 10 s after the disconnect; guest group {group:?} \
+                 events then {events:?}; in_flight 0 after {:?}\nservice log:\n{}",
+                disconnected.elapsed(),
+                server.log()
+            );
+        }
         thread::sleep(Duration::from_millis(10));
     }
     let released = disconnected.elapsed();
