@@ -5,7 +5,7 @@ use std::time::{Duration, Instant};
 
 use crate::CancellationToken;
 
-use super::{Engine, EngineError, Runtime, Worker};
+use super::{Capacity, Engine, EngineError, Runtime, Worker};
 
 const CANCELLATION_POLL: Duration = Duration::from_millis(2);
 
@@ -53,6 +53,18 @@ impl Admission {
     #[cfg(test)]
     pub(super) fn queued(&self) -> usize {
         self.queue.len()
+    }
+
+    pub(super) fn capacity(&self) -> Capacity {
+        Capacity {
+            idle: [self.workers[0].len(), self.workers[1].len()],
+            healthy: self.healthy,
+            in_flight: self.in_flight,
+            queued: self.queue.len(),
+            quarantined: self.quarantined,
+            max_in_flight: self.max_in_flight,
+            max_queued: self.max_queued,
+        }
     }
 
     fn first_ready(&self) -> Option<u64> {

@@ -225,11 +225,35 @@ fn per_runtime_capacity_and_unconfirmed_cleanup_keep_slots_charged() {
             None,
         )
         .unwrap();
+    assert_eq!(
+        engine.capacity(),
+        Capacity {
+            idle: [1, 0],
+            healthy: [2, 0],
+            in_flight: 1,
+            queued: 0,
+            quarantined: 0,
+            max_in_flight: 1,
+            max_queued: 0,
+        }
+    );
     drop(lease);
     assert!(matches!(
         engine.execute(request()),
         Err(EngineError::CapacityQuarantined)
     ));
+    assert_eq!(
+        engine.capacity(),
+        Capacity {
+            idle: [1, 0],
+            healthy: [1, 0],
+            in_flight: 1,
+            queued: 0,
+            quarantined: 1,
+            max_in_flight: 1,
+            max_queued: 0,
+        }
+    );
 }
 
 #[test]

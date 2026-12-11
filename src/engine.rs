@@ -310,6 +310,23 @@ pub struct Report {
     pub execution: Result<CompletedExecution, BackendError>,
 }
 
+/// A point-in-time view of admission state. Per-runtime arrays use Wasmtime,
+/// gVisor order.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Capacity {
+    /// Workers waiting for a request.
+    pub idle: [usize; 2],
+    /// Workers not retired after unconfirmed cleanup.
+    pub healthy: [usize; 2],
+    /// Admitted executions, including quarantined capacity.
+    pub in_flight: usize,
+    pub queued: usize,
+    /// Global slots held by executions whose cleanup was not confirmed.
+    pub quarantined: usize,
+    pub max_in_flight: usize,
+    pub max_queued: usize,
+}
+
 /// A bounded pool of existing executors. Register workload bindings before
 /// sharing the engine with request threads.
 pub struct Engine {
@@ -378,6 +395,10 @@ impl Engine {
         }
         self.workloads.insert(name.to_owned(), bindings);
         Ok(())
+    }
+
+    pub fn capacity(&self) -> Capacity {
+        self.lock_admission().capacity()
     }
 
     /// Inspect the current policy decision without reserving a worker.

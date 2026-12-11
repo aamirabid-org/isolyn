@@ -37,8 +37,8 @@ jobs:
           rustc +1.100.1 -vV >> "$RUNNER_TEMP/isolyn-native-results/environment.txt"
           sha256sum Cargo.lock >> "$RUNNER_TEMP/isolyn-native-results/environment.txt"
           cargo +1.100.1 fetch --locked
-          cargo +1.100.1 test --release --locked --offline --lib --test gvisor \
-            --no-run --message-format=json > "$RUNNER_TEMP/isolyn-native-build.json"
+          cargo +1.100.1 test --release --locked --offline --features cli --lib --test gvisor \
+            --test interfaces --no-run --message-format=json > "$RUNNER_TEMP/isolyn-native-build.json"
           cc -nostdlib -static -no-pie tests/fixtures/native-echo.S -o "$RUNNER_TEMP/isolyn-native-echo"
           cc -O2 -Wall -Wextra -Werror tests/fixtures/cgroup-pressure.c -o "$RUNNER_TEMP/isolyn-cgroup-pressure"
           sha256sum "$RUNNER_TEMP/isolyn-native-echo" "$RUNNER_TEMP/isolyn-cgroup-pressure" >> "$RUNNER_TEMP/isolyn-native-results/environment.txt"
@@ -67,15 +67,20 @@ jobs:
           import subprocess
           import sys
 
-          expected = {("test", "gvisor"): "native-tests", ("lib", "isolyn"): "native-bench"}
+          expected = {
+              ("test", "gvisor", True): "native-tests",
+              ("lib", "isolyn", True): "native-bench",
+              ("test", "interfaces", True): "interface-tests",
+              ("bin", "isolyn", False): "isolyn",
+          }
           with open(sys.argv[1]) as messages:
               for line in messages:
                   item = json.loads(line)
                   if item.get("reason") != "compiler-artifact" or not item.get("executable"):
                       continue
                   target = item["target"]
-                  key = (target["kind"][0], target["name"])
-                  if key in expected and item["profile"]["test"]:
+                  key = (target["kind"][0], target["name"], item["profile"]["test"])
+                  if key in expected:
                       destination = f"{sys.argv[2]}/{expected.pop(key)}"
                       subprocess.run(
                           ["sudo", "-n", "install", "-m", "0500", item["executable"], destination],

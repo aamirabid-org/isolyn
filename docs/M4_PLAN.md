@@ -1,6 +1,21 @@
 # M4 interface plan
 
-Status: proposed, awaiting owner review. Implementation has not started.
+Status: approved on December 11, 2026, with decisions D1–D5 and the refinements below. Implementation is in progress.
+
+Approved refinements:
+
+- The managed engine remains the single source of selection, policy and admission logic.
+- Blocking execution is bounded by the engine's own in-flight and queue capacity, with no additional hidden queue.
+- Client-disconnect cancellation is verified explicitly, including release of capacity after cleanup.
+- The service enforces loopback-only exposure, Host validation, strict JSON content types and browser-origin restrictions.
+- Request and response limits account for base64 expansion.
+- Aggregate configuration size and startup resource consumption are bounded.
+- Error codes are stable and checked by cross-interface conformance tests.
+- Persistent and fresh HTTP connections are benchmarked separately.
+- The default library build does not depend on the service dependencies.
+- The JSON schema is published with curl, Python and Node.js examples.
+
+Native concurrent throughput, native ARM64 support and resource accounting across engine instances remain documented limitations outside M4.
 
 M4 adds one `isolyn` binary over the existing managed engine. `isolyn serve` exposes a loopback HTTP API, and `isolyn run` executes in-process. The library, CLI and HTTP must report the same decisions, outcomes and errors (PRD R7), and the service overhead must be measured (R8). Arbitrary uploads, caller-supplied images, remote exposure, authentication, persistent state and multi-node operation remain out of scope.
 
