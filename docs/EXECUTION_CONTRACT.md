@@ -8,7 +8,7 @@ A request names an operator-registered workload and carries bounded input bytes.
 
 Memory semantics must be reported by backend; reject requests that require a host RSS guarantee when only guest memory can be bounded. Operator maxima apply even when a caller omits limits. No arbitrary host paths, shell command strings or caller-selected image URLs.
 
-Lifecycle: accepted -> running -> terminating (when needed) -> terminal. Terminal outcomes: succeeded, guest_failed, timed_out, cancelled, resource_exhausted, infrastructure_error. A request refused before execution returns a rejection with a stable error code instead of an outcome. Cleanup failure is an explicit infrastructure error with the original outcome retained for diagnosis. Cancellation and completion races resolve to one terminal result. A deadline includes queue time; document any separate compilation budget.
+Lifecycle: accepted -> running -> terminating (when needed) -> terminal. Terminal outcomes: succeeded, guest_failed, timed_out, cancelled, resource_exhausted, infrastructure_error. In both current profiles, resource_exhausted means the guest reached its memory limit. A request refused before execution returns a rejection with a stable error code instead of an outcome. Cleanup failure is an explicit infrastructure error with the original outcome retained for diagnosis. Cancellation and completion races resolve to one terminal result. A deadline includes queue time; document any separate compilation budget.
 
 Return execution ID, selected backend, status, exit code when available, bounded stdout/stderr, truncation flags, queue and execution durations, and available resource metrics with units. Missing metrics are absent, not zero. No automatic retries of guest execution.
 

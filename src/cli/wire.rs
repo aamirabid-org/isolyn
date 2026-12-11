@@ -642,6 +642,11 @@ pub fn report_json(execution_id: &str, workload: &str, report: &Report) -> Value
         json!(micros(report.admission_elapsed)),
     );
     body.insert("outcome".into(), json!(outcome_name(report.outcome())));
+    // Both backends report exhaustion only when the memory limit is reached:
+    // Wasmtime's linear-memory limiter and gVisor's workload-cgroup OOM count.
+    if report.outcome() == Outcome::ResourceExhausted {
+        body.insert("exhausted_limit".into(), json!("memory_bytes"));
+    }
     let execution = match &report.execution {
         Ok(execution) => execution,
         Err(error) => {
@@ -917,5 +922,42 @@ mod tests {
         );
         // Coverage across all seeds, so an unlucky extra seed cannot fail it.
         assert!(accepted > 0, "no mutant was accepted");
+    }
+
+    #[test]
+    fn exhausted_results_name_the_memory_limit() {
+        use isolyn::engine::{Candidate, CompletedExecution};
+
+        let decision = Decision {
+            selected: Some(Runtime::Wasmtime),
+            candidates: [
+                Candidate {
+                    runtime: Runtime::Wasmtime,
+                    status: CandidateStatus::Selected,
+                },
+                Candidate {
+                    runtime: Runtime::Gvisor,
+                    status: CandidateStatus::Unavailable,
+                },
+            ],
+        };
+        let report = |outcome| Report {
+            decision,
+            admission_elapsed: Duration::ZERO,
+            execution: Ok(CompletedExecution::Wasmtime(isolyn::Execution {
+                artifact_digest: [0; 32],
+                outcome,
+                exit_code: None,
+                stdout: CapturedStream::default(),
+                stderr: CapturedStream::default(),
+                elapsed: Duration::from_millis(1),
+                infrastructure_error: None,
+            })),
+        };
+        let exhausted = report_json("id", "w", &report(Outcome::ResourceExhausted));
+        assert_eq!(exhausted["outcome"], "resource_exhausted");
+        assert_eq!(exhausted["exhausted_limit"], "memory_bytes");
+        let timed_out = report_json("id", "w", &report(Outcome::TimedOut));
+        assert!(timed_out.get("exhausted_limit").is_none());
     }
 }

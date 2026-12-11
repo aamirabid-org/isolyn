@@ -154,6 +154,10 @@
         "workload": { "type": "string" },
         "decision": { "$ref": "#/$defs/Decision" },
         "outcome": { "$ref": "#/$defs/Outcome" },
+        "exhausted_limit": {
+          "description": "Present when the outcome is `resource_exhausted`: the request limit the guest reached. Both runtimes report exhaustion only for memory.",
+          "enum": ["memory_bytes"]
+        },
         "original_outcome": {
           "description": "Present with `cleanup_failed`: the outcome before cleanup could not be confirmed.",
           "$ref": "#/$defs/Outcome"

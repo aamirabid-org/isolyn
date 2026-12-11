@@ -51,7 +51,7 @@ Startup also enforces these bounds:
 
 `runtime` defaults to `auto`, and `input_base64` defaults to empty. Omitted limits take the operator defaults. `requirements` names exact guarantees, at most one value per guarantee. They are added to the operator's requirements, and a conflicting value is rejected. A named runtime goes through the same policy checks as automatic selection. The engine selects once and never retries on another runtime.
 
-A response from a backend has status 200 and a terminal `outcome`: `succeeded`, `guest_failed`, `timed_out`, `cancelled`, `resource_exhausted` or `infrastructure_error`. `stdout_base64` and `stderr_base64` share the `output_bytes` budget, and the `*_truncated` flags report discarded bytes. `admission_us` covers selection and the wait for a worker. `elapsed_us` runs from submission to the result. The deadline starts at submission, so time spent queued counts against `timeout_ms`.
+A response from a backend has status 200 and a terminal `outcome`: `succeeded`, `guest_failed`, `timed_out`, `cancelled`, `resource_exhausted` or `infrastructure_error`. A `resource_exhausted` result carries `"exhausted_limit": "memory_bytes"`: both runtimes report exhaustion only when the guest reaches its memory limit (Wasmtime linear memory, or the gVisor workload cgroup). `stdout_base64` and `stderr_base64` share the `output_bytes` budget, and the `*_truncated` flags report discarded bytes. `admission_us` covers selection and the wait for a worker. `elapsed_us` runs from submission to the result. The deadline starts at submission, so time spent queued counts against `timeout_ms`.
 
 ## Errors
 

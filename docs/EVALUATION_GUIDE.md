@@ -624,7 +624,7 @@ The workflow runs only the repository's fixtures. Running the workloads from thi
 | Installation | One Cargo build and one Rust target. No privileged steps for Wasmtime. Native gVisor needs a dedicated root worker, so evaluating it means dispatching the workflow, not installing anything. |
 | Configuration | Explicit and fail-closed. Unknown keys, digest mismatches and unsupported imports stop startup with a specific message. At `2fb80da`, `check` accepted a timeout ceiling above the runtime's 3-second maximum. M5 rejects such ceilings at startup. |
 | Integration effort | The Python and Node.js clients are about 40 lines each using standard libraries. The JSON contract and its schema are the integration surface. The maintained embedding example is about 130 lines of code, including its assertions, and needs no dependency besides Isolyn. |
-| Error clarity | Codes are stable, and decisions name the reason for each runtime. At `2fb80da`, `invalid_limits` did not say which limit or the allowed maximum; M5 adds both to the message. `resource_exhausted` does not say which resource. |
+| Error clarity | Codes are stable, and decisions name the reason for each runtime. At `2fb80da`, `invalid_limits` did not say which limit or the allowed maximum; M5 adds both to the message. At `2fb80da`, `resource_exhausted` did not say which resource; M5 adds `exhausted_limit`. |
 | Developer experience | Base64 streams make raw CLI output hard to read without a helper such as `show.py`. Before M5, each `isolyn run` prepared every configured worker even for a single execution. |
 
 These observations are tracked as recommendations in the [repository review](REPOSITORY_REVIEW.md#prioritized-recommendations).
