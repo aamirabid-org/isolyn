@@ -185,9 +185,16 @@ class Execd:
         if response.status != 200:
             raise RuntimeError(f"upload failed: {response.status} {text[:200]!r}")
 
-    def run(self, command, timeout_ms=TIMEOUT_MS):
-        """Runs a foreground command and reads its event stream. Returns
-        (status, stdout bytes, stderr text, capped)."""
+    def run(self, command, timeout_ms=TIMEOUT_MS, drain=True):
+        """Runs a foreground command and reads its event stream up to the
+        completion or error event. Returns (status, stdout bytes, stderr
+        text, capped); self.result_at is when that event arrived.
+
+        execd keeps the stream open for ApiGracefulShutdownTimeout (200 ms by
+        default, EXECD_API_GRACE_SHUTDOWN) after the completion event. With
+        drain, the rest of the stream is read so the connection can be
+        reused, and self.tail_ns records how long that took; without it, the
+        connection is closed at the completion event."""
         headers = dict(self.headers, **{"Content-Type": "application/json", "Accept": "text/event-stream"})
         connection = self._connect()
         connection.request("POST", self.prefix + "/command",
@@ -195,6 +202,7 @@ class Execd:
         response = connection.getresponse()
         if response.status != 200:
             text = response.read()
+            self.result_at, self.tail_ns = time.perf_counter_ns(), 0
             return f"http{response.status}:{text[:120]!r}", b"", "", False
         stdout, stderr, status, capped, command_id = bytearray(), [], "incomplete", False, None
         for raw in response:
@@ -225,6 +233,7 @@ class Execd:
                 error = event.get("error") or {}
                 status = f"{error.get('ename')}:{error.get('evalue')}"
                 break
+        self.result_at, self.tail_ns = time.perf_counter_ns(), 0
         if capped:
             # Stop reading, interrupt the command, and drop the connection.
             self.close()
@@ -234,10 +243,13 @@ class Execd:
                                   headers=self.headers)
                 interrupt.getresponse().read()
                 interrupt.close()
-        else:
+        elif drain:
             response.read()
+            self.tail_ns = time.perf_counter_ns() - self.result_at
             if response.will_close:
                 self.close()
+        else:
+            self.close()
         return status, bytes(stdout[:HARNESS_OUTPUT_CAP]), "".join(stderr), capped
 
 
@@ -272,8 +284,8 @@ def fresh(server, image, data, command):
     t2 = time.perf_counter_ns()
     execd.upload("/tmp/in", data)
     t3 = time.perf_counter_ns()
-    result = execd.run(command)
-    t4 = time.perf_counter_ns()
+    result = execd.run(command, drain=False)
+    t4 = execd.result_at
     execd.close()
     delete(server, sandbox_id)
     t5 = time.perf_counter_ns()
@@ -330,7 +342,7 @@ def checks(server, a, note, operational):
             execd.upload("/tmp/in", data)
             started = time.perf_counter_ns()
             result, stdout, stderr, capped = execd.run(command, timeout_ms)
-            elapsed = (time.perf_counter_ns() - started) / 1e6
+            elapsed = (execd.result_at - started) / 1e6
             text = stdout[:4096].decode(errors="replace")
             # Whether the sandbox's control plane survived what the guest did.
             alive = "yes" if execd.ping() else "no"
@@ -393,7 +405,7 @@ def main():
     inputs = {name: (a.inputs / f"{name}.input").read_bytes() for name in WORKLOADS}
     commands = {name: f"/w/{BINARIES[name]} < /tmp/in" for name in WORKLOADS}
     rows = ["system,path,workload,round,trial,phase_ns,total_ns,status,output_bytes,output_sha256"]
-    phases = ["system,path,workload,round,trial,create_ns,ready_ns,upload_ns,command_ns,delete_ns,total_ns"]
+    phases = ["system,path,workload,round,trial,create_ns,ready_ns,upload_ns,command_ns,delete_ns,total_ns,stream_tail_ns"]
     notes, operational = [], []
     baseline = sandbox_containers()
     if baseline:
@@ -446,7 +458,7 @@ def main():
                     rows.append(f"opensandbox-{phase},fresh,{name},{round_number},{trial},{times[3]},{times[5]},"
                                 f"{status},{len(stdout)},{hashlib.sha256(stdout).hexdigest()}")
                     phases.append(f"opensandbox-{phase},fresh,{name},{round_number},{trial},"
-                                  + ",".join(str(t) for t in times))
+                                  + ",".join(str(t) for t in times) + ",")
             # Reused: one sandbox for the round. Its creation is a setup row.
             t0 = time.perf_counter_ns()
             status, body = server.create(a.image, 1800)
@@ -464,10 +476,10 @@ def main():
                     execd.upload("/tmp/in", data)
                     t1 = time.perf_counter_ns()
                     status, stdout, _, _ = execd.run(commands[name])
-                    t2 = time.perf_counter_ns()
+                    t2 = execd.result_at
                     rows.append(f"opensandbox-{phase},reused,{name},{round_number},{trial},{t2 - t1},{t2 - t0},"
                                 f"{status},{len(stdout)},{hashlib.sha256(stdout).hexdigest()}")
-                    phases.append(f"opensandbox-{phase},reused,{name},{round_number},{trial},,,{t1 - t0},{t2 - t1},,{t2 - t0}")
+                    phases.append(f"opensandbox-{phase},reused,{name},{round_number},{trial},,,{t1 - t0},{t2 - t1},,{t2 - t0},{execd.tail_ns}")
             execd.close()
             started = time.perf_counter_ns()
             delete(server, sandbox_id)
