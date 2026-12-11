@@ -450,6 +450,11 @@ async fn execute(state: Arc<State>, request: Request<Incoming>) -> Response<Stri
 
 fn health(state: &State) -> Value {
     let capacity = state.config.engine.capacity();
+    // The engine counts an execution until it returns; the service slot is
+    // released a moment later, on the blocking thread. Count the slot, so
+    // health never shows capacity the service cannot yet admit.
+    let held = state.config.execution_slots - state.executions.available_permits();
+    let in_flight = capacity.in_flight.max(held.saturating_sub(capacity.queued));
     let runtimes: Vec<Value> = state
         .config
         .runtimes
@@ -469,7 +474,7 @@ fn health(state: &State) -> Value {
         .collect();
     json!({
         "status": if capacity.quarantined == 0 { "ok" } else { "degraded" },
-        "in_flight": capacity.in_flight,
+        "in_flight": in_flight,
         "queued": capacity.queued,
         "quarantined": capacity.quarantined,
         "max_in_flight": capacity.max_in_flight,
@@ -550,6 +555,41 @@ mod tests {
             map.append(*name, header::HeaderValue::from_static(value));
         }
         map
+    }
+
+    /// Run 48773902622: health reported `in_flight` 0 after the engine
+    /// returned but before the service released the execution's slot, and a
+    /// request sent in that window was rejected with `queue_full`.
+    #[test]
+    fn health_counts_an_execution_until_its_service_slot_is_released() {
+        use sha2::{Digest, Sha256};
+        let dir = tempfile::tempdir().unwrap();
+        let wasm = wat::parse_str(include_str!("../../tests/fixtures/echo.wat")).unwrap();
+        std::fs::write(dir.path().join("echo.wasm"), &wasm).unwrap();
+        let digest: String = Sha256::digest(&wasm)
+            .iter()
+            .map(|byte| format!("{byte:02x}"))
+            .collect();
+        let path = dir.path().join("isolyn.toml");
+        std::fs::write(
+            &path,
+            format!(
+                "[policy]\npriority = [\"wasmtime\"]\n\n[admission]\nmax_in_flight = 1\nmax_queued = 1\n\n\
+                 [limits]\ntimeout_ms = 1000\nmemory_bytes = 16777216\noutput_bytes = 1024\n\n\
+                 [wasmtime]\nworkers = 1\n\n[[artifacts]]\nname = \"echo\"\nruntime = \"wasmtime\"\n\
+                 path = \"echo.wasm\"\nsha256 = \"{digest}\"\n\n[[workloads]]\nname = \"echo\"\nvariants = [\"echo\"]\n"
+            ),
+        )
+        .unwrap();
+        let config = super::super::config::load(&path, super::super::config::Workers::One).unwrap();
+        let state = State::new(config, "127.0.0.1:1".parse().unwrap());
+        assert_eq!(health(&state)["in_flight"], 0);
+        // The engine has returned; the slot is still held by the request.
+        let slot = state.executions.clone().try_acquire_owned().unwrap();
+        assert_eq!(health(&state)["in_flight"], 1);
+        assert_eq!(health(&state)["queued"], 0);
+        drop(slot);
+        assert_eq!(health(&state)["in_flight"], 0);
     }
 
     #[test]

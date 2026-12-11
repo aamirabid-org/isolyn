@@ -110,3 +110,31 @@ runsc's own delete now reports the failure first. Both are fail-closed.
 Residual risk: the window is narrow and timing-dependent. The mechanism
 test reaches it 38 times in 40 on this runner; other kernels or runsc
 releases could move it. The test stays in the native suite for every run.
+
+## 6. A separate intermittent failure: health ahead of admission
+
+Linux verification run
+[48773902622](https://github.com/aamirabid-org/isolyn/actions/runs/48773902622)
+on `a8db6bf` failed once in the Wasmtime test
+`http::client_disconnect_cancels_execution_and_returns_capacity_after_cleanup`
+([log](benchmarks/m5-linux-amd64-48773902622-health-slot-failure.log)). The
+disconnect was detected, the execution was cancelled and capacity was
+released; the follow-up request was rejected with `503` (`queue_full`).
+
+Cause: `/v1/health` reported the engine's in-flight count, which drops when
+the engine returns. The service's own execution slot is released a moment
+later, after the result is logged on the blocking thread. The test waited for
+health to show `in_flight` 0 and then sent its request inside that window.
+No capacity leaked; health reported it free slightly before the service
+could admit.
+
+Correction: health now counts an execution until its service slot is
+released (`in_flight` is the larger of the engine's count and the slots held
+minus those queued). The unit test
+`cli::http::tests::health_counts_an_execution_until_its_service_slot_is_released`
+holds a slot with no engine execution and fails without the correction
+(health reported 0) and passes with it. The integration test that failed is
+unchanged. The [API reference](API.md) states the counting rule. This is a
+different mechanism from the native disconnect blocker in §3, which is
+unaffected.
+
