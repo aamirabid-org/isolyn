@@ -472,7 +472,7 @@ node import.mjs
 # rejected: 422 no_eligible_runtime: no runtime satisfies the request: wasmtime: memory_bytes 1073741824 exceeds 67108864
 ```
 
-The repository's own [curl, Python and Node.js examples](../api/examples/) use the bundled echo workload and run in CI.
+The repository's own [curl, Python and Node.js examples](../reference/api-examples.md) use the bundled echo workload and run in CI.
 
 ## 9. Embed the Rust library
 

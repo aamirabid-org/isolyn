@@ -56,7 +56,7 @@ The security model rests on a few rules:
 - A change to the execution contract or the security model must update
   [docs/EXECUTION_CONTRACT.md](docs/reference/execution-contract.md) or
   [docs/THREAT_MODEL.md](docs/security/threat-model.md) in the same pull request.
-  Record the decision under [docs/adr](docs/architecture/adr) when it changes either one.
+  Record the decision under [docs/adr](docs/architecture/adr/README.md) when it changes either one.
 
 Add a dependency only when it is clearly needed. Resolved versions are pinned
 in `Cargo.lock`. `cargo-deny` and `cargo-audit` check licences, sources and

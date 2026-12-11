@@ -3,7 +3,7 @@
 ## Using Isolyn
 
 - [Hands-on evaluation guide](guide/evaluation-guide.md): build, configure and call Isolyn from the CLI, HTTP, Python, Node.js and Rust.
-- [CLI and local HTTP API](reference/api.md), with its [JSON schema](api/isolyn-v1.schema.json) and [client examples](api/examples/).
+- [CLI and local HTTP API](reference/api.md), with its [JSON schema](api/isolyn-v1.schema.json) and [client examples](reference/api-examples.md).
 - [Execution contract](reference/execution-contract.md): what a workload can rely on.
 - [gVisor native runtime](reference/gvisor.md): operator requirements and native verification records.
 - [Platform and backend compatibility](guide/compatibility.md): what is verified on each platform, and the prebuilt binaries.
