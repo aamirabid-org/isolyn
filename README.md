@@ -10,4 +10,4 @@ M4 is complete. The library supports WASI Preview 1 through Wasmtime and static 
 
 With stable Rust installed, run the benign echo fixture and rejection tests with `cargo test --locked`. Run the gated adversarial and native tests only in the documented disposable Linux environments.
 
-Start with [requirements](docs/PRD.md), [architecture](docs/ARCHITECTURE.md) and [threat model](docs/THREAT_MODEL.md).
+To try it as an application developer, follow the [hands-on evaluation guide](docs/EVALUATION_GUIDE.md). Start with [requirements](docs/PRD.md), [architecture](docs/ARCHITECTURE.md) and [threat model](docs/THREAT_MODEL.md).
