@@ -312,8 +312,67 @@ fn http_caps_open_connections() {
     assert!(status.success(), "{log}");
 }
 
+/// A keep-alive connection the test holds through the saturated phase. Its
+/// requests reuse one server slot, so the test never depends on when the
+/// server releases the slot of a connection the client has just closed: the
+/// server holds a closed connection's slot until it has finished with it, and
+/// a client that has read the whole response may connect again before then.
+struct Control {
+    stream: TcpStream,
+    host: String,
+}
+
+impl Control {
+    fn open(server: &Server) -> Self {
+        let stream = TcpStream::connect(server.addr).unwrap();
+        stream
+            .set_read_timeout(Some(Duration::from_secs(5)))
+            .unwrap();
+        Self {
+            stream,
+            host: server.host(),
+        }
+    }
+
+    fn send(&mut self, request: &str) -> (u16, Value) {
+        self.stream.write_all(request.as_bytes()).unwrap();
+        let (status, head, body) = read_response(&mut self.stream);
+        assert!(
+            !head.to_ascii_lowercase().contains("connection: close"),
+            "the control connection was closed: {head}"
+        );
+        (status, serde_json::from_slice(&body).unwrap())
+    }
+
+    fn health(&mut self) -> Value {
+        let request = format!("GET /v1/health HTTP/1.1\r\nHost: {}\r\n\r\n", self.host);
+        let (status, health) = self.send(&request);
+        assert_eq!(status, 200, "{health}");
+        health
+    }
+
+    fn post(&mut self, path: &str, body: &str) -> (u16, Value) {
+        let request = format!(
+            "POST {path} HTTP/1.1\r\nHost: {}\r\nContent-Type: application/json\r\n\
+             Content-Length: {}\r\n\r\n{body}",
+            self.host,
+            body.len()
+        );
+        self.send(&request)
+    }
+
+    /// Polls health on this connection until `field` reaches `count`.
+    fn wait_for(&mut self, field: &str, count: u64) {
+        let until = Instant::now() + Duration::from_secs(5);
+        while self.health()[field] != count {
+            assert!(Instant::now() < until, "{field} never reached {count}");
+            thread::sleep(Duration::from_millis(5));
+        }
+    }
+}
+
 /// Saturated admission and slow clients at the same time. One execution runs
-/// and one waits; three slow clients and one idle connection fill the
+/// and one waits; three slow clients and one keep-alive connection fill the
 /// connection cap. New work is still refused at once, a connection over the
 /// cap is refused, the slow clients are dropped at their deadlines while the
 /// executions continue, health is served again during the saturation, and
@@ -330,6 +389,10 @@ fn http_slow_clients_during_saturation_are_bounded_and_release_everything() {
     });
     let server = Arc::new(Server::start(&config));
     let host = server.host();
+    // Every health poll and the refused submission below go over this one
+    // connection, so no connection the client has closed can still hold a
+    // slot while the cap is full.
+    let mut control = Control::open(&server);
     // The queued request's deadline ends before the running one finishes, so
     // it expires in the queue rather than being admitted at the last moment.
     let spin = |server: &Arc<Server>, timeout_ms| {
@@ -337,13 +400,9 @@ fn http_slow_clients_during_saturation_are_bounded_and_release_everything() {
         thread::spawn(move || server.post("/v1/executions", &spin_request(timeout_ms)))
     };
     let running = spin(&server, 3_000);
-    server.wait_for_in_flight(1);
+    control.wait_for("in_flight", 1);
     let queued = spin(&server, 2_500);
-    let until = Instant::now() + Duration::from_secs(5);
-    while server.get("/v1/health").1["queued"] != 1 {
-        assert!(Instant::now() < until, "request never queued");
-        thread::sleep(Duration::from_millis(5));
-    }
+    control.wait_for("queued", 1);
 
     let slow_started = Instant::now();
     let prefixes = [
@@ -369,7 +428,7 @@ fn http_slow_clients_during_saturation_are_bounded_and_release_everything() {
     // Admission is full: new work is refused at once, not held by the
     // connections the slow clients occupy.
     let started = Instant::now();
-    let (status, full) = server.post("/v1/executions", r#"{"workload":"echo"}"#);
+    let (status, full) = control.post("/v1/executions", r#"{"workload":"echo"}"#);
     assert_eq!(
         (status, full["error"]["code"].as_str()),
         (503, Some("queue_full")),
@@ -377,11 +436,10 @@ fn http_slow_clients_during_saturation_are_bounded_and_release_everything() {
     );
     assert!(started.elapsed() < Duration::from_millis(500));
 
-    // Two executions, three slow clients and one idle connection fill the cap.
-    // The server accepts in arrival order, so the idle connection is counted
-    // before the next one. The slow clients hold their slots only until their
-    // 1 s header deadline, so this part must finish well before then.
-    let _idle = TcpStream::connect(server.addr).unwrap();
+    // Two executions, three slow clients and the control connection fill the
+    // cap. The server accepts in arrival order, so the slow clients are
+    // counted before the next connection. They hold their slots only until
+    // their 1 s header deadline, so this part must finish well before then.
     let setup = slow_started.elapsed();
     assert!(
         setup < Duration::from_millis(800),
@@ -415,6 +473,12 @@ fn http_slow_clients_during_saturation_are_bounded_and_release_everything() {
             assert!(text.contains(" 408 "), "{text}");
         }
     }
+    // The control connection, idle since the refused submission, is closed
+    // at its own header deadline. Every connection the cap counted except
+    // the two executions has now been closed by the server.
+    let mut rest = Vec::new();
+    let _ = control.stream.read_to_end(&mut rest);
+    assert!(rest.is_empty(), "{}", String::from_utf8_lossy(&rest));
 
     // The executions are still holding admission, and health is served.
     let (status, health) = server.get("/v1/health");
