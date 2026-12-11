@@ -1,0 +1,43 @@
+# M7 Priority 0: baseline of the intermittent HTTP saturation test, before the fix
+# Run: https://github.com/aamirabid-org/isolyn/actions/runs/48873084372 (HTTP saturation test probe, pull request #11, validation only, never merged; success; billable 0 ms)
+# Commit 4455345 (test code at main 2a1408b plus an ignored probe). Public hosted runners, directly on the runner (no container).
+# Steps per architecture, each run without retries:
+#   probe: one held connection, cap 2; 5,000 rounds of "exchange on A (Connection: close), close A, open B at once";
+#          B refused means A's slot was still held after the client had read A's response. Without and with
+#          waiting for the server's close (EOF), idle and with 2 busy loops per CPU.
+#   targeted: the unmodified test alone, 100 consecutive runs.
+#   suite: the whole interface test binary, 30 consecutive runs.
+#   contended: the unmodified test alone with 2 busy loops per CPU, 50 consecutive runs.
+
+probe (linux/arm64) | 2026-12-11T20:52:28Z | environment: Linux 7.0.0-1020-azure aarch64, 4 CPUs, rustc 1.100.1 (20ddd0171 2026-11-25), commit dea73749c49a84f7d51732e984d1955afa0e22b6
+probe (linux/arm64) | 2026-12-11T20:52:28Z | -- idle
+probe (linux/arm64) | 2026-12-11T20:52:46Z | PROBE rounds=5000 wait_eof=false a_refused=0 b_refused=0
+probe (linux/arm64) | 2026-12-11T20:53:04Z | PROBE rounds=5000 wait_eof=true a_refused=0 b_refused=0
+probe (linux/arm64) | 2026-12-11T20:53:04Z | -- contended (8 busy loops)
+probe (linux/arm64) | 2026-12-11T20:53:32Z | PROBE rounds=5000 wait_eof=false a_refused=0 b_refused=0
+probe (linux/arm64) | 2026-12-11T20:53:59Z | PROBE rounds=5000 wait_eof=true a_refused=0 b_refused=0
+probe (linux/arm64) | 2026-12-11T20:59:07Z | RESULT targeted iterations=100 passed=100 failed=0
+probe (linux/arm64) | 2026-12-11T21:00:59Z | RESULT suite iterations=30 passed=30 failed=0
+probe (linux/arm64) | 2026-12-11T21:03:42Z | RESULT contended iterations=50 passed=50 failed=0
+probe (linux/amd64) | 2026-12-11T20:52:28Z | environment: Linux 7.0.0-1018-aws x86_64, 4 CPUs, rustc 1.100.1 (20ddd0171 2026-11-25), commit dea73749c49a84f7d51732e984d1955afa0e22b6
+probe (linux/amd64) | 2026-12-11T20:52:28Z | -- idle
+probe (linux/amd64) | 2026-12-11T20:52:45Z | PROBE rounds=5000 wait_eof=false a_refused=0 b_refused=0
+probe (linux/amd64) | 2026-12-11T20:53:02Z | PROBE rounds=5000 wait_eof=true a_refused=0 b_refused=0
+probe (linux/amd64) | 2026-12-11T20:53:02Z | -- contended (8 busy loops)
+probe (linux/amd64) | 2026-12-11T20:53:23Z | PROBE rounds=5000 wait_eof=false a_refused=0 b_refused=0
+probe (linux/amd64) | 2026-12-11T20:53:45Z | PROBE rounds=5000 wait_eof=true a_refused=0 b_refused=0
+probe (linux/amd64) | 2026-12-11T20:53:45Z | iteration 1 failed:
+probe (linux/amd64) | 2026-12-11T20:53:45Z | thread 'http::http_slow_clients_during_saturation_are_bounded_and_release_everything' (5420) panicked at tests/interfaces/http.rs:373:5:
+probe (linux/amd64) | 2026-12-11T20:53:45Z |   left: (503, Some("too_many_connections"))
+probe (linux/amd64) | 2026-12-11T20:53:45Z |  right: (503, Some("queue_full"))
+probe (linux/amd64) | 2026-12-11T20:55:54Z | iteration 44 failed:
+probe (linux/amd64) | 2026-12-11T20:55:54Z | thread 'http::http_slow_clients_during_saturation_are_bounded_and_release_everything' (5926) panicked at tests/interfaces/http.rs:373:5:
+probe (linux/amd64) | 2026-12-11T20:55:54Z |   left: (503, Some("too_many_connections"))
+probe (linux/amd64) | 2026-12-11T20:55:54Z |  right: (503, Some("queue_full"))
+probe (linux/amd64) | 2026-12-11T20:58:09Z | iteration 89 failed:
+probe (linux/amd64) | 2026-12-11T20:58:09Z | thread 'http::http_slow_clients_during_saturation_are_bounded_and_release_everything' (6439) panicked at tests/interfaces/http.rs:373:5:
+probe (linux/amd64) | 2026-12-11T20:58:09Z |   left: (503, Some("too_many_connections"))
+probe (linux/amd64) | 2026-12-11T20:58:09Z |  right: (503, Some("queue_full"))
+probe (linux/amd64) | 2026-12-11T20:58:42Z | RESULT targeted iterations=100 passed=97 failed=3
+probe (linux/amd64) | 2026-12-11T21:00:33Z | RESULT suite iterations=30 passed=30 failed=0
+probe (linux/amd64) | 2026-12-11T21:03:13Z | RESULT contended iterations=50 passed=50 failed=0

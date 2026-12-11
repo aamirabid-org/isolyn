@@ -117,21 +117,108 @@ Ruleset `main`, id 29304989, enforcement **active**, target: the default branch.
 
 A push of any other commit is rejected.
 
-## 6. Open finding: intermittent HTTP saturation test
+## 6. Resolved finding: intermittent HTTP saturation test
 
-`http_slow_clients_during_saturation_are_bounded_and_release_everything` (`tests/interfaces/http.rs`) failed in 2 of the 11 full-scope Linux runs on public runners since the repository became public:
+`http_slow_clients_during_saturation_are_bounded_and_release_everything` (`tests/interfaces/http.rs`) failed intermittently on public runners. The owner authorised a test-only fix as the final Priority 0 activity. It landed through [PR #12](https://github.com/aamirabid-org/isolyn/pull/12) as `22f382b`. No production code, limit, assertion or security guarantee changed.
+
+### 6.1 Occurrences in CI
 
 | Run | Job | Failure |
 |---|---|---|
-| [48867445614](https://github.com/aamirabid-org/isolyn/actions/runs/48867445614) | Minimum Rust and packaged crate | Expected `queue_full`, got `too_many_connections` (both 503) |
-| [48867499390](https://github.com/aamirabid-org/isolyn/actions/runs/48867499390) | standard (linux/amd64) | `incomplete response ""`: the connection closed without a response |
+| [48867445614](https://github.com/aamirabid-org/isolyn/actions/runs/48867445614) | Minimum Rust and packaged crate (linux/amd64) | Expected `queue_full`, got `too_many_connections` (both 503) |
+| [48867499390](https://github.com/aamirabid-org/isolyn/actions/runs/48867499390) | standard (linux/amd64) | `incomplete response ""`: the connection meant to be refused was admitted and closed without a response |
+| [48873083177](https://github.com/aamirabid-org/isolyn/actions/runs/48873083177) | standard (linux/arm64) | `incomplete response ""`, as above (validation pull request #11, before the fix) |
 
-- Neither change touched code the test runs. The same test failed once on the first attempt of `eecdb74` in M5.
-- **Likely cause:**
-  - The server accepts 6 connections. The test fills them with two executions, three slow clients and one request.
-  - Just before that, it polls `/v1/health` on short-lived connections.
-  - If the server has not yet released the slot of the last closed health connection, the next request is the seventh and is correctly refused with `too_many_connections`.
-  - The faster 4 vCPU public runners make this window easier to hit.
-  - This points to a timing assumption in the test, not to wrong admission behaviour, but it has not been proven.
-- **Effect:** about one full-scope run in five or six can fail **Required checks** for a reason unrelated to the change. The gate reports this correctly; a re-run of the failed job is the only remedy until the test is fixed.
-- **Proposed resolution (needs owner approval):** a test-only change that waits until the server reports every earlier connection closed before saturating it. If the test cannot observe that, it would use one persistent connection for its health polling and count it. No engine change, and no weaker assertion. The fix is verified by repeated runs on both architectures.
+The same test also failed once on the first attempt of `eecdb74` in M5.
+
+### 6.2 Baseline before the fix
+
+Validation pull request [#11](https://github.com/aamirabid-org/isolyn/pull/11) was closed without merging. It ran the unmodified test on public runners, directly on the runner, with no retries. Run [48873084372](https://github.com/aamirabid-org/isolyn/actions/runs/48873084372) used 4 CPUs on each architecture: Linux 7.0 AMD64 and ARM64, rustc 1.100.1. The extract is [`m7-http-baseline-48873084372.log`](benchmarks/m7-http-baseline-48873084372.log).
+
+| Step | linux/amd64 | linux/arm64 |
+|---|---|---|
+| Test alone, 100 consecutive runs | **3 failed** (runs 1, 44 and 89, all `queue_full` → `too_many_connections`) | 0 failed |
+| Whole interface suite, 30 consecutive runs | 0 failed | 0 failed |
+| Test alone with 2 busy loops per CPU, 50 runs | 0 failed | 0 failed |
+| Isolated probe, 4 × 5,000 rounds | 0 refusals | 0 refusals |
+
+The isolated probe held one connection under a cap of two. Each round exchanged one `Connection: close` request on a fresh connection, closed it, and opened another at once. The probe ran idle and under CPU contention, and either waited for the server's close or did not. A further 21,000 local rounds on the macOS host also showed no refusal.
+
+### 6.3 Root cause
+
+**Confirmed:**
+- The failure reproduces on public runners: 3 in 100 isolated runs on AMD64, and one CI failure on ARM64.
+- Admission and the connection cap behave as specified. Every failure shows one connection more counted against the cap than the test expected. No failure shows a wrong admission decision.
+- A diagnostic copy of the original test ran 200 times per architecture in run [48875744110](https://github.com/aamirabid-org/isolyn/actions/runs/48875744110); see [`m7-http-validation-48875744110.log`](benchmarks/m7-http-validation-48875744110.log). It caught the original failure once, on AMD64.
+  - The refused submission met `too_many_connections` 0.2 ms after the slow clients were opened.
+  - One attempt 2.7 ms later received `queue_full`.
+  - At that moment both executions were still running, and the three slow clients were about 1 s from their deadline.
+  - The slot that freed therefore belonged to a connection the client had already finished with. Before that point, the only such connections are the `/v1/health` polls, made on short-lived `Connection: close` connections.
+- This matches the server's design. A connection's slot is released when the server has finished with the connection (`src/cli/http.rs`, `accept_loop`). A client that has read a complete response can connect again before that moment. The existing test `http_caps_open_connections` already treats slot release as eventual: it polls until a released slot is reused.
+
+**Not established:**
+- Which health connection held the slot. The server does not report open connections, and the fix does not add that.
+- Why the isolated probe never reproduced the delay. The likely difference is the load of a running execution in the server process, but this was not measured.
+- The ARM64 diagnostic caught no occurrence in 200 runs. The ARM64 explanation rests on the identical failure in run 48873083177, not on a direct observation.
+
+**Conclusion:** the failure comes from the test's synchronisation, not from a connection lifecycle defect. The test assumed a slot is free as soon as the client has read the response. No engine defect was found, so the stop condition for an engine defect did not apply.
+
+### 6.4 Fix
+
+The test now opens one keep-alive control connection before the saturated phase. It carries every health poll and the submission that must be refused with `queue_full`, and it takes the place of the former idle connection.
+- The cap of 6 is therefore exactly: two executions, the control connection and three slow clients. No connection the client has closed exists while the cap is full, so the outcome no longer depends on when the server releases a slot.
+- The connection over the cap is still refused with 503 `too_many_connections`. The server's arrival-order accept still counts the slow clients first.
+- Every original assertion is kept: queue-full timing, setup bound, refusal, slow-client deadlines and 408, health during saturation, `timed_out` and `admission_timed_out` outcomes, final 0/0 with status ok, clean stop.
+- The limits are unchanged. There are no added sleeps, retries or suppressed failures. The existing 5 ms poll interval of the health wait is kept.
+- One assertion is added: the control connection must not be closed by any of its responses. The test also reads it until the server closes it at its header deadline before the post-saturation health check.
+
+### 6.5 Coverage
+
+- **Slot reclamation** is still exercised:
+  - after the slow clients and the control connection have been closed by the server, health must be served on a new connection during saturation;
+  - the final health check and the clean stop use new connections;
+  - `http_caps_open_connections` separately requires released slots to be reused.
+- **Genuine saturation** is still exercised: the seventh connection must be refused while two executions, three slow clients and an open idle connection hold the cap.
+- **Fault injection.** Each fault was applied alone to the working tree, the fixed test was run once, and the tree was restored. No fault was committed. The run was local on the macOS host, with test code identical to `22f382b`; see [`m7-http-fault-injection-macos-arm64-22f382b.log`](benchmarks/m7-http-fault-injection-macos-arm64-22f382b.log). The fixed test failed on every fault and passed without one:
+
+| Fault | Detected at |
+|---|---|
+| Cap raised to 7 (saturation never reached) | The over-cap connection was admitted, then closed empty |
+| Cap not enforced in `accept_loop` | As above |
+| Connection slot never released | Health after the slow clients closed: 503 instead of 200 |
+| Slow-client header deadline not enforced | Slow client closed after 5.0 s instead of within 2.5 s |
+| Expired request left in the queue | Final health: queued 1 instead of 0 |
+| In-flight count not released | Final health: in_flight 1 instead of 0 |
+
+### 6.6 Verification of the fix
+
+| Check | Run | Result |
+|---|---|---|
+| Fixed test alone, 100 consecutive runs per architecture | [48875744110](https://github.com/aamirabid-org/isolyn/actions/runs/48875744110) | AMD64 100/100, ARM64 100/100 |
+| Whole interface suite, 30 runs per architecture | 48875744110 | 30/30 on each |
+| Fixed test with 2 busy loops per CPU, 50 runs per architecture | 48875744110 | 50/50 on each |
+| Complete required CI on PR #12 (`22f382b`) | [48875870822](https://github.com/aamirabid-org/isolyn/actions/runs/48875870822) | Every job passed; Required checks passed |
+| Push to `main` at `22f382b` | [48879579702](https://github.com/aamirabid-org/isolyn/actions/runs/48879579702) | success; rule suite `pass` |
+| Local: fixed test alone, 20 runs; full test suite | macOS host | 20/20; all passed |
+
+PR #12 contains only the test change. The ignored probe, the diagnostic copy and the temporary workflow stayed on the PR #11 branch, which was deleted after its pull request was closed.
+
+### 6.7 Remaining uncertainty
+
+- The fix removes the dependence on slot-release timing. It does not prove that no other rare timing issue exists. The fixed test passed 180 runs per architecture in 48875744110 (100 alone, 30 within the suite, 50 under contention), against the 3-in-100 AMD64 baseline. That is strong evidence, not proof.
+- The setup and refusal bounds (800 ms and 900 ms after the slow clients connect) are unchanged and still assume a responsive runner.
+- **Resources:** the seven runs of this activity used 188 runner minutes (121 x64, 67 ARM64), each billed 0 ms; see the [ledger](ACTIONS_LEDGER.md#m7-runs).
+
+## 7. Priority 0 closure
+
+All ten Priority 0 items are complete:
+- the incident is recorded (§1);
+- the gate makes every required check report, and documentation-only changes get documentation validation (§2);
+- engineering changes get every check, and classification fails closed (§2, §4);
+- failures are not masked, and validation went through pull requests (§4);
+- there is no bypass, and noncompliant updates are rejected (§4, §5);
+- linear history, required checks, and force-push and deletion protection are kept (§5);
+- the final ruleset is recorded (§5);
+- the intermittent test is resolved (§6).
+
+Priority 0 is closed with this record.

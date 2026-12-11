@@ -191,4 +191,12 @@ M7 was authorised (L0) on 2026-12-12. Budget: $0 of new spending. All runs are o
 | [48867487482](https://github.com/aamirabid-org/isolyn/actions/runs/48867487482) | Linux verification | `ca56717` | pull request #8 | failure (validation: intentional broken link) | 2 | 0 |
 | [48867499390](https://github.com/aamirabid-org/isolyn/actions/runs/48867499390) | Linux verification | `bf99e2e` | pull request #9 | failure (validation: baseline only; intermittent HTTP test) | 22 | 7 |
 
-**Running total:** 212 runner minutes (159 x64, 53 ARM64), billed $0.
+| [48873083177](https://github.com/aamirabid-org/isolyn/actions/runs/48873083177) | Linux verification | `4455345` | pull request #11 | failure (validation only: original test failed on ARM64) | 22 | 8 |
+| [48873084372](https://github.com/aamirabid-org/isolyn/actions/runs/48873084372) | HTTP saturation test probe | `4455345` | pull request #11 | success (validation only: baseline of the original test) | 13 | 13 |
+| [48875744099](https://github.com/aamirabid-org/isolyn/actions/runs/48875744099) | Linux verification | `42e132d` | pull request #11 | success (validation only: fixed test) | 20 | 9 |
+| [48875744110](https://github.com/aamirabid-org/isolyn/actions/runs/48875744110) | HTTP saturation test probe | `42e132d` | pull request #11 | success (validation only: fixed test loops and diagnostic) | 22 | 22 |
+| [48875870822](https://github.com/aamirabid-org/isolyn/actions/runs/48875870822) | Linux verification | `22f382b` | pull request #12 | success (test-only fix, every job and the gate) | 21 | 8 |
+| [48879579702](https://github.com/aamirabid-org/isolyn/actions/runs/48879579702) | Linux verification | `22f382b` | push | success | 21 | 7 |
+| [48879579611](https://github.com/aamirabid-org/isolyn/actions/runs/48879579611) | Documentation site | `22f382b` | push | success | 2 | 0 |
+
+**Running total:** 400 runner minutes (280 x64, 120 ARM64), billed $0.

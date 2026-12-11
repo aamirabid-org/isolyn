@@ -1,0 +1,21 @@
+# M7 Priority 0: fault injection against the fixed HTTP saturation test
+# Local run, not CI: macOS host (Darwin 27.2.0 arm64, 10 CPUs), rustc 1.100.1, test code identical to main 22f382b.
+# Each fault was applied to the working tree alone, the fixed test was run once with
+#   cargo test --locked --features cli --test interfaces http::http_slow_clients_during_saturation_are_bounded_and_release_everything -- --exact
+# and the tree was restored before the next fault. No fault was committed.
+#   M0 none (control)
+#   M1 test configuration: connection cap 7 instead of 6 (saturation never reached)
+#   M2 src/cli/http.rs: when the cap is exhausted, add a permit and admit (cap not enforced)
+#   M3 src/cli/http.rs: std::mem::forget(permit) (connection slot never released)
+#   M4 src/cli/http.rs: header_read_timeout(header_timeout * 10) (slow-client deadline not enforced)
+#   M5 src/engine/admission.rs: a request that expires in the queue is not removed from it
+#   M6 src/engine/admission.rs: recycle does not decrement in_flight
+# Result per fault: name | test result | first panic
+
+M0-unmutated | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 4.29s | 
+M1-cap-seven | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 15 filtered out; finished in 2.10s | thread 'http::http_slow_clients_during_saturation_are_bounded_and_release_everything' (3236483) panicked at tests/interfaces/support.rs:314:22: incomplete response ""
+M2-cap-not-enforced | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 15 filtered out; finished in 2.07s | thread 'http::http_slow_clients_during_saturation_are_bounded_and_release_everything' (3237515) panicked at tests/interfaces/support.rs:314:22: incomplete response ""
+M3-slot-leaked | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 15 filtered out; finished in 2.08s | thread 'http::http_slow_clients_during_saturation_are_bounded_and_release_everything' (3238362) panicked at tests/interfaces/http.rs:485:5: assertion `left == right` failed   left: 503 
+M4-header-deadline-not-enforced | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 15 filtered out; finished in 6.09s | thread 'http::http_slow_clients_during_saturation_are_bounded_and_release_everything' (3239385) panicked at tests/interfaces/http.rs:466:9: slow client 0 closed after 5.002117041s
+M5-expired-request-left-queued | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 15 filtered out; finished in 4.30s | thread 'http::http_slow_clients_during_saturation_are_bounded_and_release_everything' (3240475) panicked at tests/interfaces/http.rs:505:5: assertion `left == right` failed   left: (Some(0), Some(1)) 
+M6-in-flight-not-released | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 15 filtered out; finished in 4.05s | thread 'http::http_slow_clients_during_saturation_are_bounded_and_release_everything' (3241317) panicked at tests/interfaces/http.rs:505:5: assertion `left == right` failed   left: (Some(1), Some(0)) 

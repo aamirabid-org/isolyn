@@ -1,0 +1,23 @@
+# M7 Priority 0: fixed HTTP saturation test, and a diagnostic copy of the original test
+# Run: https://github.com/aamirabid-org/isolyn/actions/runs/48875744110 (HTTP saturation test probe, pull request #11, validation only, never merged; success; billable 0 ms)
+# Commit 42e132d: the fixed test, identical to main 22f382b, plus an ignored diagnostic copy of the original test.
+# Public hosted runners, directly on the runner. Steps per architecture, each run without retries:
+#   targeted: the fixed test alone, 100 consecutive runs.
+#   diagnostic: the original test up to its refused submission, 200 consecutive runs. When the submission meets
+#               too_many_connections (the original failure) it retries every 2 ms while both executions and all three
+#               slow clients still hold their slots, and reports when a slot frees. Diagnostic only; not in the fix.
+#   suite: the whole interface test binary, 30 consecutive runs.
+#   contended: the fixed test alone with 2 busy loops per CPU, 50 consecutive runs.
+# The "environment" commit is the pull request's merge commit for 42e132d.
+
+probe (linux/arm64) | 2026-12-11T21:07:53Z | environment: Linux 7.0.0-1020-azure aarch64, 4 CPUs, rustc 1.100.1 (20ddd0171 2026-11-25), commit 506dac3bb2463d3f7ef07f94cc61b7d03f0fb6b1
+probe (linux/arm64) | 2026-12-11T21:13:00Z | RESULT targeted iterations=100 passed=100 failed=0
+probe (linux/arm64) | 2026-12-11T21:23:15Z | RESULT diagnostic iterations=200 extra_slot=0 panicked=0
+probe (linux/arm64) | 2026-12-11T21:25:08Z | RESULT suite iterations=30 passed=30 failed=0
+probe (linux/arm64) | 2026-12-11T21:27:50Z | RESULT contended iterations=50 passed=50 failed=0
+probe (linux/amd64) | 2026-12-11T21:07:52Z | environment: Linux 7.0.0-1018-aws x86_64, 4 CPUs, rustc 1.100.1 (20ddd0171 2026-11-25), commit 506dac3bb2463d3f7ef07f94cc61b7d03f0fb6b1
+probe (linux/amd64) | 2026-12-11T21:12:58Z | RESULT targeted iterations=100 passed=100 failed=0
+probe (linux/amd64) | 2026-12-11T21:23:09Z | 135 DIAG extra_slot first=(503, Some("too_many_connections")) refused_at=207.277µs second=(503, Some("queue_full")) after=2.71057ms attempts=1 slow_elapsed=2.842645ms
+probe (linux/amd64) | 2026-12-11T21:23:09Z | RESULT diagnostic iterations=200 extra_slot=1 panicked=0
+probe (linux/amd64) | 2026-12-11T21:25:01Z | RESULT suite iterations=30 passed=30 failed=0
+probe (linux/amd64) | 2026-12-11T21:27:41Z | RESULT contended iterations=50 passed=50 failed=0
