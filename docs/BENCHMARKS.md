@@ -454,7 +454,19 @@ Evidence: [summary](benchmarks/m5-soak-native-linux-amd64-48751721963-summary.tx
 Results against Extism, nsjail and OpenSandbox, with methods, raw samples,
 enforcement checks and operational records, are in
 [M5_COMPETITIVE.md](M5_COMPETITIVE.md). They are reported per isolation class
-and are not a single ranking.
+and are not a single ranking. Each system ran in three hosted-runner
+sessions. In summary:
+
+- Isolyn's Wasmtime path was faster than Extism's fresh plugin path at the
+  median on all four workloads, and worse in the tail.
+- nsjail was about 20 times faster per execution than an Isolyn gVisor
+  sandbox.
+- Isolyn's gVisor path was 5–9 times faster than OpenSandbox's gVisor
+  profile with a fresh sandbox per execution.
+- Reused instances and sandboxes, which are not isolation-equivalent, were
+  faster than every fresh path.
+
+Tier C (microVMs) is deferred; Tier D is a written comparison only.
 
 ## M5 native concurrency and service overhead
 

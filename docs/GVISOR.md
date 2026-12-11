@@ -126,3 +126,15 @@ The earlier run 48681678003 on `1696e45` released capacity in 24.5 ms. [Acceptan
 Run 48689796628 tested revision `a78ac14` with runsc `20261207.3` on a hosted AMD64 runner. The workflow verified the archive's SHA-512 before extraction, and the launcher accepted the new binary hashes. All ten native engine tests passed. `native_http_matches_cli_and_cancels_on_disconnect` passed, and capacity returned 22.7 ms after the client disconnected. The matched benchmark ran 12 fresh sandboxes per path. The Isolyn median was 90.4 ms and the direct runsc median was 91.5 ms.
 
 These medians are lower than M4's (about 118 ms), but this run used an AMD EPYC 9V45 runner where M4 used an EPYC 7763. The difference is not attributed to the gVisor upgrade. [Run](https://github.com/aamirabid-org/isolyn/actions/runs/48689796628) · [Artifact](https://github.com/aamirabid-org/isolyn/actions/runs/48689796628/artifacts/16476107271) · [Verification log](benchmarks/m5-native-linux-amd64-48689796628-verification.log) · [Runner metadata](benchmarks/m5-native-linux-amd64-48689796628-environment.txt) · [Matched samples](benchmarks/m5-native-linux-amd64-48689796628-matched.csv)
+
+### M5 cleanup fault verification
+
+Run [48782848465](https://github.com/aamirabid-org/isolyn/actions/runs/48782848465) on `6764833` injected a fault into each cleanup step that the launcher confirms. All 17 native tests and all four native service tests passed. Isolyn does not unmount anything itself; it verifies that runsc left no mount in the scratch bundle. A remaining mount is therefore how an unmount failure appears to Isolyn.
+
+| Fault | How it is injected | Result |
+|---|---|---|
+| Workload cgroup cannot be removed | A child cgroup created inside the running workload cgroup | `CleanupFailed` with the original `Cancelled` outcome. The runtime cannot finish deleting the sandbox: this run hit the 5 s cleanup deadline, and an earlier run reported a failed `runsc delete`. The worker was retired, and capacity stayed retained after the operator removed the leftovers. |
+| Scratch mount remains | A bind mount inside the bundle | `CleanupFailed` ("native scratch still contains a mount"), original `Cancelled`, cgroup already removed |
+| Scratch directory cannot be removed | A file with the immutable attribute inside the bundle, through the HTTP service with two workers | The client received `cleanup_failed` with `original_outcome` `timed_out`. Health reported `degraded`, one quarantined slot, one in flight and one healthy, idle gVisor worker. Three later requests all succeeded on the other worker. With that worker busy, a further request was refused with `queue_full`, because the retained slot fills the limit of two. After the operator removed the leftovers, the slot stayed charged. Shutdown reported `quarantined=1` and exited non-zero. |
+
+A unit test shows that a quarantined worker refuses every later execution before it touches scratch, cgroups or runsc, even when called outside the engine. [Excerpt](benchmarks/m5-native-linux-amd64-48782848465-cleanup-faults.log)

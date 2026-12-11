@@ -6,10 +6,8 @@ verification). Results are grouped by isolation class and never combined into
 a single ranking. Every number below comes from hosted GitHub runners; raw
 samples are under [benchmarks/](benchmarks/README.md).
 
-Status: Tier B complete (Extism, nsjail, OpenSandbox), three valid sessions each. Tier C (microVMs)
-awaits a separate addendum: the KVM probe showed `/dev/kvm` usable on hosted
-runners ([session 1](benchmarks/m5-kvm-probe-linux-amd64-48700978340.txt),
-[session 2](benchmarks/m5-kvm-probe-linux-amd64-48702063455.txt)).
+Status: complete for M5. Tier B (Extism, nsjail, OpenSandbox) has three valid
+sessions each. Tier C is deferred and Tier D is qualitative (§5).
 
 ## 1. In-process WebAssembly: Isolyn library vs Extism v1.42.0
 
@@ -572,7 +570,10 @@ launcher. Admission contention (run 48751811594) rejects overload in
   interactive sessions, no network egress policy (only none or sandbox
   loopback).
 
-### 4.7 Open questions
+### 4.7 Documented limitations and future research
+
+Accepted on 2026-12-11 as limitations of the M5 comparison, not M5 blockers.
+No further competitor sessions run in M5.
 
 - OpenSandbox runc without a network policy (no sidecar) was not measured;
   it would separate runc's own cost from the sidecar's.
@@ -583,8 +584,7 @@ launcher. Admission contention (run 48751811594) rejects overload in
   recorded.
 - Concurrency at client parallelism 1, 2 and 4 was measured for Isolyn only;
   competitor throughput under concurrency is unmeasured.
-- microVM systems (Tier C) are unmeasured; see the
-  [Tier C addendum](M5_C1_TIER_C_ADDENDUM.md).
+- microVM systems (Tier C) are unmeasured; deferred (§5).
 
 ### 4.8 Recommendations
 
@@ -598,5 +598,130 @@ launcher. Admission contention (run 48751811594) rejects overload in
    opt-in, digest-keyed compilation cache.
 4. Keep output caps, strict request parsing and digest pinning: they are the
    clearest differences from every system measured.
+
+### 4.9 Positioning
+
+**Product-level, not equivalent-isolation, comparisons.** No pair measured
+here has the same isolation boundary *and* the same configuration:
+
+| Pair | Shared | Different | So the comparison is |
+|---|---|---|---|
+| Isolyn Wasm vs Extism, fresh instance | In-process Wasm, a fresh instance per call | Wasmtime 48.0.11 vs 50.0.4, WASI command vs plugin ABI, defaults | product-level |
+| Isolyn gVisor vs OpenSandbox gVisor, fresh sandbox | runsc `20261207.3`, a fresh sandbox per execution | Static executable as UID 65534 with no network, vs a container image with a shell and agent, root in the container, on a bridge network | product-level; no claim of equal security |
+| Isolyn gVisor vs nsjail | Fresh isolation per execution, cgroup v2 | User-space kernel vs the host kernel with no default seccomp | different boundaries |
+| Isolyn gVisor vs OpenSandbox runc | Fresh sandbox per execution | Host kernel; an egress sidecar for the network policy | different boundaries |
+| Any system's reused instance or sandbox | none | State persists between executions | not isolation-equivalent; Isolyn has no such mode |
+
+**Within each pair**, per the M5 plan's better/comparable/worse labels:
+
+| Pair | Measure | Isolyn is | Qualification |
+|---|---|---|---|
+| Wasm vs Extism fresh | Median latency, four workloads | better | Direction held in all three sessions, every interval excludes zero; magnitude varied up to 9× between sessions, so only the direction is claimed; Wasmtime versions differ |
+| | p95 and p99 latency | worse | Echo p95 about 4× higher; csv-to-json and order-router p99 higher; cause not investigated (§1.3) |
+| | Compilation in a new process | worse | No persistent cache: 49–113 ms per module against 2.0–2.4 ms (§1.4) |
+| | Deadline and memory enforcement | comparable | Both enforced at 50 ms and 64 MiB (§1.5) |
+| | Output limit | better | Isolyn caps and flags truncation; Extism has no output limit |
+| gVisor vs OpenSandbox gVisor fresh | Latency | better | 5–9× faster in every session (§3.1) |
+| | Network | better | Isolyn guests have only loopback; OpenSandbox's gVisor profile cannot apply a network policy and reached the internet (§3.4) |
+| | Request strictness | better | Unknown fields and over-ceiling limits rejected; OpenSandbox accepted both |
+| | Footprint | better | ≈12.5 MiB against ≈260 MiB resident (§3.5) |
+| | Platform features | worse | No interactive sessions, file or process APIs, images or SDKs |
+| gVisor vs nsjail | Latency | worse | About 20× slower (§2.1) |
+| | Deadline resolution | better | Milliseconds against whole seconds |
+| | Output limit | better | nsjail has none |
+| | Workload forms | worse | Static AMD64 executables only; nsjail runs any Linux executable |
+
+**Demonstrated strengths**, each limited to the conditions measured:
+
+- **Short-lived fresh gVisor execution.** About 96–120 ms per execution over
+  HTTP on 2-vCPU hosted runners, the fastest of the gVisor-based paths
+  measured, and within a few percent of direct runsc through the same
+  launcher ([BENCHMARKS](BENCHMARKS.md#m5-native-concurrency-and-service-overhead)).
+- **Small operational footprint.** One binary and one configuration file;
+  ≈12.5 MiB resident and no measurable idle CPU.
+- **Explicit capability and resource enforcement.** Capabilities are denied
+  by default; requests cannot relax operator policy; unknown fields,
+  conflicting requirements and limits above ceilings are rejected before
+  execution; deadline, memory and output limits are enforced per execution
+  and verified in the guest's own view on gVisor (§2.2).
+- **Output limits and truncation reporting.** The only system measured that
+  caps output, and it tells the caller.
+- **Embedded and standalone execution.** One crate provides the library
+  (`examples/embed.rs`), `isolyn run` and the loopback HTTP service, with the
+  same results across all three (M4 conformance suite).
+- **Low HTTP integration overhead.** +52.83 µs (persistent connection) and
+  +107.91 µs (new connection) on Wasmtime
+  ([M4](BENCHMARKS.md#m4-service-overhead)); +1.26 ms and +0.99 ms on a
+  ≈75 ms gVisor execution (§4.3).
+
+Isolyn is not faster in general: nsjail and every reused-instance mode were
+faster, and its Wasm tails are worse than Extism's. It is not shown to be
+more secure than any system here: the boundaries differ, and no independent
+security review has been carried out.
+
+**What competitors provide that Isolyn does not:**
+
+| System | Capabilities Isolyn lacks |
+|---|---|
+| Extism | Reusable plugin instances with state; host functions; a persistent compilation cache; host SDKs and plugin PDKs in many languages; an allow-list for plugin HTTP calls |
+| nsjail | Any Linux executable, including dynamically linked ones; about 5 ms per execution; detailed mount, seccomp and namespace configuration; no daemon |
+| OpenSandbox | Long-lived interactive sandboxes; file and process APIs; any container image; egress network policy (runc); several runtimes behind one API; SDKs in five languages |
+
+## 5. Systems not compared
+
+**Tier C (microVMs): deferred.** Not executed in M5, by decision of
+2026-12-11. microVM execution and performance comparisons move to the
+advanced-runtime milestone (preferably M10) on representative hardware: on
+GitHub-hosted runners a microVM runs only under nested virtualization
+([addendum](M5_C1_TIER_C_ADDENDUM.md), [first KVM probe](benchmarks/m5-kvm-probe-linux-amd64-48700978340.txt),
+[second KVM probe](benchmarks/m5-kvm-probe-linux-amd64-48702063455.txt)).
+The addendum and probe evidence are kept for that milestone.
 5. Treat Tier C as a separate decision (addendum).
 
+
+**Tier D (qualitative only): Microsoft MXC v1.2.0 and Spin v4.3.1.** Read
+from source at the pinned references
+([MXC `d666552`](https://github.com/microsoft/mxc/tree/d666552e8d88074f337ac522973341221f5f15cb),
+[Spin `v4.3.1`](https://github.com/spinframework/spin/tree/v4.3.1)); nothing
+was built or run, so nothing here is an observed result.
+
+| | Isolyn | MXC v1.2.0 | Spin v4.3.1 |
+|---|---|---|---|
+| Workload | Registered WASI p1 module or static AMD64 executable | Any command line | WebAssembly component (Wasmtime 50.0.1) |
+| Boundary | In-process Wasmtime, or a fresh gVisor sandbox | Pluggable: Bubblewrap (Linux), Seatbelt (macOS), process containers on Windows, LXC, WSL containers and others | In-process Wasmtime |
+| Who sets policy | The operator; requests may only add requirements | The caller, per request (filesystem paths, environment, CIDR network rules); no separate operator ceiling found | The application author, per component in `spin.toml` |
+| Network default | None (Wasmtime) or sandbox loopback only (gVisor) | Deny in every direction, CIDR rules only; one backend cannot restrict network | No outbound hosts unless listed (inferred from empty defaults); a disallowed host fails at run time |
+| Unknown fields | Rejected | Rejected (`deny_unknown_fields` on the request) | Rejected in the manifest and HTTP trigger configuration |
+| Unenforceable policy | Rejected before execution | Rejected by the selected backend before provisioning | Not established |
+| Deadline | Per request, ms | `process.timeout`, ms | `--request-timeout` affects WASIp3 only; no default |
+| Memory | Per request, within operator ceilings | Only on the WSL container backend | `max_instance_memory` in runtime configuration |
+| Output limit | Per request, truncation flagged | No caller limit; fixed caps on some backends | None found; guest output goes to log files |
+| Fresh per execution | Always | By default for one-shot requests | Per request for Spin and WASIp2 handlers; WASIp3 handlers are reused by default |
+| Integration | Rust library, CLI, loopback HTTP | Rust, .NET and Node SDKs; a JSON executor CLI | CLI and a long-running HTTP server |
+
+Sources at the pinned references:
+- MXC:
+  [policy contract](https://github.com/microsoft/mxc/blob/d666552e8d88074f337ac522973341221f5f15cb/docs/containment-policy/1.0.0/policy.md),
+  [one-shot request type](https://github.com/microsoft/mxc/blob/d666552e8d88074f337ac522973341221f5f15cb/src/mxc-sdk/src/core/mxc_contract/published/v1_0_0/one_shot.rs),
+  [Bubblewrap backend](https://github.com/microsoft/mxc/blob/d666552e8d88074f337ac522973341221f5f15cb/docs/backends/bwrap/bubblewrap-backend.md),
+  [WSL container limits](https://github.com/microsoft/mxc/blob/d666552e8d88074f337ac522973341221f5f15cb/src/mxc-sdk/src/core/mxc_contract/published/v1_0_0/wslc.rs),
+  [README](https://github.com/microsoft/mxc/blob/d666552e8d88074f337ac522973341221f5f15cb/README.md).
+- Spin:
+  [manifest](https://github.com/spinframework/spin/blob/v4.3.1/crates/manifest/src/schema/v2.rs),
+  [component schema](https://github.com/spinframework/spin/blob/v4.3.1/crates/manifest/src/schema/v2/component.rs),
+  [HTTP trigger](https://github.com/spinframework/spin/blob/v4.3.1/crates/trigger-http/src/lib.rs),
+  [outbound HTTP check](https://github.com/spinframework/spin/blob/v4.3.1/crates/factor-outbound-http/src/spin.rs),
+  [memory limit](https://github.com/spinframework/spin/blob/v4.3.1/crates/runtime-config/src/lib.rs),
+  [Wasmtime version](https://github.com/spinframework/spin/blob/v4.3.1/Cargo.toml).
+
+Rows marked "inferred" or "not established" were not confirmed in source.
+
+On this reading, MXC is closest to Isolyn's model:
+- both reject unknown fields and unenforceable policy;
+- both create a fresh sandbox per request by default;
+- MXC covers more platforms and backends, and runs arbitrary commands.
+
+Isolyn differs mainly in the operator-ceiling model and in per-request
+memory and output limits on every runtime. Spin is an application framework
+rather than an execution engine. Strict request parsing is therefore not
+unique to Isolyn: it separates Isolyn from the Tier B systems only.

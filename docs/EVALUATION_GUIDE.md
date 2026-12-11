@@ -2,7 +2,7 @@
 
 This guide takes you through Isolyn the way an application developer would meet it. You build three operator-registered WebAssembly workloads and pin them in a configuration. You then run them through the CLI, the loopback HTTP API, small Python and Node.js applications, and the Rust library. Finally, you exercise concurrency, admission limits, policy rejection, resource limits and cancellation.
 
-Every command and file below was run as written on December 11, 2026. The environment was macOS ARM64 with Rust 1.100.1, Python 3.13, Node.js 22.4 and Isolyn revision `2fb80da`. Timings in sample output vary between machines. Native gVisor execution runs only on the approved Linux worker, described in [step 11](#11-native-linux-workloads).
+Every command and file below was run as written on December 11, 2026. The environment was macOS ARM64 with Rust 1.100.1, Python 3.13, Node.js 22.4 and Isolyn revision `2fb80da`. The whole guide was rerun at the M5 closing revision `6764833`, and the sample output below matches that rerun. Timings in sample output vary between machines. Native gVisor execution runs only on the approved Linux worker, described in [step 11](#11-native-linux-workloads).
 
 ## 1. Prerequisites
 
@@ -426,7 +426,7 @@ python3 orders.py
 # {'actions': [{'action': 'auto_fulfil'}], 'order_id': 'o-1'}
 # {'actions': [{'action': 'require_approval', 'queue': 'finance'}, {'action': 'customs_check', 'country': 'DE'}, {'action': 'hazmat_review'}], 'order_id': 'o-2'}
 # order rejected by the guest: guest_failed, exit 2
-# rejected: 422 no_eligible_runtime: no runtime satisfies the request ['invalid_limits', 'disabled_by_policy']
+# rejected: 422 no_eligible_runtime: no runtime satisfies the request: wasmtime: timeout_ms 60000 exceeds 3000 ['invalid_limits', 'disabled_by_policy']
 # health: {'in_flight': 0, 'max_in_flight': 2, 'max_queued': 2, 'quarantined': 0, 'queued': 0, 'runtimes': [{'healthy': 2, 'idle': 2, 'runtime': 'wasmtime', 'workers': 2}], 'status': 'ok'}
 ```
 
@@ -469,7 +469,7 @@ try {
 node import.mjs
 # succeeded [ { price: 9.5, qty: 3, sku: 'A-1' }, { price: 120, qty: 1, sku: 'B-2' } ]
 # guest_failed exit 2 row 2: expected 2 fields, found 1
-# rejected: 422 no_eligible_runtime: no runtime satisfies the request
+# rejected: 422 no_eligible_runtime: no runtime satisfies the request: wasmtime: memory_bytes 1073741824 exceeds 67108864
 ```
 
 The repository's own [curl, Python and Node.js examples](api/examples/) use the bundled echo workload and run in CI.
@@ -556,7 +556,7 @@ printf 'sku,qty,price\nA-1,3,9.5\nB-2,1,120\n' | $ISOLYN run --config isolyn.tom
 # outcome=succeeded ...
 # stdout (truncated): [{"price":9.5,"q
 echo 1 | $ISOLYN run --config isolyn.toml --workload primes --timeout-ms 4000 | python3 show.py
-# rejected: no_eligible_runtime: no runtime satisfies the request
+# rejected: no_eligible_runtime: no runtime satisfies the request: wasmtime: timeout_ms 4000 exceeds 3000
 # candidates: wasmtime=invalid_limits, gvisor=disabled_by_policy
 ```
 

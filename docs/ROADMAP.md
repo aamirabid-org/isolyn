@@ -9,8 +9,8 @@ One permanent codebase. Benchmark and test as features land. Dates are estimates
 | M2 / weeks 4-5 | Runtime abstraction and gVisor | Complete. Both runtime profiles passed their scoped verification and matched benchmark checks. |
 | M3 / weeks 6-7 | Policy and admission | Complete. Fail-closed selection, bounded admission, cancellation and cleanup accounting passed with both runtime profiles, including native CPU, PID and concurrency enforcement. [Implementation plan](M3_PLAN.md) |
 | M4 / weeks 8-9 | CLI and local API | Complete. The library, CLI and loopback HTTP API passed shared conformance and negative-path tests with both runtime profiles, and the service overhead was measured. [Implementation plan](M4_PLAN.md) |
-| M5 / weeks 10-11 | Competitive engineering | Reproducible comparisons, performance verification, dependency policy and a traceable security verification matrix. [Plan](M5_PLAN.md); in progress: native disconnect blocker fixed and verified, native soak and admission results recorded, competitor comparison under way ([C1](M5_C1_COMPETITORS.md), [results](M5_COMPETITIVE.md)). |
-| M6 / week 12 | Experimental v0.1.0 | Examples, documented limitations, release checks and owner approval. [Preliminary checklist](RELEASE_CHECKLIST.md) |
+| M5 / weeks 10-11 | Competitive engineering | Complete, pending owner acceptance. [Acceptance record](#m5-acceptance) · [Plan](M5_PLAN.md) · [Competitive comparison](M5_COMPETITIVE.md) · [Security matrix](SECURITY_VERIFICATION.md) |
+| M6 / week 12 | Experimental v0.1.0 | Not started. [Proposed plan](M6_PLAN.md) for owner review · [Release checklist](RELEASE_CHECKLIST.md) |
 
 ## First implementation slice
 
@@ -86,5 +86,60 @@ The following remain documented limitations:
 - Native service overhead was not benchmarked.
 - A pipelining client is not detected as disconnected until its deadline.
 - The service has no authentication, TLS or HTTP/2, and trusts local callers.
+- Production hostile multi-tenant use still requires independent security review.
+
+## M5 acceptance
+
+M5 completed on December 11, 2026, with implementation and test revision `6764833`. Closure awaits the owner's acceptance. The closing regression is:
+- Linux verification [48782848076](https://github.com/aamirabid-org/isolyn/actions/runs/48782848076): 63 standard tests on AMD64, 64 on ARM64, and 5 adversarial tests on each;
+- native verification [48782848465](https://github.com/aamirabid-org/isolyn/actions/runs/48782848465): 17 native engine tests and 4 native service tests;
+- the dependency policy [48783595128](https://github.com/aamirabid-org/isolyn/actions/runs/48783595128), against the advisory database current on that date.
+
+| Criterion | Verified evidence |
+|---|---|
+| Competitive comparison | All Tier B systems (Extism, nsjail, OpenSandbox with runc and gVisor) ran in the configurations approved at C1, three valid sessions each. Every system has raw data, harness scripts, runner metadata and labels within its isolation class. Excluded runs keep their evidence and root causes. Tier C is deferred by decision (KVM probe evidence kept). Tier D is a written source comparison. [Comparison](M5_COMPETITIVE.md) |
+| Reproducibility | Every figure is computed by checked-in scripts from checked-in raw data, and the index lists all 125 evidence files. CI fails on an unindexed file. [Index](benchmarks/README.md) |
+| Regression detection | CI compares ratios against per-CPU baselines with the D8 bands. A throwaway branch showed both the warning and the failure. The closing run landed on a CPU model without a baseline, so its ratios were recorded only. [Gate](BENCHMARKS.md#m5-regression-gate) |
+| Sustained execution | **Wasmtime, 30 minutes:** 37,200 requests, every one ending as expected; RSS +0.3%; threads and descriptors back to baseline. **Native, 15 minutes:** 3,840 requests; 361 disconnects matched by 361 cancellations; RSS +0.3%; snapshots clean. [Wasmtime soak](BENCHMARKS.md#m5-wasmtime-service-soak) · [Native soak](BENCHMARKS.md#m5-native-service-soak) |
+| Native concurrency and overhead | One and two workers at client concurrency 1, 2 and 4 against direct runsc, on 2 vCPUs. HTTP adds 1.26 ms (persistent connection) and 0.99 ms (new connection). [Results](BENCHMARKS.md#m5-native-concurrency-and-service-overhead) |
+| Cleanup and recovery | One fault injected into each cleanup step: a cgroup that cannot be removed, a scratch mount that remains, and a scratch directory that cannot be removed. In each case the original outcome was kept, only the affected worker was quarantined, its capacity stayed charged, health and admission reported it exactly, and the other worker kept serving. The disconnect blocker was fixed and verified; the service health race was fixed. [Fault record](GVISOR.md#m5-cleanup-fault-verification) · [Disconnect analysis](M5_NATIVE_DISCONNECT.md) |
+| Dependency policy | `cargo-deny` and `cargo-audit` pass on both builds with no advisory ignored. The license inventory and the gVisor `20261207.3` review are recorded. [Dependencies](DEPENDENCIES.md) |
+| Threat coverage | Every threat row is Verified except L9, a pipelining client, which is an accepted limitation. The matrix check runs in CI. [Matrix](SECURITY_VERIFICATION.md) |
+| Randomized tests | Seeded generators cover selection, requests, configuration, HTTP parsing and admission races. Each run prints its seed. No seed has failed, so the regression list holds none. |
+| Native conformance | `native_cli_and_http_agree_on_the_shared_cases` passed in the closing native run. |
+| Maintainability | R4–R11 are done, each with tests. The crate package holds 56 files (131 KiB compressed) with no agent or evidence files, and CI checks this. |
+| Developer experience | `examples/` is built and run in CI. The evaluation guide was rerun in full at `6764833` on macOS ARM64. Its sample output now shows the more specific rejection messages added in M5. [Guide](EVALUATION_GUIDE.md) |
+| Documentation accuracy | README, API, contract, threat model, architecture, benchmarks, release checklist and roadmap were updated at closure. Every claim links to evidence. |
+
+M5 used 1,141 of the 1,500 approved Actions job-minutes at $0. [Ledger](ACTIONS_LEDGER.md)
+
+The following remain documented limitations or deferred items, not M5 blockers.
+
+Comparison:
+- Tier C microVM execution and performance are deferred to the advanced-runtime milestone (preferably M10) on representative hardware.
+- OpenSandbox was not tested from inside the guest, without the network sidecar on runc, or in stricter configurations.
+- Competitor throughput under concurrency was not measured.
+
+Performance:
+- Isolyn's Wasm p95 and p99 are worse than Extism's.
+- There is no persistent compilation cache.
+- There is no warm-sandbox mode.
+- An nsjail execution is about 20 times faster than an Isolyn gVisor sandbox.
+
+Operations:
+- Native service RSS grew +108 KiB/h over the 15-minute soak, below the investigation threshold; kept as a watch item.
+- Quarantined capacity returns only on restart, by design.
+- Native support is AMD64 only and needs a dedicated root worker.
+- One engine per host; no accounting across engine instances.
+- Trusted supervisor costs fall outside workload cgroups.
+
+Service:
+- A pipelining client is not detected as disconnected until its deadline.
+- There is no authentication, TLS or HTTP/2.
+
+Release:
+- Name clearance is pending.
+- Cargo metadata, the changelog, contributor onboarding, the final security disclosure channel and third-party notices are M6 items.
+- R16 is undecided.
 - Production hostile multi-tenant use still requires independent security review.
 

@@ -1,0 +1,48 @@
+# Native verification run 48782848465 on 6764833: native test names, results and cleanup-fault lines
+# Source: https://github.com/aamirabid-org/isolyn/actions/runs/48782848465, step 'Run native tests and benchmark in a delegated service'
+running 17 tests
+test managed_selection_preserves_guarantees_and_guest_failure ...
+test native_active_cancellation_stops_work_and_cleans_up ...
+test native_cgroup_bounds_memory_and_recovers_after_oom ...
+test native_filesystem_and_worker_endpoints_are_denied ...
+test native_launcher_refuses_a_modified_or_extended_runtime_release ... ok
+test native_verification::managed_native_cgroup_removal_failure_retires_worker_and_retains_global_capacity ...
+native cgroup cleanup fault: Cancelled after 5.086602485s, native cleanup deadline exceeded; worker retired with capacity retained after operator cleanup
+test native_verification::managed_native_cleanup_failure_retires_worker_and_retains_global_capacity ...
+native cleanup fault: Cancelled, native scratch still contains a mount; worker retired with capacity retained after operator cleanup
+test native_verification::native_cancellation_during_startup_returns_promptly_and_cleans_up ...
+test native_verification::native_cancellation_while_runsc_creates_the_cgroup_cleans_up ...
+test native_verification::native_guest_sees_only_its_own_sandbox ...
+test native_verification::native_guest_writes_are_bounded_by_memory_not_host_scratch ...
+test native_verification::native_sandbox_processes_inherit_no_credentials_or_worker_files ... sandbox process 8804 exe: uid 65534
+test native_verification::native_workload_cgroup_rejects_host_forks_at_pid_cap ... cgroup /sys/fs/cgroup//system.slice/isolyn-native-48782848465-1.service/isolyn-KzXQKH pids.max: "128"
+test native_verification::native_workload_cgroup_throttles_cpu_under_host_pressure ... cgroup /sys/fs/cgroup//system.slice/isolyn-native-48782848465-1.service/isolyn-AElZlD cpu.max: "100000 100000"
+test native_verification::simultaneous_native_workers_keep_peer_cancellation_and_cleanup_separate ... cgroup /sys/fs/cgroup//system.slice/isolyn-native-48782848465-1.service/isolyn-hkc0gx cpu.stat: "usage_usec 418078\nuser_usec 396638\nsystem_usec 21439\nnice_usec 394000\ncore_sched.force_idle_usec 0\nnr_periods 5\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0"
+test registered_native_echo_runs_and_cleans_up ...
+test wasm_and_native_echo_share_result_semantics ...
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 24.38s
+running 4 tests
+test native::native_cli_and_http_agree_on_the_shared_cases ... ok
+test native::native_disconnects_throughout_startup_release_capacity_and_spare_peers ... startup sweep release: n=120 min=13.741983ms median=20.820245ms max=330.937169ms
+test native::native_http_matches_cli_and_cancels_on_disconnect ... native disconnect released capacity in 21.031854ms
+test native::native_scratch_removal_failure_retires_one_worker_and_health_reports_it ... native scratch removal fault: "native cleanup could not be confirmed after TimedOut (Operation not permitted (os error 1) at path \"/var/lib/isolyn-native.7f6hlgb2/scratch/isolyn-8pLu06\")"
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 24.72s
+test native::native_http_matches_cli_and_cancels_on_disconnect ... native disconnect released capacity in 31.014693ms
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.80s
+test native::native_http_matches_cli_and_cancels_on_disconnect ... native disconnect released capacity in 32.542033ms
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.80s
+test native::native_http_matches_cli_and_cancels_on_disconnect ... native disconnect released capacity in 30.957772ms
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.81s
+test native::native_http_matches_cli_and_cancels_on_disconnect ... native disconnect released capacity in 30.864016ms
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.80s
+test native::native_http_matches_cli_and_cancels_on_disconnect ... native disconnect released capacity in 32.523126ms
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.79s
+running 1 test
+test gvisor::launcher::tests::matched_runsc_benchmark ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 21 filtered out; finished in 2.20s
+running 1 test
+test gvisor::launcher::tests::concurrent_runsc_benchmark ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 21 filtered out; finished in 25.67s
+running 1 test
+test native::native_service_overhead_benchmark ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 19 filtered out; finished in 28.30s

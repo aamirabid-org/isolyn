@@ -41,6 +41,20 @@ The M3 native acceptance run exercised the workload cgroup under load on hosted 
 
 The PID cap bounds host tasks, including gVisor's own sandbox processes. It is not a guest-visible process limit, and the native profile does not declare one. Native concurrent throughput, native ARM64 and saturation from multiple engine instances are unmeasured. The verified native profile still requires a dedicated root worker, and production hostile multi-tenant use still requires independent security review.
 
+## M5 verification
+
+Every threat row, including the managed-execution and local-service threats, maps to named tests and CI evidence in the [security verification matrix](SECURITY_VERIFICATION.md). A CI check fails if the matrix names a missing test, or if a row has neither a test nor an accepted limitation. M5 added:
+
+- Seeded randomized tests for selection, requests, configuration and admission races.
+- Raw-socket HTTP tests.
+- Probes of the native guest's own view of identity, mounts, environment and signals.
+- Disconnects swept across native sandbox startup.
+- Cleanup fault injection for each cleanup step the launcher confirms: a failed runtime delete, a workload cgroup that cannot be removed, a scratch mount that remains, and a scratch directory that cannot be removed.
+
+Each injected fault kept the original outcome, retired only the affected worker, kept its capacity charged, and was reported by health while the other worker kept serving.
+
+The competitor comparison does not change this model. Its results are reported per isolation class. No comparison establishes that Isolyn is more secure than another system. [Competitive comparison](M5_COMPETITIVE.md)
+
 ## Local service
 
 The M4 service trusts local callers and has no authentication. Its controls target untrusted web content and other processes that can reach loopback, and resource exhaustion through the transport.

@@ -1,6 +1,6 @@
 # M5 C1 addendum: Tier C (microVM) systems
 
-Status: **proposal, not approved, nothing run.** The C1 approval of
+Status: **deferred, nothing run.** On 2026-12-11 the owner decided that Tier C does not run in M5: microVM execution and performance comparisons move to the advanced-runtime milestone (preferably M10) on representative hardware. This addendum and the KVM probe evidence are kept for that work. The original proposal follows unchanged. The C1 approval of
 2026-12-11 covers Tier B and the KVM probe only (§7.7 of
 [M5_C1_COMPETITORS.md](M5_C1_COMPETITORS.md)). No Tier C software has been
 downloaded, installed or executed.

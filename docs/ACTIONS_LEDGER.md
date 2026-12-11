@@ -97,7 +97,11 @@ GitHub's billing summary lags behind completed runs.
 | [48773914419](https://github.com/aamirabid-org/isolyn/actions/runs/48773914419) | Native gVisor verification | `a8db6bf` | dispatch | success (OpenSandbox session 3) | 23 | 0 |
 | [48779079501](https://github.com/aamirabid-org/isolyn/actions/runs/48779079501) | Linux verification | `4a94c23` | push | success (final M5 regression) | 28 | 9 |
 | [48779087576](https://github.com/aamirabid-org/isolyn/actions/runs/48779087576) | Native gVisor verification | `4a94c23` | dispatch | success (final M5 native regression) | 10 | 0 |
+| [48781839232](https://github.com/aamirabid-org/isolyn/actions/runs/48781839232) | Linux verification | `9ab2d4c` | push | success (documentation only) | 1 | 0 |
+| [48782848076](https://github.com/aamirabid-org/isolyn/actions/runs/48782848076) | Linux verification | `6764833` | push | success (closure regression) | 24 | 6 |
+| [48782848465](https://github.com/aamirabid-org/isolyn/actions/runs/48782848465) | Native gVisor verification | `6764833` | dispatch | success (cleanup fault injection and closure native regression) | 8 | 0 |
+| [48783595128](https://github.com/aamirabid-org/isolyn/actions/runs/48783595128) | Dependency policy | `6764833` | dispatch | success (current advisory database) | 1 | 0 |
 
-**Total:** 1,101 of 1,500 minutes (906 x64, 195 ARM64), runs completed by 2026-12-11 12:40 UTC.
+**Total:** 1,141 of 1,500 minutes (940 x64, 201 ARM64), runs completed by 2026-12-11 12:42 UTC. The M5 closure allowance of 100 minutes approved on 2026-12-11 covers the last four runs (40 minutes).
 
 Superseded runs are cancelled once a newer commit carries the same checks, and commits are batched before pushing, to save minutes.
