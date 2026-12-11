@@ -26,3 +26,4 @@
 - [Roadmap](ROADMAP.md).
 - Milestone plans: [M3](M3_PLAN.md), [M4](M4_PLAN.md) and [M5](M5_PLAN.md).
 - [Repository review](REPOSITORY_REVIEW.md), [competitive engineering](COMPETITIVE_ANALYSIS.md) and the [v0.1.0 release checklist](RELEASE_CHECKLIST.md).
+- [Name, package and trademark check](NAME_RESEARCH.md).
