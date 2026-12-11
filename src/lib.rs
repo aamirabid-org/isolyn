@@ -122,3 +122,5 @@ pub struct Registration {
     /// Time spent in Wasmtime validating and compiling the module.
     pub compilation: Duration,
 }
+
+// Validation: code-only change.
