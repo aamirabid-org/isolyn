@@ -1,0 +1,12 @@
+memory: primes 200000000 (200 MB sieve) with a 64 MiB limit -> ResourceExhausted after 120.492µs
+deadline: spin with a 50 ms timeout -> TimedOut after 50.159299ms
+output: echo of 1 MiB -> Succeeded, 65536 bytes kept, truncated true
+network and host files: the WASI profile links no sockets and preopens no directories (verified by the M3/M4 denial tests)
+memory: primes 200000000 (200 MB sieve) with a 64 MiB maximum -> error: oom after 57.286µs
+deadline: spin with a 50 ms timeout -> error: timeout after 50.457579ms
+network: HTTP request with no allowed hosts -> error: error while executing at wasm backtrace:     0:   0x8818 - <unknown>!<wasm function 74> | HTTP request to http://example.com/ is not allowed
+output: echo of 1 MiB -> 1048576 bytes returned (no output limit)
+host files: plugin built without WASI (with_wasi(false)); no filesystem imports exist
+clean-runner build seconds: extism host 355, extism plugin 10, isolyn bench and workloads 222
+harness lines: extism host 177, extism plugin 47, isolyn bench 147
+privileges: none (both run in-process as the runner user)

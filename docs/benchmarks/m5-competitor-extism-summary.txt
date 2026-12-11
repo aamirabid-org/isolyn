@@ -1,0 +1,127 @@
+bootstrap: 10000 resamples, seed 20261211; times in microseconds
+
+== session extism-s1
+outputs csv-to-json: identical across systems
+outputs echo: identical across systems
+outputs order-router: identical across systems
+outputs primes: identical across systems
+system   path               workload          n    median       p95       p99  95% CI median
+extism   fresh              csv-to-json    2000     399.1     550.5     647.0  [395.7, 402.7]
+extism   reuse              csv-to-json    2000     173.3     280.3     321.4  [171.3, 175.0]
+isolyn   fresh              csv-to-json    2000     384.9     433.1     725.3  [383.7, 386.2]
+extism   fresh              echo           2000     176.9     257.3    1002.4  [175.0, 178.8]
+extism   reuse              echo           2000       5.1      35.0      46.6  [5.0, 5.6]
+isolyn   fresh              echo           2000     134.9     938.0    1849.2  [133.6, 136.0]
+extism   fresh              order-router   2000     162.4     221.2     292.5  [161.9, 163.0]
+extism   reuse              order-router   2000       9.4      14.2      19.5  [9.3, 9.5]
+isolyn   fresh              order-router   2000     137.7     187.2     409.6  [136.3, 138.7]
+extism   fresh              primes         2000     528.8     716.4     773.9  [527.5, 530.4]
+extism   reuse              primes         2000     323.8     471.9     505.0  [323.0, 324.8]
+isolyn   fresh              primes         2000     462.3     749.3    1246.8  [460.9, 464.0]
+setup extism setup_compile -: median 2030.9 over 10 rounds
+setup extism setup_instantiate -: median 261.4 over 10 rounds
+setup isolyn setup_engine -: median 216.7 over 10 rounds
+setup isolyn setup_register csv-to-json: median 75638.2 over 10 rounds
+setup isolyn setup_register echo: median 49090.2 over 10 rounds
+setup isolyn setup_register order-router: median 84458.0 over 10 rounds
+setup isolyn setup_register primes: median 50316.7 over 10 rounds
+
+== session extism-s2
+outputs csv-to-json: identical across systems
+outputs echo: identical across systems
+outputs order-router: identical across systems
+outputs primes: identical across systems
+system   path               workload          n    median       p95       p99  95% CI median
+extism   fresh              csv-to-json    2000     579.5     748.0     796.9  [578.0, 581.0]
+extism   reuse              csv-to-json    2000     260.7     412.0     450.3  [257.1, 262.7]
+isolyn   fresh              csv-to-json    2000     557.9     910.9    1349.2  [556.4, 559.8]
+extism   fresh              echo           2000     253.1     356.2    1326.0  [251.2, 255.2]
+extism   reuse              echo           2000      10.4      44.6      76.3  [9.3, 10.8]
+isolyn   fresh              echo           2000     206.2    1081.2    2252.7  [204.5, 207.9]
+extism   fresh              order-router   2000     231.5     281.3     301.1  [230.5, 232.8]
+extism   reuse              order-router   2000      13.9      25.2      38.4  [13.8, 14.0]
+isolyn   fresh              order-router   2000     203.2     269.8     788.8  [201.5, 204.1]
+extism   fresh              primes         2000     754.6    1057.3    1108.4  [753.6, 755.5]
+extism   reuse              primes         2000     472.9     733.8     784.7  [471.4, 474.4]
+isolyn   fresh              primes         2000     609.8     719.6    1356.7  [607.8, 611.1]
+setup extism setup_compile -: median 2326.8 over 10 rounds
+setup extism setup_instantiate -: median 263.4 over 10 rounds
+setup isolyn setup_engine -: median 203.4 over 10 rounds
+setup isolyn setup_register csv-to-json: median 100265.1 over 10 rounds
+setup isolyn setup_register echo: median 65895.7 over 10 rounds
+setup isolyn setup_register order-router: median 112995.8 over 10 rounds
+setup isolyn setup_register primes: median 67477.2 over 10 rounds
+
+== session extism-s3
+outputs csv-to-json: identical across systems
+outputs echo: identical across systems
+outputs order-router: identical across systems
+outputs primes: identical across systems
+system   path               workload          n    median       p95       p99  95% CI median
+extism   fresh              csv-to-json    2000     391.8     573.5     636.7  [389.5, 394.4]
+extism   reuse              csv-to-json    2000     199.6     351.6     374.3  [198.1, 201.5]
+isolyn   fresh              csv-to-json    2000     325.5     567.9     900.4  [324.0, 326.8]
+extism   fresh              echo           2000     133.0     210.2    1164.6  [131.2, 134.5]
+extism   reuse              echo           2000       8.9      23.2      44.6  [8.2, 10.8]
+isolyn   fresh              echo           2000      80.2    1030.1    2205.1  [79.3, 81.3]
+extism   fresh              order-router   2000     122.6     174.9     204.3  [121.8, 123.3]
+extism   reuse              order-router   2000      10.9      14.7      28.2  [10.8, 10.9]
+isolyn   fresh              order-router   2000      78.4     143.5     707.1  [77.7, 78.9]
+extism   fresh              primes         2000     586.3     799.9     879.7  [585.1, 587.6]
+extism   reuse              primes         2000     412.1     580.3     641.1  [411.6, 412.8]
+isolyn   fresh              primes         2000     507.5     568.7    1057.5  [506.5, 508.7]
+setup extism setup_compile -: median 2107.5 over 10 rounds
+setup extism setup_instantiate -: median 278.0 over 10 rounds
+setup isolyn setup_engine -: median 205.8 over 10 rounds
+setup isolyn setup_register csv-to-json: median 90926.0 over 10 rounds
+setup isolyn setup_register echo: median 58965.5 over 10 rounds
+setup isolyn setup_register order-router: median 101429.3 over 10 rounds
+setup isolyn setup_register primes: median 60722.8 over 10 rounds
+
+== paired differences (second minus first), from per-round medians
+csv-to-json: extism/fresh -> isolyn/fresh: second faster
+  extism-s1: 10 rounds, median -7.3 [-15.5, -4.6]
+  extism-s2: 10 rounds, median -22.3 [-27.9, -9.9]
+  extism-s3: 10 rounds, median -63.3 [-73.1, -59.9]
+echo: extism/fresh -> isolyn/fresh: second faster
+  extism-s1: 10 rounds, median -38.3 [-49.6, -30.2]
+  extism-s2: 10 rounds, median -43.1 [-53.0, -30.3]
+  extism-s3: 10 rounds, median -48.5 [-62.1, -47.1]
+order-router: extism/fresh -> isolyn/fresh: second faster
+  extism-s1: 10 rounds, median -24.0 [-29.3, -20.2]
+  extism-s2: 10 rounds, median -28.8 [-30.6, -26.7]
+  extism-s3: 10 rounds, median -43.2 [-46.1, -40.9]
+primes: extism/fresh -> isolyn/fresh: second faster
+  extism-s1: 10 rounds, median -65.9 [-76.8, -49.5]
+  extism-s2: 10 rounds, median -151.6 [-156.5, -130.1]
+  extism-s3: 10 rounds, median -80.1 [-84.2, -72.0]
+csv-to-json: extism/reuse -> isolyn/fresh: second slower
+  extism-s1: 10 rounds, median +217.8 [+210.8, +222.1]
+  extism-s2: 10 rounds, median +297.1 [+289.1, +314.6]
+  extism-s3: 10 rounds, median +127.5 [+119.8, +131.6]
+echo: extism/reuse -> isolyn/fresh: second slower
+  extism-s1: 10 rounds, median +129.4 [+123.1, +131.5]
+  extism-s2: 10 rounds, median +198.9 [+190.2, +207.5]
+  extism-s3: 10 rounds, median +69.5 [+60.8, +73.9]
+order-router: extism/reuse -> isolyn/fresh: second slower
+  extism-s1: 10 rounds, median +126.8 [+125.2, +131.6]
+  extism-s2: 10 rounds, median +189.4 [+186.9, +190.7]
+  extism-s3: 10 rounds, median +66.8 [+65.9, +70.8]
+primes: extism/reuse -> isolyn/fresh: second slower
+  extism-s1: 10 rounds, median +137.9 [+130.0, +155.3]
+  extism-s2: 10 rounds, median +132.0 [+127.4, +148.7]
+  extism-s3: 10 rounds, median +95.7 [+91.8, +100.4]
+
+== cross-session variability of the median
+extism   fresh              csv-to-json   medians 399.1, 579.5, 391.8  spread 47.0%
+extism   reuse              csv-to-json   medians 173.3, 260.7, 199.6  spread 43.8%
+isolyn   fresh              csv-to-json   medians 384.9, 557.9, 325.5  spread 60.4%
+extism   fresh              echo          medians 176.9, 253.1, 133.0  spread 67.9%
+extism   reuse              echo          medians 5.1, 10.4, 8.9  spread 59.2%
+isolyn   fresh              echo          medians 134.9, 206.2, 80.2  spread 93.4%
+extism   fresh              order-router  medians 162.4, 231.5, 122.6  spread 67.0%
+extism   reuse              order-router  medians 9.4, 13.9, 10.9  spread 41.6%
+isolyn   fresh              order-router  medians 137.7, 203.2, 78.4  spread 90.7%
+extism   fresh              primes        medians 528.8, 754.6, 586.3  spread 38.5%
+extism   reuse              primes        medians 323.8, 472.9, 412.1  spread 36.2%
+isolyn   fresh              primes        medians 462.3, 609.8, 507.5  spread 29.1%
