@@ -419,3 +419,32 @@ expect capacity below `max_in_flight / service time` on small hosts.
 Evidence: [summary](benchmarks/m5-admission-wasmtime-linux-amd64-48751811594-summary.txt),
 [requests](benchmarks/m5-admission-wasmtime-linux-amd64-48751811594-requests.csv.gz),
 [health](benchmarks/m5-admission-wasmtime-linux-amd64-48751811594-health.csv.gz).
+
+## M5 native service soak
+
+Run [48751721963](https://github.com/aamirabid-org/isolyn/actions/runs/48751721963)
+(`gvisor-native.yml` with `soak_seconds=900`, AMD EPYC 7763) drove the
+`isolyn` service with the native example workloads at 4 requests/s for
+15 minutes, inside the delegated root service. Every execution used a fresh
+gVisor sandbox. The mix (seed 1) included deadline overruns, invalid requests
+and client disconnects.
+
+| Measure | Result |
+|---|---|
+| Requests | 3,840 (warm-up 240, load 3,600) |
+| Outcomes | 2,912 succeeded, 386 timed out (deadline cases), 181 invalid requests, 361 disconnects |
+| Disconnects vs cancellations | 361 vs 361 (360 cancelled while running, 1 rejected as cancelled before admission) |
+| Service RSS | 10,304 KiB at load start, 10,332 KiB at load end (+0.3%); final idle 10,332 KiB |
+| RSS trend during load | +108 KiB/h over 90 samples (range 32 KiB) |
+| Threads / descriptors | 3 / 10 at baseline and at the end |
+| Service CPU | 11.2 s for 3,433 executions (3.3 s per 1,000; runsc and Sentry processes are separate and not included) |
+| Sandbox state before / after | 0 workload cgroups, 0 scratch entries, 0 scratch mounts, 0 stray processes in both snapshots |
+
+Growth stayed below the 5% investigation threshold and no sandbox state
+leaked. The positive trend is small but, over 15 minutes, cannot be
+distinguished from allocator settling; it is a watch item for a longer native
+soak, not a finding. The 30-minute Wasmtime soak showed a negative trend.
+Evidence: [summary](benchmarks/m5-soak-native-linux-amd64-48751721963-summary.txt),
+[snapshots](benchmarks/m5-soak-native-linux-amd64-48751721963-snapshots.txt),
+[samples](benchmarks/m5-soak-native-linux-amd64-48751721963-samples.csv),
+[requests](benchmarks/m5-soak-native-linux-amd64-48751721963-requests.csv.gz).
