@@ -1,0 +1,20 @@
+2026-12-11T02:56:52Z
+Linux 7.0.0-1018-aws x86_64
+Model name:                              Intel(R) Xeon(R) 6975P-C
+Virtualization:                          VT-x
+Hypervisor vendor:                       KVM
+Virtualization type:                     full
+cpu virtualization flags: vmx 
+--- /dev/kvm
+crw-rw---- 1 root kvm 10, 232 Dec 11 02:56 /dev/kvm
+--- modules
+kvm_intel             536576  0
+kvm                  1507328  1 kvm_intel
+/sys/module/kvm_intel/parameters/nested: Y
+--- as the runner user, unchanged
+open failed: [Errno 13] Permission denied: '/dev/kvm'
+--- after a udev rule granting the device to all users (disposable runner)
+crw-rw-rw- 1 root kvm 10, 232 Dec 11 02:56 /dev/kvm
+KVM_GET_API_VERSION 12
+KVM_CREATE_VM ok
+KVM_CREATE_VCPU ok

@@ -1,0 +1,17 @@
+[package]
+name = "isolyn-competitor-extism-plugin"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+extism-pdk = "=1.4.1"
+isolyn-example-workloads = { path = "../../../../examples/workloads" }
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true

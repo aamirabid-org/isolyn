@@ -11,6 +11,7 @@ on:
         type: choice
         options:
           - kvm-probe
+          - extism
       session:
         description: Session number, recorded with the results
         default: "1"
@@ -69,3 +70,90 @@ jobs:
         with:
           name: kvm-probe
           path: ${{ runner.temp }}/kvm
+
+  extism:
+    name: Extism v1.42.0 vs Isolyn library (linux/amd64)
+    if: inputs.system == 'extism'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      ROUNDS: "10"
+      SAMPLES: "200"
+      EXTISM_COMMIT: 1a5bde176874640d111e4047baa8087438a1917e
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - name: Install the toolchain
+        run: rustup toolchain install 1.100.1 --profile minimal --target wasm32-wasip1 --target wasm32-unknown-unknown
+      - name: Build both sides from the lock files
+        run: |
+          out="$RUNNER_TEMP/extism"
+          mkdir -p "$out"
+          SECONDS=0
+          cargo +1.100.1 build --release --locked --manifest-path benches/competitors/extism/host/Cargo.toml
+          host_build=$SECONDS
+          SECONDS=0
+          cargo +1.100.1 build --release --locked --target wasm32-unknown-unknown \
+            --manifest-path benches/competitors/extism/plugin/Cargo.toml
+          plugin_build=$SECONDS
+          SECONDS=0
+          (cd examples/workloads && cargo +1.100.1 build --release --locked --target wasm32-wasip1)
+          cargo +1.100.1 bench --bench competitor_wasm --locked --no-run
+          isolyn_build=$SECONDS
+          {
+            echo "clean-runner build seconds: extism host $host_build, extism plugin $plugin_build, isolyn bench and workloads $isolyn_build"
+            echo "harness lines: extism host $(wc -l < benches/competitors/extism/host/src/main.rs), extism plugin $(wc -l < benches/competitors/extism/plugin/src/lib.rs), isolyn bench $(wc -l < benches/competitor_wasm.rs)"
+            echo "privileges: none (both run in-process as the runner user)"
+          } > "$out/operational.txt"
+      - name: Verify the pinned Extism source and record versions
+        run: |
+          out="$RUNNER_TEMP/extism"
+          vcs=$(cat ~/.cargo/registry/src/*/extism-1.42.0/.cargo_vcs_info.json)
+          echo "$vcs"
+          echo "$vcs" | grep -q "\"sha1\": \"$EXTISM_COMMIT\"" || { echo "extism 1.42.0 crate is not from $EXTISM_COMMIT"; exit 1; }
+          {
+            git rev-parse HEAD
+            uname -srm
+            lscpu
+            free -b
+            rustc +1.100.1 -vV
+            echo "extism crate vcs: $vcs"
+            echo "extism-pdk crate vcs: $(cat ~/.cargo/registry/src/*/extism-pdk-1.4.1/.cargo_vcs_info.json)"
+            echo "wasmtime in extism host: $(grep -A1 '^name = "wasmtime"$' benches/competitors/extism/host/Cargo.lock | tail -1)"
+            echo "wasmtime in isolyn: $(grep -A1 '^name = "wasmtime"$' Cargo.lock | tail -1)"
+            sha256sum Cargo.lock benches/competitors/extism/*/Cargo.lock examples/workloads/Cargo.lock \
+              benches/competitors/inputs/* \
+              benches/competitors/extism/plugin/target/wasm32-unknown-unknown/release/isolyn_competitor_extism_plugin.wasm \
+              examples/workloads/target/wasm32-wasip1/release/*.wasm
+          } > "$out/environment.txt"
+      - name: Measure in alternating rounds
+        run: |
+          out="$RUNNER_TEMP/extism"
+          plugin=benches/competitors/extism/plugin/target/wasm32-unknown-unknown/release/isolyn_competitor_extism_plugin.wasm
+          host=benches/competitors/extism/host/target/release/isolyn-competitor-extism-host
+          inputs=benches/competitors/inputs
+          mkdir -p "$out/rounds"
+          for round in $(seq 1 "$ROUNDS"); do
+            if [ $((round % 2)) -eq 1 ]; then order="isolyn extism"; else order="extism isolyn"; fi
+            for system in $order; do
+              csv="$out/rounds/$system-$round.csv"
+              checks="$out/rounds/$system-$round-checks.txt"
+              if [ "$system" = isolyn ]; then
+                cargo +1.100.1 bench --bench competitor_wasm --locked -q -- \
+                  examples/workloads/target/wasm32-wasip1/release "$inputs" "$SAMPLES" "$round" "$csv" "$checks"
+              else
+                "$host" "$plugin" "$inputs" "$SAMPLES" "$round" "$csv" "$checks"
+              fi
+            done
+          done
+          first=$(ls "$out"/rounds/*.csv | head -1)
+          { head -1 "$first"; for f in "$out"/rounds/*.csv; do tail -n +2 "$f"; done; } > "$out/samples.csv"
+          cat "$out/rounds/isolyn-1-checks.txt" "$out/rounds/extism-1-checks.txt" | tee "$out/checks.txt"
+          python3 -I benches/competitors/summarize.py "$out" | tee "$out/summary.txt"
+          grep -q DIFFERENT "$out/summary.txt" && { echo "outputs differ between systems"; exit 1; } || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: extism-session-${{ inputs.session }}
+          path: ${{ runner.temp }}/extism

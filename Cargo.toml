@@ -76,3 +76,7 @@ harness = false
 name = "service"
 harness = false
 required-features = ["cli"]
+
+[[bench]]
+name = "competitor_wasm"
+harness = false

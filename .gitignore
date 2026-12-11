@@ -6,3 +6,4 @@
 .vscode/
 /examples/workloads/target/
 __pycache__/
+/benches/competitors/**/target/
