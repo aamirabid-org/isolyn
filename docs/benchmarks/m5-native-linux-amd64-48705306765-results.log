@@ -1,0 +1,64 @@
+# Run https://github.com/aamirabid-org/isolyn/actions/runs/48705306765 (revision 09c738a), after the correction. Result lines of every native suite and the disconnect repeats. Unedited log lines.
+2026-12-11T03:28:22.3282939Z test native_launcher_refuses_a_modified_or_extended_runtime_release ... ok
+2026-12-11T03:28:27.6837104Z native cgroup cleanup fault: Cancelled after 4.938132746s, runsc delete sandbox failed (exit status: 128); worker retired with capacity retained after operator cleanup
+2026-12-11T03:28:28.2527060Z cancelled 0 ms after submission: Cancelled after 17.021399ms
+2026-12-11T03:28:28.2688984Z cancelled 1 ms after submission: Cancelled after 16.385513ms
+2026-12-11T03:28:28.2938247Z cancelled 5 ms after submission: Cancelled after 24.86735ms
+2026-12-11T03:28:28.3251200Z cancelled 10 ms after submission: Cancelled after 31.251047ms
+2026-12-11T03:28:28.3770685Z cancelled 20 ms after submission: Cancelled after 51.883544ms
+2026-12-11T03:28:28.4522547Z cancelled 40 ms after submission: Cancelled after 74.945997ms
+2026-12-11T03:28:28.5768379Z cancelled 80 ms after submission: Cancelled after 111.038163ms
+2026-12-11T03:28:28.7498770Z cancelled 160 ms after submission: Cancelled after 186.54275ms
+2026-12-11T03:28:29.7903518Z cancelled 40 runs as runsc created the cgroup; 38 before any process joined it; worker still serves
+2026-12-11T03:28:30.0063666Z guest view: Succeeded exit Some(0)
+2026-12-11T03:28:30.7342856Z test native_verification::native_sandbox_processes_inherit_no_credentials_or_worker_files ... sandbox process 8735 exe: uid 65534	65534	65534	65534 cap_eff 0000000000000000 cap_bnd 0000000000000000 no_new_privs 1 seccomp 2 env ["GVISOR_ENFORCE_RELEASE", "GODEBUG", "GOMAXPROCS", "RUNSC_START_TIME_NANOS", "RUNSC_REEXEC_TIME_NANOS"] fds ["/dev/null", "/memfd:memory-usage (deleted)", "/memfd:runsc-memory (deleted)", "/memfd:systrap-memory (deleted)", "/root/workload", "anon_inode:[eventfd]", "anon_inode:[eventpoll]", "anon_inode:seccomp notify", "pipe:[28820]", "pipe:[28821]", "pipe:[28872]", "pipe:[28873]", "pipe:[28874]", "socket:[28112]", "socket:[28154]", "socket:[28898]", "socket:[28930]", "socket:[28932]"]
+2026-12-11T03:28:31.0682889Z test native_verification::native_workload_cgroup_rejects_host_forks_at_pid_cap ... cgroup /sys/fs/cgroup//system.slice/isolyn-native-48705306765-1.service/isolyn-ZaObnp pids.max: "128"
+2026-12-11T03:28:31.4247263Z test native_verification::native_workload_cgroup_throttles_cpu_under_host_pressure ... cgroup /sys/fs/cgroup//system.slice/isolyn-native-48705306765-1.service/isolyn-MGrEec cpu.max: "100000 100000"
+2026-12-11T03:28:33.1896645Z test native_verification::simultaneous_native_workers_keep_peer_cancellation_and_cleanup_separate ... cgroup /sys/fs/cgroup//system.slice/isolyn-native-48705306765-1.service/isolyn-i3EdT3 cpu.stat: "usage_usec 408973\nuser_usec 394226\nsystem_usec 14746\nnice_usec 385000\ncore_sched.force_idle_usec 0\nnr_periods 4\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0"
+2026-12-11T03:28:40.7215749Z test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 22.62s
+2026-12-11T03:28:44.0330799Z test native::native_cli_and_http_agree_on_the_shared_cases ... ok
+2026-12-11T03:28:58.3486489Z test native::native_disconnects_throughout_startup_release_capacity_and_spare_peers ... startup sweep release: n=120 min=11.138595ms median=21.019294ms max=26.735924ms
+2026-12-11T03:28:58.3487819Z concurrent release: n=40 min=22.489528ms median=50.403713ms max=84.978794ms
+2026-12-11T03:28:58.3488285Z admitted and cancelled by disconnect: 160 of 160
+2026-12-11T03:28:58.8787390Z test native::native_http_matches_cli_and_cancels_on_disconnect ... native disconnect released capacity in 20.857491ms
+2026-12-11T03:28:59.0693059Z test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 18.35s
+2026-12-11T03:28:59.0694561Z disconnect repeat 1
+2026-12-11T03:28:59.8314822Z test native::native_http_matches_cli_and_cancels_on_disconnect ... native disconnect released capacity in 31.652893ms
+2026-12-11T03:28:59.8320674Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.76s
+2026-12-11T03:28:59.8321180Z disconnect repeat 2
+2026-12-11T03:29:00.6143797Z test native::native_http_matches_cli_and_cancels_on_disconnect ... native disconnect released capacity in 32.132864ms
+2026-12-11T03:29:00.6148755Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.78s
+2026-12-11T03:29:00.6149376Z disconnect repeat 3
+2026-12-11T03:29:01.3970292Z test native::native_http_matches_cli_and_cancels_on_disconnect ... native disconnect released capacity in 34.859598ms
+2026-12-11T03:29:01.3976575Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.78s
+2026-12-11T03:29:01.3977155Z disconnect repeat 4
+2026-12-11T03:29:02.1813669Z test native::native_http_matches_cli_and_cancels_on_disconnect ... native disconnect released capacity in 41.239891ms
+2026-12-11T03:29:02.1819890Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.78s
+2026-12-11T03:29:02.1820342Z disconnect repeat 5
+2026-12-11T03:29:02.9746908Z test native::native_http_matches_cli_and_cancels_on_disconnect ... native disconnect released capacity in 34.701044ms
+2026-12-11T03:29:02.9755837Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.79s
+2026-12-11T03:29:03.4460989Z csv-to-json: same 50-byte output on wasmtime (688 us) and gvisor (82820 us)
+2026-12-11T03:29:03.9303662Z primes: same 6-byte output on wasmtime (8415 us) and gvisor (80883 us)
+2026-12-11T03:29:04.4123526Z order-router: same 56-byte output on wasmtime (802 us) and gvisor (78867 us)
+2026-12-11T03:29:06.6132370Z test gvisor::launcher::tests::matched_runsc_benchmark ... ok
+2026-12-11T03:29:06.6135383Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 20 filtered out; finished in 2.20s
+2026-12-11T03:29:33.3404897Z test gvisor::launcher::tests::concurrent_runsc_benchmark ... ok
+2026-12-11T03:29:33.3408904Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 20 filtered out; finished in 26.73s
+2026-12-11T03:30:02.3916952Z test native::native_service_overhead_benchmark ... ok
+2026-12-11T03:30:02.3936685Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 29.05s
+
+# guest view report (lines following 'guest view')
+2026-12-11T03:28:30.0064048Z self 1
+2026-12-11T03:28:30.0064591Z pids [1]
+2026-12-11T03:28:30.0065055Z cmdline 1 /workload
+2026-12-11T03:28:30.0065682Z version Linux version 4.19.0-gvisor #1 SMP Sun Jan 10 15:06:54 PST 2016
+2026-12-11T03:28:30.0066568Z mount 16 15 0:19 / / ro - 9p none ro,trans=fd,rfdno=19,wfdno=19,aname=/,dfltuid=4294967294,dfltgid=4294967294,dcache=1000,cache=fscache,disable_fifo_open,overlayfs_stale_read
+2026-12-11T03:28:30.0067471Z mount 17 16 0:20 / /sys rw - sysfs none rw,dentry_cache_limit=1000
+2026-12-11T03:28:30.0069716Z mount 19 16 0:21 / /dev rw - dev none rw,mode=0755
+2026-12-11T03:28:30.0070208Z mount 20 16 0:22 / /proc rw - proc none rw,dentry_cache_limit=1000
+2026-12-11T03:28:30.0070587Z mount 21 19 0:23 / /dev/pts rw - devpts none rw
+2026-12-11T03:28:30.0070925Z mount 22 16 0:24 / /tmp rw - tmpfs none rw,mode=01777
+2026-12-11T03:28:30.0071360Z environ HOME
+2026-12-11T03:28:30.0071590Z status Uid: 65534 65534 65534 65534
+2026-12-11T03:28:30.0072113Z status Gid: 65534 65534 65534 65534
+2026-12-11T03:28:30.0072368Z status CapEff: 0000000000000000

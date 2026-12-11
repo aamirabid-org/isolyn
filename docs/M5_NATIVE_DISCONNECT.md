@@ -1,7 +1,6 @@
 # M5: intermittent native disconnect failure
 
-Status: **root cause identified and corrected; verification pending** (see
-§5). This was designated an M5 release blocker at checkpoint C1.
+Status: **root cause identified, corrected and verified** (§5). This was designated an M5 release blocker at checkpoint C1.
 
 ## 1. Symptom
 
@@ -88,6 +87,26 @@ Tests:
 
 ## 5. Verification
 
-Pending native run
+Native run
 [48705306765](https://github.com/aamirabid-org/isolyn/actions/runs/48705306765)
-on `09c738a`.
+on `09c738a`
+([result lines](benchmarks/m5-native-linux-amd64-48705306765-results.log)):
+
+| Check | Result |
+|---|---|
+| Mechanism test, 40 cancellations as runsc creates the cgroup | 40/40 `Cancelled`; 38 landed while the cgroup had no process; no scratch, cgroup or runsc process left; the worker then served a normal execution |
+| Startup cancellation at 0–160 ms (library) | all `Cancelled`, 16–187 ms, clean |
+| HTTP sweep, 120 disconnects at 0–119 ms | capacity back in median 21.0 ms, max 26.7 ms |
+| HTTP, 40 disconnects with a peer running | peer succeeded 40/40; capacity back in median 50.4 ms, max 85.0 ms |
+| Service log | 160 of 160 abandoned executions cancelled; none timed out |
+| Original disconnect test, 6 runs | released in 20.9–41.2 ms |
+| Child-group fault (cleanup must still fail) | `CleanupFailed`, original `Cancelled`, worker retired, capacity retained |
+| Every native suite | 17/17 engine tests, 3/3 interface tests, conformance, benchmarks: pass |
+
+The fault test's cause changed from the cgroup check to
+`runsc delete sandbox failed (exit status: 128)`: with a child group pinned,
+runsc's own delete now reports the failure first. Both are fail-closed.
+
+Residual risk: the window is narrow and timing-dependent. The mechanism
+test reaches it 38 times in 40 on this runner; other kernels or runsc
+releases could move it. The test stays in the native suite for every run.
