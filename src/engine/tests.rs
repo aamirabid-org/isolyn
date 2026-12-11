@@ -579,3 +579,135 @@ fn random_requests_select_exactly_the_first_eligible_runtime() {
     // Coverage across all seeds, so an unlucky extra seed cannot fail it.
     assert!(selected >= 200, "only {selected} eligible requests");
 }
+
+/// Seeded stress: concurrent requests race cancellation at random offsets
+/// against admission, queueing, execution and completion. Every call ends in
+/// an allowed result, cancellation is prompt, and all capacity returns.
+#[test]
+fn random_cancellation_races_leave_capacity_whole() {
+    use crate::test_rng::for_each_seed;
+
+    let echo = wat::parse_str(include_str!("../../tests/fixtures/echo.wat")).unwrap();
+    let spin = wat::parse_str(include_str!("../../tests/fixtures/write-then-spin.wat")).unwrap();
+    let workers = (0..2)
+        .map(|_| {
+            let mut executor = Executor::new().unwrap();
+            executor
+                .register("echo", &echo, Sha256::digest(&echo).into())
+                .unwrap();
+            executor
+                .register("spin", &spin, Sha256::digest(&spin).into())
+                .unwrap();
+            Worker::Wasmtime(executor)
+        })
+        .collect();
+    let policy = Policy::new(&[Runtime::Wasmtime], &[], Limits::default(), false).unwrap();
+    let mut engine = Engine::new(policy, workers, NonZeroUsize::new(2).unwrap(), 2);
+    for (name, wasm) in [("echo", &echo), ("spin", &spin)] {
+        engine
+            .register_workload(
+                name,
+                &[Variant {
+                    runtime: Runtime::Wasmtime,
+                    artifact: name,
+                    digest: Sha256::digest(wasm).into(),
+                }],
+            )
+            .unwrap();
+    }
+
+    for_each_seed("random_cancellation_races_leave_capacity_whole", |rng| {
+        for _ in 0..3 {
+            let plans: Vec<(&str, u64, Option<u64>)> = (0..8)
+                .map(|_| {
+                    let workload = *rng.pick(&["echo", "spin", "spin"]);
+                    let timeout = 20 + rng.below(180) as u64;
+                    let cancel_after = rng.chance(3, 4).then(|| rng.below(80) as u64);
+                    (workload, timeout, cancel_after)
+                })
+                .collect();
+            thread::scope(|scope| {
+                for &(workload, timeout, cancel_after) in &plans {
+                    let engine = &engine;
+                    scope.spawn(move || {
+                        let token = CancellationToken::default();
+                        let started = Instant::now();
+                        let (result, cancelled_at) = thread::scope(|inner| {
+                            let canceller = cancel_after.map(|delay| {
+                                let token = &token;
+                                inner.spawn(move || {
+                                    thread::sleep(Duration::from_millis(delay));
+                                    token.cancel();
+                                    Instant::now()
+                                })
+                            });
+                            let result = engine.execute(Request {
+                                workload,
+                                preference: Preference::Auto,
+                                input: b"x".to_vec(),
+                                limits: Limits {
+                                    timeout: Duration::from_millis(timeout),
+                                    ..Limits::default()
+                                },
+                                requirements: &[],
+                                cancellation: Some(&token),
+                            });
+                            let returned = Instant::now();
+                            let cancelled_at = canceller.map(|c| c.join().unwrap());
+                            (result.map(|r| (r, returned)), cancelled_at)
+                        });
+                        let context =
+                            format!("{workload} timeout={timeout}ms cancel={cancel_after:?}");
+                        let returned = match result {
+                            Ok((report, returned)) => {
+                                let outcome = report.outcome();
+                                let allowed: &[Outcome] = match workload {
+                                    "echo" => &[Outcome::Succeeded, Outcome::Cancelled],
+                                    _ => &[Outcome::Cancelled, Outcome::TimedOut],
+                                };
+                                assert!(allowed.contains(&outcome), "{context}: {outcome:?}");
+                                if outcome == Outcome::Cancelled {
+                                    assert!(cancel_after.is_some(), "{context}");
+                                }
+                                returned
+                            }
+                            Err(EngineError::Cancelled) => {
+                                assert!(cancel_after.is_some(), "{context}");
+                                Instant::now()
+                            }
+                            Err(EngineError::QueueFull | EngineError::TimedOut) => Instant::now(),
+                            Err(error) => panic!("{context}: {error:?}"),
+                        };
+                        // Nothing outlives its deadline, or its cancellation,
+                        // by more than scheduling slack.
+                        let slack = Duration::from_secs(1);
+                        assert!(
+                            returned <= started + Duration::from_millis(timeout) + slack,
+                            "{context}: returned after {:?}",
+                            returned - started
+                        );
+                        if let Some(at) = cancelled_at {
+                            assert!(
+                                returned <= at + slack,
+                                "{context}: returned {:?} after cancellation",
+                                returned.saturating_duration_since(at)
+                            );
+                        }
+                    });
+                }
+            });
+            let capacity = engine.capacity();
+            assert_eq!(
+                (
+                    capacity.idle,
+                    capacity.healthy,
+                    capacity.in_flight,
+                    capacity.queued,
+                    capacity.quarantined
+                ),
+                ([2, 0], [2, 0], 0, 0, 0),
+                "{plans:?}"
+            );
+        }
+    });
+}
