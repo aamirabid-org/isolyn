@@ -1,6 +1,5 @@
 //! The native gVisor interface check, run only on the dedicated worker.
 
-use crate::schema::*;
 use crate::support::*;
 
 fn native_leftovers() -> Vec<std::ffi::OsString> {
