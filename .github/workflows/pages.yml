@@ -91,16 +91,17 @@ jobs:
           echo "sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ==" | cmp - integrity.txt
           tar -xzf axe-core-4.14.1.tgz package/axe.min.js package/LICENSE
       # A pinned Chrome for Testing headless shell. Google publishes no
-      # checksum for it, so its SHA-256 was recorded on first download, as for
-      # mdBook. It renders only this site, served on 127.0.0.1; Chrome's own
+      # SHA-256 for it: the SHA-256 was recorded on first download (run
+      # 49380312621), as for mdBook, and the MD5 is the one Google Cloud
+      # Storage reports for the object (x-goog-hash). It renders only this site, served on 127.0.0.1; Chrome's own
       # sandbox needs user namespaces, which the runner's AppArmor policy
       # restricts, so it runs with --no-sandbox inside the disposable runner.
       - name: Fetch Chrome for Testing 159.0.8154.59 (headless shell)
         run: |
           cd "$RUNNER_TEMP"
           curl -sSfLO https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.59/linux64/chrome-headless-shell-linux64.zip
-          sha256sum chrome-headless-shell-linux64.zip
-          echo "PENDING_FIRST_DOWNLOAD  chrome-headless-shell-linux64.zip" | sha256sum -c -
+          echo "175781202ddace36fc99c5f7ea3d610bb43a6e0bebe318ac61fd4480b0d3f693  chrome-headless-shell-linux64.zip" | sha256sum -c -
+          test "$(openssl dgst -md5 -binary chrome-headless-shell-linux64.zip | base64 -w0)" = "iCCQTYN1SLoP4Z/nYaAlpA=="
           unzip -q chrome-headless-shell-linux64.zip
       - name: Screenshots, layout and accessibility
         run: |
