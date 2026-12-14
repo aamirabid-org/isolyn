@@ -254,4 +254,12 @@ Authorised by the owner on 2026-12-14 (UTC), from the 782-minute baseline.
 
 | Run | Workflow | Commit | Event | Result | x64 min | ARM64 min |
 |---|---|---|---|---|---:|---:|
+| [49379770559](https://github.com/aamirabid-org/isolyn/actions/runs/49379770559) | Documentation site | `0af505b` | dispatch on `m7-l2-website` | failure (build: lychee could not resolve fragments on directory links; preview skipped) | 1 | 0 |
+| [49379985992](https://github.com/aamirabid-org/isolyn/actions/runs/49379985992) | Documentation site | `b777a9c` | dispatch on `m7-l2-website` | failure (build: the release README check needs the v0.1.0 tag, absent from a shallow checkout) | 1 | 0 |
+| [49380312621](https://github.com/aamirabid-org/isolyn/actions/runs/49380312621) | Documentation site | `5c548b2` | dispatch on `m7-l2-website` | failure (preview: Chrome checksum not yet recorded; recorded from this download) | 2 | 0 |
+| [49380513136](https://github.com/aamirabid-org/isolyn/actions/runs/49380513136) | Documentation site | `d968a8c` | dispatch on `m7-l2-website` | success (first full preview; axe-core findings; rollback step passed although the rehearsal found differences, fixed) | 2 | 0 |
+| [49381269335](https://github.com/aamirabid-org/isolyn/actions/runs/49381269335) | Documentation site | `9d6dd39` | dispatch on `m7-l2-website` | success (preview after the accessibility fixes; rollback rehearsal equal) | 2 | 0 |
+| [49381849169](https://github.com/aamirabid-org/isolyn/actions/runs/49381849169) | Documentation site | `d399236` | dispatch on `m7-l2-website` | success (final preview; [evidence](../benchmarks/m7-l2-preview-49381849169.log)) | 2 | 0 |
+
+The preview runs are billed 0 ms (public repository). Each job is counted as its duration rounded up to a whole minute. **Running total so far in L2:** 10 runner minutes (10 x64), so 792 in M7 (589 x64, 203 ARM64), $0. The runs of the L2 pull request are added before the pre-merge report.
 
