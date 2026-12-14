@@ -43,7 +43,7 @@ L3 is not accepted until both stages pass. **E3 mixed-runtime verification is pe
 ### Workflow changes and their security effect
 
 - **`ci.yml`** gains one step in the existing "Matched echo (linux/amd64)" job. No job, permission or required check changes, so `scripts/ci-gate.py` is unchanged. The step runs as the runner user, like the existing example step.
-- **`published.yml`** gains a dispatch-only `examples` job. It has `contents: read` and `attestations: read`, the same permission the existing `archives` job already has.
+- **`published.yml`** gains a dispatch-only `examples` job with `attestations: read`, as the existing `archives` job has, and `contents: read` for its checkout of the example files. The other published-verification jobs take nothing from the checkout and declare no `contents` scope. `contents: read` is the read-only scope every job in `ci.yml` uses; it reads only this public repository. No job in any workflow gains a write scope, and the workflow default stays `permissions: {}`. (Corrected on 2026-12-14 before the merge: this line first said the job had the same permission as `archives`.)
 - **`gvisor-native.yml`**:
   - The job-level `if: github.ref == 'refs/heads/main'` guard is unchanged, and so are the workflow permissions (`contents: read`).
   - The new `example` input is refused in combination with a soak or a competitor run.
