@@ -8,7 +8,8 @@
 
 **One interface. Multiple runtimes.**
 
-[Website and documentation](https://isolyn.dev) ·
+[Website](https://isolyn.dev) ·
+[Documentation](https://isolyn.dev/docs/) ·
 [Releases](https://github.com/aamirabid-org/isolyn/releases) ·
 [crates.io](https://crates.io/crates/isolyn) ·
 [Security](SECURITY.md)
@@ -173,13 +174,16 @@ Requirements and binary details are in
 
 | Start here | Then |
 |---|---|
+| [Getting started](docs/guide/getting-started.md): install 0.1.0 and run a first workload | [Integration examples](docs/guide/examples.md): agent tools, a Rust plugin host and a job worker |
+| [Troubleshooting](docs/guide/troubleshooting.md): error messages and what to do | [Reproducing the benchmarks](docs/performance/reproduce.md) |
 | [Evaluation guide](docs/guide/evaluation-guide.md): a hands-on tour | [Execution contract](docs/reference/execution-contract.md): what a request can ask for |
 | [CLI and HTTP API](docs/reference/api.md) | [Architecture](docs/architecture/architecture.md) |
 | [Limitations](docs/guide/limitations.md) | [Threat model](docs/security/threat-model.md) and [security verification](docs/security/security-verification.md) |
 | [Compatibility](docs/guide/compatibility.md) | [Benchmarks](docs/performance/benchmarks.md) |
 
 Everything else, including the roadmap and the development records, is in the
-[documentation index](docs/README.md).
+[documentation index](docs/README.md). The same documentation is published at
+[isolyn.dev/docs](https://isolyn.dev/docs/).
 
 ## Contributing and community
 

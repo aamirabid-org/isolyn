@@ -1,5 +1,7 @@
 # Documentation
 
+New to Isolyn? Start with [getting started](guide/getting-started.md), then the [integration examples](guide/examples.md). If something fails, see [troubleshooting](guide/troubleshooting.md). To check the performance figures yourself, follow [reproducing the benchmarks](performance/reproduce.md). The project website, with an overview of the architecture, runtimes, performance and security, is at [isolyn.dev](https://isolyn.dev/).
+
 ## Using Isolyn
 
 - [Getting started](guide/getting-started.md): install the published 0.1.0 release and run a first workload from the CLI and over HTTP.

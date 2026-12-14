@@ -2,6 +2,12 @@
 
 Status: approved on 2026-12-11 for v0.1.0: the existing mdBook site on GitHub Pages. No Astro, no separate website repository, no frontend dependencies and no new hosting. A product landing site is deferred to M7. Nothing has been registered or deployed yet. This plan uses no backend, no database and no paid infrastructure, except an optional domain if the owner decides to register one.
 
+> **Clarification, 2026-12-14 (UTC), M7 L2.** This plan is kept as written for v0.1.0. What happened since:
+> - **Domain.** `isolyn.dev` was registered and has served the site over HTTPS since M6. `www.isolyn.dev` and the `github.io` address redirect to it. The "nothing has been registered or deployed yet" sentence above describes 2026-12-11.
+> - **Landing site.** The owner chose option A, extended: hand-written static HTML and CSS in [`website/`](../../website/), with no Astro, Node.js toolchain, framework or JavaScript. Option B's Astro recommendation below was not taken. mdBook stays, and moves under `/docs/`. One GitHub Pages deployment serves both.
+> - **Pages.** The site has Overview, Architecture, Documentation, Examples, Performance and Security pages. Install and community content sit on the home page and in the documentation rather than on separate Install and Community pages. Capabilities are a section of the home page.
+> - **Old addresses.** Every address served before the move keeps working or is accounted for in [`URL_MIGRATION.tsv`](../records/m7/URL_MIGRATION.tsv) ([L2 acceptance record](../records/m7/M7_L2_ACCEPTANCE.md)).
+
 ## Goal
 
 A small official site that answers four questions in under a minute:
