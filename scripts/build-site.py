@@ -193,7 +193,8 @@ def docs_pages(book, out):
             # M7 L2): the sidebar toggle is a <label> that mdBook's script
             # drives as a button and gives aria-expanded and aria-label, which
             # need a button role; the menu bar becomes the banner landmark; and
-            # code blocks, which scroll sideways, can take keyboard focus.
+            # code blocks and tables, which scroll sideways, can take keyboard
+            # focus.
             for old, new in (('<label id="mdbook-sidebar-toggle" class="icon-button"',
                               '<label id="mdbook-sidebar-toggle" role="button" class="icon-button"'),
                              ('<div id="mdbook-menu-bar" class="menu-bar sticky">',
@@ -202,6 +203,7 @@ def docs_pages(book, out):
                     raise SystemExit(f"build-site: docs/{relative}: expected one {old}")
                 text = text.replace(old, new)
             text = text.replace("<pre><code", '<pre><code tabindex="0"')
+            text = text.replace('<div class="table-wrapper">', '<div class="table-wrapper" tabindex="0">')
             # One h1 per page: the book title in the menu bar becomes a link home.
             text, count = re.subn(r'<h1 class="menu-title">(.*?)</h1>',
                                   r'<p class="menu-title"><a href="/">\1</a></p>', text, count=1)
