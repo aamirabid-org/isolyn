@@ -61,6 +61,7 @@
   - [M7 plan](records/m7/M7_PLAN.md)
   - [M7 CI and repository governance](records/m7/M7_CI_GOVERNANCE.md)
   - [M7 L1 acceptance and development pause](records/m7/M7_L1_ACCEPTANCE.md)
+  - [M7 L3 acceptance](records/m7/M7_L3_ACCEPTANCE.md)
   - [M6 plan](records/m6/M6_PLAN.md)
   - [M6 acceptance report](records/m6/M6_ACCEPTANCE.md)
   - [G2 release candidate report](records/m6/G2_RELEASE_CANDIDATE.md)

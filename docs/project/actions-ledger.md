@@ -211,9 +211,19 @@ M7 was authorised (L0) on 2026-12-12. Budget: $0 of new spending. All runs are o
 | [48883930521](https://github.com/aamirabid-org/isolyn/actions/runs/48883930521) | Linux verification | `5d0e6ae` | pull request #15 | success (L1, every job and the gate) | 23 | 9 |
 | [48886415988](https://github.com/aamirabid-org/isolyn/actions/runs/48886415988) | Linux verification | `5d0e6ae` | push | success | 22 | 7 |
 | [48886415785](https://github.com/aamirabid-org/isolyn/actions/runs/48886415785) | Documentation site | `5d0e6ae` | push | success (L1 deploy) | 2 | 0 |
-
 | [48888716946](https://github.com/aamirabid-org/isolyn/actions/runs/48888716946) | Linux verification | `d334730` | pull request #16 | success (L1 closure record, documentation only; recorded at L3) | 2 | 0 |
 | [48888850679](https://github.com/aamirabid-org/isolyn/actions/runs/48888850679) | Linux verification | `d334730` | push | success (recorded at L3) | 2 | 0 |
 | [48888850492](https://github.com/aamirabid-org/isolyn/actions/runs/48888850492) | Documentation site | `d334730` | push | success (recorded at L3) | 2 | 0 |
 
 **Running total at the L1 pause:** 491 runner minutes (355 x64, 136 ARM64), billed $0. The [L1 acceptance record](../records/m7/M7_L1_ACCEPTANCE.md#35-resources) gives 479; reconciliation at L3 (2026-12-14) added six runs that the ledger had missed, each billed 0 ms in its timing API: the three that landed `2a1408b` (PR #10) and the three that landed the L1 closure record `d334730` (PR #16). Each of those jobs ran under a minute and is counted as one minute. No run took place during the pause.
+
+### L3 runs
+
+L3 was authorised on 2026-12-14. Same accounting as above.
+
+| Run | Workflow | Commit | Event | Result | x64 min | ARM64 min |
+|---|---|---|---|---|---:|---:|
+| [49317505145](https://github.com/aamirabid-org/isolyn/actions/runs/49317505145) | Linux verification | `51bea54` | pull request #17 | failure (documentation link check: two links to the L3 acceptance record, not yet written; engineering jobs skipped) | 2 | 0 |
+| [49317608463](https://github.com/aamirabid-org/isolyn/actions/runs/49317608463) | Published release verification | `51bea54` | dispatch | success (11 jobs, including the new integration-examples job) | 21 | 6 |
+
+**Running total during L3:** 520 runner minutes (378 x64, 142 ARM64), billed $0.
