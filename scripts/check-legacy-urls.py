@@ -9,12 +9,14 @@
       redirect page whose target is the manifest's, exists and is not itself
       a redirect, and agrees with PATH_MANIFEST.tsv for pages L1 moved; a
       copied file has the same bytes as its source under docs/ and as its
-      copy under /docs/; a kept file has the bytes served before L2; a
-      hashed or generated file, if present, equals its
-      /docs/ copy and the bytes served before L2 (L2_URL_INVENTORY.txt).
+      copy under /docs/; a kept file has the bytes served before L2; an
+      exempt address is absent and no page refers to it; a hashed or
+      generated file is present and equals its /docs/ copy and the bytes served before L2 (L2_URL_INVENTORY.txt).
   check-legacy-urls.py --site URL
-      The deployed site, over HTTPS: each URL the manifest keeps answers 200,
-      and each redirect page names the manifest's target, which answers 200.
+      The deployed site, over HTTPS: each URL the manifest keeps answers 200
+      directly (no HTTP redirect is followed), each redirect page names the
+      manifest's target, which answers 200, and each exempt address answers
+      404.
   check-legacy-urls.py --release REF
       Every docs/ path the README at REF links to exists, including its
       section anchors; and every file under docs/ at REF is either still at
@@ -26,6 +28,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -139,10 +142,13 @@ def check_dir(site):
                 errors.append(f"{old}: not in the site")
             elif hashlib.sha256(contents(local)).hexdigest() != before.get(old):
                 errors.append(f"{old}: bytes differ from those served before L2")
+        elif action == "exempt":
+            if present:
+                errors.append(f"{old}: exempt, but still in the site")
+            absent.append(old)
         elif action in ("hashed", "generated"):
             if not present:
-                absent.append(old)
-                counts[action + " (not served)"] = counts.get(action + " (not served)", 0) + 1
+                errors.append(f"{old}: missing, and not an approved exemption")
                 continue
             copy = os.path.join(site, new.lstrip("/"))
             if not os.path.isfile(copy) or contents(copy) != contents(local):
@@ -153,22 +159,53 @@ def check_dir(site):
             errors.append(f"{old}: unknown action {action}")
             continue
         counts[action] = counts.get(action, 0) + 1
-    legacy_absent = sorted(set(absent) & listed(LEGACY))
-    for url in legacy_absent:
-        print(f"legacy URLs: not served, content changed or no longer generated: {url} (listed in LEGACY_URLS.txt)")
-    for url in sorted(set(absent) - listed(LEGACY)):
-        print(f"legacy URLs: not served, content changed or no longer generated: {url}")
+    # No page may still load an exempt address.
+    exempt = set(absent)
+    for directory, _, files in os.walk(site):
+        for name in files:
+            if not name.endswith(".html"):
+                continue
+            page = os.path.join(directory, name)
+            base = "/" + os.path.relpath(page, site).replace(os.sep, "/")
+            for ref in re.findall(r'(?:href|src)="([^"#?]+)', contents(page).decode("utf-8", "replace")):
+                if "://" in ref or ref.startswith(("mailto:", "data:")):
+                    continue
+                resolved = urllib.parse.urljoin(base, ref)
+                if resolved in exempt:
+                    errors.append(f"{base} refers to the exempt address {resolved}")
+    legacy = listed(LEGACY)
+    for url in sorted(exempt):
+        print(f"legacy URLs: exempt, answers 404: {url}" + (" (listed in LEGACY_URLS.txt)" if url in legacy else ""))
     summary = ", ".join(f"{n} {a}" for a, n in sorted(counts.items()))
-    return errors, f"{len(rows)} URLs: {summary}; {len(legacy_absent)} of them from LEGACY_URLS.txt"
+    served = len(legacy - exempt)
+    return errors, (f"{len(rows)} URLs: {summary}; {served} of the {len(legacy)} in LEGACY_URLS.txt served, "
+                    f"no page refers to an exempt address")
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Report an HTTP redirect as its status instead of following it."""
+
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+OPENER = urllib.request.build_opener(NoRedirect)
 
 
 def fetch(url):
+    """Status and body of one GET, without following redirects. A network
+    failure is retried twice, then reported as status 0."""
     request = urllib.request.Request(url, headers={"User-Agent": "isolyn-legacy-url-check"})
-    try:
-        with urllib.request.urlopen(request, timeout=30) as response:
-            return response.status, response.read()
-    except urllib.error.HTTPError as error:
-        return error.code, b""
+    for attempt in range(3):
+        try:
+            with OPENER.open(request, timeout=30) as response:
+                return response.status, response.read()
+        except urllib.error.HTTPError as error:
+            return error.code, b""
+        except (urllib.error.URLError, OSError):
+            if attempt == 2:
+                return 0, b""
+            time.sleep(2)
 
 
 def check_site(base):
@@ -176,8 +213,11 @@ def check_site(base):
     errors, served, redirected, skipped = [], 0, 0, 0
     for old, action, new, *_ in migration():
         status, body = fetch(base + old)
-        if action in ("hashed", "generated") and status == 404:
-            skipped += 1
+        if action == "exempt":
+            if status != 404:
+                errors.append(f"{old}: exempt, but answers HTTP {status} instead of 404")
+            else:
+                skipped += 1
             continue
         if status != 200:
             errors.append(f"{old}: HTTP {status}")
@@ -195,7 +235,7 @@ def check_site(base):
         else:
             redirected += 1
     return errors, (f"{served} served at their old URL, {redirected} redirect pages whose targets answer 200, "
-                    f"{skipped} build files no longer served")
+                    f"{skipped} exempt addresses answering 404")
 
 
 def slugs(path):

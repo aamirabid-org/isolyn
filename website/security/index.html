@@ -42,7 +42,7 @@
         <div><dt>Pinned artifacts</dt><dd>Workloads are registered by name and SHA-256 digest. A mismatched artifact is rejected.</dd></div>
         <div><dt>Limits</dt><dd>Deadline, memory and output limits, enforced as each runtime allows (see below). Excess output is cut off and flagged.</dd></div>
         <div><dt>Fail closed</dt><dd>A runtime that cannot meet a request rejects it with a stable error code. Nothing falls back to the host.</dd></div>
-        <div><dt>Confirmed cleanup</dt><dd>A result is final only after teardown. If cleanup fails, the result is <code>cleanup_failed</code> and the worker is quarantined.</dd></div>
+        <div><dt>Confirmed cleanup</dt><dd>A result is final only after teardown. If cleanup cannot be confirmed, the outcome is reported as <code>infrastructure_error</code> with error <code>cleanup_failed</code>; <code>original_outcome</code> keeps the execution's own outcome. The worker is quarantined, and its admission slot stays charged until the engine is restarted.</dd></div>
         <div><dt>Bounded admission</dt><dd>The worker pool and queue are bounded. Excess work is refused with <code>queue_full</code>.</dd></div>
       </dl>
     </div>
@@ -90,7 +90,7 @@
     <div class="wrap">
       <div class="section-head">
         <h2 id="cleanup">How cleanup failure was tested</h2>
-        <p>On disposable runners, a fault was injected into each cleanup step the gVisor launcher confirms. Each fault kept the original outcome, retired only the affected worker, kept its capacity charged and was reported by health while the other worker kept serving. The integration examples only simulate <code>cleanup_failed</code>, and label it as simulated.</p>
+        <p>On disposable runners, a fault was injected into each cleanup step the gVisor launcher confirms. Each fault was reported as <code>cleanup_failed</code> with the execution's original outcome kept (<code>cancelled</code> or <code>timed_out</code> in these tests). Only the affected worker was retired, its slot stayed charged even after the leftovers were removed, and health reported it while the other worker kept serving. The integration examples only simulate <code>cleanup_failed</code>, and label it as simulated.</p>
       </div>
       <p><a href="/docs/reference/gvisor.html#m5-cleanup-fault-verification">Cleanup fault verification</a></p>
     </div>

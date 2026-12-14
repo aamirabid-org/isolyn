@@ -144,7 +144,7 @@ printf 'hello' | isolyn run --config isolyn.toml --workload echo
         <div><dt>Output truncation</dt><dd>Output beyond the limit is cut off and flagged as truncated.</dd></div>
         <div><dt>Structured results</dt><dd>One JSON result for the library, CLI and HTTP: outcome, exit code, output, the runtime decision and timings.</dd></div>
         <div><dt>Cleanup-aware capacity</dt><dd>A worker returns to the pool only after its cleanup is confirmed.</dd></div>
-        <div><dt>Worker quarantine</dt><dd>If cleanup cannot be confirmed, the result is <code>cleanup_failed</code> and the worker is never reused. Its capacity returns only on restart.</dd></div>
+        <div><dt>Worker quarantine</dt><dd>If cleanup cannot be confirmed, the result reports outcome <code>infrastructure_error</code> with error <code>cleanup_failed</code>, and <code>original_outcome</code> keeps what happened first, such as <code>cancelled</code> or <code>timed_out</code>. The worker is retired and never reused. Its admission slot stays charged until the engine is restarted.</dd></div>
       </dl>
     </div>
   </section>

@@ -59,3 +59,21 @@
 .coal .css .hljs-id, .coal .css .hljs-class, .coal .css .hljs-pseudo {
     color: #e58c8c;
 }
+
+/* Keyboard route to every page (scripts/build-site.py): mdBook's sidebar
+   toggle cannot take focus, so the first tab stop links to the documentation
+   index. Hidden until focused. */
+.isolyn-skip {
+    position: absolute;
+    left: 0.75rem;
+    top: -4rem;
+    z-index: 1000;
+    padding: 0.6rem 1rem;
+    border-radius: 6px;
+    background: var(--fg);
+    color: var(--bg);
+    text-decoration: underline;
+}
+.isolyn-skip:focus {
+    top: 0.75rem;
+}

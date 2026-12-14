@@ -109,8 +109,9 @@ The [website plan](../../project/website-plan.md) has a dated clarification; its
 | `redirect` | 90 | A redirect page at the old address points to the page under `/docs/`, through the L1 manifest for pages that moved. Each target is a real page, never another redirect: no chains, no loops. |
 | `copy` | 171 | Every non-page file, such as schemas, example configurations, evidence, images and downloads. The same bytes stay at the old address and also appear under `/docs/`. |
 | `kept` | 1 | `/searcher-09f2665d.js`: the rebuild changes it under the same name, so its pre-L2 bytes are kept in `website/_legacy/` (§6) |
-| `hashed` | 29 | mdBook theme files named by a content hash. The old address serves the file only if its bytes equal those served before L2. 26 do; 3 do not and are not served (§6). |
-| `generated` | 3 | Fonts and `book.toml`, under the same rule: 2 kept, 1 not served |
+| `hashed` | 26 | mdBook theme files named by a content hash. The old address serves the file only if its bytes equal those served before L2; the build fails otherwise. |
+| `generated` | 2 | Fonts, under the same rule |
+| `exempt` | 4 | The four owner-approved exemptions, each with its reason in the manifest. They answer a genuine 404 (§6). |
 
 **Redirect pages.** GitHub Pages cannot send HTTP redirects, so these are HTML pages, not HTTP 301 or 302 responses. Each page has:
 - `location.replace(target + location.hash)`, which keeps the fragment;
@@ -142,11 +143,22 @@ L2 stops it:
 
 | Address | In `LEGACY_URLS.txt` | L2 |
 |---|---|---|
-| `/toc-e35b3f83.js` | Yes | **Not served (404).** The exemption approved at L1 ([L1 record §3.2](M7_L1_ACCEPTANCE.md#32-outstanding-limitations), [L3 record §12](M7_L3_ACCEPTANCE.md#12-closure)). Its original bytes were not kept, and nothing links to it once every old page is a redirect page. |
+| `/toc-e35b3f83.js` | Yes | **Exempt, 404.** The exemption approved at L1 ([L1 record §3.2](M7_L1_ACCEPTANCE.md#32-outstanding-limitations), [L3 record §12](M7_L3_ACCEPTANCE.md#12-closure)). Its original bytes were not kept, and nothing links to it once every old page is a redirect page. |
 | `/searcher-09f2665d.js` | Yes | Kept with its pre-L2 bytes, SHA-256 `7ae0182e…7043`, from `website/_legacy/` |
-| `/searchindex-449b4964.js`, `/toc-7e539e4a.js`, `/book.toml` | No: added to the site after the L1 crawl | **Not served (404); owner exemption requested.** The rebuild changes their content: the search index and the navigation change, and `book.toml` now sets `site-url`. Keeping the old search index would add a 3.8 MB generated file to the repository. Only old pages referred to them, and those are now redirect pages. |
+| `/searchindex-449b4964.js`, `/toc-7e539e4a.js`, `/book.toml` | No: added to the site after the L1 crawl | **Exempt, 404; approved by the owner on 2026-12-14 (UTC)** for these three paths only. The rebuild changes their content: the search index and the navigation change, and `book.toml` now sets `site-url`. Keeping the old search index would add a 3.8 MB generated file to the repository. Only old pages referred to them, and those are now redirect pages. |
 
-All 215 other legacy addresses are served. The artifact's checksums for content-hashed names are in the [evidence log](../../benchmarks/m7-l2-preview-49381849169.log).
+All 215 other legacy addresses are served.
+
+**Enforcing the exemptions.** The manifest marks the four addresses `exempt`, each with its reason. The build and `check-legacy-urls.py` enforce the list:
+- an exempt address must be absent from the site;
+- no page in the site may refer to an exempt address, checked by resolving every `href` and `src`;
+- any other old address that would change or disappear fails the build, so the list cannot grow silently.
+
+The live check expects a 404 for each exempt address.
+
+**Checked before merging:**
+- **Release.** No file in the v0.1.0 tree refers to these names, apart from the old build script, which writes `book.toml`. The release notes' only isolyn.dev link is the home page.
+- **Search and navigation.** On the artifact of run 49381849169, rendered in Chrome, five documentation searches each returned results (`gvisor`, `cleanup_failed`, `quarantine`, "getting started", "threat model"), and the sidebar held 62 links. The preview now repeats this check in `search.tsv`. The artifact's checksums for content-hashed names are in the [evidence log](../../benchmarks/m7-l2-preview-49381849169.log).
 
 ## 7. Verification
 
@@ -195,7 +207,26 @@ Fixed after the first preview, which found 40 violations:
 | Contrast 4.46:1 (dark) | highlight.js Tomorrow Night red `#cc6666` | `#e58c8c`, 6.66:1 |
 | Duplicate landmark name | `/examples/` | Distinct label |
 
-**Remaining.** mdBook's sidebar toggle is a `<label>` driven by a click handler. With `role="button"`, axe reports the minor `aria-allowed-role`. The toggle is also not reachable by keyboard; that is an upstream mdBook limitation. On wide screens the sidebar is open by default. The prev/next links, search (`s`) and the documentation index remain keyboard-reachable.
+**Accepted finding** (owner, 2026-12-14 UTC, as documented technical debt):
+
+| | |
+|---|---|
+| Rule | axe-core 4.14.1 `aria-allowed-role` |
+| Severity | Minor |
+| Element | `<label id="mdbook-sidebar-toggle" role="button" class="icon-button" for="mdbook-sidebar-toggle-anchor" …>`, in mdBook's menu bar on every documentation page |
+| Cause | mdBook gives the label `aria-label` and a script-set `aria-expanded`. Both are invalid on a plain `<label>` (critical and serious findings). `role="button"` makes them valid, but ARIA in HTML does not allow a role on `<label>`. |
+| Reproduce | `scripts/site-preview.py --axe axe.min.js` on the built site, or axe-core in a browser on any `/docs/` page |
+
+**Keyboard behaviour of the sidebar (measured, inherited from mdBook).** The toggle and its checkbox cannot take keyboard focus: the label has no tab stop, and the checkbox is `display: none`. In Chrome at 768 px, on the CI-built artifact:
+- the sidebar starts closed (`display: none`);
+- focusing the toggle fails (`tabIndex` −1);
+- the first tab stops are the theme and search buttons.
+
+mdBook opens the sidebar by default only from 1080 px, and has no keyboard shortcut for it. Below 1080 px a keyboard-only reader cannot open the sidebar. That has been true of the live site since L1, and L2 does not change it.
+
+**Mitigation in L2, without JavaScript and without changing mdBook's files.** The first tab stop of every documentation page is a link, shown on focus, to the documentation index, which lists every page. Every documentation page is therefore reachable from the keyboard at any width, through that index, search, and the previous and next links. Documentation content is not blocked.
+
+**Not verified:** operation of the sidebar with a screen reader. With `role="button"`, screen readers should expose the toggle as a button that their activation command clicks, but no screen reader was used.
 
 Scans ran at 1280 px on 10 pages. The other 49 documentation pages share mdBook's frame and theme, but their content was not scanned.
 
@@ -237,13 +268,14 @@ Unchanged, checked at the checkpoint (§1):
 
 ## 13. Limitations and owner decisions
 
-**Decisions requested:**
-- exempting `/searchindex-449b4964.js`, `/toc-7e539e4a.js` and `/book.toml` (§6);
-- acceptance of the remaining minor accessibility finding (§9).
+**Owner decisions, 2026-12-14 (UTC):**
+- the three exemptions in §6 are approved, for those paths only;
+- the mdBook finding in §9 is accepted as technical debt;
+- the merge and production deployment are authorised once the pre-merge conditions (§14) are met.
 
 **Limitations:**
 - Redirects are HTML pages, not HTTP redirects. Without JavaScript the fragment is lost.
-- Accessibility is checked by automation and captures only (§9).
+- Accessibility is checked by automation, captures and one measured keyboard test (§9). No screen reader was used. The documentation sidebar cannot be opened from the keyboard below 1080 px; the index link is the keyboard route.
 - Screenshots come from one engine, Chromium.
 - The sitemap is checked structurally, not against the XSD.
 - `/docs/book.toml` records the CI build path, as the site did before.
@@ -251,6 +283,29 @@ Unchanged, checked at the checkpoint (§1):
 - The preview artifact expires after 30 days.
 - The weekly dependency schedule (§2) is unresolved.
 
-## 14. State
+## 14. Pre-merge conditions (owner, 2026-12-14 UTC)
+
+**Cleanup-failure wording, corrected.** The website said "the result is `cleanup_failed`". The engine and the API work differently:
+- **Reported outcome:** the result's `outcome` becomes `infrastructure_error`.
+- **Cleanup status:** `error.code` is `cleanup_failed`.
+- **Original outcome:** `original_outcome` keeps the execution's own outcome, such as `cancelled` or `timed_out`.
+- **Worker:** the worker is retired and quarantined.
+- **Capacity:** its admission slot stays charged until a new engine starts.
+
+Sources:
+- `report_json` and `backend_error` in `src/cli/wire.rs`, and `Report::outcome` in `src/engine.rs` (read, not changed);
+- the schema's `original_outcome`;
+- [execution contract](../../reference/execution-contract.md);
+- the [M5 cleanup fault verification](../../reference/gvisor.md#m5-cleanup-fault-verification): `cancelled` or `timed_out` kept, one slot retained after the leftovers were removed.
+
+The home, architecture and security pages now say this. The examples page already said the examples only simulate the case.
+
+**Other claims, re-checked against the evidence:**
+- **Figures.** Every figure on the website matches its source: 122.3 and 121.9 µs, the +113 µs paired median, and the 259.0 and 145.5 µs path medians are in the run 48843753880 log. 88.8 and 87.3 ms are in the run 48844182966 log. The nsjail ≈5 ms against ≈100 ms, OpenSandbox 5–9×, and ≈12.5 and ≈260 MiB figures are in the M5 comparison.
+- **Compilation time.** The 49–113 ms figure comes from M5 §1.4, and its link now points there instead of the general benchmarks page.
+- **Platforms.** The claims match the README's platform table and the L3 verification matrix.
+- **gVisor hardening.** The claims (read-only root, no host mounts, empty capabilities, non-root UID, no network) match the [gVisor reference](../../reference/gvisor.md).
+
+## 15. State
 
 The pull request is open for review. **Not merged and not deployed.** L2 closes only after owner acceptance, deployment and live verification. L4, L5, M8 and the R0 research track are untouched.

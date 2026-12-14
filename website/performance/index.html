@@ -35,7 +35,7 @@
           </tbody>
         </table>
       </div>
-      <p class="small muted">Warm execution reuses a prelinked module but always uses a fresh store. A fresh gVisor sandbox includes bundle preparation, runtime start, the workload and confirmed cleanup. Cold starts and compilation are reported separately in the <a href="/docs/performance/benchmarks.html">benchmarks</a>: every new process compiles each module again, at 49–113 ms per module on hosted runners.</p>
+      <p class="small muted">Warm execution reuses a prelinked module but always uses a fresh store. A fresh gVisor sandbox includes bundle preparation, runtime start, the workload and confirmed cleanup. Cold starts and compilation are reported separately in the <a href="/docs/performance/benchmarks.html">benchmarks</a>: every new process compiles each module again, at 49–113 ms per module on hosted runners (<a href="/docs/performance/m5-competitive.html#14-setup-and-compilation">M5 §1.4</a>).</p>
     </div>
   </section>
 

@@ -202,6 +202,14 @@ def docs_pages(book, out):
                 if text.count(old) != 1:
                     raise SystemExit(f"build-site: docs/{relative}: expected one {old}")
                 text = text.replace(old, new)
+            # mdBook's sidebar toggle cannot take keyboard focus, and below
+            # 1080 px the sidebar starts closed. The first tab stop of every
+            # page is a link to the documentation index, which lists every
+            # page, so keyboard users can reach all pages without the sidebar.
+            if text.count("<body>") != 1:
+                raise SystemExit(f"build-site: docs/{relative}: expected one <body>")
+            text = text.replace("<body>", '<body>\n<a class="isolyn-skip" href="/docs/README.html">'
+                                          "Skip to the documentation index (every page)</a>")
             text = text.replace("<pre><code", '<pre><code tabindex="0"')
             text = text.replace('<div class="table-wrapper">', '<div class="table-wrapper" tabindex="0">')
             # One h1 per page: the book title in the menu bar becomes a link home.
@@ -231,12 +239,15 @@ def sha256(path):
 def migrate(out):
     """Redirect pages and kept files at the old URLs."""
     before = served_before()
-    counts = {"landing": 0, "redirect": 0, "copy": 0, "kept": 0, "hashed": 0, "generated": 0, "absent": 0}
+    counts = {"landing": 0, "redirect": 0, "copy": 0, "kept": 0, "exempt": 0, "hashed": 0, "generated": 0}
     for line in read(MIGRATION).splitlines():
         if line.startswith(("#", "old_url\t")):
             continue
         old, action, new = line.split("\t")[:3]
         target = os.path.join(out, old.lstrip("/"))
+        if action == "exempt":
+            counts[action] += 1
+            continue
         if action == "landing":
             page = new.lstrip("/") + ("index.html" if new.endswith("/") else "")
             if not os.path.isfile(os.path.join(out, page)):
@@ -255,8 +266,7 @@ def migrate(out):
             source = os.path.join(out, new.lstrip("/"))
             # An old name keeps its exact old bytes or nothing.
             if not os.path.isfile(source) or sha256(source) != before.get(old):
-                counts["absent"] += 1
-                continue
+                raise SystemExit(f"build-site: {old} would change or disappear, and it is not an approved exemption")
         else:
             source = None
         if source is not None:
@@ -298,7 +308,7 @@ def main():
     print(f"build-site: {len(site_pages)} website pages, {len(doc_pages)} documentation pages in the sitemap; "
           f"old URLs: {counts['redirect']} redirect pages, {counts['landing']} website pages, "
           f"{counts['copy']} documentation files, {counts['kept']} kept old files, {counts['hashed']} hashed and {counts['generated']} generated "
-          f"build files kept, {counts['absent']} no longer served")
+          f"build files kept, {counts['exempt']} exempt")
 
 
 if __name__ == "__main__":

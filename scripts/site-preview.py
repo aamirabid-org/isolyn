@@ -17,6 +17,7 @@ Writes to OUT_DIR:
                          wider than the viewport is a horizontal overflow
   axe/NAME.json          axe-core results per page and scheme (with --axe)
   axe-summary.tsv        violations by rule, impact and page
+  search.tsv             documentation search: query, results, first result
   preview.tsv            each output file and its SHA-256
 It exits non-zero when the harness fails, not on findings: findings are
 evidence to read and record.
@@ -67,6 +68,13 @@ frame.addEventListener("load", () => {
     if (mode === "measure") {
       done({height: doc.documentElement.scrollHeight, width: doc.documentElement.scrollWidth,
             viewport: doc.documentElement.clientWidth});
+    } else if (mode === "search") {
+      // mdBook runs the search in ?search= once its index has loaded.
+      setTimeout(() => {
+        const results = doc.querySelectorAll("#mdbook-searchresults li a");
+        done({results: results.length, first: results.length ? results[0].getAttribute("href") : null,
+              sidebarLinks: doc.querySelectorAll("#mdbook-sidebar a[href]").length});
+      }, 3000);
     } else if (mode === "axe") {
       const s = doc.createElement("script");
       s.src = "/__axe.min.js";
@@ -123,6 +131,7 @@ CAPTURES = [
     ("legacy-redirect-no-javascript", "/GVISOR.html", 1280, 400, LIGHT, False, "", ""),
 ]
 WIDTHS = [360, 768, 1280, 1920]
+SEARCHES = ["gvisor", "cleanup_failed", "quarantine", "getting started", "threat model"]
 MAX_HEIGHT = 16000
 
 
@@ -216,6 +225,15 @@ def main():
                 overflowing += over
                 f.write(f"{page}\t{width}\t{m['width']}\t{'yes' if over else 'no'}\n")
     print(f"site-preview: horizontal overflow on {overflowing} of {len(WEBSITE + DOCS) * len(WIDTHS)} page widths")
+
+    with open(os.path.join(out, "search.tsv"), "w", encoding="utf-8") as f:
+        f.write("query\tresults\tfirst_result\tsidebar_links\n")
+        empty = 0
+        for query in SEARCHES:
+            r = chrome.evaluate(f"/docs/?search={query}", 1280, 900, LIGHT, mode="search")
+            empty += r["results"] == 0
+            f.write(f"{query}\t{r['results']}\t{r['first']}\t{r['sidebarLinks']}\n")
+    print(f"site-preview: documentation search: {len(SEARCHES) - empty} of {len(SEARCHES)} queries found results")
 
     for name, page, width, height, scheme, scripts, act, sel in CAPTURES:
         if height is None:

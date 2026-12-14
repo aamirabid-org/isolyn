@@ -67,7 +67,7 @@
         </div>
         <div class="card">
           <h3>5. Cleanup and capacity</h3>
-          <p>A worker returns to the pool only after its runtime confirms cleanup. For gVisor, that means the workload cgroup, runtime state, scratch mounts and files are confirmed gone. If that cannot be confirmed, the result is <code>cleanup_failed</code> with the original outcome kept. The worker is quarantined and its slot stays charged until the engine restarts.</p>
+          <p>A worker returns to the pool only after its runtime confirms cleanup. For gVisor, that means the workload cgroup, runtime state, scratch mounts and files are confirmed gone. If that cannot be confirmed, the result reports outcome <code>infrastructure_error</code> with error <code>cleanup_failed</code>, and <code>original_outcome</code> keeps the execution's own outcome, such as <code>cancelled</code> or <code>timed_out</code>. The worker is quarantined and its slot stays charged until the engine restarts.</p>
         </div>
         <div class="card">
           <h3>6. Result</h3>
