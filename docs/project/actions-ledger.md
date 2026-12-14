@@ -190,7 +190,9 @@ M7 was authorised (L0) on 2026-12-12. Budget: $0 of new spending. All runs are o
 | [48867472469](https://github.com/aamirabid-org/isolyn/actions/runs/48867472469) | Linux verification | `a6ff149` | pull request #7 | failure (validation: intentional format error) | 19 | 5 |
 | [48867487482](https://github.com/aamirabid-org/isolyn/actions/runs/48867487482) | Linux verification | `ca56717` | pull request #8 | failure (validation: intentional broken link) | 2 | 0 |
 | [48867499390](https://github.com/aamirabid-org/isolyn/actions/runs/48867499390) | Linux verification | `bf99e2e` | pull request #9 | failure (validation: baseline only; intermittent HTTP test) | 22 | 7 |
-
+| [48871486116](https://github.com/aamirabid-org/isolyn/actions/runs/48871486116) | Linux verification | `2a1408b` | pull request #10 | success (Priority 0 verification results, documentation only; recorded at L3) | 2 | 0 |
+| [48871641750](https://github.com/aamirabid-org/isolyn/actions/runs/48871641750) | Linux verification | `2a1408b` | push | success (recorded at L3) | 2 | 0 |
+| [48871641687](https://github.com/aamirabid-org/isolyn/actions/runs/48871641687) | Documentation site | `2a1408b` | push | success (recorded at L3) | 2 | 0 |
 | [48873083177](https://github.com/aamirabid-org/isolyn/actions/runs/48873083177) | Linux verification | `4455345` | pull request #11 | failure (validation only: original test failed on ARM64) | 22 | 8 |
 | [48873084372](https://github.com/aamirabid-org/isolyn/actions/runs/48873084372) | HTTP saturation test probe | `4455345` | pull request #11 | success (validation only: baseline of the original test) | 13 | 13 |
 | [48875744099](https://github.com/aamirabid-org/isolyn/actions/runs/48875744099) | Linux verification | `42e132d` | pull request #11 | success (validation only: fixed test) | 20 | 9 |
@@ -210,4 +212,8 @@ M7 was authorised (L0) on 2026-12-12. Budget: $0 of new spending. All runs are o
 | [48886415988](https://github.com/aamirabid-org/isolyn/actions/runs/48886415988) | Linux verification | `5d0e6ae` | push | success | 22 | 7 |
 | [48886415785](https://github.com/aamirabid-org/isolyn/actions/runs/48886415785) | Documentation site | `5d0e6ae` | push | success (L1 deploy) | 2 | 0 |
 
-**Running total:** 479 runner minutes (343 x64, 136 ARM64), billed $0. Development paused after L1; see the [L1 acceptance record](../records/m7/M7_L1_ACCEPTANCE.md#35-resources).
+| [48888716946](https://github.com/aamirabid-org/isolyn/actions/runs/48888716946) | Linux verification | `d334730` | pull request #16 | success (L1 closure record, documentation only; recorded at L3) | 2 | 0 |
+| [48888850679](https://github.com/aamirabid-org/isolyn/actions/runs/48888850679) | Linux verification | `d334730` | push | success (recorded at L3) | 2 | 0 |
+| [48888850492](https://github.com/aamirabid-org/isolyn/actions/runs/48888850492) | Documentation site | `d334730` | push | success (recorded at L3) | 2 | 0 |
+
+**Running total at the L1 pause:** 491 runner minutes (355 x64, 136 ARM64), billed $0. The [L1 acceptance record](../records/m7/M7_L1_ACCEPTANCE.md#35-resources) gives 479; reconciliation at L3 (2026-12-14) added six runs that the ledger had missed, each billed 0 ms in its timing API: the three that landed `2a1408b` (PR #10) and the three that landed the L1 closure record `d334730` (PR #16). Each of those jobs ran under a minute and is counted as one minute. No run took place during the pause.
