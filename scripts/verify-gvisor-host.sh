@@ -61,19 +61,39 @@ examples="$stage/examples"
     done
 } > "$examples/native/isolyn.toml"
 
+# Workload cgroups, scratch entries, scratch mounts and processes in this
+# service. The soak and the E3 example must leave them as they found them.
+snapshot() {
+    printf 'workload_cgroups %s\n' "$(find "$cgroup" -mindepth 1 -maxdepth 1 -type d ! -name supervisor | wc -l)"
+    printf 'scratch_entries %s\n' "$(find "$ISOLYN_GVISOR_SCRATCH" -mindepth 1 -maxdepth 1 | wc -l)"
+    printf 'scratch_mounts %s\n' "$(grep -c " $ISOLYN_GVISOR_SCRATCH" /proc/self/mountinfo || true)"
+    # Every process in the delegated tree except this script's shells and
+    # the snapshot's own tools.
+    printf 'processes %s\n' "$(cat "$cgroup"/*/cgroup.procs | while read -r pid; do
+        cat "/proc/$pid/comm" 2>/dev/null || true
+    done | grep -cvE '^(bash|cat|find|grep|sort|wc)$' || true)"
+}
+
+if [ "$mode" = example-e3 ]; then
+    # Example E3 (examples/job-worker) in its mixed configuration: Wasmtime and
+    # gVisor behind one service. It runs once with the binary built from this
+    # revision and once with the published release binary staged by the
+    # workflow after its SHA256SUMS check.
+    python3 "$stage/job-worker/make-config.py" mixed "$examples/wasm" "$examples/native" \
+        "$ISOLYN_RUNSC_DIR" "$ISOLYN_GVISOR_SCRATCH" "$cgroup"
+    before=$(snapshot)
+    for binary in "$stage/isolyn" "$stage/isolyn-release"; do
+        echo "== example E3, mixed mode, $("$binary" --version)"
+        python3 "$stage/job-worker/worker.py" --isolyn "$binary" \
+            --config "$examples/wasm/job-worker-mixed.toml" --mode mixed --check
+    done
+    after=$(snapshot)
+    printf 'before\n%s\nafter\n%s\n' "$before" "$after"
+    test "$before" = "$after" || { echo "example E3 left sandbox state behind" >&2; exit 1; }
+    exit
+fi
+
 if [ "$mode" = soak ]; then
-    # Workload cgroups, scratch entries, scratch mounts and processes in this
-    # service must be the same before and after the soak.
-    snapshot() {
-        printf 'workload_cgroups %s\n' "$(find "$cgroup" -mindepth 1 -maxdepth 1 -type d ! -name supervisor | wc -l)"
-        printf 'scratch_entries %s\n' "$(find "$ISOLYN_GVISOR_SCRATCH" -mindepth 1 -maxdepth 1 | wc -l)"
-        printf 'scratch_mounts %s\n' "$(grep -c " $ISOLYN_GVISOR_SCRATCH" /proc/self/mountinfo || true)"
-        # Every process in the delegated tree except this script's shells and
-        # the snapshot's own tools.
-        printf 'processes %s\n' "$(cat "$cgroup"/*/cgroup.procs | while read -r pid; do
-            cat "/proc/$pid/comm" 2>/dev/null || true
-        done | grep -cvE '^(bash|cat|find|grep|sort|wc)$' || true)"
-    }
     mkdir -p "$stage/soak"
     before=$(snapshot)
     status=0

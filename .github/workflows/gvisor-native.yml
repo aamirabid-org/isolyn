@@ -20,6 +20,13 @@ on:
           - none
           - nsjail
           - opensandbox
+      example:
+        description: Run an integration example instead of the verification suite (e3 is examples/job-worker in mixed mode)
+        type: choice
+        default: none
+        options:
+          - none
+          - e3
 
 permissions:
   contents: read
@@ -35,9 +42,21 @@ jobs:
           persist-credentials: false
       - name: Preflight hosted kernel and privileges
         shell: bash
+        env:
+          SOAK_SECONDS: ${{ inputs.soak_seconds }}
+          COMPETITOR: ${{ inputs.competitor }}
+          EXAMPLE: ${{ inputs.example }}
         run: |
           out="$RUNNER_TEMP/isolyn-native-results"
           mkdir -p "$out"
+          modes=0
+          [ "$SOAK_SECONDS" = 0 ] || modes=$((modes + 1))
+          [ "$COMPETITOR" = none ] || modes=$((modes + 1))
+          [ "$EXAMPLE" = none ] || modes=$((modes + 1))
+          if [ "$modes" -gt 1 ]; then
+            echo "choose at most one of soak, competitor and example" >&2
+            exit 1
+          fi
           sudo -n true
           test "$(uname -m)" = x86_64
           test "$(stat -fc %T /sys/fs/cgroup)" = cgroup2fs
@@ -109,6 +128,22 @@ jobs:
             echo "setup seconds: build dependencies $packages, nsjail build $build"
           } | tee "$out/nsjail-environment.txt"
           cp "$src/nsjail" "$RUNNER_TEMP/nsjail-binary"
+      # Example E3 also runs with the published v0.1.0 binary. The archive is
+      # checked against SHA256SUMS, and SHA256SUMS against the digest recorded
+      # at release (docs/records/m6/M6_ACCEPTANCE.md).
+      - name: Download and check the published release binary
+        if: inputs.example == 'e3'
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP"
+          base=https://github.com/aamirabid-org/isolyn/releases/download/v0.1.0
+          curl --fail --silent --show-error --location --max-time 120 -O "$base/isolyn-0.1.0-x86_64-unknown-linux-gnu.tar.gz"
+          curl --fail --silent --show-error --location --max-time 120 -O "$base/SHA256SUMS"
+          echo "7d38e401cc2300e775db57584fce8b556df666b41f40b41556553b8466fc5b29  SHA256SUMS" | sha256sum --check
+          sha256sum --check --ignore-missing SHA256SUMS
+          tar -xzf isolyn-0.1.0-x86_64-unknown-linux-gnu.tar.gz
+          sha256sum isolyn-0.1.0-x86_64-unknown-linux-gnu.tar.gz isolyn-0.1.0-x86_64-unknown-linux-gnu/isolyn \
+            >> "$RUNNER_TEMP/isolyn-native-results/environment.txt"
       - name: Verify and stage the pinned release
         shell: bash
         env:
@@ -144,6 +179,12 @@ jobs:
             "$stage/examples/native/"
           sudo -n install -m 0555 scripts/verify-gvisor-host.sh "$stage/verify"
           sudo -n install -m 0444 benches/soak.py "$stage/soak.py"
+          sudo -n install -d -m 0755 "$stage/job-worker"
+          sudo -n install -m 0444 examples/job-worker/{worker.py,make-config.py,jobs.json} "$stage/job-worker/"
+          release="$RUNNER_TEMP/isolyn-0.1.0-x86_64-unknown-linux-gnu/isolyn"
+          if [ -f "$release" ]; then
+            sudo -n install -m 0500 "$release" "$stage/isolyn-release"
+          fi
           if [ "$COMPETITOR" != none ]; then
             sudo -n install -m 0444 benches/competitors/nsjail/bench.py "$stage/nsjail_bench.py"
             sudo -n install -m 0444 benches/competitors/opensandbox/isolyn_round.py "$stage/isolyn_round.py"
@@ -182,7 +223,7 @@ jobs:
           PY
           printf 'ISOLYN_NATIVE_STAGE=%s\n' "$stage" >> "$GITHUB_ENV"
       - name: Run native tests and benchmark in a delegated service
-        if: inputs.soak_seconds == '0' && inputs.competitor == 'none'
+        if: inputs.soak_seconds == '0' && inputs.competitor == 'none' && inputs.example == 'none'
         shell: bash
         run: |
           out="$RUNNER_TEMP/isolyn-native-results"
@@ -213,6 +254,20 @@ jobs:
             sudo -n cat "$ISOLYN_NATIVE_STAGE/$name.csv" > "$out/$name.csv"
           done
           python3 benches/summarize_native.py "$out/service.csv" "$out/concurrency.csv" | tee -a "$out/summary.txt"
+      - name: Run example E3 in mixed mode in a delegated service
+        if: inputs.example == 'e3'
+        shell: bash
+        run: |
+          out="$RUNNER_TEMP/isolyn-native-results"
+          sudo -n systemd-run --wait --pipe --collect \
+            --unit="isolyn-native-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            --slice=system.slice \
+            --property=Type=exec --property=Delegate=yes --property=DelegateSubgroup=supervisor \
+            --property=PrivateNetwork=yes --property=PrivateMounts=yes --property=KillMode=control-group \
+            --property=CPUQuota=200% --property=MemoryMax=2G --property=TasksMax=512 \
+            --property=RuntimeMaxSec=10min --property=TimeoutStopSec=15s \
+            /usr/bin/env -i PATH=/usr/bin:/bin "$ISOLYN_NATIVE_STAGE/verify" "$ISOLYN_NATIVE_STAGE" example-e3 \
+            2>&1 | tee "$out/example-e3.log"
       - name: Compare with nsjail in a delegated service
         if: inputs.competitor == 'nsjail'
         shell: bash
