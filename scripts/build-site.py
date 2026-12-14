@@ -208,8 +208,9 @@ def docs_pages(book, out):
             # page, so keyboard users can reach all pages without the sidebar.
             if text.count("<body>") != 1:
                 raise SystemExit(f"build-site: docs/{relative}: expected one <body>")
-            text = text.replace("<body>", '<body>\n<a class="isolyn-skip" href="/docs/README.html">'
-                                          "Skip to the documentation index (every page)</a>")
+            text = text.replace("<body>", '<body>\n<nav aria-label="Documentation index link">'
+                                          '<a class="isolyn-skip" href="/docs/README.html">'
+                                          "Skip to the documentation index (every page)</a></nav>")
             text = text.replace("<pre><code", '<pre><code tabindex="0"')
             text = text.replace('<div class="table-wrapper">', '<div class="table-wrapper" tabindex="0">')
             # One h1 per page: the book title in the menu bar becomes a link home.
