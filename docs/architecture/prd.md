@@ -8,10 +8,12 @@ The first release is a single-node Rust library and local HTTP service. Linux is
 
 ## Required behavior
 
+> **Clarification (2026-12-14).** R2 used to read "Execute a registered OCI workload via gVisor". As implemented in 0.1.0, and as the [gVisor reference](../reference/gvisor.md) describes, the native runtime accepts only one operator-registered, statically linked, non-PIE Linux AMD64 ELF executable per workload. Isolyn generates the OCI sandbox and workload bundles for each execution from that executable. It does not run OCI images, container images, dynamically linked programs or arbitrary Linux workloads. Callers cannot choose images, paths, mounts or bundle contents. The audience paragraph above names a "Linux executable and dependencies"; in 0.1.0 the dependencies must be linked into that single static executable. The architecture, scope and runtime-specific guarantees are unchanged.
+
 | ID | Requirement | Acceptance |
 |---|---|---|
 | R1 | Execute a registered WASI module | Known input produces expected output; invalid artifacts fail explicitly |
-| R2 | Execute a registered OCI workload via gVisor | Verified runsc backend; no fallback to ordinary host execution |
+| R2 | Execute a registered static Linux executable in a gVisor sandbox | Operator-registered, statically linked, non-PIE Linux AMD64 ELF executable, digest-verified; Isolyn generates the OCI bundles internally; verified runsc backend; no fallback to ordinary host execution |
 | R3 | Select backend by artifact and policy | Unsupported combinations rejected before execution; explicit selection cannot bypass policy |
 | R4 | Bound resources | Deadline, memory, output and concurrency limits tested; unsupported limits rejected |
 | R5 | Deny network and host filesystem access by default | Negative tests for each supported backend; no inherited secrets |

@@ -147,10 +147,18 @@ Each example README has a "Why Isolyn here" section with run links. In summary:
 - **Cleanup confirmation:** capacity is released only after confirmed cleanup, with quarantine otherwise (verified in M5; simulated here).
 
 **What it costs (measured, cited in the READMEs)**
-- **The HTTP path:** about 113 µs at p50 over the library on the public-runner baseline (259.0 against 145.5 µs, [run 48843753880](https://github.com/aamirabid-org/isolyn/actions/runs/48843753880)).
-- **Warm Wasm execution:** at parity with direct Wasmtime (122.3 against 121.9 µs, same run).
-- **A fresh gVisor sandbox per job:** median 88.8 ms, against 87.3 ms for direct `runsc` (same run). That is about 20 times slower than nsjail ([M5 §4.6](../../performance/m5-competitive.md#46-isolyn-verified-weaknesses)).
-- **Compilation in every new process:** 49–113 ms per module ([M5 §1.4](../../performance/m5-competitive.md#14-setup-and-compilation)).
+
+Corrected on 2026-12-14, before the merge, at the owner's review: the first version of this section and of the E3 README attributed the gVisor figures to run 48843753880. That run has no native measurements; they come from the native run 48844182966. No figure changed.
+
+| Measurement | Result | Conditions | Evidence |
+|---|---|---|---|
+| HTTP service over the library, WASI echo, persistent connection | 259.0 µs against 145.5 µs at p50; median paired difference **+113.0 µs** (fresh connection: +171.7 µs) | `benches/service.rs` on `e58625d`. 300 uncontended paired trials after 30 warm-up runs, path order rotated; the difference is the median of per-trial differences. Hosted Ubuntu 24.04 AMD64, 4 vCPU AMD EPYC 9V74, client and server on the same runner. | [run 48843753880](https://github.com/aamirabid-org/isolyn/actions/runs/48843753880), [log](../../benchmarks/m6-public-baseline-48843753880.log) |
+| Warm Wasm execution | 122.3 µs through Isolyn against 121.9 µs through direct Wasmtime at p50 | Matched 256-byte echo harness (`benches/echo.rs`), same run and runner | same |
+| Fresh gVisor sandbox, static AMD64 echo | median **88.8 ms** through Isolyn against **87.3 ms** through direct `runsc`, 12 sandboxes each | Native workflow on `e58625d`, runsc `20261207.3` (systrap), root worker in a delegated cgroup, same runner type. Twelve samples per path establish only that Isolyn adds little to `runsc`, not a precise overhead. | [run 48844182966](https://github.com/aamirabid-org/isolyn/actions/runs/48844182966), [log](../../benchmarks/m6-native-public-48844182966.log) |
+| Fresh jail with nsjail 3.6 against a fresh Isolyn gVisor sandbox | ≈5 ms against ≈100 ms, four static workloads, three sessions | M5 runs 48769633938, 48771418644, 48771424485, on the 2 vCPU hosted runners the repository had while private. nsjail used namespaces and cgroup v2 limits without a seccomp policy; its guest calls the host kernel. **Different isolation classes:** this measures cost, not safety, and is no claim that either is more secure. | [M5 §2](../../performance/m5-competitive.md#2-fresh-sandbox-per-execution-nsjail-36-vs-isolyn-gvisor) |
+| Compilation in every new process | 49–113 ms per module, no persistent cache | M5, hosted runners | [M5 §1.4](../../performance/m5-competitive.md#14-setup-and-compilation) |
+
+These are measurements on hosted runners with the stated workloads. They support no general claim of speed or security relative to Wasmtime, gVisor, nsjail or any other system.
 
 **Trade-offs stated in every example**
 - In-process Wasmtime.
@@ -173,7 +181,22 @@ Each example README has a "Why Isolyn here" section with run links. In summary:
 | Legacy URLs, built site and v0.1.0 README | `check-legacy-urls.py` in the same job: passed |
 | Legacy URLs, deployed site before the merge | `check-legacy-urls.py --site https://isolyn.dev` from the maintainer's session, 2026-12-14: 181 served at their old path, 35 redirected with targets answering 200. `--release v0.1.0`: 20 README links resolve; of the 191 `docs/` files, 159 are at their path and 32 moved as the manifest records. |
 
-Found, not changed: [platforms and compatibility](../../guide/compatibility.md#prebuilt-binaries) still describes the archives as release candidates and says nothing has been published. Correcting it is a wording change for the owner to schedule.
+Found at stage A: [platforms and compatibility](../../guide/compatibility.md#prebuilt-binaries) still described the archives as release candidates and said nothing had been published. Corrected under the owner's conditional authorisation (§7.1).
+
+### 7.1 Corrections authorised after the stage A review
+
+On 2026-12-14 the owner accepted stage A and authorised narrowly scoped documentation corrections before the merge. No engine, workflow, script or example code changed in this step.
+
+| Document | Correction |
+|---|---|
+| [`guide/compatibility.md`](../../guide/compatibility.md#prebuilt-binaries) | The prebuilt-binaries section now describes 0.1.0 as a publicly available experimental pre-release, links the GitHub release and the crate, and cites the published-release verification runs 48861601019 and 49317608463. The AMD64 row still says the published archive has not been run under gVisor; that stays until stage B. |
+| [`guide/examples.md`](../../guide/examples.md), [`examples/README.md`](../../../examples/README.md), [E3 README](../../../examples/job-worker/README.md) | E3 `mixed` claims are marked pending native verification. The `mixed` expectations are no longer presented as observed. "CI runs the README commands" now names the marked blocks and says the `mixed` block is not among them. "Runs anywhere" is replaced by the platforms actually verified. Which refusal was checked in CI and which was observed by hand on macOS is now stated. |
+| [E1 README](../../../examples/agent-tools/README.md), [E3 README](../../../examples/job-worker/README.md), §6 above | The gVisor figures now cite native run 48844182966, not 48843753880. The HTTP overhead states its conditions and method. The nsjail comparison states the isolation classes and configuration. |
+| [`architecture/prd.md`](../../architecture/prd.md) | R2 now names an operator-registered static non-PIE Linux AMD64 executable with internally generated OCI bundles, under a dated clarification. It no longer reads "OCI workload". |
+| [`reference/execution-contract.md`](../../reference/execution-contract.md) | The title loses "(draft)". A dated status note says it is the experimental 0.1.0 contract: not stable and not production-ready. No inbound link used the old title anchor. |
+| [`docs/README.md`](../../README.md) | M6 shows as closed, with its acceptance report, and the M7 plan is linked. "Draft release notes" becomes "v0.1.0 release notes". |
+
+Historical records (M1–M6 and M7 L1) are unchanged. The README's documentation table does not yet list the new guides: discoverability is L2 work.
 
 ## 8. Resources
 
@@ -182,7 +205,7 @@ L3 runs, each on public runners at 0 billable minutes, are in the [ledger](../..
 ## 9. Open items at stage A
 
 1. **E3 mixed mode:** stage B (§10).
-2. **Stale compatibility wording:** §7.
+2. **Stale compatibility wording:** corrected (§7.1).
 3. **The weekly `deps.yml` schedule did not run on 2026-12-14.** The dependency policy still runs inside every full CI run, including the L3 runs.
 
 ## 10. Stage B: post-merge native verification

@@ -17,6 +17,7 @@ Three complete examples show Isolyn 0.1.0 in realistic integrations. Each one is
 | Real behaviour shown | Deadline expiry on a runaway pattern; truncated output; no network, files or environment for the tool; policy refusal of a tool that wants the network; clean shutdown | Tampered plugin refused; memory, deadline and output limits; fresh instance per call; cancellation; `QueueFull` at the concurrency bound; refusal of an unavailable guarantee | Runtime selection by requirement; refusal when gVisor is required but unavailable; `queue_full` backpressure with requeueing; dead-lettering by outcome; fail-closed start |
 | Simulated (labelled) | `cleanup_failed` handling | none | `cleanup_failed` handling |
 | Needs | Rust, Python 3.9+ | Rust 1.95+, crates.io access | Rust, Python 3.9+; for `mixed`, a [prepared gVisor host](../reference/gvisor.md#operator-boundary) |
+| Verified on | CI: Ubuntu 24.04 AMD64 (source and crate) and ARM64 (release archive). By hand: macOS ARM64. | CI: Ubuntu 24.04 AMD64, from crates.io and from source. By hand: macOS ARM64. | `portable`: as E1. `mixed`: Linux AMD64 only; **native verification pending** (see below). |
 
 None of the examples needs a model, an API key, a paid service or a dependency beyond the Rust and Python standard libraries and the published crate.
 
@@ -24,7 +25,7 @@ None of the examples needs a model, an API key, a paid service or a dependency b
 
 - **You run code on behalf of a model or user, from a fixed set of tools.** Start with E1. Its `tool_runner.py` maps every Isolyn outcome to an action for the agent loop, and its README shows where a provider's tool-calling API plugs in. It isolates the execution of registered tools. It does not run code a model writes.
 - **You are extending a Rust application.** Start with E2. It is a standalone Cargo project that uses only the public library API.
-- **You run background jobs, or need native Linux binaries.** Start with E3. Its `portable` mode runs anywhere. Its `mixed` mode adds gVisor and documents the full operator setup.
+- **You run background jobs, or need native Linux binaries.** Start with E3. Its `portable` mode uses Wasmtime only, as your user; it is verified on Linux AMD64 and ARM64 and on macOS ARM64. Its `mixed` mode adds gVisor on a prepared Linux AMD64 host and documents the full operator setup; its native verification is pending.
 
 ## Running them
 
@@ -42,13 +43,13 @@ With `--check`, each example compares every result with its expected outcome and
 
 ## How they are verified
 
-CI runs the commands from each README exactly as written. [`scripts/readme-commands.py`](../../scripts/readme-commands.py) extracts every block marked `<!-- verify: NAME -->` and fails if a README loses one.
+CI runs the commands from each README's marked blocks exactly as written. E3's `mixed` commands need a prepared gVisor host and are not among them; the native workflow below runs that mode instead. [`scripts/readme-commands.py`](../../scripts/readme-commands.py) extracts every block marked `<!-- verify: NAME -->` and fails if a README loses one.
 
 | Check | Where | What it runs |
 |---|---|---|
 | Development CI, on every change to the examples or the engine | `ci.yml`, job "Matched echo (linux/amd64)" | The `dev` blocks of all three READMEs against the release build of the change. E2 runs a second time against the checkout's `src/`. E3's `mixed` configuration must refuse to start without the gVisor setup. |
 | Published release | `published.yml`, dispatched | The `crate` blocks with `cargo install isolyn --version 0.1.0`. E2 runs against `isolyn = "=0.1.0"` from crates.io, whose lockfile checksum must equal the published crate's. The `archive` blocks run on AMD64 and ARM64 with the downloaded archive, after its `SHA256SUMS` and attestation checks. |
-| gVisor | `gvisor-native.yml` with `example: e3`, from `main` only | E3 in `mixed` mode on a fresh hosted VM, inside a delegated systemd service. It runs once with the binary built from `main` and once with the published v0.1.0 binary. Sandbox state must be unchanged afterwards. |
+| gVisor | `gvisor-native.yml` with `example: e3`, from `main` only | E3 in `mixed` mode on a fresh hosted VM, inside a delegated systemd service. It runs once with the binary built from `main` and once with the published v0.1.0 binary. Sandbox state must be unchanged afterwards. **Pending:** this check has not run yet. It can run only after the examples reach `main`. Until it passes, the `mixed` results in the E3 README are expectations, not observed results. |
 
 The runs and their results for L3 are in the [L3 acceptance record](../records/m7/M7_L3_ACCEPTANCE.md).
 

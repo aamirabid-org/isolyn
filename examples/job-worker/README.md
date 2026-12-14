@@ -16,7 +16,7 @@ The workloads are the repository's maintained [example workloads](../workloads/)
 
 | Mode | Runs on | Runtimes | Workloads |
 |---|---|---|---|
-| `portable` | Linux or macOS, as your user | Wasmtime | `validate-order`, `report` and `csv-to-json`, all on Wasmtime |
+| `portable` | Linux AMD64 or ARM64, or macOS ARM64, as your user (the platforms it is verified on) | Wasmtime | `validate-order`, `report` and `csv-to-json`, all on Wasmtime |
 | `mixed` | Linux AMD64 with the [gVisor operator setup](../../docs/reference/gvisor.md), as root | Wasmtime and gVisor | as above, and `csv-to-json` also has a native variant for gVisor |
 
 Both modes use the same policy: Wasmtime first, gVisor when a job requires it, `host_filesystem = "denied"` for every job, admission of 2 running and 1 waiting.
@@ -98,7 +98,9 @@ python3 examples/job-worker/worker.py --isolyn "isolyn-0.1.0-$target/isolyn" \
 
 ## Expected results
 
-Everything below except the last line is produced by Isolyn during the run. The CI runs behind it are listed in the [L3 acceptance record](../../docs/records/m7/M7_L3_ACCEPTANCE.md). Timings and the number of requeues vary between machines.
+> **Mixed mode: native verification pending.** The `portable` column was observed in CI. The `mixed` column is what the example checks for. It has not yet been observed on a native gVisor host: that run happens after this example reaches `main` (see [the operator setup](#mixed-mode-the-gvisor-operator-setup) below).
+
+In the `portable` column, everything except the last line is produced by Isolyn during the run. The CI runs behind it are listed in the [L3 acceptance record](../../docs/records/m7/M7_L3_ACCEPTANCE.md). Timings and the number of requeues vary between machines.
 
 | Job | portable | mixed |
 |---|---|---|
@@ -111,8 +113,8 @@ Everything below except the last line is produced by Isolyn during the run. The 
 | After the queue | `ok, in_flight 0, queued 0, quarantined 0`; `isolyn serve` exits 0 | same |
 | `SIMULATED, not produced by this run: cleanup_failed -> halt` | **simulated** (see below) | **simulated** |
 
-Two more refusals are real and checked in CI:
-- `mixed` mode on a host without the gVisor setup refuses to start. `isolyn check` exits 2 with `configuration rejected: gvisor worker: …`. On macOS the message is `gVisor requires a Linux AMD64 worker`.
+Two more refusals are real:
+- `mixed` mode on a host without the gVisor setup refuses to start. `isolyn check` exits 2 with `configuration rejected: gvisor worker: …` (checked in CI on Linux AMD64). On macOS the message is `gVisor requires a Linux AMD64 worker` (observed by hand on macOS ARM64).
 - A job's requirement is never relaxed to make it fit. In portable mode, `export-isolated` is refused, not run on Wasmtime.
 
 **Simulated: `cleanup_failed`.** An execution whose cleanup cannot be confirmed keeps its capacity quarantined, and the service reports `degraded`. This example cannot safely produce that state, so the worker's handling is shown with a hand-written response and labelled `SIMULATED` in the output. Real cleanup failures were produced by fault injection on disposable hosted runners. See [M5 cleanup fault verification](../../docs/reference/gvisor.md#m5-cleanup-fault-verification) and run [48782848465](https://github.com/aamirabid-org/isolyn/actions/runs/48782848465). In those runs, a scratch directory that could not be removed returned `cleanup_failed` with `original_outcome: timed_out`. Health then reported one quarantined slot, and that slot stayed charged until the service stopped. The [M6 native suite](https://github.com/aamirabid-org/isolyn/actions/runs/48844182966) repeated the fault injection on the release revision.
@@ -149,7 +151,7 @@ python3 examples/job-worker/worker.py --isolyn ISOLYN \
     --config examples/workloads/target/wasm32-wasip1/release/job-worker-mixed.toml --mode mixed --check
 ```
 
-The repository's [native workflow](../../.github/workflows/gvisor-native.yml), run with `example: e3`, is the executable reference for this setup. It runs on a fresh GitHub-hosted `ubuntu-24.04` VM. It verifies and stages the release under `/var/lib`, then starts a transient systemd service with `Delegate=yes`, `PrivateNetwork=yes`, `PrivateMounts=yes`, a 2-CPU quota, 2 GiB of memory and 512 tasks. Inside that service, [`scripts/verify-gvisor-host.sh`](../../scripts/verify-gvisor-host.sh) checks every condition above before it writes the configuration. It then runs the worker twice: with the binary built from the revision, and with the published v0.1.0 release binary after checking it against `SHA256SUMS`. That workflow runs only from `main`.
+The repository's [native workflow](../../.github/workflows/gvisor-native.yml), run with `example: e3`, is the executable reference for this setup. It runs on a fresh GitHub-hosted `ubuntu-24.04` VM. It verifies and stages the release under `/var/lib`, then starts a transient systemd service with `Delegate=yes`, `PrivateNetwork=yes`, `PrivateMounts=yes`, a 2-CPU quota, 2 GiB of memory and 512 tasks. Inside that service, [`scripts/verify-gvisor-host.sh`](../../scripts/verify-gvisor-host.sh) checks every condition above before it writes the configuration. It then runs the worker twice: with the binary built from the revision, and with the published v0.1.0 release binary after checking it against `SHA256SUMS`. That workflow runs only from `main`. **Status: pending.** It has not yet run with `example: e3`; its result will be recorded in the [L3 acceptance record](../../docs/records/m7/M7_L3_ACCEPTANCE.md).
 
 ## Why Isolyn here
 
@@ -167,8 +169,9 @@ Doing this directly means owning two lifecycles: Wasmtime instances, and `runsc`
 
 **What it costs** (measured, with runs)
 
-- **A fresh gVisor sandbox per job.** On the public-runner baseline, the median of 12 sandboxes for a static echo was 88.8 ms through Isolyn and 87.3 ms through direct `runsc`. [Run 48843753880](https://github.com/aamirabid-org/isolyn/actions/runs/48843753880), [evidence](../../docs/benchmarks/m6-public-baseline-48843753880.log). nsjail, which uses host-kernel namespaces instead of a user-space kernel, was about 20 times faster per execution (≈5 ms). [M5 §4.6](../../docs/performance/m5-competitive.md#46-isolyn-verified-weaknesses)
-- **The HTTP service.** About 113 µs at p50 over the library for a WASI echo on a persistent connection (same run), and about 1.3 ms over a 75 ms gVisor sandbox. [M5 §4.3](../../docs/performance/m5-competitive.md#43-isolyn-native-service-concurrency-and-overhead)
+- **A fresh gVisor sandbox per job.** For a static AMD64 echo, the median of 12 fresh sandboxes was 88.8 ms through Isolyn and 87.3 ms through direct `runsc`. That was the native gVisor run on the release revision `e58625d`: runsc `20261207.3` (systrap), root worker in a delegated cgroup, hosted Ubuntu 24.04 AMD64 runner with 4 vCPU (AMD EPYC 9V74). Twelve samples per path on one runner show that Isolyn adds little to `runsc`, not a precise overhead. [Run 48844182966](https://github.com/aamirabid-org/isolyn/actions/runs/48844182966), [evidence](../../docs/benchmarks/m6-native-public-48844182966.log)
+- **Against a host-kernel jail.** In M5, nsjail 3.6 started a fresh jail for the same four static executables in about 5 ms, against about 100 ms for a fresh Isolyn gVisor sandbox. nsjail ran with Linux namespaces and cgroup v2 limits, without a seccomp policy, and its guest calls the host kernel. These are different isolation classes: the comparison measures cost, not which is safer, and nsjail does not provide what gVisor's user-space kernel does. [M5 §2](../../docs/performance/m5-competitive.md#2-fresh-sandbox-per-execution-nsjail-36-vs-isolyn-gvisor)
+- **The HTTP service.** For a WASI echo on a persistent connection, the median paired difference over the library was 113 µs. `benches/service.rs` on the release revision `e58625d`, hosted Ubuntu 24.04 AMD64 runner (4 vCPU AMD EPYC 9V74, client and server on the same runner): a 256-byte WASI echo, 300 uncontended paired trials after 30 warm-up runs, path order rotated each trial. The figure is the median of the per-trial differences (HTTP minus library), not the difference of the two medians. [Run 48843753880](https://github.com/aamirabid-org/isolyn/actions/runs/48843753880), [evidence](../../docs/benchmarks/m6-public-baseline-48843753880.log). Around a gVisor sandbox, the service added about 1.3 ms to a 75 ms sandbox in M5 (run 48705306765, 2 vCPU). [M5 §4.3](../../docs/performance/m5-competitive.md#43-isolyn-native-service-concurrency-and-overhead)
 - **Compilation** of each WASI module per worker at every start: 49–113 ms per module. [M5 §1.4](../../docs/performance/m5-competitive.md#14-setup-and-compilation)
 
 **Limitations and trade-offs**

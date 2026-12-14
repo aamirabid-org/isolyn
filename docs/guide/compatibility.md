@@ -45,13 +45,16 @@ Setup and verification are described in [GVISOR.md](../reference/gvisor.md#opera
 
 ## Prebuilt binaries
 
-Release candidates are built by the [release workflow](../../.github/workflows/release.yml).
-Nothing has been published yet; publication requires owner approval.
+Isolyn 0.1.0 is publicly available as an **experimental pre-release**. It has not been independently reviewed, and its API, configuration and result format may change.
+- The archives are on the [GitHub pre-release `v0.1.0`](https://github.com/aamirabid-org/isolyn/releases/tag/v0.1.0), published on 2026-12-11. They were built from commit `e58625d` by the [release workflow](../../.github/workflows/release.yml), with build provenance attested.
+- The crate is on [crates.io as `isolyn` 0.1.0](https://crates.io/crates/isolyn/0.1.0).
 
-| Archive | Built on | Runtimes in the binary | Status |
+The release and the crate were verified from their public endpoints after publication. That covered checksums, build provenance and the bundled and packaged examples: run 48861601019 ([evidence](../benchmarks/m6-published-verification-48861601019.log), [M6 acceptance](../records/m6/M6_ACCEPTANCE.md)). The checks were repeated at M7 L3 with the integration examples: run 49317608463 ([evidence](../benchmarks/m7-l3-published-49317608463.log)).
+
+| Archive | Built on | Runtimes in the binary | Verified |
 |---|---|---|---|
-| `isolyn-VERSION-x86_64-unknown-linux-gnu.tar.gz` | Ubuntu 22.04 | Wasmtime. gVisor on a prepared host, from the same source the native suite verifies; this archive has not been run under gVisor. | Release candidate. Needs glibc 2.34 or later. Checksums verified and the bundled example run on fresh Ubuntu 22.04 and 24.04 runners ([install run 48805948776](../benchmarks/m6-install-verification-48805948776.log)). |
-| `isolyn-VERSION-aarch64-unknown-linux-gnu.tar.gz` | Ubuntu 22.04 ARM64 | Wasmtime (gVisor is refused) | Release candidate. Needs glibc 2.34 or later. Verified the same way on fresh Ubuntu 22.04 and 24.04 ARM64 runners (same install run). |
+| `isolyn-0.1.0-x86_64-unknown-linux-gnu.tar.gz` | Ubuntu 22.04 | Wasmtime. gVisor on a prepared host (see [gVisor](../reference/gvisor.md)). The native suite verifies gVisor on binaries built from the same source; the published archive itself has not yet been run under gVisor. | Needs glibc 2.34 or later. Checksums, provenance and the bundled example on fresh Ubuntu 22.04 and 24.04 runners. |
+| `isolyn-0.1.0-aarch64-unknown-linux-gnu.tar.gz` | Ubuntu 22.04 ARM64 | Wasmtime only; gVisor is refused | Needs glibc 2.34 or later. Verified the same way on fresh Ubuntu 22.04 and 24.04 ARM64 runners. |
 | macOS | — | — | Not provided; build from source. See the evaluation below. |
 
 Each archive contains:

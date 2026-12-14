@@ -1,4 +1,6 @@
-# Execution contract (draft)
+# Execution contract
+
+> **Status (2026-12-14).** This contract is what Isolyn 0.1.0 implements, an **experimental pre-release**. It is not a stable API: requests, results, error codes and configuration may change in any later release without a deprecation period. It makes no claim of production readiness and has not been independently reviewed. Until 2026-12-14 this page was titled "Execution contract (draft)"; the change records the release status and changes nothing in the contract.
 
 A request names an operator-registered workload and carries bounded input bytes. The JSON transport encodes bytes as padded base64. WASI and native workloads both read standard input and write standard output and standard error. JSON business results are an application convention, not a universal guest ABI. The [M4 interfaces](#m4-interfaces) define the implemented request and result documents.
 
