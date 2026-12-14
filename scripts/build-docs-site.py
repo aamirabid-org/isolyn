@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Prepare the mdBook source for the documentation site.
+"""Prepare the mdBook source for the documentation, served under /docs/.
 
-Copies docs/ and the root community files into OUT, rewrites relative links so
-they resolve inside the site, and points links to other repository files at
-GitHub. Every page moved in M7 (docs/records/PATH_MANIFEST.tsv) gets a redirect
-page at its old address, so old URLs keep working; mdBook copies these HTML
-files into the site unchanged. Usage: build-docs-site.py OUT [REPOSITORY_URL]
+Copies docs/ and the root community files into OUT/src, rewrites relative links
+so they resolve inside the book, and points links to other repository files at
+GitHub. mdBook then builds OUT/src into OUT/book, and scripts/build-site.py
+puts that book under /docs/ of the website. The redirect pages for addresses
+that moved are written by build-site.py at the site root, where those addresses
+were served. Usage: build-docs-site.py OUT [REPOSITORY_URL]
 """
 
-import html
 import os
 import re
 import shutil
@@ -24,26 +24,6 @@ ROOT_PAGES = [
     "CODE_OF_CONDUCT.md",
 ]
 LINK = re.compile(r"(\]\()([^)\s]+)(\))")
-SITE = "https://isolyn.dev/"
-MANIFEST = os.path.join(ROOT, "docs", "records", "PATH_MANIFEST.tsv")
-# GitHub Pages cannot send HTTP redirects. The script keeps the fragment, so
-# links to a section of an old page land on the same section; the refresh and
-# the plain link cover clients without JavaScript.
-REDIRECT = """<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>{title} has moved</title>
-<meta name="robots" content="noindex">
-<link rel="canonical" href="{canonical}">
-<script>location.replace("{target}" + location.hash);</script>
-<meta http-equiv="refresh" content="0; url={target}">
-</head>
-<body>
-<p>This page has moved to <a href="{target}">{title}</a>.</p>
-</body>
-</html>
-"""
 # Relative paths in HTML src and srcset attributes, such as the README logo.
 ATTR = re.compile(r'((?:src|srcset)=")([^"\s]+)(")')
 BOOK = """[book]
@@ -59,6 +39,10 @@ use-default-preprocessors = false
 [output.html]
 git-repository-url = "{repo}"
 no-section-label = true
+site-url = "/docs/"
+default-theme = "light"
+preferred-dark-theme = "navy"
+additional-css = ["theme/isolyn.css"]
 """
 
 
@@ -67,7 +51,7 @@ def site_path(repo_path):
     if repo_path.startswith("docs/"):
         return repo_path[len("docs/"):]
     if repo_path == "README.md":
-        # The first chapter is also copied to index.html at the site root, so
+        # The first chapter is also copied to index.html at the book root, so
         # it must live at the root for its relative links to work in both.
         return "introduction.md"
     if repo_path in ROOT_PAGES:
@@ -97,35 +81,6 @@ def rewrite(text, repo_file, repo_url):
     return ATTR.sub(fix, LINK.sub(fix, text))
 
 
-def write_redirects(src):
-    """Writes a redirect page at the old address of every moved page."""
-    count = 0
-    with open(MANIFEST, encoding="utf-8") as f:
-        for line in f:
-            if line.startswith(("#", "old_path\t")):
-                continue
-            old, new = line.split("\t")[:2]
-            if not (old.endswith(".md") and new.endswith(".md")):
-                continue
-            old_page = site_path(old)[: -len(".md")] + ".html"
-            new_page = site_path(new)[: -len(".md")] + ".html"
-            destination = os.path.join(src, old_page)
-            if os.path.exists(destination):
-                raise SystemExit(f"redirect would replace {old_page}")
-            with open(os.path.join(ROOT, new), encoding="utf-8") as page:
-                title = page.readline().lstrip("#").strip()
-            target = os.path.relpath(new_page, os.path.dirname(old_page) or ".")
-            os.makedirs(os.path.dirname(destination), exist_ok=True)
-            with open(destination, "w", encoding="utf-8") as out:
-                out.write(REDIRECT.format(
-                    title=html.escape(title),
-                    canonical=SITE + new_page,
-                    target=html.escape(target),
-                ))
-            count += 1
-    return count
-
-
 def main():
     if len(sys.argv) not in (2, 3):
         raise SystemExit(__doc__)
@@ -153,7 +108,6 @@ def main():
             with open(full, "w", encoding="utf-8") as f:
                 f.write(rewrite(text, repo_file, repo_url))
 
-    write_redirects(src)
     with open(os.path.join(src, "book.toml"), "w", encoding="utf-8") as f:
         f.write(BOOK.format(build=os.path.join(out, "book"), repo=repo_url))
 

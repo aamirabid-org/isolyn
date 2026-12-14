@@ -1,8 +1,13 @@
 name: Documentation site
 
-# Builds the documentation site and deploys it to GitHub Pages (O6). GitHub
-# Free serves Pages only for public repositories, so both jobs are skipped
-# while the repository is private.
+# Builds isolyn.dev (the website at /, the documentation at /docs/) and deploys
+# it to GitHub Pages (O6, M7 L2). Only main deploys: the deploy job checks the
+# ref, and the github-pages environment allows main alone. A manual run on
+# another branch builds the same artifact and, instead of deploying, produces
+# a preview: screenshots, layout and accessibility results, and a rollback
+# rehearsal, uploaded as a workflow artifact. GitHub Free serves Pages only
+# for public repositories, so every job is skipped while the repository is
+# private.
 on:
   push:
     branches: [main]
@@ -27,32 +32,16 @@ jobs:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
           persist-credentials: false
-      - name: Build with the pinned mdBook and check links
-        run: |
-          cd "$RUNNER_TEMP"
-          curl -sSfLO https://github.com/rust-lang/mdBook/releases/download/v0.5.4/mdbook-v0.5.4-x86_64-unknown-linux-musl.tar.gz
-          curl -sSfLO https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-x86_64-unknown-linux-musl.tar.gz
-          sha256sum -c - <<'EOF'
-          5222beabd3e37dc5be0d18ff99b79058469354db5c220153a1b92db5ba12be89  mdbook-v0.5.4-x86_64-unknown-linux-musl.tar.gz
-          73657a111819a30c47c08352896796f23d64e4eb2b3ed39b6d32149241566fc5  lychee-x86_64-unknown-linux-musl.tar.gz
-          EOF
-          tar -xzf mdbook-v0.5.4-x86_64-unknown-linux-musl.tar.gz mdbook
-          tar -xzf lychee-x86_64-unknown-linux-musl.tar.gz --strip-components=1 lychee-x86_64-unknown-linux-musl/lychee
-          cd "$GITHUB_WORKSPACE"
-          python3 scripts/build-docs-site.py "$RUNNER_TEMP/site"
-          "$RUNNER_TEMP/mdbook" build "$RUNNER_TEMP/site/src"
-          python3 scripts/keep-legacy-assets.py "$RUNNER_TEMP/site/book"
-          "$RUNNER_TEMP/lychee" --offline --include-fragments --no-progress \
-            --root-dir "$RUNNER_TEMP/site/book" "$RUNNER_TEMP/site/book/**/*.html"
-          python3 scripts/check-legacy-urls.py "$RUNNER_TEMP/site/book"
+      - name: Build with the pinned mdBook and check links, old addresses and metadata
+        run: scripts/build-pages.sh "$RUNNER_TEMP/pages"
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: ${{ runner.temp }}/site/book
+          path: ${{ runner.temp }}/pages/public
 
   deploy:
     needs: build
-    if: github.event.repository.visibility == 'public'
+    if: github.event.repository.visibility == 'public' && github.ref == 'refs/heads/main'
     name: Deploy to GitHub Pages
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -65,3 +54,70 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # Not on main: nothing here deploys or publishes. The site under test is
+  # the artifact the build job uploaded, served on 127.0.0.1 inside the job.
+  preview:
+    needs: build
+    if: github.event.repository.visibility == 'public' && github.ref != 'refs/heads/main'
+    name: Preview, accessibility scan and rollback rehearsal
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/artifact
+      - name: Unpack the Pages artifact
+        run: |
+          mkdir "$RUNNER_TEMP/site"
+          tar -xf "$RUNNER_TEMP/artifact/artifact.tar" -C "$RUNNER_TEMP/site"
+          sha256sum "$RUNNER_TEMP/artifact/artifact.tar"
+      # axe-core is fetched from the npm registry and checked against the
+      # registry's published integrity hash; it runs only inside the browser.
+      - name: Fetch axe-core 4.14.1
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -sSfLO https://registry.npmjs.org/axe-core/-/axe-core-4.14.1.tgz
+          echo "sha512-$(openssl dgst -sha512 -binary axe-core-4.14.1.tgz | base64 -w0)" > integrity.txt
+          echo "sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ==" | cmp - integrity.txt
+          tar -xzf axe-core-4.14.1.tgz package/axe.min.js package/LICENSE
+      # A pinned Chrome for Testing headless shell. Google publishes no
+      # checksum for it, so its SHA-256 was recorded on first download, as for
+      # mdBook. It renders only this site, served on 127.0.0.1; Chrome's own
+      # sandbox needs user namespaces, which the runner's AppArmor policy
+      # restricts, so it runs with --no-sandbox inside the disposable runner.
+      - name: Fetch Chrome for Testing 159.0.8154.59 (headless shell)
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -sSfLO https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.59/linux64/chrome-headless-shell-linux64.zip
+          sha256sum chrome-headless-shell-linux64.zip
+          echo "PENDING_FIRST_DOWNLOAD  chrome-headless-shell-linux64.zip" | sha256sum -c -
+          unzip -q chrome-headless-shell-linux64.zip
+      - name: Screenshots, layout and accessibility
+        run: |
+          python3 scripts/site-preview.py --no-sandbox \
+            --chrome "$RUNNER_TEMP/chrome-headless-shell-linux64/chrome-headless-shell" \
+            --site "$RUNNER_TEMP/site" --out "$RUNNER_TEMP/preview" \
+            --axe "$RUNNER_TEMP/package/axe.min.js"
+      - name: Rollback rehearsal
+        run: |
+          mkdir -p "$RUNNER_TEMP/tools"
+          cd "$RUNNER_TEMP/tools"
+          curl -sSfLO https://github.com/rust-lang/mdBook/releases/download/v0.5.4/mdbook-v0.5.4-x86_64-unknown-linux-musl.tar.gz
+          echo "5222beabd3e37dc5be0d18ff99b79058469354db5c220153a1b92db5ba12be89  mdbook-v0.5.4-x86_64-unknown-linux-musl.tar.gz" | sha256sum -c -
+          tar -xzf mdbook-v0.5.4-x86_64-unknown-linux-musl.tar.gz mdbook
+          cd "$GITHUB_WORKSPACE"
+          scripts/rollback-rehearsal.sh "$RUNNER_TEMP/tools" "$RUNNER_TEMP/rehearsal" 2>&1 | tee "$RUNNER_TEMP/preview/rollback-rehearsal.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: site-preview
+          path: ${{ runner.temp }}/preview
+          retention-days: 30

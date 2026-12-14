@@ -1,0 +1,41 @@
+/* Isolyn colours for the documentation (mdBook additional-css).
+   Navy #0F172A, teal #14B8A6 and off-white #F8FAFC are the brand colours
+   (assets/brand/README.md). In the light theme, links and the active chapter
+   use teal #0F766E, which meets WCAG AA contrast on the page and the sidebar;
+   the brand teal #14B8A6 does not. */
+
+.light {
+    --links: #0f766e;
+    --sidebar-active: #0f766e;
+    --sidebar-spacer: #e2e8f0;
+    --fg: #0f172a;
+}
+
+.navy {
+    --bg: #0b1220;
+    --fg: #e2e8f0;
+    --sidebar-bg: #0f172a;
+    --sidebar-fg: #cbd5e1;
+    --sidebar-active: #2dd4bf;
+    --sidebar-spacer: #1e293b;
+    --links: #2dd4bf;
+    --quote-bg: #111a2e;
+    --table-header-bg: #16213a;
+    --table-alternate-bg: #0f172a;
+    --theme-popup-bg: #111a2e;
+    --searchbar-bg: #111a2e;
+}
+
+/* The book title links back to the website (scripts/build-site.py). */
+.menu-title a {
+    color: inherit;
+    text-decoration: none;
+}
+.menu-title a:hover {
+    text-decoration: underline;
+}
+
+:focus-visible {
+    outline: 3px solid var(--links);
+    outline-offset: 2px;
+}

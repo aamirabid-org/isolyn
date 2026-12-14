@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Examples — Isolyn</title>
+<meta name="description" content="Use Isolyn from Rust, the CLI or its local HTTP API, and three complete integrations: tools for AI agents, operator-approved Rust plugins and mixed-runtime backend jobs, with where each one is verified.">
+<link rel="canonical" href="https://isolyn.dev/examples/">
+<!--#head-->
+</head>
+<body>
+<!--#header-->
+<main id="main">
+  <section class="page-hero">
+    <div class="wrap">
+      <p class="eyebrow">Examples</p>
+      <h1>Using Isolyn</h1>
+      <p class="lead">Use the same engine from a Rust program, the command line or a local HTTP client. The snippets on this page are taken from files that CI runs. The three integrations below are complete projects in the repository.</p>
+      <div class="actions">
+        <a class="button primary" href="/docs/guide/getting-started.html">Getting started</a>
+        <a class="button" href="/docs/guide/examples.html">Integration examples guide</a>
+        <a class="button" href="/docs/guide/troubleshooting.html">Troubleshooting</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" aria-labelledby="interfaces">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="interfaces">Three ways in</h2>
+      </div>
+
+      <h3 id="cli">Command line</h3>
+      <p class="code-title"><span>From the getting-started guide, run in CI against the published crate</span><a href="/docs/guide/getting-started.html#2b-cratesio">Source</a></p>
+<pre><code>cargo install isolyn --version 0.1.0 --locked --features cli
+isolyn check --config isolyn.toml
+printf 'hello' | isolyn run --config isolyn.toml --workload echo
+<span class="c"># exit status 0 for succeeded, 1 for another outcome,
+# 2 for a configuration or usage error, 3 when refused before running</span></code></pre>
+
+      <h3 id="http" style="margin-top:2rem">Local HTTP API</h3>
+      <p class="code-title"><span>From <code>docs/api/examples/curl.sh</code>, run in CI against <code>isolyn serve</code></span><a href="https://github.com/aamirabid-org/isolyn/blob/main/docs/api/examples/curl.sh">Source</a></p>
+<pre><code>curl --silent --show-error --fail-with-body "$url/v1/health"
+
+input=$(printf 'hello from curl' | base64 | tr -d '\n')
+curl --silent --show-error --fail-with-body \
+    --header 'Content-Type: application/json' \
+    --data "{\"workload\":\"echo\",\"input_base64\":\"$input\",\"limits\":{\"timeout_ms\":500}}" \
+    "$url/v1/executions"</code></pre>
+      <p class="small muted">The service binds to loopback only and has no authentication. Python and Node.js clients are in the <a href="/docs/reference/api-examples.html">API client examples</a>.</p>
+
+      <h3 id="rust" style="margin-top:2rem">Rust library</h3>
+      <p class="code-title"><span>An excerpt from <code>examples/embed.rs</code>, which CI builds and runs</span><a href="https://github.com/aamirabid-org/isolyn/blob/main/examples/embed.rs">Full example</a></p>
+<pre><code>let policy = Policy::new(
+    &amp;[Runtime::Wasmtime],
+    &amp;[Requirement::Network(Access::Denied)],
+    ceilings,
+    false,
+)?;
+let mut engine = Engine::new(policy, workers, NonZeroUsize::new(2).unwrap(), 2);
+for (name, _, digest) in &amp;artifacts {
+    let variant = Variant {
+        runtime: Runtime::Wasmtime,
+        artifact: name,
+        digest: *digest,
+    };
+    engine.register_workload(name, &amp;[variant])?;
+}</code></pre>
+      <p class="small muted">The API reference for 0.1.0 is on <a href="https://docs.rs/isolyn/0.1.0/isolyn/">docs.rs</a>.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="integrations">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="integrations">Complete integrations</h2>
+        <p>Each example has its own README: architecture, prerequisites, commands, expected results, a comparison with integrating the runtime directly, and what it does not show. None needs a model, an API key or a paid service.</p>
+      </div>
+      <div class="grid grid-3">
+        <div class="card" id="agent-tools">
+          <h3>E1: Tools for AI agents</h3>
+          <p>A Python standard-library runner calls registered WASI tools on untrusted input through the local HTTP API, and maps each outcome to an action for the agent loop. It runs registered tools; it does not run code a model writes.</p>
+          <p class="small muted">Observed: a runaway pattern stopped at its deadline, output truncated at its limit, no network, files or environment for the tool, and refusal of a tool that asks for the network.</p>
+          <p><a href="https://github.com/aamirabid-org/isolyn/tree/main/examples/agent-tools">examples/agent-tools</a></p>
+        </div>
+        <div class="card" id="plugin-host">
+          <h3>E2: Plugins in a Rust application</h3>
+          <p>A standalone Cargo project on <code>isolyn = "=0.1.0"</code> runs operator-approved WASI plugins through the library.</p>
+          <p class="small muted">Observed: a tampered plugin refused by digest, a fresh instance per call, memory, deadline and output limits, cancellation, refusal at the concurrency bound, and refusal of a guarantee the host cannot provide.</p>
+          <p><a href="https://github.com/aamirabid-org/isolyn/tree/main/examples/plugin-host">examples/plugin-host</a></p>
+        </div>
+        <div class="card" id="job-worker">
+          <h3>E3: Mixed-runtime backend jobs</h3>
+          <p>A queue worker sends conversion, validation and report jobs to one service. In mixed mode, a job that requires a gVisor sandbox runs as a static Linux executable; the others run on Wasmtime.</p>
+          <p class="small muted">Observed: requeueing after <code>queue_full</code>, dead-lettering by outcome, refusal when gVisor is required but unavailable, and, in mixed mode, the gVisor job's output identical to the WebAssembly build's.</p>
+          <p><a href="https://github.com/aamirabid-org/isolyn/tree/main/examples/job-worker">examples/job-worker</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" aria-labelledby="verified">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="verified">Where each example is verified</h2>
+        <p>Automated runs are on GitHub-hosted Ubuntu runners. The macOS results are from the maintainer's machine and are not repeated in CI.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Example</th><th scope="col">Automated (CI)</th><th scope="col">By hand</th><th scope="col">Not verified</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">E1</th><td>Linux AMD64 from source and from crates.io; Linux AMD64 and ARM64 from the release archive</td><td>macOS ARM64</td><td>—</td></tr>
+            <tr><th scope="row">E2</th><td>Linux AMD64, from crates.io and from source</td><td>macOS ARM64</td><td>Linux ARM64</td></tr>
+            <tr><th scope="row">E3, portable mode</th><td>As E1</td><td>macOS ARM64</td><td>—</td></tr>
+            <tr><th scope="row">E3, mixed mode</th><td>Linux AMD64 with gVisor, with the binary built from <code>main</code> and the published 0.1.0 binary (<a href="https://github.com/aamirabid-org/isolyn/actions/runs/49359663789">run 49359663789</a>)</td><td>—</td><td>Any other platform: gVisor needs Linux AMD64</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">E1 and E3 also show how they would handle <code>cleanup_failed</code>. That response is hand-written and labelled <code>SIMULATED</code> in their output, because an example cannot safely make cleanup fail. The real behaviour was tested by fault injection, recorded in the <a href="/docs/reference/gvisor.html#m5-cleanup-fault-verification">gVisor cleanup fault verification</a>. Runs and evidence for every row are in the <a href="/docs/records/m7/M7_L3_ACCEPTANCE.html">L3 acceptance record</a>.</p>
+    </div>
+  </section>
+</main>
+<!--#footer-->
+</body>
+</html>

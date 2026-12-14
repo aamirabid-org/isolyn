@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isolyn — Policy-Driven WebAssembly and Linux Execution Engine</title>
+<meta name="description" content="Isolyn runs short-lived, operator-registered WebAssembly and static Linux workloads on Wasmtime or in a fresh gVisor sandbox, behind one interface with explicit limits and deny-by-default policy. Experimental pre-release.">
+<link rel="canonical" href="https://isolyn.dev/">
+<!--#head-->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "Isolyn",
+  "description": "A policy-driven execution engine for short-lived WebAssembly and isolated Linux workloads, with a Rust library, a CLI and a loopback HTTP service.",
+  "url": "https://isolyn.dev/",
+  "codeRepository": "https://github.com/aamirabid-org/isolyn",
+  "programmingLanguage": "Rust",
+  "runtimePlatform": ["Linux", "macOS"],
+  "license": "https://www.apache.org/licenses/LICENSE-2.0",
+  "version": "0.1.0",
+  "image": "https://isolyn.dev/docs/assets/brand/social-preview.png"
+}
+</script>
+</head>
+<body>
+<!--#header-->
+<main id="main">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">Isolyn</p>
+        <h1>One interface. Multiple runtimes.</h1>
+        <p class="lead">A lightweight, policy-driven execution engine for short-lived WebAssembly and isolated Linux workloads.</p>
+        <p class="status">Version 0.1.0 is an <a href="/security/">experimental pre-release</a>. It is not stable and has not been independently security reviewed.</p>
+        <div class="actions">
+          <a class="button primary" href="/docs/guide/getting-started.html">Get started</a>
+          <a class="button" href="/docs/">Documentation</a>
+          <a class="button" href="https://github.com/aamirabid-org/isolyn">GitHub repository</a>
+        </div>
+      </div>
+      <div>
+        <p class="code-title"><span>Install from crates.io and run a pinned module</span><a href="/docs/guide/getting-started.html#2b-cratesio">Full guide</a></p>
+<pre><code>cargo install isolyn --version 0.1.0 --locked --features cli
+base=https://raw.githubusercontent.com/aamirabid-org/isolyn/v0.1.0/docs/api/examples
+curl -fsSLO "$base/isolyn.toml"
+curl -fsSLO "$base/echo.wasm"
+isolyn check --config isolyn.toml
+printf 'hello' | isolyn run --config isolyn.toml --workload echo
+<span class="c"># {"outcome":"succeeded","exit_code":0,"stdout_base64":"aGVsbG8=",
+#  "decision":{"selected":"wasmtime",...},...}</span></code></pre>
+        <p class="muted small">These commands run in CI against the published crate. The result is abridged.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" aria-labelledby="problem">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="problem">The problem it addresses</h2>
+        <p>Products that run small custom functions often need more than one execution environment. A WebAssembly module suits a data transformation. A native Linux tool needs a separate kernel boundary. Each runtime has its own lifecycle, limits and failure modes.</p>
+      </div>
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>Integrating each runtime directly</h3>
+          <p>You write and test separate code for artifact checks, deadlines, memory and output limits, admission, result mapping and teardown, once for each runtime. The requirements a workload needs have to be enforced consistently across all of them.</p>
+        </div>
+        <div class="card">
+          <h3>With Isolyn</h3>
+          <p>An operator registers each workload by SHA-256 digest and sets the policy. A request states what it needs. Isolyn picks a runtime that can guarantee it, or refuses the request. Every runtime returns the same result format, and capacity is released only after cleanup is confirmed.</p>
+        </div>
+      </div>
+      <p class="measure muted small" style="margin-top:1.25rem">Isolyn uses Wasmtime and gVisor; it does not replace them. Calling them directly gives you more control and avoids Isolyn's overhead. The <a href="/examples/">examples</a> compare the two approaches.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="architecture">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="architecture">How it works</h2>
+        <p>One engine sits behind the Rust library, the CLI and the loopback HTTP service. All three share one request and result contract.</p>
+      </div>
+      <ol class="steps">
+        <li><h3>Register</h3><p>The operator registers each workload by name and SHA-256 digest. A changed artifact is refused.</p></li>
+        <li><h3>Select</h3><p>Policy is deny-by-default. A request can narrow it, never widen it. A runtime is chosen only if it can meet every requirement.</p></li>
+        <li><h3>Admit</h3><p>A bounded worker pool and queue. When both are full, the request is refused at once with <code>queue_full</code>.</p></li>
+        <li><h3>Run and confirm</h3><p>Limits are enforced per runtime. The result is final only after teardown; a worker whose cleanup cannot be confirmed is quarantined.</p></li>
+      </ol>
+      <figure class="diagram" style="margin-top:1.5rem">
+        <img src="/assets/site/architecture.svg" width="880" height="500" alt="Isolyn architecture. The Rust library, the CLI and the loopback HTTP service share one contract. The engine checks pinned artifacts, applies deny-by-default policy and selects a runtime, admits work through a bounded worker pool, and returns a result only after cleanup is confirmed. Work runs on Wasmtime in process, or in a fresh gVisor sandbox per execution on Linux AMD64. Nothing falls back to host execution.">
+      </figure>
+      <p style="margin-top:1rem"><a href="/architecture/">Read the architecture</a></p>
+    </div>
+  </section>
+
+  <section class="alt" aria-labelledby="runtimes">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="runtimes">Two runtimes, two different boundaries</h2>
+        <p>Each runtime declares what it can guarantee. A request that needs a guarantee a runtime lacks is never sent to that runtime.</p>
+      </div>
+      <div class="grid grid-2">
+        <div class="card runtime">
+          <h3>Wasmtime</h3>
+          <p class="meta">WebAssembly, in process</p>
+          <ul>
+            <li>WASI Preview 1 command modules</li>
+            <li>A fresh instance for every execution</li>
+            <li>Deadline, guest linear-memory and output limits</li>
+            <li>No network, host filesystem or environment unless policy allows it</li>
+            <li>Linux AMD64 and ARM64; macOS ARM64 for development</li>
+          </ul>
+          <p class="caveat">The guest runs inside the host process. Interruption is cooperative, so host work can overrun a deadline. Memory limits cover the guest's linear memory, not host memory.</p>
+        </div>
+        <div class="card runtime">
+          <h3>gVisor</h3>
+          <p class="meta">Isolated Linux execution</p>
+          <ul>
+            <li>Operator-registered, statically linked, non-PIE Linux AMD64 executables</li>
+            <li>Isolyn generates the OCI bundles; requests cannot change them</li>
+            <li>A fresh sandbox for every execution, with the pinned <code>runsc</code> release</li>
+            <li>cgroup v2 memory, CPU and task limits; zero swap</li>
+            <li>Sandbox-local loopback only, no external network</li>
+          </ul>
+          <p class="caveat">Linux AMD64 only, with an operator-managed root worker and delegated cgroup v2. It does not run container images, dynamically linked programs or arbitrary uploads.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="capabilities">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="capabilities">What it does</h2>
+        <p>Each item below is implemented in 0.1.0. The security guarantees among them are mapped to named tests in the <a href="/docs/security/security-verification.html">security verification matrix</a>.</p>
+      </div>
+      <dl class="capabilities">
+        <div><dt>Policy-driven runtime selection</dt><dd>Runtimes are tried in the operator's priority order, and the result reports why each candidate was or was not chosen.</dd></div>
+        <div><dt>Fail-closed requirement matching</dt><dd>If no runtime can meet a request, it is refused with a stable error code. Nothing falls back to the host.</dd></div>
+        <div><dt>Artifact integrity</dt><dd>Every artifact is checked against its pinned SHA-256 before it is compiled or run.</dd></div>
+        <div><dt>Bounded admission</dt><dd>Fixed worker and queue sizes. Excess work gets <code>queue_full</code> instead of waiting without limit.</dd></div>
+        <div><dt>Runtime-specific limits</dt><dd>Deadline, memory and output limits, enforced as each runtime allows. Requests may lower the operator's ceilings, never raise them.</dd></div>
+        <div><dt>Cancellation and deadlines</dt><dd>A caller can cancel; a deadline includes queue time. Each ends with its own outcome.</dd></div>
+        <div><dt>Output truncation</dt><dd>Output beyond the limit is cut off and flagged as truncated.</dd></div>
+        <div><dt>Structured results</dt><dd>One JSON result for the library, CLI and HTTP: outcome, exit code, output, the runtime decision and timings.</dd></div>
+        <div><dt>Cleanup-aware capacity</dt><dd>A worker returns to the pool only after its cleanup is confirmed.</dd></div>
+        <div><dt>Worker quarantine</dt><dd>If cleanup cannot be confirmed, the result is <code>cleanup_failed</code> and the worker is never reused. Its capacity returns only on restart.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="alt" aria-labelledby="developers">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="developers">For developers</h2>
+        <p>Use it as a Rust library, from the command line, or through a local HTTP API. Three complete examples run in CI against the published release.</p>
+      </div>
+      <div class="grid grid-3">
+        <div class="card">
+          <h3>Tools for AI agents</h3>
+          <p>A Python runner calls registered WASI tools on untrusted input over the local HTTP API. It shows deadlines, truncation and the refusal of a tool that asks for the network.</p>
+          <p><a href="/examples/#agent-tools">Example E1</a></p>
+        </div>
+        <div class="card">
+          <h3>Plugins in a Rust application</h3>
+          <p>A standalone host on <code>isolyn = "=0.1.0"</code> runs operator-approved plugins. It refuses a tampered plugin and shows limits, cancellation and bounded concurrency.</p>
+          <p><a href="/examples/#plugin-host">Example E2</a></p>
+        </div>
+        <div class="card">
+          <h3>Mixed-runtime backend jobs</h3>
+          <p>A queue worker runs WebAssembly and native Linux jobs through one service, with requeueing on <code>queue_full</code>. It runs on gVisor when a job requires it.</p>
+          <p><a href="/examples/#job-worker">Example E3</a></p>
+        </div>
+      </div>
+      <p style="margin-top:1.25rem"><a href="/docs/guide/getting-started.html">Getting started</a> · <a href="/docs/guide/examples.html">Integration examples guide</a> · <a href="/docs/guide/troubleshooting.html">Troubleshooting</a> · <a href="/docs/reference/api.html">CLI and HTTP API</a></p>
+    </div>
+  </section>
+
+  <section aria-labelledby="performance">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="performance">Measured overhead</h2>
+        <p>These figures come from GitHub-hosted runners on the release revision. Each links to its run and its conditions. They are not general speed claims.</p>
+      </div>
+      <div class="grid grid-3">
+        <div class="card">
+          <h3>Warm Wasm execution</h3>
+          <p>122.3 µs through Isolyn against 121.9 µs through Wasmtime directly, p50, for a matched 256-byte echo.</p>
+          <p class="small muted"><a href="/performance/#wasm">Conditions</a></p>
+        </div>
+        <div class="card">
+          <h3>Fresh gVisor sandbox</h3>
+          <p>A median of 88.8 ms through Isolyn against 87.3 ms through <code>runsc</code> directly, over 12 sandboxes of a static echo.</p>
+          <p class="small muted"><a href="/performance/#gvisor">Conditions</a></p>
+        </div>
+        <div class="card">
+          <h3>Local HTTP service</h3>
+          <p>A median of 113 µs per request over the library, measured as 300 paired trials on a persistent connection.</p>
+          <p class="small muted"><a href="/performance/#http">Conditions</a></p>
+        </div>
+      </div>
+      <p class="muted small" style="margin-top:1.25rem">Some systems are faster for some work. nsjail, which shares the host kernel, started a fresh jail about 20 times faster than Isolyn started a fresh gVisor sandbox. Systems that reuse instances are faster too. <a href="/performance/">All results and their limits</a></p>
+    </div>
+  </section>
+
+  <section class="alt" aria-labelledby="security">
+    <div class="wrap">
+      <div class="notice">
+        <h2 id="security" style="font-size:1.3rem"><strong>Experimental pre-release</strong></h2>
+        <p>Isolyn 0.1.0 has not been independently security reviewed and is not intended for hostile multi-tenant production use. Its tests are not an audit. The Wasmtime runtime shares the host process, and the HTTP service is a loopback service without authentication.</p>
+        <p><a href="/security/">Security model and limitations</a> · <a href="/docs/security/threat-model.html">Threat model</a> · <a href="/docs/project/SECURITY.html">Report a vulnerability</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="open-source">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="open-source">Open source</h2>
+        <p>Isolyn is developed in public under the Apache-2.0 licence. Releases carry SHA-256 checksums, SBOMs and build provenance.</p>
+      </div>
+      <ul class="links">
+        <li><a href="https://github.com/aamirabid-org/isolyn">GitHub repository</a></li>
+        <li><a href="https://github.com/aamirabid-org/isolyn/releases/tag/v0.1.0">Release v0.1.0</a></li>
+        <li><a href="https://crates.io/crates/isolyn">crates.io</a></li>
+        <li><a href="https://docs.rs/isolyn">API documentation on docs.rs</a></li>
+        <li><a href="/docs/project/CONTRIBUTING.html">Contributing</a></li>
+        <li><a href="https://github.com/aamirabid-org/isolyn/discussions">GitHub Discussions</a></li>
+        <li><a href="/docs/project/SUPPORT.html">Support</a></li>
+        <li><a href="/docs/project/SECURITY.html">Security policy</a></li>
+        <li><a href="https://github.com/aamirabid-org/isolyn/blob/main/BRAND_LICENSE.md">Brand licence</a></li>
+      </ul>
+    </div>
+  </section>
+</main>
+<!--#footer-->
+</body>
+</html>

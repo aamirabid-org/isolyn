@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture — Isolyn</title>
+<meta name="description" content="How Isolyn registers pinned workloads, selects a runtime by policy and requirements, admits work through a bounded pool, enforces limits on Wasmtime and gVisor, and confirms cleanup before releasing capacity.">
+<link rel="canonical" href="https://isolyn.dev/architecture/">
+<!--#head-->
+</head>
+<body>
+<!--#header-->
+<main id="main">
+  <section class="page-hero">
+    <div class="wrap">
+      <p class="eyebrow">Architecture</p>
+      <h1>One contract in front of two runtimes</h1>
+      <p class="lead">Isolyn is a single Rust crate. Its engine registers pinned workloads, chooses a runtime that can meet each request, bounds how much work runs at once, and reports a result only after the runtime has cleaned up.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="overview">
+    <div class="wrap">
+      <h2 id="overview" class="measure">Components</h2>
+      <figure class="diagram">
+        <img src="/assets/site/architecture.svg" width="880" height="500" alt="Isolyn architecture. The Rust library, the CLI and the loopback HTTP service share one contract. The engine checks pinned artifacts, applies deny-by-default policy and selects a runtime, admits work through a bounded worker pool, and returns a result only after cleanup is confirmed. Work runs on Wasmtime in process, or in a fresh gVisor sandbox per execution on Linux AMD64. Nothing falls back to host execution.">
+        <figcaption>The same diagram is in the <a href="/docs/architecture/architecture.html">architecture document</a>, which also describes the implementation in more detail.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="alt" aria-labelledby="interfaces">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="interfaces">Interfaces</h2>
+        <p>All three interfaces use the same engine. Selection, policy, admission and cancellation are decided there, not in the interface.</p>
+      </div>
+      <div class="grid grid-3">
+        <div class="card"><h3>Rust library</h3><p>The <code>isolyn</code> crate. Embed the managed engine in your service, or use a runtime's executor directly.</p><p><a href="https://docs.rs/isolyn">API on docs.rs</a></p></div>
+        <div class="card"><h3>CLI</h3><p><code>isolyn check</code> validates a configuration and its artifacts. <code>isolyn run</code> executes one request. <code>isolyn serve</code> starts the service.</p><p><a href="/docs/reference/api.html">CLI reference</a></p></div>
+        <div class="card"><h3>Loopback HTTP service</h3><p>HTTP/1.1 on a loopback address, with <code>/v1/executions</code> and <code>/v1/health</code> and a JSON schema. It has no authentication or TLS: it is for callers on the same host.</p><p><a href="/docs/reference/api.html">HTTP API</a></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="lifecycle">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="lifecycle">The life of a request</h2>
+      </div>
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>1. Registration</h3>
+          <p>The operator's configuration lists each artifact with its runtime and SHA-256 digest. Each worker reads and prepares every artifact at startup and rejects any whose digest does not match. A workload name can have a WebAssembly variant and a native variant.</p>
+        </div>
+        <div class="card">
+          <h3>2. Policy and selection</h3>
+          <p>The operator sets the permitted runtimes in priority order, mandatory requirements and resource ceilings. A request names a workload, its input, optional lower limits and its requirements, such as network denied or a gVisor sandbox. A runtime is selected only if it can guarantee every requirement. Otherwise the request is refused with <code>no_eligible_runtime</code> or <code>conflicting_requirements</code>, and the response explains each runtime's status.</p>
+        </div>
+        <div class="card">
+          <h3>3. Admission</h3>
+          <p>Worker counts cap concurrency per runtime, and <code>max_in_flight</code> and <code>max_queued</code> cap the total. A request that finds no free slot is refused at once with <code>queue_full</code>. Queue pressure never moves a request to another runtime. The deadline counts from submission, so it includes time spent queued.</p>
+        </div>
+        <div class="card">
+          <h3>4. Execution</h3>
+          <p>Each execution starts fresh: a new Wasmtime instance, or a new gVisor sandbox. Limits on time, memory and output are enforced by the runtime that runs it. A caller can cancel at any point. The outcome is one of <code>succeeded</code>, <code>guest_failed</code>, <code>timed_out</code>, <code>cancelled</code>, <code>resource_exhausted</code> or <code>infrastructure_error</code>.</p>
+        </div>
+        <div class="card">
+          <h3>5. Cleanup and capacity</h3>
+          <p>A worker returns to the pool only after its runtime confirms cleanup. For gVisor, that means the workload cgroup, runtime state, scratch mounts and files are confirmed gone. If that cannot be confirmed, the result is <code>cleanup_failed</code> with the original outcome kept. The worker is quarantined and its slot stays charged until the engine restarts.</p>
+        </div>
+        <div class="card">
+          <h3>6. Result</h3>
+          <p>One JSON document, the same for the library, CLI and HTTP. It contains the outcome, exit code, output with truncation flags, the artifact digest, the runtime decision, and admission and elapsed times.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" aria-labelledby="boundaries">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="boundaries">Runtime boundaries</h2>
+        <p>The two runtimes isolate work in different ways and enforce limits differently. Isolyn reports these differences instead of hiding them.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col"></th><th scope="col">Wasmtime</th><th scope="col">gVisor</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Artifact</th><td>WASI Preview 1 command module</td><td>Statically linked, non-PIE Linux AMD64 executable. Isolyn generates both OCI bundles.</td></tr>
+            <tr><th scope="row">Boundary</th><td>WebAssembly sandbox inside the host process</td><td>User-space kernel (runsc, systrap) in a fresh sandbox per execution</td></tr>
+            <tr><th scope="row">Memory</th><td>Guest linear memory only, not host memory</td><td>cgroup v2 memory limit, zero swap</td></tr>
+            <tr><th scope="row">Deadline</th><td>Cooperative epoch interruption. Synchronous host work can overrun it.</td><td>Supervised. The workload cgroup is killed at the deadline.</td></tr>
+            <tr><th scope="row">Network</th><td>None</td><td>Sandbox-local loopback only. Requests that need total denial are not sent here.</td></tr>
+            <tr><th scope="row">Platforms</th><td>Linux AMD64 and ARM64; macOS ARM64 for development</td><td>Linux AMD64, operator-managed root worker, pinned runsc <code>20261207.3</code>, delegated cgroup v2</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">Sources: <a href="/docs/reference/execution-contract.html">execution contract</a>, <a href="/docs/reference/gvisor.html">gVisor runtime and operator setup</a>, <a href="/docs/guide/limitations.html">limitations</a>.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="not-in-scope">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="not-in-scope">Out of scope</h2>
+        <p>Isolyn runs short-lived, operator-registered workloads on one host. It does not provide:</p>
+      </div>
+      <ul class="measure">
+        <li>container images, image pulls or arbitrary uploads from callers;</li>
+        <li>interactive or persistent sessions, file APIs or warm instances;</li>
+        <li>distributed scheduling, GPUs, microVMs or other runtimes;</li>
+        <li>an authenticated remote service, or public multi-tenant hosting.</li>
+      </ul>
+      <p>Design records: <a href="/docs/architecture/architecture.html">architecture</a> · <a href="/docs/architecture/prd.html">product requirements</a> · <a href="/docs/architecture/adr/README.html">architecture decisions</a></p>
+    </div>
+  </section>
+</main>
+<!--#footer-->
+</body>
+</html>

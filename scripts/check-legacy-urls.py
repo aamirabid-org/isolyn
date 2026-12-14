@@ -1,18 +1,26 @@
 #!/usr/bin/env python3
-"""Check that the documentation reorganisation broke no old address.
+"""Check that moving the documentation under /docs/ broke no old address.
 
-  check-legacy-urls.py BOOK_DIR
-      Every URL in docs/records/m7/LEGACY_URLS.txt exists in the built site.
-      If it is a redirect page, its target exists, is not itself a redirect,
-      and is the page docs/records/PATH_MANIFEST.tsv moved it to.
+  check-legacy-urls.py SITE_DIR
+      Checks the output of scripts/build-site.py against
+      docs/records/m7/URL_MIGRATION.tsv. The manifest must cover every URL in
+      LEGACY_URLS.txt (before L1) and L2_URL_INVENTORY.txt (before L2). Then,
+      by action: a landing URL is a website page; a redirect URL is a
+      redirect page whose target is the manifest's, exists and is not itself
+      a redirect, and agrees with PATH_MANIFEST.tsv for pages L1 moved; a
+      copied file has the same bytes as its source under docs/ and as its
+      copy under /docs/; a hashed or generated file, if present, equals its
+      /docs/ copy and the bytes served before L2 (L2_URL_INVENTORY.txt).
   check-legacy-urls.py --site URL
-      The same against the deployed site, over HTTPS: each URL answers 200.
+      The deployed site, over HTTPS: each URL the manifest keeps answers 200,
+      and each redirect page names the manifest's target, which answers 200.
   check-legacy-urls.py --release REF
       Every docs/ path the README at REF links to exists, including its
       section anchors; and every file under docs/ at REF is either still at
       its path or listed in the manifest with its new path present.
 """
 
+import hashlib
 import os
 import re
 import subprocess
@@ -23,13 +31,13 @@ import urllib.request
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
 LEGACY = os.path.join(ROOT, "docs", "records", "m7", "LEGACY_URLS.txt")
+INVENTORY = os.path.join(ROOT, "docs", "records", "m7", "L2_URL_INVENTORY.txt")
+MIGRATION = os.path.join(ROOT, "docs", "records", "m7", "URL_MIGRATION.tsv")
 MANIFEST = os.path.join(ROOT, "docs", "records", "PATH_MANIFEST.tsv")
 REFRESH = re.compile(r'<meta http-equiv="refresh" content="0; url=([^"]+)">')
-
-
-def legacy_paths():
-    with open(LEGACY, encoding="utf-8") as f:
-        return [line.split("\t")[0] for line in f if line.startswith("/")]
+SCRIPT = re.compile(r'<script>location\.replace\("([^"]+)" \+ location\.hash\);</script>')
+CANONICAL = re.compile(r'<link rel="canonical" href="([^"]+)">')
+SITE = "https://isolyn.dev"
 
 
 def manifest():
@@ -50,32 +58,102 @@ def moved_pages():
     return pages
 
 
-def check_book(book):
+def listed(path):
+    with open(path, encoding="utf-8") as f:
+        return {line.split("\t")[0].rstrip("\n") for line in f if line.startswith("/")}
+
+
+def migration():
+    rows = []
+    with open(MIGRATION, encoding="utf-8") as f:
+        for line in f:
+            if not line.startswith(("#", "old_url\t")):
+                rows.append(line.rstrip("\n").split("\t"))
+    return rows
+
+
+def contents(path):
+    with open(path, "rb") as f:
+        return f.read()
+
+
+def is_redirect(path):
+    return path.endswith(".html") and REFRESH.search(contents(path).decode("utf-8", "replace")) is not None
+
+
+def check_dir(site):
+    rows = migration()
+    errors = []
+    covered = {row[0] for row in rows}
+    for name, urls in (("LEGACY_URLS.txt", listed(LEGACY)), ("L2_URL_INVENTORY.txt", listed(INVENTORY))):
+        for url in sorted(urls - covered):
+            errors.append(f"{url} from {name} is not in URL_MIGRATION.tsv")
     moved = moved_pages()
-    errors, direct, redirected = [], 0, 0
-    for url in legacy_paths():
-        path = url + "index.html" if url.endswith("/") else url
-        local = os.path.join(book, path.lstrip("/"))
-        if not os.path.isfile(local):
-            errors.append(f"{url}: not in the site")
-            continue
-        text = open(local, encoding="utf-8", errors="replace").read() if local.endswith(".html") else ""
-        target = REFRESH.search(text)
-        if not target:
-            if url in moved:
-                errors.append(f"{url}: moved, but served without a redirect")
-            direct += 1
-            continue
-        resolved = "/" + os.path.normpath(os.path.join(os.path.dirname(path), target.group(1))).lstrip("/")
-        if resolved != moved.get(url):
-            errors.append(f"{url}: redirects to {resolved}, manifest says {moved.get(url)}")
-        elif not os.path.isfile(os.path.join(book, resolved.lstrip("/"))):
-            errors.append(f"{url}: redirect target {resolved} is not in the site")
-        elif REFRESH.search(open(os.path.join(book, resolved.lstrip("/")), encoding="utf-8").read()):
-            errors.append(f"{url}: redirect target {resolved} is itself a redirect")
+    before = {}
+    with open(INVENTORY, encoding="utf-8") as f:
+        for line in f:
+            if line.startswith("/"):
+                fields = line.rstrip("\n").split("\t")
+                before[fields[0]] = fields[3]
+    counts = {}
+    absent = []
+    for old, action, new, *_ in rows:
+        local = os.path.join(site, old.lstrip("/"))
+        if old.endswith("/"):
+            local = os.path.join(local, "index.html")
+        present = os.path.isfile(local)
+        if action == "landing":
+            if not present or is_redirect(local):
+                errors.append(f"{old}: should be a website page")
+        elif action == "redirect":
+            if not present:
+                errors.append(f"{old}: no redirect page")
+                continue
+            text = contents(local).decode("utf-8")
+            targets = {m.group(1) for m in (REFRESH.search(text), SCRIPT.search(text)) if m}
+            canonical = CANONICAL.search(text)
+            if targets != {new}:
+                errors.append(f"{old}: redirects to {sorted(targets)}, manifest says {new}")
+            elif not canonical or canonical.group(1) != SITE + new:
+                errors.append(f"{old}: canonical link is not {SITE + new}")
+            elif '<meta name="robots" content="noindex">' not in text:
+                errors.append(f"{old}: redirect page is not noindex")
+            elif old in moved and new != "/docs" + moved[old]:
+                errors.append(f"{old}: PATH_MANIFEST.tsv moved it to {moved[old]}, manifest says {new}")
+            elif not os.path.isfile(os.path.join(site, new.lstrip("/"))):
+                errors.append(f"{old}: target {new} is not in the site")
+            elif is_redirect(os.path.join(site, new.lstrip("/"))):
+                errors.append(f"{old}: target {new} is itself a redirect")
+        elif action == "copy":
+            source = os.path.join(ROOT, "docs", old.lstrip("/"))
+            copy = os.path.join(site, "docs", old.lstrip("/"))
+            if not present:
+                errors.append(f"{old}: not in the site")
+            elif contents(local) != contents(source):
+                errors.append(f"{old}: differs from docs{old}")
+            elif not os.path.isfile(copy) or contents(copy) != contents(local):
+                errors.append(f"{old}: differs from or is missing at /docs{old}")
+        elif action in ("hashed", "generated"):
+            if not present:
+                absent.append(old)
+                counts[action + " (not served)"] = counts.get(action + " (not served)", 0) + 1
+                continue
+            copy = os.path.join(site, new.lstrip("/"))
+            if not os.path.isfile(copy) or contents(copy) != contents(local):
+                errors.append(f"{old}: differs from or is missing at {new}")
+            elif hashlib.sha256(contents(local)).hexdigest() != before.get(old):
+                errors.append(f"{old}: bytes differ from those served before L2")
         else:
-            redirected += 1
-    return errors, f"{direct} served at their old path, {redirected} redirected to their new page"
+            errors.append(f"{old}: unknown action {action}")
+            continue
+        counts[action] = counts.get(action, 0) + 1
+    legacy_absent = sorted(set(absent) & listed(LEGACY))
+    for url in legacy_absent:
+        print(f"legacy URLs: not served, content changed or no longer generated: {url} (listed in LEGACY_URLS.txt)")
+    for url in sorted(set(absent) - listed(LEGACY)):
+        print(f"legacy URLs: not served, content changed or no longer generated: {url}")
+    summary = ", ".join(f"{n} {a}" for a, n in sorted(counts.items()))
+    return errors, f"{len(rows)} URLs: {summary}; {len(legacy_absent)} of them from LEGACY_URLS.txt"
 
 
 def fetch(url):
@@ -89,27 +167,29 @@ def fetch(url):
 
 def check_site(base):
     base = base.rstrip("/")
-    moved = moved_pages()
-    errors, direct, redirected = [], 0, 0
-    for url in legacy_paths():
-        status, body = fetch(base + url)
+    errors, served, redirected, skipped = [], 0, 0, 0
+    for old, action, new, *_ in migration():
+        status, body = fetch(base + old)
+        if action in ("hashed", "generated") and status == 404:
+            skipped += 1
+            continue
         if status != 200:
-            errors.append(f"{url}: HTTP {status}")
+            errors.append(f"{old}: HTTP {status}")
             continue
-        target = REFRESH.search(body.decode("utf-8", "replace")) if url.endswith(".html") else None
-        if not target:
-            direct += 1
+        if action != "redirect":
+            served += 1
             continue
-        resolved = urllib.parse.urljoin(base + url, target.group(1))
-        if resolved != base + moved.get(url, ""):
-            errors.append(f"{url}: redirects to {resolved}")
+        target = REFRESH.search(body.decode("utf-8", "replace"))
+        if not target or target.group(1) != new:
+            errors.append(f"{old}: redirect page does not point to {new}")
             continue
-        status, _ = fetch(resolved)
+        status, _ = fetch(base + new)
         if status != 200:
-            errors.append(f"{url}: redirect target {resolved} answers HTTP {status}")
+            errors.append(f"{old}: redirect target {new} answers HTTP {status}")
         else:
             redirected += 1
-    return errors, f"{direct} served at their old path, {redirected} redirected and their targets answer 200"
+    return errors, (f"{served} served at their old URL, {redirected} redirect pages whose targets answer 200, "
+                    f"{skipped} build files no longer served")
 
 
 def slugs(path):
@@ -155,7 +235,7 @@ def check_release(ref):
 def main():
     args = sys.argv[1:]
     if len(args) == 1 and not args[0].startswith("--"):
-        errors, summary = check_book(args[0])
+        errors, summary = check_dir(args[0])
     elif len(args) == 2 and args[0] == "--site":
         errors, summary = check_site(args[1])
     elif len(args) == 2 and args[0] == "--release":

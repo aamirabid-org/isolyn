@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security model and limitations — Isolyn</title>
+<meta name="description" content="Isolyn's security model: what it trusts, what each runtime enforces and does not, how the guarantees are tested, how dependencies are checked and how to report a vulnerability. Experimental and not independently reviewed.">
+<link rel="canonical" href="https://isolyn.dev/security/">
+<!--#head-->
+</head>
+<body>
+<!--#header-->
+<main id="main">
+  <section class="page-hero">
+    <div class="wrap">
+      <p class="eyebrow">Security</p>
+      <h1>Security model and limitations</h1>
+      <div class="notice measure">
+        <p><strong>Experimental pre-release.</strong> Isolyn 0.1.0 has not been independently security reviewed and is not intended for hostile multi-tenant production use. Its tests check named controls; they are not an audit.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" aria-labelledby="trust">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="trust">What is trusted</h2>
+        <p>Guest artifacts and their input are untrusted. The host operator, the kernel, the selected runtime, the artifact registry, the configuration and the HTTP callers are trusted. Escapes from a sandbox, side channels, vulnerabilities in the kernel or a runtime, and host-level denial of service remain residual risks.</p>
+      </div>
+      <p><a href="/docs/security/threat-model.html">Threat model</a></p>
+    </div>
+  </section>
+
+  <section aria-labelledby="guarantees">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="guarantees">What is enforced</h2>
+        <p>Each guarantee is enforced per execution and mapped to named tests in the <a href="/docs/security/security-verification.html">security verification matrix</a>. CI fails if the matrix names a test that does not exist.</p>
+      </div>
+      <dl class="capabilities">
+        <div><dt>Deny by default</dt><dd>No network, host filesystem or inherited environment unless the operator's policy allows it. A request can narrow policy, never widen it.</dd></div>
+        <div><dt>Pinned artifacts</dt><dd>Workloads are registered by name and SHA-256 digest. A mismatched artifact is rejected.</dd></div>
+        <div><dt>Limits</dt><dd>Deadline, memory and output limits, enforced as each runtime allows (see below). Excess output is cut off and flagged.</dd></div>
+        <div><dt>Fail closed</dt><dd>A runtime that cannot meet a request rejects it with a stable error code. Nothing falls back to the host.</dd></div>
+        <div><dt>Confirmed cleanup</dt><dd>A result is final only after teardown. If cleanup fails, the result is <code>cleanup_failed</code> and the worker is quarantined.</dd></div>
+        <div><dt>Bounded admission</dt><dd>The worker pool and queue are bounded. Excess work is refused with <code>queue_full</code>.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="alt" aria-labelledby="boundaries">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="boundaries">The two boundaries are not equivalent</h2>
+        <p>Neither boundary is a virtual machine, and they should not be treated as interchangeable security levels.</p>
+      </div>
+      <div class="grid grid-2">
+        <div class="card runtime">
+          <h3>Wasmtime</h3>
+          <ul>
+            <li>Runs inside the host process. A Wasmtime defect that escapes the sandbox reaches that process.</li>
+            <li>Memory limits apply to the guest's linear memory, not to host memory.</li>
+            <li>Interruption is cooperative: synchronous native or operating-system work can overrun a deadline.</li>
+            <li>No sockets and no preopened directories.</li>
+          </ul>
+        </div>
+        <div class="card runtime">
+          <h3>gVisor</h3>
+          <ul>
+            <li>Guest system calls are served by gVisor's user-space kernel, in a fresh sandbox per execution.</li>
+            <li>cgroup v2 memory, CPU and task limits, zero swap, a read-only root, no host mounts, no capabilities and a non-root workload user.</li>
+            <li>Sandbox-local loopback only, never external networking.</li>
+            <li>Needs an operator-managed root worker on a dedicated Linux AMD64 host. gVisor's supervisor costs fall partly outside the workload's cgroup.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="service">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="service">The HTTP service is local</h2>
+        <p>The service binds to loopback only and has no authentication, TLS or HTTP/2. It trusts local callers. Its controls target untrusted web content and other local processes that can reach loopback, and resource exhaustion through the transport. Do not expose it as a remote service.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" aria-labelledby="cleanup">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="cleanup">How cleanup failure was tested</h2>
+        <p>On disposable runners, a fault was injected into each cleanup step the gVisor launcher confirms. Each fault kept the original outcome, retired only the affected worker, kept its capacity charged and was reported by health while the other worker kept serving. The integration examples only simulate <code>cleanup_failed</code>, and label it as simulated.</p>
+      </div>
+      <p><a href="/docs/reference/gvisor.html#m5-cleanup-fault-verification">Cleanup fault verification</a></p>
+    </div>
+  </section>
+
+  <section aria-labelledby="supply-chain">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="supply-chain">Dependencies and releases</h2>
+        <p>Every engineering change runs <code>cargo-deny</code> and <code>cargo-audit</code> against the locked dependency graph, with pinned versions of both tools. Release archives carry SHA-256 checksums, CycloneDX SBOMs and build provenance attestations.</p>
+      </div>
+      <p><a href="/docs/security/dependencies.html">Dependency policy</a> · <a href="/docs/guide/compatibility.html#prebuilt-binaries">Verifying a release</a></p>
+    </div>
+  </section>
+
+  <section class="alt" aria-labelledby="report">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="report">Reporting a vulnerability</h2>
+        <p>Use GitHub private vulnerability reporting: open the repository's Security tab and choose "Report a vulnerability". If you cannot use GitHub, email <a href="mailto:security@isolyn.dev">security@isolyn.dev</a>. Do not open a public issue, pull request or discussion.</p>
+      </div>
+      <p><a href="/docs/project/SECURITY.html">Security policy</a> · <a href="/docs/guide/limitations.html">All limitations</a></p>
+    </div>
+  </section>
+</main>
+<!--#footer-->
+</body>
+</html>
