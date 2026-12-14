@@ -213,7 +213,8 @@ def slugs(path):
 def check_release(ref):
     errors = []
     readme = subprocess.check_output(["git", "-C", ROOT, "show", f"{ref}:README.md"], text=True)
-    links = sorted(set(re.findall(r'(?:\]\(|src=")(docs/[^)"\s]+)', readme)))
+    occurrences = re.findall(r'(?:\]\(|src="|srcset=")(docs/[^)"\s]+)', readme)
+    links = sorted(set(occurrences))
     for link in links:
         path, _, anchor = link.partition("#")
         local = os.path.join(ROOT, path)
@@ -234,7 +235,7 @@ def check_release(ref):
             kept += 1
         else:
             errors.append(f"{path} from {ref} is neither present nor in the manifest")
-    return errors, (f"{len(links)} README links at {ref} resolve; of its {len(files)} files under docs/, "
+    return errors, (f"{len(occurrences)} README links at {ref} to docs/, {len(links)} distinct, all resolve; of its {len(files)} files under docs/, "
                     f"{kept} are at their path and {relocated} moved as the manifest records")
 
 
