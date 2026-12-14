@@ -41,7 +41,7 @@
       </div>
       <div>
         <p class="code-title"><span>Install from crates.io and run a pinned module</span><a href="/docs/guide/getting-started.html#2b-cratesio">Full guide</a></p>
-<pre><code>cargo install isolyn --version 0.1.0 --locked --features cli
+<pre tabindex="0"><code>cargo install isolyn --version 0.1.0 --locked --features cli
 base=https://raw.githubusercontent.com/aamirabid-org/isolyn/v0.1.0/docs/api/examples
 curl -fsSLO "$base/isolyn.toml"
 curl -fsSLO "$base/echo.wasm"
@@ -86,7 +86,7 @@ printf 'hello' | isolyn run --config isolyn.toml --workload echo
         <li><h3>Admit</h3><p>A bounded worker pool and queue. When both are full, the request is refused at once with <code>queue_full</code>.</p></li>
         <li><h3>Run and confirm</h3><p>Limits are enforced per runtime. The result is final only after teardown; a worker whose cleanup cannot be confirmed is quarantined.</p></li>
       </ol>
-      <figure class="diagram" style="margin-top:1.5rem">
+      <figure class="diagram" style="margin-top:1.5rem" tabindex="0" aria-label="Architecture diagram">
         <img src="/assets/site/architecture.svg" width="880" height="500" alt="Isolyn architecture. The Rust library, the CLI and the loopback HTTP service share one contract. The engine checks pinned artifacts, applies deny-by-default policy and selects a runtime, admits work through a bounded worker pool, and returns a result only after cleanup is confirmed. Work runs on Wasmtime in process, or in a fresh gVisor sandbox per execution on Linux AMD64. Nothing falls back to host execution.">
       </figure>
       <p style="margin-top:1rem"><a href="/architecture/">Read the architecture</a></p>

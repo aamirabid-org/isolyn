@@ -161,7 +161,7 @@ no claim of equal or greater security is made. Methods and raw data are in
 
 ## Platforms
 
-| | Wasmtime | gVisor |
+| Platform | Wasmtime | gVisor |
 |---|---|---|
 | Linux AMD64 | Verified | Verified (prepared root worker, runsc `20261207.3`) |
 | Linux ARM64 | Verified | Refused |

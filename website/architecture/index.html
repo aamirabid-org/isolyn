@@ -22,7 +22,7 @@
   <section aria-labelledby="overview">
     <div class="wrap">
       <h2 id="overview" class="measure">Components</h2>
-      <figure class="diagram">
+      <figure class="diagram" tabindex="0" aria-label="Architecture diagram">
         <img src="/assets/site/architecture.svg" width="880" height="500" alt="Isolyn architecture. The Rust library, the CLI and the loopback HTTP service share one contract. The engine checks pinned artifacts, applies deny-by-default policy and selects a runtime, admits work through a bounded worker pool, and returns a result only after cleanup is confirmed. Work runs on Wasmtime in process, or in a fresh gVisor sandbox per execution on Linux AMD64. Nothing falls back to host execution.">
         <figcaption>The same diagram is in the <a href="/docs/architecture/architecture.html">architecture document</a>, which also describes the implementation in more detail.</figcaption>
       </figure>
@@ -83,9 +83,9 @@
         <h2 id="boundaries">Runtime boundaries</h2>
         <p>The two runtimes isolate work in different ways and enforce limits differently. Isolyn reports these differences instead of hiding them.</p>
       </div>
-      <div class="table-wrap">
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Runtime boundaries table">
         <table>
-          <thead><tr><th scope="col"></th><th scope="col">Wasmtime</th><th scope="col">gVisor</th></tr></thead>
+          <thead><tr><th scope="col">Property</th><th scope="col">Wasmtime</th><th scope="col">gVisor</th></tr></thead>
           <tbody>
             <tr><th scope="row">Artifact</th><td>WASI Preview 1 command module</td><td>Statically linked, non-PIE Linux AMD64 executable. Isolyn generates both OCI bundles.</td></tr>
             <tr><th scope="row">Boundary</th><td>WebAssembly sandbox inside the host process</td><td>User-space kernel (runsc, systrap) in a fresh sandbox per execution</td></tr>

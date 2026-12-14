@@ -32,7 +32,7 @@
 
       <h3 id="cli">Command line</h3>
       <p class="code-title"><span>From the getting-started guide, run in CI against the published crate</span><a href="/docs/guide/getting-started.html#2b-cratesio">Source</a></p>
-<pre><code>cargo install isolyn --version 0.1.0 --locked --features cli
+<pre tabindex="0"><code>cargo install isolyn --version 0.1.0 --locked --features cli
 isolyn check --config isolyn.toml
 printf 'hello' | isolyn run --config isolyn.toml --workload echo
 <span class="c"># exit status 0 for succeeded, 1 for another outcome,
@@ -40,7 +40,7 @@ printf 'hello' | isolyn run --config isolyn.toml --workload echo
 
       <h3 id="http" style="margin-top:2rem">Local HTTP API</h3>
       <p class="code-title"><span>From <code>docs/api/examples/curl.sh</code>, run in CI against <code>isolyn serve</code></span><a href="https://github.com/aamirabid-org/isolyn/blob/main/docs/api/examples/curl.sh">Source</a></p>
-<pre><code>curl --silent --show-error --fail-with-body "$url/v1/health"
+<pre tabindex="0"><code>curl --silent --show-error --fail-with-body "$url/v1/health"
 
 input=$(printf 'hello from curl' | base64 | tr -d '\n')
 curl --silent --show-error --fail-with-body \
@@ -51,7 +51,7 @@ curl --silent --show-error --fail-with-body \
 
       <h3 id="rust" style="margin-top:2rem">Rust library</h3>
       <p class="code-title"><span>An excerpt from <code>examples/embed.rs</code>, which CI builds and runs</span><a href="https://github.com/aamirabid-org/isolyn/blob/main/examples/embed.rs">Full example</a></p>
-<pre><code>let policy = Policy::new(
+<pre tabindex="0"><code>let policy = Policy::new(
     &amp;[Runtime::Wasmtime],
     &amp;[Requirement::Network(Access::Denied)],
     ceilings,
@@ -105,7 +105,7 @@ for (name, _, digest) in &amp;artifacts {
         <h2 id="verified">Where each example is verified</h2>
         <p>Automated runs are on GitHub-hosted Ubuntu runners. The macOS results are from the maintainer's machine and are not repeated in CI.</p>
       </div>
-      <div class="table-wrap">
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Where each example is verified">
         <table>
           <thead><tr><th scope="col">Example</th><th scope="col">Automated (CI)</th><th scope="col">By hand</th><th scope="col">Not verified</th></tr></thead>
           <tbody>
