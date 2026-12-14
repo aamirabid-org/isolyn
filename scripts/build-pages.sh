@@ -31,7 +31,7 @@ python3 scripts/url-migration.py --check
 python3 scripts/build-docs-site.py "$work/book"
 "$tools/mdbook" build "$work/book/src"
 python3 scripts/build-site.py "$work/book/book" "$work/public"
-"$tools/lychee" --offline --include-fragments --no-progress \
+"$tools/lychee" --offline --include-fragments --no-progress --index-files index.html \
   --root-dir "$work/public" "$work/public/**/*.html"
 python3 scripts/check-legacy-urls.py "$work/public"
 python3 scripts/check-site.py "$work/public"
