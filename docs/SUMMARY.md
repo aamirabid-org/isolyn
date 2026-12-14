@@ -4,7 +4,10 @@
 
 # Getting Started
 
+- [Getting started](guide/getting-started.md)
+- [Integration examples](guide/examples.md)
 - [Hands-on evaluation guide](guide/evaluation-guide.md)
+- [Troubleshooting](guide/troubleshooting.md)
 - [Platforms and compatibility](guide/compatibility.md)
 - [Limitations](guide/limitations.md)
 - [Getting help](../SUPPORT.md)
@@ -37,6 +40,7 @@
 
 - [Benchmarks](performance/benchmarks.md)
 - [Competitive comparison](performance/m5-competitive.md)
+- [Reproducing the benchmarks](performance/reproduce.md)
 - [Raw evidence index](benchmarks/README.md)
 
 # Project

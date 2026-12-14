@@ -2,6 +2,9 @@
 
 ## Using Isolyn
 
+- [Getting started](guide/getting-started.md): install the published 0.1.0 release and run a first workload from the CLI and over HTTP.
+- [Integration examples](guide/examples.md): agent tools (E1), a Rust plugin host (E2), and a job worker on WebAssembly and gVisor (E3), each verified in CI.
+- [Troubleshooting](guide/troubleshooting.md): real error messages and what to do about each error code.
 - [Hands-on evaluation guide](guide/evaluation-guide.md): build, configure and call Isolyn from the CLI, HTTP, Python, Node.js and Rust.
 - [CLI and local HTTP API](reference/api.md), with its [JSON schema](api/isolyn-v1.schema.json) and [client examples](reference/api-examples.md).
 - [Execution contract](reference/execution-contract.md): what a workload can rely on.
@@ -20,6 +23,7 @@
 ## Evidence
 
 - [Benchmarks](performance/benchmarks.md): methods and results.
+- [Reproducing the benchmarks](performance/reproduce.md): on your own machine or in a fork.
 - [Evidence index](benchmarks/README.md): every raw result file, with its run.
 - [GitHub Actions usage ledger](project/actions-ledger.md).
 
