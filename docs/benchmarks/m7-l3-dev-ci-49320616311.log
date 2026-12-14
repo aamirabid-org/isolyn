@@ -1,0 +1,143 @@
+# M7 L3 development CI: integration examples on the change (PR #17 at 7fc0474)
+# Run: https://github.com/aamirabid-org/isolyn/actions/runs/49320616311 (Linux verification, pull_request; every job and Required checks passed; billable 0 ms)
+# Job: Matched echo (linux/amd64), GitHub-hosted Ubuntu 24.04, runner user without root. Isolyn built from the checkout; E2 also built from crates.io isolyn =0.1.0 with its own lockfile.
+# Artifact files from m1-matched-linux-amd64, unchanged except that cargo progress lines (Updating, Downloading, Downloaded, Compiling, Finished, Running and similar) are removed.
+
+## example-agent-tools.log
++ cargo build --release --locked --features cli
++ cd examples/agent-tools/tools
++ cargo build --release --locked --target wasm32-wasip1
++ python3 examples/agent-tools/make-config.py examples/agent-tools/tools/target/wasm32-wasip1/release
+wrote examples/agent-tools/tools/target/wasm32-wasip1/release/isolyn.toml
++ python3 examples/agent-tools/agent_demo.py --isolyn target/release/isolyn --config examples/agent-tools/tools/target/wasm32-wasip1/release/isolyn.toml --check
+service: ok, 2 slots, 4 queue positions
+
+[summarise-page] html_to_text -> HTTP 200 succeeded -> respond on wasmtime (1 ms at the client)
+    Quarterly results Revenue rose 4% on Q2 & costs fell.
+
+[oversized-page] html_to_text -> HTTP 200 succeeded -> respond on wasmtime (31 ms at the client)
+    row data data data data data row data data data data data row data data data data data row data data data data data row data data data data data row data data data data data row data data data data data row data data data data data row data data data data data row data data data data data row data d...
+
+[search-log] glob_grep -> HTTP 200 succeeded -> respond on wasmtime (1 ms at the client)
+    2: 09:01 ERROR db timeout after 30s
+    1 matching lines
+
+[pathological-pattern] glob_grep -> HTTP 200 timed_out -> give_up on wasmtime (501 ms at the client)
+    the tool was stopped at its 500 ms deadline
+
+[fetch-internal-address] fetch_url -> HTTP 200 guest_failed -> tool_error on wasmtime (1 ms at the client)
+    environment variables visible: 0
+    HTTP_PROXY: not set
+    /etc/hosts: No such file or directory (os error 44)
+    connect 169.254.169.254:80: operation not supported on this platform
+
+[needs-network] web_search -> HTTP 400 conflicting_requirements -> refuse (0 ms at the client)
+    this tool is not available under the current policy
+
+[invented-tool] run_shell -> HTTP - - -> tool_error (0 ms at the client)
+    unknown tool 'run_shell'; available: html_to_text, glob_grep, fetch_url, web_search
+
+after the calls: ok, in_flight 0, queued 0, quarantined 0
+isolyn serve exited with status 0 after SIGTERM
+
+SIMULATED, not produced by this run: cleanup_failed -> alert: tool unavailable (cleanup_failed)
+
+7 tool calls checked, 0 differences
+
+## example-plugin-host.log
++ cd examples/plugin-host/plugins
++ cargo build --release --locked --target wasm32-wasip1
++ sh examples/plugin-host/approve.sh examples/plugin-host/plugins/target/wasm32-wasip1/release
+c53643b8ec4d3b92b08cd0f8a2af4dd068151fc793a898bdc02a8a0dcc43894c  word_count.wasm
+6b1dfb2d3a757a9c40fc79d028732d35d7db0ada9713b989e5bc9954d7fcd89c  redact.wasm
+1fc501253e1e2a1bf5f61439c3a792460788d216ce91995107a29c1991e7b51a  misbehave.wasm
++ cargo run --release --locked --manifest-path examples/plugin-host/Cargo.toml -- examples/plugin-host/plugins/target/wasm32-wasip1/release
+1. Load the plugins the operator approved
+   word_count (43340 bytes, sha256 c53643b8..) compiled in 48ms
+   redact (53200 bytes, sha256 6b1dfb2d..) compiled in 54ms
+   misbehave (71539 bytes, sha256 1fc50125..) compiled in 75ms
+2. Refuse a plugin file that does not match its approval
+   redact.wasm with one byte changed: refused (artifact SHA-256 digest mismatch)
+3. Run two plugins on untrusted documents in parallel
+   word_count: Succeeded after 601µs, 33 bytes of stdout: {"lines":1,"words":7,"chars":67}
+   redact: Succeeded after 707µs, 53 bytes of stdout: Contact [redacted] or call [redacted] before Friday.
+4. Each call gets a fresh instance with no host environment or files
+   call 1: Succeeded after 1ms, 168 bytes of stdout: calls seen by this instance: 1 | environment variables: 0 | /etc/passwd: No such file or directory (os error 44) | current directory: No such file or directory (os error 44)
+   call 2: Succeeded after 489µs, 168 bytes of stdout: calls seen by this instance: 1 | environment variables: 0 | /etc/passwd: No such file or directory (os error 44) | current directory: No such file or directory (os error 44)
+   (this host process has 138 environment variables)
+5. Per-call limits stop a misbehaving plugin
+   alloc with 16 MiB of memory: ResourceExhausted after 7ms, 0 bytes of stdout
+   spin with a 300 ms deadline: TimedOut after 300ms, 0 bytes of stdout
+   flood with 4 KiB of output: Succeeded after 32ms, 4096 bytes of stdout (truncated)
+6. The application cancels a call it no longer needs
+   spin, cancelled after 100 ms: Cancelled after 100ms, 0 bytes of stdout
+7. At most 2 calls run at once; the next one is refused, not queued
+   capacity while busy: Capacity { idle: [0, 0], healthy: [2, 0], in_flight: 2, queued: 0, quarantined: 0, max_in_flight: 2, max_queued: 0 }
+   another call: refused (execution queue is full)
+8. A call that needs a guarantee this host does not provide is refused before it runs
+   refused: [Candidate { runtime: Wasmtime, status: Unsupported(Isolation(GvisorSandbox)) }, Candidate { runtime: Gvisor, status: DisabledByPolicy }]
+9. Capacity afterwards: Capacity { idle: [2, 0], healthy: [2, 0], in_flight: 0, queued: 0, quarantined: 0, max_in_flight: 2, max_queued: 0 }
+
+all checks passed
+
+## example-plugin-host-checkout.log
+1. Load the plugins the operator approved
+   word_count (43340 bytes, sha256 c53643b8..) compiled in 48ms
+   redact (53200 bytes, sha256 6b1dfb2d..) compiled in 54ms
+   misbehave (71539 bytes, sha256 1fc50125..) compiled in 74ms
+2. Refuse a plugin file that does not match its approval
+   redact.wasm with one byte changed: refused (artifact SHA-256 digest mismatch)
+3. Run two plugins on untrusted documents in parallel
+   word_count: Succeeded after 449µs, 33 bytes of stdout: {"lines":1,"words":7,"chars":67}
+   redact: Succeeded after 595µs, 53 bytes of stdout: Contact [redacted] or call [redacted] before Friday.
+4. Each call gets a fresh instance with no host environment or files
+   call 1: Succeeded after 2ms, 168 bytes of stdout: calls seen by this instance: 1 | environment variables: 0 | /etc/passwd: No such file or directory (os error 44) | current directory: No such file or directory (os error 44)
+   call 2: Succeeded after 475µs, 168 bytes of stdout: calls seen by this instance: 1 | environment variables: 0 | /etc/passwd: No such file or directory (os error 44) | current directory: No such file or directory (os error 44)
+   (this host process has 138 environment variables)
+5. Per-call limits stop a misbehaving plugin
+   alloc with 16 MiB of memory: ResourceExhausted after 6ms, 0 bytes of stdout
+   spin with a 300 ms deadline: TimedOut after 300ms, 0 bytes of stdout
+   flood with 4 KiB of output: Succeeded after 33ms, 4096 bytes of stdout (truncated)
+6. The application cancels a call it no longer needs
+   spin, cancelled after 100 ms: Cancelled after 102ms, 0 bytes of stdout
+7. At most 2 calls run at once; the next one is refused, not queued
+   capacity while busy: Capacity { idle: [0, 0], healthy: [2, 0], in_flight: 2, queued: 0, quarantined: 0, max_in_flight: 2, max_queued: 0 }
+   another call: refused (execution queue is full)
+8. A call that needs a guarantee this host does not provide is refused before it runs
+   refused: [Candidate { runtime: Wasmtime, status: Unsupported(Isolation(GvisorSandbox)) }, Candidate { runtime: Gvisor, status: DisabledByPolicy }]
+9. Capacity afterwards: Capacity { idle: [2, 0], healthy: [2, 0], in_flight: 0, queued: 0, quarantined: 0, max_in_flight: 2, max_queued: 0 }
+
+all checks passed
+
+## example-job-worker.log
++ cargo build --release --locked --features cli
++ cd examples/workloads
++ cargo build --release --locked --target wasm32-wasip1
++ python3 examples/job-worker/make-config.py portable examples/workloads/target/wasm32-wasip1/release
+wrote examples/workloads/target/wasm32-wasip1/release/job-worker-portable.toml
++ python3 examples/job-worker/worker.py --isolyn target/release/isolyn --config examples/workloads/target/wasm32-wasip1/release/job-worker-portable.toml --mode portable --check
+service: ok; wasmtime x2; 2 running + 1 queued at most
+12 jobs in 0.9 s with 6 threads; 7 submissions met backpressure and were requeued
+
+[report-1] done after 1 submission(s): succeeded on wasmtime in 159.0 ms: 1270607
+[report-2] done after 1 submission(s): succeeded on wasmtime in 171.1 ms: 1270607
+[report-3] done after 3 submission(s): succeeded on wasmtime in 151.0 ms: 1270607
+[report-4] done after 1 submission(s): succeeded on wasmtime in 306.6 ms: 1270607
+[report-5] done after 3 submission(s): succeeded on wasmtime in 156.8 ms: 1270607
+[report-6] done after 4 submission(s): succeeded on wasmtime in 149.1 ms: 1270607
+[order-routine] done after 1 submission(s): succeeded on wasmtime in 11.9 ms: {"actions":[{"action":"auto_fulfil"}],"order_id":"o-1"}
+[order-flagged] done after 1 submission(s): succeeded on wasmtime in 0.2 ms: {"actions":[{"action":"require_approval","queue":"finance"},{"action":"customs_check","country":"DE"},{"action":"hazmat_review"}],"order_id":"o-2"}
+[order-garbage] dead_letter:invalid_input after 1 submission(s): guest_failed on wasmtime in 0.5 ms [stderr: invalid order event: expected ident at line 1 column 2]
+[export-standard] done after 1 submission(s): succeeded on wasmtime in 0.5 ms: [{"qty":3.0,"sku":"A-1"},{"qty":5.0,"sku":"B-2"}]
+[export-isolated] dead_letter:refused after 1 submission(s): HTTP 422 no_eligible_runtime (wasmtime: unsupported, gvisor: unavailable)
+[report-oversized] dead_letter:limits after 1 submission(s): resource_exhausted on wasmtime in 0.3 ms
+
+after the queue drained: ok, in_flight 0, queued 0, quarantined 0
+isolyn serve exited with status 0 after SIGTERM
+
+SIMULATED, not produced by this run: cleanup_failed -> halt
+
+12 jobs checked (portable), 0 differences
+
+## example-job-worker-mixed-refused.log
+isolyn: configuration rejected: gvisor worker: native execution requires an operator-managed root worker

@@ -96,11 +96,18 @@ A standalone host uses only `isolyn = "=0.1.0"`. Its lockfile pins the crate at 
 |---|---|---|
 | [49317608463](https://github.com/aamirabid-org/isolyn/actions/runs/49317608463) | Published release verification, dispatched on `m7-l3-examples` at `51bea54`: version `0.1.0`, crate SHA-256 `09e6b0d3…eb1f` | **11 of 11 jobs passed.** The existing crate, library and archive jobs, plus the new `examples` job: crates.io on Ubuntu 24.04 AMD64, and archives on Ubuntu 24.04 AMD64 and ARM64. [Evidence](../../benchmarks/m7-l3-published-49317608463.log) |
 | [49317505145](https://github.com/aamirabid-org/isolyn/actions/runs/49317505145) | Linux verification, PR #17 at `51bea54` | **Failed** in the documentation link check. Two links pointed to this record, which did not exist yet. The engineering jobs were skipped and the gate failed, as designed. This record fixes it. |
-| Development CI on the head of PR #17 | Every job and the gate, including the README `dev` commands of E1–E3, E2 against the checkout, and E3's refused mixed start | See [§4.1](#41-development-ci) |
+| [49320616311](https://github.com/aamirabid-org/isolyn/actions/runs/49320616311) | Linux verification, PR #17 at `7fc0474` | **Every job and `Required checks` passed** (§4.1). [Evidence](../../benchmarks/m7-l3-dev-ci-49320616311.log) |
 
 ### 4.1 Development CI
 
-Recorded when the run on this record's commit completes. The Required checks on the final head of PR #17 are the stage A gate.
+Run [49320616311](https://github.com/aamirabid-org/isolyn/actions/runs/49320616311) on `7fc0474` passed every job: change scope with the offline link check and the legacy URL check, the standard and adversarial suites on AMD64 and ARM64, the minimum Rust and packaged crate, the dependency policy, and the matched echo job with the new example step. In that step, on a runner user without root:
+
+- **E1:** `7 tool calls checked, 0 differences`. The pathological glob was `timed_out` at 501 ms, and `web_search` got HTTP 400 `conflicting_requirements`.
+- **E2 from crates.io** (`isolyn =0.1.0`, `--locked`) **and against the checkout:** `all checks passed` both times, with the tamper refusal, truncation at 4,096 bytes and `execution queue is full`.
+- **E3 portable:** `12 jobs checked (portable), 0 differences`; 7 submissions met backpressure and were requeued.
+- **E3 mixed without gVisor:** `configuration rejected: gvisor worker: native execution requires an operator-managed root worker`, exit 2.
+
+The commit that adds this paragraph and its evidence file changes only documentation. Its own run must also pass `Required checks`; that run on the final head of PR #17 is the stage A gate.
 
 ### 4.2 Published artefacts: checksums and provenance
 
@@ -162,8 +169,8 @@ Each example README has a "Why Isolyn here" section with run links. In summary:
 | Getting started on clean runners | The guide's `crate` and `archive` blocks run verbatim in 49317608463. The first result came 208 s after starting from crates.io (mostly compilation) and 0–1 s after starting from the archive. |
 | Troubleshooting | Every quoted message was produced by a 0.1.0-source release build on macOS ARM64 on 2026-12-14, or comes from the source or a cited run |
 | Reproduction guide | Its local sequence (matched echo, managed, service, regression ratios) ran on macOS ARM64 in 17 s and produced every file it names. Those local numbers are not published as results. |
-| Site build, links and anchors | lychee offline in the scope job of the final PR run (§4.1) |
-| Legacy URLs, built site and v0.1.0 README | `check-legacy-urls.py` in the same job (§4.1) |
+| Site build, links and anchors | lychee offline in the change-scope job of 49320616311: passed. Run 49317505145 had failed this check only on the two links to this record. |
+| Legacy URLs, built site and v0.1.0 README | `check-legacy-urls.py` in the same job: passed |
 | Legacy URLs, deployed site before the merge | `check-legacy-urls.py --site https://isolyn.dev` from the maintainer's session, 2026-12-14: 181 served at their old path, 35 redirected with targets answering 200. `--release v0.1.0`: 20 README links resolve; of the 191 `docs/` files, 159 are at their path and 32 moved as the manifest records. |
 
 Found, not changed: [platforms and compatibility](../../guide/compatibility.md#prebuilt-binaries) still describes the archives as release candidates and says nothing has been published. Correcting it is a wording change for the owner to schedule.
