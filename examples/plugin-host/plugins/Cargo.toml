@@ -1,0 +1,13 @@
+[package]
+name = "isolyn-example-plugins"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# Standard library only. Built for wasm32-wasip1; the operator approves each
+# build by recording its digest in plugins.sha256 (see ../README.md).
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
