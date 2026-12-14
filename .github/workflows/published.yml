@@ -1,8 +1,9 @@
 name: Published release verification
 
 # Installs and runs a published version from its public channels only:
-# crates.io, and the archives attached to the GitHub release. Nothing is built
-# from this repository's checkout. On demand only.
+# crates.io, and the archives attached to the GitHub release. Isolyn itself is
+# never built from this repository's checkout; the examples job takes only the
+# example guests and scripts from it. On demand only.
 on:
   workflow_dispatch:
     inputs:
@@ -132,3 +133,66 @@ jobs:
           echo "$result"
           python3 -c 'import json, sys; assert json.loads(sys.argv[1])["outcome"] == "succeeded"' "$result"
           ldd --version | head -1
+
+  # The integration examples (examples/*/README.md), run with the commands
+  # their READMEs give for the published crate and the release archives.
+  examples:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            source: crate
+          - runner: ubuntu-24.04
+            source: archive
+          - runner: ubuntu-24.04-arm
+            source: archive
+    name: Integration examples, ${{ matrix.source }} (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+      attestations: read
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.95.0 --profile minimal --target wasm32-wasip1 && rustup default 1.95.0
+      - name: Run the README commands against the published ${{ matrix.source }}
+        shell: bash
+        env:
+          SOURCE: ${{ matrix.source }}
+          VERSION: ${{ inputs.version }}
+          CRATE_SHA256: ${{ inputs.crate_sha256 }}
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          # The READMEs name this version.
+          test "$VERSION" = 0.1.0
+          # The getting-started guide first, timed from a clean runner.
+          python3 scripts/readme-commands.py docs/guide/getting-started.md "$SOURCE" > "$RUNNER_TEMP/getting-started.sh"
+          SECONDS=0
+          sh -eux "$RUNNER_TEMP/getting-started.sh"
+          echo "getting started ($SOURCE): first result after $SECONDS s"
+          for example in agent-tools job-worker; do
+            python3 scripts/readme-commands.py "examples/$example/README.md" "$SOURCE" > "$RUNNER_TEMP/$example.sh"
+            sh -eux "$RUNNER_TEMP/$example.sh"
+          done
+          if [ "$SOURCE" = crate ]; then
+            crate=$(ls "$HOME"/.cargo/registry/cache/*/isolyn-"$VERSION".crate)
+            echo "$CRATE_SHA256  $crate" | sha256sum -c
+            # E2 depends on isolyn = "=0.1.0"; its lockfile pins the same checksum.
+            locked=$(grep -A3 '^name = "isolyn"$' examples/plugin-host/Cargo.lock)
+            grep -qx "checksum = \"$CRATE_SHA256\"" <<< "$locked"
+            python3 scripts/readme-commands.py examples/plugin-host/README.md dev > "$RUNNER_TEMP/plugin-host.sh"
+            sh -eux "$RUNNER_TEMP/plugin-host.sh"
+            "$(command -v isolyn)" --version
+          else
+            target="$(uname -m)-unknown-linux-gnu"
+            gh attestation verify "isolyn-$VERSION-$target.tar.gz" --repo "$REPOSITORY" --source-ref "refs/tags/v$VERSION"
+            "isolyn-$VERSION-$target/isolyn" --version
+          fi
+          uname -srm
+          rustc -V
+          python3 --version

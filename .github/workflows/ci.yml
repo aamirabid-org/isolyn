@@ -272,6 +272,34 @@ jobs:
               exit 1
             fi
           done
+      # Examples E1-E3 run with the exact commands in their READMEs
+      # (scripts/readme-commands.py), against the release build above.
+      - name: Run the integration examples
+        shell: bash
+        run: |
+          rustup default 1.100.1
+          log="$RUNNER_TEMP/isolyn-benchmark"
+          for example in agent-tools plugin-host job-worker; do
+            python3 scripts/readme-commands.py "examples/$example/README.md" dev > "$RUNNER_TEMP/$example.sh"
+            sh -eux "$RUNNER_TEMP/$example.sh" 2>&1 | tee "$log/example-$example.log"
+          done
+          # E2 depends on the crates.io package. Build it once more against
+          # this checkout's src/, on a scratch copy of its lockfile.
+          cp examples/plugin-host/Cargo.lock "$RUNNER_TEMP/plugin-host.lock"
+          cargo run --release --manifest-path examples/plugin-host/Cargo.toml \
+            --config "patch.crates-io.isolyn.path=\"$PWD\"" -- \
+            examples/plugin-host/plugins/target/wasm32-wasip1/release 2>&1 \
+            | tee "$log/example-plugin-host-checkout.log"
+          cp "$RUNNER_TEMP/plugin-host.lock" examples/plugin-host/Cargo.lock
+          # E3's mixed configuration must refuse to start on a host without
+          # the gVisor operator setup.
+          python3 examples/job-worker/make-config.py mixed examples/workloads/target/wasm32-wasip1/release \
+            examples/workloads/target/x86_64-unknown-linux-musl/release \
+            "$RUNNER_TEMP/no-runsc" "$RUNNER_TEMP/no-scratch" /sys/fs/cgroup/no-parent
+          status=0
+          target/release/isolyn check --config examples/workloads/target/wasm32-wasip1/release/job-worker-mixed.toml \
+            2>&1 | tee "$log/example-job-worker-mixed-refused.log" || status=$?
+          test "$status" -eq 2
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -286,6 +314,7 @@ jobs:
             ${{ runner.temp }}/isolyn-benchmark/repeat/
             ${{ runner.temp }}/isolyn-benchmark/examples-server.log
             ${{ runner.temp }}/isolyn-benchmark/environment.txt
+            ${{ runner.temp }}/isolyn-benchmark/example-*.log
           if-no-files-found: error
 
   # The dependency policy for every engineering change, not only for changes
