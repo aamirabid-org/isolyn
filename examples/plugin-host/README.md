@@ -8,7 +8,7 @@ An application accepts plugins from its operators. They can be written in any la
 
 | File | Role |
 |---|---|
-| `Cargo.toml`, `Cargo.lock` | A standalone application that depends on `isolyn = "=0.1.0"` from crates.io and nothing else. Its own lockfile pins every transitive dependency. |
+| `Cargo.toml`, `Cargo.lock` | A standalone application that depends on `isolyn = "=0.1.0"` from crates.io and nothing else. Its own lockfile pins every transitive dependency, at the same versions as the repository's `Cargo.lock`, which CI checks with `cargo-deny` and `cargo-audit`. |
 | `src/main.rs` | The host. It loads the approved plugins, then runs nine demonstrations, checking each one. It exits 1 if any check fails. |
 | `plugins/` | Three WASI plugins in Rust, standard library only: `word_count`, `redact`, and `misbehave`, which is deliberately badly behaved |
 | `approve.sh` | The operator's approval step. It writes `plugins.sha256`, in `sha256sum` format, next to the built plugins. |
