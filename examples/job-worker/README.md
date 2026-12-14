@@ -98,9 +98,7 @@ python3 examples/job-worker/worker.py --isolyn "isolyn-0.1.0-$target/isolyn" \
 
 ## Expected results
 
-> **Mixed mode: native verification pending.** The `portable` column was observed in CI. The `mixed` column is what the example checks for. It has not yet been observed on a native gVisor host: that run happens after this example reaches `main` (see [the operator setup](#mixed-mode-the-gvisor-operator-setup) below).
-
-In the `portable` column, everything except the last line is produced by Isolyn during the run. The CI runs behind it are listed in the [L3 acceptance record](../../docs/records/m7/M7_L3_ACCEPTANCE.md). Timings and the number of requeues vary between machines.
+Both columns were observed: `portable` in CI on Linux AMD64 and ARM64, and `mixed` on a native Linux AMD64 runner in [run 49359663789](https://github.com/aamirabid-org/isolyn/actions/runs/49359663789) ([evidence](../../docs/benchmarks/m7-l3-native-e3-49359663789.log)). That run used the binary built from `main` and the published v0.1.0 binary. In each column, everything except the last line is produced by Isolyn during the run. The CI runs behind it are listed in the [L3 acceptance record](../../docs/records/m7/M7_L3_ACCEPTANCE.md). Timings and the number of requeues vary between machines.
 
 | Job | portable | mixed |
 |---|---|---|
@@ -151,7 +149,7 @@ python3 examples/job-worker/worker.py --isolyn ISOLYN \
     --config examples/workloads/target/wasm32-wasip1/release/job-worker-mixed.toml --mode mixed --check
 ```
 
-The repository's [native workflow](../../.github/workflows/gvisor-native.yml), run with `example: e3`, is the executable reference for this setup. It runs on a fresh GitHub-hosted `ubuntu-24.04` VM. It verifies and stages the release under `/var/lib`, then starts a transient systemd service with `Delegate=yes`, `PrivateNetwork=yes`, `PrivateMounts=yes`, a 2-CPU quota, 2 GiB of memory and 512 tasks. Inside that service, [`scripts/verify-gvisor-host.sh`](../../scripts/verify-gvisor-host.sh) checks every condition above before it writes the configuration. It then runs the worker twice: with the binary built from the revision, and with the published v0.1.0 release binary after checking it against `SHA256SUMS`. That workflow runs only from `main`. **Status: pending.** It has not yet run with `example: e3`; its result will be recorded in the [L3 acceptance record](../../docs/records/m7/M7_L3_ACCEPTANCE.md).
+The repository's [native workflow](../../.github/workflows/gvisor-native.yml), run with `example: e3`, is the executable reference for this setup. It runs on a fresh GitHub-hosted `ubuntu-24.04` VM. It verifies and stages the release under `/var/lib`, then starts a transient systemd service with `Delegate=yes`, `PrivateNetwork=yes`, `PrivateMounts=yes`, a 2-CPU quota, 2 GiB of memory and 512 tasks. Inside that service, [`scripts/verify-gvisor-host.sh`](../../scripts/verify-gvisor-host.sh) checks every condition above before it writes the configuration. It then runs the worker twice: with the binary built from the revision, and with the published v0.1.0 release binary after checking it against `SHA256SUMS`. That workflow runs only from `main`. It passed in [run 49359663789](https://github.com/aamirabid-org/isolyn/actions/runs/49359663789): with each binary, 12 jobs checked and 0 differences. `export-isolated` succeeded on gVisor with output identical to the WASI build, and sandbox state (workload cgroups, scratch entries and mounts, processes) was the same before and after. [Evidence](../../docs/benchmarks/m7-l3-native-e3-49359663789.log).
 
 ## Why Isolyn here
 

@@ -4,11 +4,11 @@
 
 ## Integration examples
 
-Complete, independently runnable integrations. Each README covers architecture, prerequisites, commands, expected results, a "Why Isolyn here" section and its limitations. CI runs the README commands marked for verification as written; E3's gVisor (`mixed`) mode is verified separately and is pending. See the [walkthrough](../docs/guide/examples.md).
+Complete, independently runnable integrations. Each README covers architecture, prerequisites, commands, expected results, a "Why Isolyn here" section and its limitations. CI runs the README commands marked for verification as written; E3's gVisor (`mixed`) mode is verified separately on a native runner. See the [walkthrough](../docs/guide/examples.md).
 
 - [`agent-tools/`](agent-tools/README.md) (E1): tool execution for AI agents. A Python standard-library runner calls registered WASI tools on untrusted input over the loopback HTTP API.
 - [`plugin-host/`](plugin-host/README.md) (E2): a Rust application that runs operator-approved WASI plugins through the library, pinned to `isolyn = "=0.1.0"`.
-- [`job-worker/`](job-worker/README.md) (E3): a job-queue worker that runs WebAssembly and native Linux jobs with bounded admission and backpressure, optionally on gVisor (native verification of that mode pending).
+- [`job-worker/`](job-worker/README.md) (E3): a job-queue worker that runs WebAssembly and native Linux jobs with bounded admission and backpressure, optionally on gVisor.
 
 ## Evaluation guide examples
 

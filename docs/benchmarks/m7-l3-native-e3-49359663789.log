@@ -1,0 +1,115 @@
+# M7 L3 stage B: example E3 in mixed mode (Wasmtime and gVisor) on a native Linux AMD64 runner
+# Run: https://github.com/aamirabid-org/isolyn/actions/runs/49359663789 (Native gVisor verification, workflow_dispatch from main at daa9e7e, inputs example=e3, competitor=none; success; billable 0 ms)
+# Command: gh workflow run gvisor-native.yml --ref main -f example=e3
+# Artifact gvisor-native-amd64-1 (SHA-256 ce66ed378dad741d4f7156fbbae52b2e702ca10fff9644cb252c9986d2f2d4c4 as uploaded). Its two files are reproduced below unchanged, environment.txt in part; then the checksum lines of the job log.
+# Order of the two runs (scripts/verify-gvisor-host.sh, mode example-e3): first $stage/isolyn, built from daa9e7e in this job; then $stage/isolyn-release, the published v0.1.0 binary. Both report version 0.1.0.
+# The published binary comes from https://github.com/aamirabid-org/isolyn/releases/download/v0.1.0/: SHA256SUMS was checked against its digest recorded at release (7d38e401…), then the archive against SHA256SUMS.
+
+## example-e3.log
+Running as unit: isolyn-native-49359663789-1.service
+Delegation: /sys/fs/cgroup//system.slice/isolyn-native-49359663789-1.service
+cpu memory pids
+wrote /var/lib/isolyn-native.Wke8oaXg/examples/wasm/job-worker-mixed.toml
+== example E3, mixed mode, isolyn 0.1.0
+service: ok; wasmtime x2, gvisor x2; 2 running + 1 queued at most
+12 jobs in 0.9 s with 6 threads; 7 submissions met backpressure and were requeued
+
+[report-1] done after 1 submission(s): succeeded on wasmtime in 155.9 ms: 1270607
+[report-2] done after 1 submission(s): succeeded on wasmtime in 172.4 ms: 1270607
+[report-3] done after 1 submission(s): succeeded on wasmtime in 314.3 ms: 1270607
+[report-4] done after 3 submission(s): succeeded on wasmtime in 163.2 ms: 1270607
+[report-5] done after 4 submission(s): succeeded on wasmtime in 145.8 ms: 1270607
+[report-6] done after 3 submission(s): succeeded on wasmtime in 171.7 ms: 1270607
+[order-routine] done after 1 submission(s): succeeded on wasmtime in 16.0 ms: {"actions":[{"action":"auto_fulfil"}],"order_id":"o-1"}
+[order-flagged] done after 1 submission(s): succeeded on wasmtime in 0.2 ms: {"actions":[{"action":"require_approval","queue":"finance"},{"action":"customs_check","country":"DE"},{"action":"hazmat_review"}],"order_id":"o-2"}
+[order-garbage] dead_letter:invalid_input after 1 submission(s): guest_failed on wasmtime in 0.7 ms [stderr: invalid order event: expected ident at line 1 column 2]
+[export-standard] done after 1 submission(s): succeeded on wasmtime in 0.3 ms: [{"qty":3.0,"sku":"A-1"},{"qty":5.0,"sku":"B-2"}]
+[export-isolated] done after 1 submission(s): succeeded on gvisor in 67.4 ms: [{"qty":3.0,"sku":"A-1"},{"qty":5.0,"sku":"B-2"}]
+[report-oversized] dead_letter:limits after 1 submission(s): resource_exhausted on wasmtime in 67.3 ms
+
+after the queue drained: ok, in_flight 0, queued 0, quarantined 0
+isolyn serve exited with status 0 after SIGTERM
+
+SIMULATED, not produced by this run: cleanup_failed -> halt
+
+12 jobs checked (mixed), 0 differences
+== example E3, mixed mode, isolyn 0.1.0
+service: ok; wasmtime x2, gvisor x2; 2 running + 1 queued at most
+12 jobs in 0.9 s with 6 threads; 7 submissions met backpressure and were requeued
+
+[report-1] done after 1 submission(s): succeeded on wasmtime in 186.6 ms: 1270607
+[report-2] done after 1 submission(s): succeeded on wasmtime in 183.5 ms: 1270607
+[report-3] done after 3 submission(s): succeeded on wasmtime in 143.8 ms: 1270607
+[report-4] done after 1 submission(s): succeeded on wasmtime in 344.2 ms: 1270607
+[report-5] done after 3 submission(s): succeeded on wasmtime in 193.8 ms: 1270607
+[report-6] done after 4 submission(s): succeeded on wasmtime in 145.7 ms: 1270607
+[order-routine] done after 1 submission(s): succeeded on wasmtime in 1.0 ms: {"actions":[{"action":"auto_fulfil"}],"order_id":"o-1"}
+[order-flagged] done after 1 submission(s): succeeded on wasmtime in 0.2 ms: {"actions":[{"action":"require_approval","queue":"finance"},{"action":"customs_check","country":"DE"},{"action":"hazmat_review"}],"order_id":"o-2"}
+[order-garbage] dead_letter:invalid_input after 1 submission(s): guest_failed on wasmtime in 0.3 ms [stderr: invalid order event: expected ident at line 1 column 2]
+[export-standard] done after 1 submission(s): succeeded on wasmtime in 0.5 ms: [{"qty":3.0,"sku":"A-1"},{"qty":5.0,"sku":"B-2"}]
+[export-isolated] done after 1 submission(s): succeeded on gvisor in 73.4 ms: [{"qty":3.0,"sku":"A-1"},{"qty":5.0,"sku":"B-2"}]
+[report-oversized] dead_letter:limits after 1 submission(s): resource_exhausted on wasmtime in 0.2 ms
+
+after the queue drained: ok, in_flight 0, queued 0, quarantined 0
+isolyn serve exited with status 0 after SIGTERM
+
+SIMULATED, not produced by this run: cleanup_failed -> halt
+
+12 jobs checked (mixed), 0 differences
+before
+workload_cgroups 0
+scratch_entries 0
+scratch_mounts 0
+processes 0
+after
+workload_cgroups 0
+scratch_entries 0
+scratch_mounts 0
+processes 0
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 3.526s
+CPU time consumed: 3.772s
+Memory peak: 1.0M
+Memory swap peak: 0B
+
+## environment.txt (kernel, CPU, systemd, toolchain and checksum lines)
+daa9e7eed72677abf9c25d61c094251f590e9e1a
+Linux 7.0.0-1018-aws x86_64
+Architecture:                            x86_64
+CPU(s):                                  4
+Vendor ID:                               GenuineIntel
+Model name:                              Intel(R) Xeon(R) 6975P-C
+Virtualization:                          VT-x
+Hypervisor vendor:                       KVM
+Virtualization type:                     full
+systemd 255 (255.4-1ubuntu8.19)
++PAM +AUDIT +SELINUX +APPARMOR +IMA +SMACK +SECCOMP +GCRYPT -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 -IDN +IPTC +KMOD +LIBCRYPTSETUP +LIBFDISK +PCRE2 -PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD -BPF_FRAMEWORK -XKBCOMMON +UTMP +SYSVINIT default-hierarchy=unified
+cpuset cpu io memory hugetlb pids rdma misc dmem
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-unknown-linux-gnu
+release: 1.100.1
+LLVM version: 23.1.5
+74447d1112670c00baa2e5a9683153c1c09a37ad4ce88f5bf9999c5991f3be88  Cargo.lock
+9872c0b9f237e31fe4485bc7185717477ca6eea7e13b2876c28f6c6d3eb6a4a9  /home/runner/work/_temp/isolyn-native-echo
+5d174cf7b89d2008160e7628bdd5dd97a5855d19caae0a52914e9738f2fd3c02  /home/runner/work/_temp/isolyn-cgroup-pressure
+285e67779519c0e673fa180ca00eb3ce9b31d06f5aa806dbc4c36b45c18fed99  /home/runner/work/_temp/isolyn-native-probe
+1beb4aad5f88904b9bf51826823b223c634ea7e7d7befcc84345df772050780e  wasm32-wasip1/release/csv_to_json.wasm
+b8f62045941a41902305ad8dbf9263b4ace8263c41d0640eb2ba58050b6c3ed6  wasm32-wasip1/release/echo.wasm
+0866ce5a7ccc2a9af3320d75ec67fcd0314e7dcc011049dcdca8498b90b72533  wasm32-wasip1/release/order_router.wasm
+3720e07b2898fb9d0d464b47bcd84a669e804fb678ba777f8583c00c298e769c  wasm32-wasip1/release/primes.wasm
+b4f4ec35374861b4663c2324d2acb2679865222a038509b48312d3623fbac6ef  x86_64-unknown-linux-musl/release/echo
+a33016c9cfa28d26115819df020e428573baa51183285ef0462465272a64874d  x86_64-unknown-linux-musl/release/csv_to_json
+96732b12e4e67e7ff440c7bc07619213aa9deb659a8aa5c82ac70fba680d101c  x86_64-unknown-linux-musl/release/primes
+0fafa03867ab1246738afd3daed9bc2adb7bc02378fdda6a194d633863011982  x86_64-unknown-linux-musl/release/order_router
+92ca3277e886fb88bb0cf6ce21ccb93b3be6d8805f0e763412c870ac64a5257c  isolyn-0.1.0-x86_64-unknown-linux-gnu.tar.gz
+e72de6db2c1c28edc3c6c18fac104bed802ec15178a3eb93f56a09a231a1c311  isolyn-0.1.0-x86_64-unknown-linux-gnu/isolyn
+
+## Job log: checksum results (timestamps removed), in job order
+# 1. SHA256SUMS against the digest recorded at release; 2. the AMD64 archive against SHA256SUMS; 3. the runsc 20261207.3 archive against its pinned SHA-512
+SHA256SUMS: OK
+isolyn-0.1.0-x86_64-unknown-linux-gnu.tar.gz: OK
+/home/runner/work/_temp/isolyn-native.j5poKcZH/runsc.tar.bz2: OK

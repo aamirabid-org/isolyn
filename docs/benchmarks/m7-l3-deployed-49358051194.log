@@ -1,0 +1,19 @@
+# M7 L3 deployed site after the merge of PR #17 (main d334730..daa9e7e, fast-forward)
+# Deploy: https://github.com/aamirabid-org/isolyn/actions/runs/49358051194 (Documentation site, push to main at daa9e7e, success; GitHub Pages deployment 8544445257). Ruleset evaluation 5813332656: pass (secret_scanning, required_status_checks, required_linear_history, non_fast_forward, deletion), actor aamirabid, no bypass.
+# Checked over HTTPS from the maintainer's session (macOS) against https://isolyn.dev. The site carries no build marker. Three texts that first appear in daa9e7e or its PR were each found once on the live site:
+#   records/m7/M7_L3_ACCEPTANCE.html 'this line first said the job had the same permission'; reference/execution-contract.html 'Status (2026-12-14)'; guide/compatibility.html 'experimental pre-release'.
+# The link check fetched the listed pages, every isolyn.dev, github.com/aamirabid-org/isolyn and raw.githubusercontent.com link on them (with #anchors checked against element ids on site pages), the listed raw files, and three unknown URLs.
+# One link was not checked: a GitHub Actions artifact download in security/dependencies.md, which redirects to sign-in for anonymous clients (the artifact exists, expiry 2027-03-11).
+
+## scripts/check-legacy-urls.py --site https://isolyn.dev and --release v0.1.0
+# checked at 2026-12-14T18:26:55Z
+legacy URLs: 181 served at their old path, 35 redirected and their targets answer 200
+legacy URLs: 20 README links at v0.1.0 resolve; of its 191 files under docs/, 159 are at their path and 32 moved as the manifest records
+
+## live link check (pages: four new guides, compatibility, ADR index and decisions, API examples and reference, execution contract, PRD, security pages, evidence index, L3 record, site index)
+# checked at 2026-12-14T18:24:15Z
+sign-in required (not checked): security/dependencies.html: https://github.com/aamirabid-org/isolyn/actions/runs/48691120523/artifacts/16476681077
+404 ok: definitely-not-a-page.html
+404 ok: guide/nope/
+404 ok: benchmarks/missing-123.log
+19 pages, 853 link and file checks, 0 failures

@@ -227,5 +227,11 @@ L3 was authorised on 2026-12-14. Same accounting as above.
 | [49317608463](https://github.com/aamirabid-org/isolyn/actions/runs/49317608463) | Published release verification | `51bea54` | dispatch | success (11 jobs, including the new integration-examples job) | 21 | 6 |
 | [49320616311](https://github.com/aamirabid-org/isolyn/actions/runs/49320616311) | Linux verification | `7fc0474` | pull request #17 | success (every job and the gate, with the integration examples) | 24 | 9 |
 | [49322976152](https://github.com/aamirabid-org/isolyn/actions/runs/49322976152) | Linux verification | `19d12f9` | pull request #17 | success (stage A head; every job and the gate) | 25 | 8 |
+| [49351506266](https://github.com/aamirabid-org/isolyn/actions/runs/49351506266) | Linux verification | `77f9756` | pull request #17 | success (corrections after the stage A review) | 23 | 7 |
+| [49355339698](https://github.com/aamirabid-org/isolyn/actions/runs/49355339698) | Linux verification | `daa9e7e` | pull request #17 | success (final PR head; the merge gate) | 26 | 8 |
+| [49358051232](https://github.com/aamirabid-org/isolyn/actions/runs/49358051232) | Linux verification | `daa9e7e` | push | success (merge of PR #17) | 24 | 8 |
+| [49358051194](https://github.com/aamirabid-org/isolyn/actions/runs/49358051194) | Documentation site | `daa9e7e` | push | success (L3 deploy, Pages deployment 8544445257) | 2 | 0 |
+| [49359663789](https://github.com/aamirabid-org/isolyn/actions/runs/49359663789) | Native gVisor verification | `daa9e7e` | dispatch, `example=e3` | success (stage B: E3 mixed mode, built and published binary) | 4 | 0 |
+| [49360816047](https://github.com/aamirabid-org/isolyn/actions/runs/49360816047) | Published release verification | `daa9e7e` | dispatch | success (11 jobs, after the merge) | 21 | 6 |
 
-**Running total during L3:** 586 runner minutes (427 x64, 159 ARM64), billed $0.
+**Running total at the L3 closure report:** 715 runner minutes (527 x64, 188 ARM64), billed $0. L3 itself used 224 (172 x64, 52 ARM64). The runs started by the pull request that lands this closure record cannot be listed in it; they are reported to the owner with the closure report and belong in the next ledger update.

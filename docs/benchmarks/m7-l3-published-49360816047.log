@@ -1,0 +1,242 @@
+# M7 L3 published release verification after the merge, for isolyn 0.1.0 (tag v0.1.0, commit e58625db42ca70c1e32530b60c5d4aa2b1941790)
+# Run: https://github.com/aamirabid-org/isolyn/actions/runs/49360816047 (Published release verification, workflow_dispatch on main at daa9e7e, version=0.1.0, crate_sha256=09e6b0d3cb66588346c5807ddee62ddc305029c678cffaffeb441d1650d9eb1f; 11 of 11 jobs passed; billable 0 ms)
+# Isolyn comes only from crates.io and the public release archives. The example guests and scripts come from the main checkout.
+# Output lines of each job's verification steps; shell trace, compiler progress and download meters removed. gh attestation verify runs under set -e, so a failed verification fails the job.
+
+Integration examples, archive (ubuntu-24.04)  |   CRATE_SHA256: 09e6b0d3cb66588346c5807ddee62ddc305029c678cffaffeb441d1650d9eb1f
+Integration examples, archive (ubuntu-24.04)  | isolyn-0.1.0-x86_64-unknown-linux-gnu.tar.gz: OK
+Integration examples, archive (ubuntu-24.04)  | isolyn 0.1.0
+Integration examples, archive (ubuntu-24.04)  | {"max_request_bytes":1414488,"max_response_bytes":95580,"runtimes":[{"max_input_bytes":1048576,"max_memory_bytes":67108864,"max_output_bytes":65536,"max_timeout_ms":3000,"runtime":"wasmtime","workers":4}],"workloads":[{"name":"echo","variants":[{"artifact":"echo-wasm","runtime":"wasmtime","sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1"}]}]}
+Integration examples, archive (ubuntu-24.04)  | {"admission_us":1,"artifact_sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1","decision":{"candidates":[{"runtime":"wasmtime","status":"selected"},{"runtime":"gvisor","status":"disabled_by_policy"}],"selected":"wasmtime"},"elapsed_us":440,"execution_id":"18f13abf1c598123-1","exit_code":0,"outcome":"succeeded","stderr_base64":"","stderr_truncated":false,"stdout_base64":"aGVsbG8=","stdout_truncated":false,"workload":"echo"}
+Integration examples, archive (ubuntu-24.04)  | getting started (archive): first result after 0 s
+Integration examples, archive (ubuntu-24.04)  | isolyn-0.1.0-x86_64-unknown-linux-gnu.tar.gz: OK
+Integration examples, archive (ubuntu-24.04)  | wrote examples/agent-tools/tools/target/wasm32-wasip1/release/isolyn.toml
+Integration examples, archive (ubuntu-24.04)  | service: ok, 2 slots, 4 queue positions
+Integration examples, archive (ubuntu-24.04)  | [summarise-page] html_to_text -> HTTP 200 succeeded -> respond on wasmtime (1 ms at the client)
+Integration examples, archive (ubuntu-24.04)  | [oversized-page] html_to_text -> HTTP 200 succeeded -> respond on wasmtime (33 ms at the client)
+Integration examples, archive (ubuntu-24.04)  | [search-log] glob_grep -> HTTP 200 succeeded -> respond on wasmtime (1 ms at the client)
+Integration examples, archive (ubuntu-24.04)  | [pathological-pattern] glob_grep -> HTTP 200 timed_out -> give_up on wasmtime (501 ms at the client)
+Integration examples, archive (ubuntu-24.04)  | [fetch-internal-address] fetch_url -> HTTP 200 guest_failed -> tool_error on wasmtime (1 ms at the client)
+Integration examples, archive (ubuntu-24.04)  | [needs-network] web_search -> HTTP 400 conflicting_requirements -> refuse (0 ms at the client)
+Integration examples, archive (ubuntu-24.04)  | [invented-tool] run_shell -> HTTP - - -> tool_error (0 ms at the client)
+Integration examples, archive (ubuntu-24.04)  | after the calls: ok, in_flight 0, queued 0, quarantined 0
+Integration examples, archive (ubuntu-24.04)  | isolyn serve exited with status 0 after SIGTERM
+Integration examples, archive (ubuntu-24.04)  | SIMULATED, not produced by this run: cleanup_failed -> alert: tool unavailable (cleanup_failed)
+Integration examples, archive (ubuntu-24.04)  | 7 tool calls checked, 0 differences
+Integration examples, archive (ubuntu-24.04)  | isolyn-0.1.0-x86_64-unknown-linux-gnu.tar.gz: OK
+Integration examples, archive (ubuntu-24.04)  | wrote examples/workloads/target/wasm32-wasip1/release/job-worker-portable.toml
+Integration examples, archive (ubuntu-24.04)  | service: ok; wasmtime x2; 2 running + 1 queued at most
+Integration examples, archive (ubuntu-24.04)  | 12 jobs in 0.6 s with 6 threads; 6 submissions met backpressure and were requeued
+Integration examples, archive (ubuntu-24.04)  | [report-1] done after 1 submission(s): succeeded on wasmtime in 166.9 ms: 1270607
+Integration examples, archive (ubuntu-24.04)  | [report-2] done after 1 submission(s): succeeded on wasmtime in 158.9 ms: 1270607
+Integration examples, archive (ubuntu-24.04)  | [report-3] done after 1 submission(s): succeeded on wasmtime in 306.3 ms: 1270607
+Integration examples, archive (ubuntu-24.04)  | [report-4] done after 3 submission(s): succeeded on wasmtime in 318.4 ms: 1270607
+Integration examples, archive (ubuntu-24.04)  | [report-5] done after 3 submission(s): succeeded on wasmtime in 170.3 ms: 1270607
+Integration examples, archive (ubuntu-24.04)  | [report-6] done after 3 submission(s): succeeded on wasmtime in 169.6 ms: 1270607
+Integration examples, archive (ubuntu-24.04)  | [order-routine] done after 1 submission(s): succeeded on wasmtime in 7.8 ms: {"actions":[{"action":"auto_fulfil"}],"order_id":"o-1"}
+Integration examples, archive (ubuntu-24.04)  | [order-flagged] done after 1 submission(s): succeeded on wasmtime in 0.3 ms: {"actions":[{"action":"require_approval","queue":"finance"},{"action":"customs_check","country":"DE"},{"action":"hazmat_review"}],"order_id":"o-2"}
+Integration examples, archive (ubuntu-24.04)  | [order-garbage] dead_letter:invalid_input after 1 submission(s): guest_failed on wasmtime in 0.3 ms [stderr: invalid order event: expected ident at line 1 column 2]
+Integration examples, archive (ubuntu-24.04)  | [export-standard] done after 1 submission(s): succeeded on wasmtime in 0.6 ms: [{"qty":3.0,"sku":"A-1"},{"qty":5.0,"sku":"B-2"}]
+Integration examples, archive (ubuntu-24.04)  | [export-isolated] dead_letter:refused after 1 submission(s): HTTP 422 no_eligible_runtime (wasmtime: unsupported, gvisor: unavailable)
+Integration examples, archive (ubuntu-24.04)  | [report-oversized] dead_letter:limits after 1 submission(s): resource_exhausted on wasmtime in 0.2 ms
+Integration examples, archive (ubuntu-24.04)  | after the queue drained: ok, in_flight 0, queued 0, quarantined 0
+Integration examples, archive (ubuntu-24.04)  | isolyn serve exited with status 0 after SIGTERM
+Integration examples, archive (ubuntu-24.04)  | SIMULATED, not produced by this run: cleanup_failed -> halt
+Integration examples, archive (ubuntu-24.04)  | 12 jobs checked (portable), 0 differences
+Integration examples, archive (ubuntu-24.04)  | isolyn 0.1.0
+Integration examples, archive (ubuntu-24.04)  | Linux 7.0.0-1018-aws x86_64
+Integration examples, archive (ubuntu-24.04)  | rustc 1.95.0 (59807616e 2026-04-14)
+Integration examples, archive (ubuntu-24.04)  | Python 3.12.3
+Integration examples, crate (ubuntu-24.04)    |   CRATE_SHA256: 09e6b0d3cb66588346c5807ddee62ddc305029c678cffaffeb441d1650d9eb1f
+Integration examples, crate (ubuntu-24.04)    | isolyn 0.1.0
+Integration examples, crate (ubuntu-24.04)    | {"max_request_bytes":1414488,"max_response_bytes":95580,"runtimes":[{"max_input_bytes":1048576,"max_memory_bytes":67108864,"max_output_bytes":65536,"max_timeout_ms":3000,"runtime":"wasmtime","workers":4}],"workloads":[{"name":"echo","variants":[{"artifact":"echo-wasm","runtime":"wasmtime","sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1"}]}]}
+Integration examples, crate (ubuntu-24.04)    | {"admission_us":1,"artifact_sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1","decision":{"candidates":[{"runtime":"wasmtime","status":"selected"},{"runtime":"gvisor","status":"disabled_by_policy"}],"selected":"wasmtime"},"elapsed_us":1871,"execution_id":"18f128a7f2ad22c9-1","exit_code":0,"outcome":"succeeded","stderr_base64":"","stderr_truncated":false,"stdout_base64":"aGVsbG8=","stdout_truncated":false,"workload":"echo"}
+Integration examples, crate (ubuntu-24.04)    | getting started (crate): first result after 208 s
+Integration examples, crate (ubuntu-24.04)    | wrote examples/agent-tools/tools/target/wasm32-wasip1/release/isolyn.toml
+Integration examples, crate (ubuntu-24.04)    | service: ok, 2 slots, 4 queue positions
+Integration examples, crate (ubuntu-24.04)    | [summarise-page] html_to_text -> HTTP 200 succeeded -> respond on wasmtime (1 ms at the client)
+Integration examples, crate (ubuntu-24.04)    | [oversized-page] html_to_text -> HTTP 200 succeeded -> respond on wasmtime (68 ms at the client)
+Integration examples, crate (ubuntu-24.04)    | [search-log] glob_grep -> HTTP 200 succeeded -> respond on wasmtime (1 ms at the client)
+Integration examples, crate (ubuntu-24.04)    | [pathological-pattern] glob_grep -> HTTP 200 timed_out -> give_up on wasmtime (501 ms at the client)
+Integration examples, crate (ubuntu-24.04)    | [fetch-internal-address] fetch_url -> HTTP 200 guest_failed -> tool_error on wasmtime (1 ms at the client)
+Integration examples, crate (ubuntu-24.04)    | [needs-network] web_search -> HTTP 400 conflicting_requirements -> refuse (1 ms at the client)
+Integration examples, crate (ubuntu-24.04)    | [invented-tool] run_shell -> HTTP - - -> tool_error (0 ms at the client)
+Integration examples, crate (ubuntu-24.04)    | after the calls: ok, in_flight 0, queued 0, quarantined 0
+Integration examples, crate (ubuntu-24.04)    | isolyn serve exited with status 0 after SIGTERM
+Integration examples, crate (ubuntu-24.04)    | SIMULATED, not produced by this run: cleanup_failed -> alert: tool unavailable (cleanup_failed)
+Integration examples, crate (ubuntu-24.04)    | 7 tool calls checked, 0 differences
+Integration examples, crate (ubuntu-24.04)    | wrote examples/workloads/target/wasm32-wasip1/release/job-worker-portable.toml
+Integration examples, crate (ubuntu-24.04)    | service: ok; wasmtime x2; 2 running + 1 queued at most
+Integration examples, crate (ubuntu-24.04)    | 12 jobs in 0.9 s with 6 threads; 7 submissions met backpressure and were requeued
+Integration examples, crate (ubuntu-24.04)    | [report-1] done after 1 submission(s): succeeded on wasmtime in 227.2 ms: 1270607
+Integration examples, crate (ubuntu-24.04)    | [report-2] done after 1 submission(s): succeeded on wasmtime in 393.0 ms: 1270607
+Integration examples, crate (ubuntu-24.04)    | [report-3] done after 1 submission(s): succeeded on wasmtime in 208.7 ms: 1270607
+Integration examples, crate (ubuntu-24.04)    | [report-4] done after 3 submission(s): succeeded on wasmtime in 189.0 ms: 1270607
+Integration examples, crate (ubuntu-24.04)    | [report-5] done after 3 submission(s): succeeded on wasmtime in 265.2 ms: 1270607
+Integration examples, crate (ubuntu-24.04)    | [report-6] done after 4 submission(s): succeeded on wasmtime in 154.3 ms: 1270607
+Integration examples, crate (ubuntu-24.04)    | [order-routine] done after 1 submission(s): succeeded on wasmtime in 15.4 ms: {"actions":[{"action":"auto_fulfil"}],"order_id":"o-1"}
+Integration examples, crate (ubuntu-24.04)    | [order-flagged] done after 1 submission(s): succeeded on wasmtime in 0.4 ms: {"actions":[{"action":"require_approval","queue":"finance"},{"action":"customs_check","country":"DE"},{"action":"hazmat_review"}],"order_id":"o-2"}
+Integration examples, crate (ubuntu-24.04)    | [order-garbage] dead_letter:invalid_input after 1 submission(s): guest_failed on wasmtime in 0.8 ms [stderr: invalid order event: expected ident at line 1 column 2]
+Integration examples, crate (ubuntu-24.04)    | [export-standard] done after 1 submission(s): succeeded on wasmtime in 0.8 ms: [{"qty":3.0,"sku":"A-1"},{"qty":5.0,"sku":"B-2"}]
+Integration examples, crate (ubuntu-24.04)    | [export-isolated] dead_letter:refused after 1 submission(s): HTTP 422 no_eligible_runtime (wasmtime: unsupported, gvisor: unavailable)
+Integration examples, crate (ubuntu-24.04)    | [report-oversized] dead_letter:limits after 1 submission(s): resource_exhausted on wasmtime in 0.3 ms
+Integration examples, crate (ubuntu-24.04)    | after the queue drained: ok, in_flight 0, queued 0, quarantined 0
+Integration examples, crate (ubuntu-24.04)    | isolyn serve exited with status 0 after SIGTERM
+Integration examples, crate (ubuntu-24.04)    | SIMULATED, not produced by this run: cleanup_failed -> halt
+Integration examples, crate (ubuntu-24.04)    | 12 jobs checked (portable), 0 differences
+Integration examples, crate (ubuntu-24.04)    | /home/runner/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/isolyn-0.1.0.crate: OK
+Integration examples, crate (ubuntu-24.04)    | e84439312e60fc7d1a6664e69fb29f80a2fa828b8487a2206c8352c0327dfd14  word_count.wasm
+Integration examples, crate (ubuntu-24.04)    | 2880b571f4e5ee19a2500c473e0e2f96d711eb8cc2eb4061eebd76c74993f270  redact.wasm
+Integration examples, crate (ubuntu-24.04)    | bacd10062d3b8a49a6a14d4b3e890ac402347fd7092fbc288fcd0f565c5dc30a  misbehave.wasm
+Integration examples, crate (ubuntu-24.04)    | 1. Load the plugins the operator approved
+Integration examples, crate (ubuntu-24.04)    | 2. Refuse a plugin file that does not match its approval
+Integration examples, crate (ubuntu-24.04)    | 3. Run two plugins on untrusted documents in parallel
+Integration examples, crate (ubuntu-24.04)    | 4. Each call gets a fresh instance with no host environment or files
+Integration examples, crate (ubuntu-24.04)    | 5. Per-call limits stop a misbehaving plugin
+Integration examples, crate (ubuntu-24.04)    | 6. The application cancels a call it no longer needs
+Integration examples, crate (ubuntu-24.04)    | 7. At most 2 calls run at once; the next one is refused, not queued
+Integration examples, crate (ubuntu-24.04)    | 8. A call that needs a guarantee this host does not provide is refused before it runs
+Integration examples, crate (ubuntu-24.04)    | 9. Capacity afterwards: Capacity { idle: [2, 0], healthy: [2, 0], in_flight: 0, queued: 0, quarantined: 0, max_in_flight: 2, max_queued: 0 }
+Integration examples, crate (ubuntu-24.04)    | all checks passed
+Integration examples, crate (ubuntu-24.04)    | isolyn 0.1.0
+Integration examples, crate (ubuntu-24.04)    | Linux 7.0.0-1020-azure x86_64
+Integration examples, crate (ubuntu-24.04)    | rustc 1.95.0 (59807616e 2026-04-14)
+Integration examples, crate (ubuntu-24.04)    | Python 3.12.3
+Integration examples, archive (ubuntu-24.04-a |   CRATE_SHA256: 09e6b0d3cb66588346c5807ddee62ddc305029c678cffaffeb441d1650d9eb1f
+Integration examples, archive (ubuntu-24.04-a | isolyn-0.1.0-aarch64-unknown-linux-gnu.tar.gz: OK
+Integration examples, archive (ubuntu-24.04-a | isolyn 0.1.0
+Integration examples, archive (ubuntu-24.04-a | {"max_request_bytes":1414488,"max_response_bytes":95580,"runtimes":[{"max_input_bytes":1048576,"max_memory_bytes":67108864,"max_output_bytes":65536,"max_timeout_ms":3000,"runtime":"wasmtime","workers":4}],"workloads":[{"name":"echo","variants":[{"artifact":"echo-wasm","runtime":"wasmtime","sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1"}]}]}
+Integration examples, archive (ubuntu-24.04-a | {"admission_us":2,"artifact_sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1","decision":{"candidates":[{"runtime":"wasmtime","status":"selected"},{"runtime":"gvisor","status":"disabled_by_policy"}],"selected":"wasmtime"},"elapsed_us":1430,"execution_id":"18f13b6834af9d24-1","exit_code":0,"outcome":"succeeded","stderr_base64":"","stderr_truncated":false,"stdout_base64":"aGVsbG8=","stdout_truncated":false,"workload":"echo"}
+Integration examples, archive (ubuntu-24.04-a | getting started (archive): first result after 0 s
+Integration examples, archive (ubuntu-24.04-a | isolyn-0.1.0-aarch64-unknown-linux-gnu.tar.gz: OK
+Integration examples, archive (ubuntu-24.04-a | wrote examples/agent-tools/tools/target/wasm32-wasip1/release/isolyn.toml
+Integration examples, archive (ubuntu-24.04-a | service: ok, 2 slots, 4 queue positions
+Integration examples, archive (ubuntu-24.04-a | [summarise-page] html_to_text -> HTTP 200 succeeded -> respond on wasmtime (1 ms at the client)
+Integration examples, archive (ubuntu-24.04-a | [oversized-page] html_to_text -> HTTP 200 succeeded -> respond on wasmtime (46 ms at the client)
+Integration examples, archive (ubuntu-24.04-a | [search-log] glob_grep -> HTTP 200 succeeded -> respond on wasmtime (1 ms at the client)
+Integration examples, archive (ubuntu-24.04-a | [pathological-pattern] glob_grep -> HTTP 200 timed_out -> give_up on wasmtime (501 ms at the client)
+Integration examples, archive (ubuntu-24.04-a | [fetch-internal-address] fetch_url -> HTTP 200 guest_failed -> tool_error on wasmtime (1 ms at the client)
+Integration examples, archive (ubuntu-24.04-a | [needs-network] web_search -> HTTP 400 conflicting_requirements -> refuse (1 ms at the client)
+Integration examples, archive (ubuntu-24.04-a | [invented-tool] run_shell -> HTTP - - -> tool_error (0 ms at the client)
+Integration examples, archive (ubuntu-24.04-a | after the calls: ok, in_flight 0, queued 0, quarantined 0
+Integration examples, archive (ubuntu-24.04-a | isolyn serve exited with status 0 after SIGTERM
+Integration examples, archive (ubuntu-24.04-a | SIMULATED, not produced by this run: cleanup_failed -> alert: tool unavailable (cleanup_failed)
+Integration examples, archive (ubuntu-24.04-a | 7 tool calls checked, 0 differences
+Integration examples, archive (ubuntu-24.04-a | isolyn-0.1.0-aarch64-unknown-linux-gnu.tar.gz: OK
+Integration examples, archive (ubuntu-24.04-a | wrote examples/workloads/target/wasm32-wasip1/release/job-worker-portable.toml
+Integration examples, archive (ubuntu-24.04-a | service: ok; wasmtime x2; 2 running + 1 queued at most
+Integration examples, archive (ubuntu-24.04-a | 12 jobs in 0.9 s with 6 threads; 7 submissions met backpressure and were requeued
+Integration examples, archive (ubuntu-24.04-a | [report-1] done after 1 submission(s): succeeded on wasmtime in 166.2 ms: 1270607
+Integration examples, archive (ubuntu-24.04-a | [report-2] done after 1 submission(s): succeeded on wasmtime in 164.4 ms: 1270607
+Integration examples, archive (ubuntu-24.04-a | [report-3] done after 1 submission(s): succeeded on wasmtime in 321.0 ms: 1270607
+Integration examples, archive (ubuntu-24.04-a | [report-4] done after 3 submission(s): succeeded on wasmtime in 184.7 ms: 1270607
+Integration examples, archive (ubuntu-24.04-a | [report-5] done after 3 submission(s): succeeded on wasmtime in 163.5 ms: 1270607
+Integration examples, archive (ubuntu-24.04-a | [report-6] done after 4 submission(s): succeeded on wasmtime in 159.5 ms: 1270607
+Integration examples, archive (ubuntu-24.04-a | [order-routine] done after 1 submission(s): succeeded on wasmtime in 1.5 ms: {"actions":[{"action":"auto_fulfil"}],"order_id":"o-1"}
+Integration examples, archive (ubuntu-24.04-a | [order-flagged] done after 1 submission(s): succeeded on wasmtime in 0.4 ms: {"actions":[{"action":"require_approval","queue":"finance"},{"action":"customs_check","country":"DE"},{"action":"hazmat_review"}],"order_id":"o-2"}
+Integration examples, archive (ubuntu-24.04-a | [order-garbage] dead_letter:invalid_input after 1 submission(s): guest_failed on wasmtime in 0.4 ms [stderr: invalid order event: expected ident at line 1 column 2]
+Integration examples, archive (ubuntu-24.04-a | [export-standard] done after 1 submission(s): succeeded on wasmtime in 0.7 ms: [{"qty":3.0,"sku":"A-1"},{"qty":5.0,"sku":"B-2"}]
+Integration examples, archive (ubuntu-24.04-a | [export-isolated] dead_letter:refused after 1 submission(s): HTTP 422 no_eligible_runtime (wasmtime: unsupported, gvisor: unavailable)
+Integration examples, archive (ubuntu-24.04-a | [report-oversized] dead_letter:limits after 1 submission(s): resource_exhausted on wasmtime in 0.5 ms
+Integration examples, archive (ubuntu-24.04-a | after the queue drained: ok, in_flight 0, queued 0, quarantined 0
+Integration examples, archive (ubuntu-24.04-a | isolyn serve exited with status 0 after SIGTERM
+Integration examples, archive (ubuntu-24.04-a | SIMULATED, not produced by this run: cleanup_failed -> halt
+Integration examples, archive (ubuntu-24.04-a | 12 jobs checked (portable), 0 differences
+Integration examples, archive (ubuntu-24.04-a | isolyn 0.1.0
+Integration examples, archive (ubuntu-24.04-a | Linux 7.0.0-1020-azure aarch64
+Integration examples, archive (ubuntu-24.04-a | rustc 1.95.0 (59807616e 2026-04-14)
+Integration examples, archive (ubuntu-24.04-a | Python 3.12.3
+crates.io install (ubuntu-24.04)              |   CRATE_SHA256: 09e6b0d3cb66588346c5807ddee62ddc305029c678cffaffeb441d1650d9eb1f
+crates.io install (ubuntu-24.04)              | isolyn 0.1.0
+crates.io install (ubuntu-24.04)              | /home/runner/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/isolyn-0.1.0.crate: OK
+crates.io install (ubuntu-24.04)              | {"admission_us":2,"artifact_sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1","decision":{"candidates":[{"runtime":"wasmtime","status":"selected"},{"runtime":"gvisor","status":"disabled_by_policy"}],"selected":"wasmtime"},"elapsed_us":488,"execution_id":"18f12b5324f08146-1","exit_code":0,"outcome":"succeeded","stderr_base64":"","stderr_truncated":false,"stdout_base64":"ZnJvbSBjcmF0ZXMuaW8=","stdout_truncated":false,"workload":"echo"}
+crates.io install (ubuntu-24.04)              | {"decision":{"candidates":[{"runtime":"wasmtime","status":"excluded_by_preference"},{"runtime":"gvisor","status":"disabled_by_policy"}],"selected":null},"error":{"code":"no_eligible_runtime","message":"no runtime satisfies the request"},"execution_id":"18f12b5b263d2759-1"}
+crates.io install (ubuntu-24.04)              | {"in_flight":0,"max_in_flight":4,"max_queued":16,"quarantined":0,"queued":0,"runtimes":[{"healthy":4,"idle":4,"runtime":"wasmtime","workers":4}],"status":"ok"}
+crates.io install (ubuntu-24.04)              | {"admission_us":2,"artifact_sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1","decision":{"candidates":[{"runtime":"wasmtime","status":"selected"},{"runtime":"gvisor","status":"disabled_by_policy"}],"selected":"wasmtime"},"elapsed_us":250,"execution_id":"18f12b5926871449-1","exit_code":0,"outcome":"succeeded","stderr_base64":"","stderr_truncated":false,"stdout_base64":"aGVsbG8gZnJvbSBjdXJs","stdout_truncated":false,"workload":"echo"}
+crates.io install (ubuntu-24.04)              | curl: (22) The requested URL returned error: 422
+crates.io install (ubuntu-24.04)              | {"decision":{"candidates":[{"runtime":"wasmtime","status":"excluded_by_preference"},{"runtime":"gvisor","status":"disabled_by_policy"}],"selected":null},"error":{"code":"no_eligible_runtime","message":"no runtime satisfies the request"},"execution_id":"18f12b5926871449-2"}
+crates.io install (ubuntu-24.04)              | rejected as expected (exit 22)
+crates.io install (ubuntu-24.04)              | health 200 ok in_flight 0
+crates.io install (ubuntu-24.04)              | succeeded exit 0 runtime wasmtime stdout b'hello from python'
+crates.io install (ubuntu-24.04)              | rejected: 422 no_eligible_runtime: no runtime satisfies the request
+crates.io install (ubuntu-24.04)              | health 200 ok in_flight 0
+crates.io install (ubuntu-24.04)              | succeeded exit 0 runtime wasmtime stdout hello from node
+crates.io install (ubuntu-24.04)              | rejected: 422 no_eligible_runtime: no runtime satisfies the request
+crates.io install (ubuntu-24.04)              | Linux 7.0.0-1018-aws x86_64
+crates.io install (ubuntu-24.04)              | rustc 1.95.0 (59807616e 2026-04-14)
+Release download (ubuntu-22.04-arm)           | isolyn-0.1.0-aarch64-unknown-linux-gnu.tar.gz: OK
+Release download (ubuntu-22.04-arm)           | isolyn 0.1.0
+Release download (ubuntu-22.04-arm)           | {"admission_us":2,"artifact_sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1","decision":{"candidates":[{"runtime":"wasmtime","status":"selected"},{"runtime":"gvisor","status":"disabled_by_policy"}],"selected":"wasmtime"},"elapsed_us":687,"execution_id":"18f1357e8fdb6855-1","exit_code":0,"outcome":"succeeded","stderr_base64":"","stderr_truncated":false,"stdout_base64":"ZnJvbSB0aGUgcmVsZWFzZQ==","stdout_truncated":false,"workload":"echo"}
+Release download (ubuntu-22.04-arm)           | /usr/bin/ldd: line 43: printf: write error: Broken pipe
+Release download (ubuntu-22.04-arm)           | ldd (Ubuntu GLIBC 2.35-0ubuntu3.18) 2.35
+crates.io library and embedding example (ubun | warning: refs/tags/v0.1.0 a53fdd486154a056fe6bbadcc2d3679835d7fedc is not a commit!
+crates.io library and embedding example (ubun | Note: switching to 'e58625db42ca70c1e32530b60c5d4aa2b1941790'.
+crates.io library and embedding example (ubun | You are in 'detached HEAD' state. You can look around, make experimental
+crates.io library and embedding example (ubun | changes and commit them, and you can discard any commits you make in this
+crates.io library and embedding example (ubun | state without impacting any branches by switching back to a branch.
+crates.io library and embedding example (ubun | If you want to create a new branch to retain commits you create, you may
+crates.io library and embedding example (ubun | do so (now or later) by using -c with the switch command. Example:
+crates.io library and embedding example (ubun | Or undo this operation with:
+crates.io library and embedding example (ubun | Turn off this advice by setting config variable advice.detachedHead to false
+crates.io library and embedding example (ubun | wrote /home/runner/work/isolyn/isolyn/tagged/examples/workloads/target/wasm32-wasip1/release/isolyn.toml
+crates.io library and embedding example (ubun | csv-to-json: Succeeded [{"a":1.0,"b":"x"}]
+crates.io library and embedding example (ubun | primes: Succeeded 78498
+crates.io library and embedding example (ubun | cancelled run: Cancelled after 53.851667ms
+crates.io library and embedding example (ubun | rejected: [Candidate { runtime: Wasmtime, status: ExcludedByPreference }, Candidate { runtime: Gvisor, status: DisabledByPolicy }]
+crates.io library and embedding example (ubun | capacity after: Capacity { idle: [2, 0], healthy: [2, 0], in_flight: 0, queued: 0, quarantined: 0, max_in_flight: 2, max_queued: 2 }
+crates.io library and embedding example (ubun | consumer v0.1.0 (/home/runner/work/isolyn/isolyn/consumer)
+crates.io library and embedding example (ubun | └── isolyn v0.1.0
+Release download (ubuntu-24.04)               | isolyn-0.1.0-x86_64-unknown-linux-gnu.tar.gz: OK
+Release download (ubuntu-24.04)               | isolyn 0.1.0
+Release download (ubuntu-24.04)               | {"admission_us":1,"artifact_sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1","decision":{"candidates":[{"runtime":"wasmtime","status":"selected"},{"runtime":"gvisor","status":"disabled_by_policy"}],"selected":"wasmtime"},"elapsed_us":575,"execution_id":"18f135a4b99bde44-1","exit_code":0,"outcome":"succeeded","stderr_base64":"","stderr_truncated":false,"stdout_base64":"ZnJvbSB0aGUgcmVsZWFzZQ==","stdout_truncated":false,"workload":"echo"}
+Release download (ubuntu-24.04)               | /usr/bin/ldd: line 41: printf: write error: Broken pipe
+Release download (ubuntu-24.04)               | ldd (Ubuntu GLIBC 2.39-0ubuntu8.12) 2.39
+Release download (ubuntu-24.04)               | /usr/bin/ldd: line 43: printf: write error: Broken pipe
+Release download (ubuntu-24.04-arm)           | isolyn-0.1.0-aarch64-unknown-linux-gnu.tar.gz: OK
+Release download (ubuntu-24.04-arm)           | isolyn 0.1.0
+Release download (ubuntu-24.04-arm)           | {"admission_us":2,"artifact_sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1","decision":{"candidates":[{"runtime":"wasmtime","status":"selected"},{"runtime":"gvisor","status":"disabled_by_policy"}],"selected":"wasmtime"},"elapsed_us":1450,"execution_id":"18f13a759fe21b7c-1","exit_code":0,"outcome":"succeeded","stderr_base64":"","stderr_truncated":false,"stdout_base64":"ZnJvbSB0aGUgcmVsZWFzZQ==","stdout_truncated":false,"workload":"echo"}
+Release download (ubuntu-24.04-arm)           | /usr/bin/ldd: line 41: printf: write error: Broken pipe
+Release download (ubuntu-24.04-arm)           | /usr/bin/ldd: line 43: printf: write error: Broken pipe
+Release download (ubuntu-24.04-arm)           | ldd (Ubuntu GLIBC 2.39-0ubuntu8.12) 2.39
+crates.io install (ubuntu-22.04)              |   CRATE_SHA256: 09e6b0d3cb66588346c5807ddee62ddc305029c678cffaffeb441d1650d9eb1f
+crates.io install (ubuntu-22.04)              | isolyn 0.1.0
+crates.io install (ubuntu-22.04)              | /home/runner/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/isolyn-0.1.0.crate: OK
+crates.io install (ubuntu-22.04)              | {"admission_us":1,"artifact_sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1","decision":{"candidates":[{"runtime":"wasmtime","status":"selected"},{"runtime":"gvisor","status":"disabled_by_policy"}],"selected":"wasmtime"},"elapsed_us":845,"execution_id":"18f12a9af9deda4a-1","exit_code":0,"outcome":"succeeded","stderr_base64":"","stderr_truncated":false,"stdout_base64":"ZnJvbSBjcmF0ZXMuaW8=","stdout_truncated":false,"workload":"echo"}
+crates.io install (ubuntu-22.04)              | {"decision":{"candidates":[{"runtime":"wasmtime","status":"excluded_by_preference"},{"runtime":"gvisor","status":"disabled_by_policy"}],"selected":null},"error":{"code":"no_eligible_runtime","message":"no runtime satisfies the request"},"execution_id":"18f12a82fbde2f36-1"}
+crates.io install (ubuntu-22.04)              | {"in_flight":0,"max_in_flight":4,"max_queued":16,"quarantined":0,"queued":0,"runtimes":[{"healthy":4,"idle":4,"runtime":"wasmtime","workers":4}],"status":"ok"}
+crates.io install (ubuntu-22.04)              | {"admission_us":2,"artifact_sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1","decision":{"candidates":[{"runtime":"wasmtime","status":"selected"},{"runtime":"gvisor","status":"disabled_by_policy"}],"selected":"wasmtime"},"elapsed_us":1306,"execution_id":"18f12a8cfc50d909-1","exit_code":0,"outcome":"succeeded","stderr_base64":"","stderr_truncated":false,"stdout_base64":"aGVsbG8gZnJvbSBjdXJs","stdout_truncated":false,"workload":"echo"}
+crates.io install (ubuntu-22.04)              | curl: (22) The requested URL returned error: 422
+crates.io install (ubuntu-22.04)              | {"decision":{"candidates":[{"runtime":"wasmtime","status":"excluded_by_preference"},{"runtime":"gvisor","status":"disabled_by_policy"}],"selected":null},"error":{"code":"no_eligible_runtime","message":"no runtime satisfies the request"},"execution_id":"18f12a8cfc50d909-2"}
+crates.io install (ubuntu-22.04)              | rejected as expected (exit 22)
+crates.io install (ubuntu-22.04)              | health 200 ok in_flight 0
+crates.io install (ubuntu-22.04)              | succeeded exit 0 runtime wasmtime stdout b'hello from python'
+crates.io install (ubuntu-22.04)              | rejected: 422 no_eligible_runtime: no runtime satisfies the request
+crates.io install (ubuntu-22.04)              | health 200 ok in_flight 0
+crates.io install (ubuntu-22.04)              | succeeded exit 0 runtime wasmtime stdout hello from node
+crates.io install (ubuntu-22.04)              | rejected: 422 no_eligible_runtime: no runtime satisfies the request
+crates.io install (ubuntu-22.04)              | Linux 6.8.0-1073-azure x86_64
+crates.io install (ubuntu-22.04)              | rustc 1.95.0 (59807616e 2026-04-14)
+Release download (ubuntu-22.04)               | isolyn-0.1.0-x86_64-unknown-linux-gnu.tar.gz: OK
+Release download (ubuntu-22.04)               | isolyn 0.1.0
+Release download (ubuntu-22.04)               | {"admission_us":1,"artifact_sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1","decision":{"candidates":[{"runtime":"wasmtime","status":"selected"},{"runtime":"gvisor","status":"disabled_by_policy"}],"selected":"wasmtime"},"elapsed_us":727,"execution_id":"18f135d6aa53f710-1","exit_code":0,"outcome":"succeeded","stderr_base64":"","stderr_truncated":false,"stdout_base64":"ZnJvbSB0aGUgcmVsZWFzZQ==","stdout_truncated":false,"workload":"echo"}
+Release download (ubuntu-22.04)               | /usr/bin/ldd: line 41: printf: write error: Broken pipe
+Release download (ubuntu-22.04)               | /usr/bin/ldd: line 43: printf: write error: Broken pipe
+Release download (ubuntu-22.04)               | ldd (Ubuntu GLIBC 2.35-0ubuntu3.18) 2.35
+crates.io install (ubuntu-24.04-arm)          |   CRATE_SHA256: 09e6b0d3cb66588346c5807ddee62ddc305029c678cffaffeb441d1650d9eb1f
+crates.io install (ubuntu-24.04-arm)          | isolyn 0.1.0
+crates.io install (ubuntu-24.04-arm)          | /home/runner/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/isolyn-0.1.0.crate: OK
+crates.io install (ubuntu-24.04-arm)          | {"admission_us":1,"artifact_sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1","decision":{"candidates":[{"runtime":"wasmtime","status":"selected"},{"runtime":"gvisor","status":"disabled_by_policy"}],"selected":"wasmtime"},"elapsed_us":614,"execution_id":"18f12ac3adb23565-1","exit_code":0,"outcome":"succeeded","stderr_base64":"","stderr_truncated":false,"stdout_base64":"ZnJvbSBjcmF0ZXMuaW8=","stdout_truncated":false,"workload":"echo"}
+crates.io install (ubuntu-24.04-arm)          | {"decision":{"candidates":[{"runtime":"wasmtime","status":"excluded_by_preference"},{"runtime":"gvisor","status":"disabled_by_policy"}],"selected":null},"error":{"code":"no_eligible_runtime","message":"no runtime satisfies the request"},"execution_id":"18f12acbaf2bb602-1"}
+crates.io install (ubuntu-24.04-arm)          | {"in_flight":0,"max_in_flight":4,"max_queued":16,"quarantined":0,"queued":0,"runtimes":[{"healthy":4,"idle":4,"runtime":"wasmtime","workers":4}],"status":"ok"}
+crates.io install (ubuntu-24.04-arm)          | {"admission_us":2,"artifact_sha256":"66d22027971d228273650dac6e422682f84caa7b287b3cc71a809b192482cec1","decision":{"candidates":[{"runtime":"wasmtime","status":"selected"},{"runtime":"gvisor","status":"disabled_by_policy"}],"selected":"wasmtime"},"elapsed_us":323,"execution_id":"18f12acdaf88f1bc-1","exit_code":0,"outcome":"succeeded","stderr_base64":"","stderr_truncated":false,"stdout_base64":"aGVsbG8gZnJvbSBjdXJs","stdout_truncated":false,"workload":"echo"}
+crates.io install (ubuntu-24.04-arm)          | curl: (22) The requested URL returned error: 422
+crates.io install (ubuntu-24.04-arm)          | {"decision":{"candidates":[{"runtime":"wasmtime","status":"excluded_by_preference"},{"runtime":"gvisor","status":"disabled_by_policy"}],"selected":null},"error":{"code":"no_eligible_runtime","message":"no runtime satisfies the request"},"execution_id":"18f12acdaf88f1bc-2"}
+crates.io install (ubuntu-24.04-arm)          | rejected as expected (exit 22)
+crates.io install (ubuntu-24.04-arm)          | health 200 ok in_flight 0
+crates.io install (ubuntu-24.04-arm)          | succeeded exit 0 runtime wasmtime stdout b'hello from python'
+crates.io install (ubuntu-24.04-arm)          | rejected: 422 no_eligible_runtime: no runtime satisfies the request
+crates.io install (ubuntu-24.04-arm)          | health 200 ok in_flight 0
+crates.io install (ubuntu-24.04-arm)          | succeeded exit 0 runtime wasmtime stdout hello from node
+crates.io install (ubuntu-24.04-arm)          | rejected: 422 no_eligible_runtime: no runtime satisfies the request
+crates.io install (ubuntu-24.04-arm)          | Linux 7.0.0-1020-azure aarch64
+crates.io install (ubuntu-24.04-arm)          | rustc 1.95.0 (59807616e 2026-04-14)
