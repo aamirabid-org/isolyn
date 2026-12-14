@@ -7,7 +7,7 @@ The owner resumed development and authorised L3 on 2026-12-14, under the approve
 | **A. Pre-merge review** | E1 and E2 in full; E3 in its portable mode, and its fail-closed start without gVisor. Development CI, published-release verification, documentation and legacy URLs. | **Accepted by the owner on 2026-12-14.** After the authorised corrections (§7.1), [PR #17](https://github.com/aamirabid-org/isolyn/pull/17) was merged by fast-forward at `daa9e7e` (§11). |
 | **B. Post-merge native verification** | E3 in its mixed Wasmtime and gVisor mode on a native Linux AMD64 runner, with the binary built from `main` and with the published v0.1.0 binary | **Passed** in run [49359663789](https://github.com/aamirabid-org/isolyn/actions/runs/49359663789) on `main` at `daa9e7e` (§11). The main-only guard was kept: the run could start only after the merge. |
 
-Both stages have passed. **L3 is complete, pending the owner's final acceptance** of this record (§12).
+Both stages have passed. **L3 is closed: the owner gave final acceptance on 2026-12-14 (UTC)** (§13). Until then this line read: "L3 is complete, pending the owner's final acceptance of this record (§12)."
 
 ## 1. Checkpoint at resumption
 
@@ -351,3 +351,17 @@ Owner-listed items:
 
 L2 needs separate explicit authorisation.
 
+## 13. Final owner acceptance, 2026-12-14 (UTC)
+
+The owner accepted and closed L3 with the authorisation of L2. The accepted checkpoint:
+
+| Item | Value |
+|---|---|
+| `main` | `4b3c47a` |
+| Last implementation revision | `daa9e7e` |
+| Frozen release revision | `e58625d` (tag `v0.1.0`), unchanged |
+| Stage B | Run [49359663789](https://github.com/aamirabid-org/isolyn/actions/runs/49359663789) |
+| Final published-release verification | Run [49360816047](https://github.com/aamirabid-org/isolyn/actions/runs/49360816047) |
+| M7 Actions consumption | 782 runner minutes, $0. This includes the three runs that landed this record, which the [ledger](../../project/actions-ledger.md) now lists. |
+
+The owner accepted every limitation in §12. L3 is not reopened, its verification is not repeated, and no work is added to remove those limitations. The items deferred to L2 in §12 are now in L2 ([L2 acceptance record](M7_L2_ACCEPTANCE.md)).
