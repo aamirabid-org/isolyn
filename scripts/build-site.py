@@ -216,7 +216,7 @@ def sha256(path):
 def migrate(out):
     """Redirect pages and kept files at the old URLs."""
     before = served_before()
-    counts = {"landing": 0, "redirect": 0, "copy": 0, "hashed": 0, "generated": 0, "absent": 0}
+    counts = {"landing": 0, "redirect": 0, "copy": 0, "kept": 0, "hashed": 0, "generated": 0, "absent": 0}
     for line in read(MIGRATION).splitlines():
         if line.startswith(("#", "old_url\t")):
             continue
@@ -232,6 +232,10 @@ def migrate(out):
             raise SystemExit(f"build-site: {old} would replace a website file")
         if action == "copy":
             source = os.path.join(ROOT, "docs", old.lstrip("/"))
+        elif action == "kept":
+            source = os.path.join(WEBSITE, "_legacy", old.lstrip("/"))
+            if sha256(source) != before.get(old):
+                raise SystemExit(f"build-site: website/_legacy{old} is not the file served before L2")
         elif action in ("hashed", "generated"):
             source = os.path.join(out, new.lstrip("/"))
             # An old name keeps its exact old bytes or nothing.
@@ -278,7 +282,7 @@ def main():
     write(os.path.join(out, "robots.txt"), f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
     print(f"build-site: {len(site_pages)} website pages, {len(doc_pages)} documentation pages in the sitemap; "
           f"old URLs: {counts['redirect']} redirect pages, {counts['landing']} website pages, "
-          f"{counts['copy']} documentation files, {counts['hashed']} hashed and {counts['generated']} generated "
+          f"{counts['copy']} documentation files, {counts['kept']} kept old files, {counts['hashed']} hashed and {counts['generated']} generated "
           f"build files kept, {counts['absent']} no longer served")
 
 

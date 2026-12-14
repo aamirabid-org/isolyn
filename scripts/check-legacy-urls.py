@@ -9,7 +9,8 @@
       redirect page whose target is the manifest's, exists and is not itself
       a redirect, and agrees with PATH_MANIFEST.tsv for pages L1 moved; a
       copied file has the same bytes as its source under docs/ and as its
-      copy under /docs/; a hashed or generated file, if present, equals its
+      copy under /docs/; a kept file has the bytes served before L2; a
+      hashed or generated file, if present, equals its
       /docs/ copy and the bytes served before L2 (L2_URL_INVENTORY.txt).
   check-legacy-urls.py --site URL
       The deployed site, over HTTPS: each URL the manifest keeps answers 200,
@@ -133,6 +134,11 @@ def check_dir(site):
                 errors.append(f"{old}: differs from docs{old}")
             elif not os.path.isfile(copy) or contents(copy) != contents(local):
                 errors.append(f"{old}: differs from or is missing at /docs{old}")
+        elif action == "kept":
+            if not present:
+                errors.append(f"{old}: not in the site")
+            elif hashlib.sha256(contents(local)).hexdigest() != before.get(old):
+                errors.append(f"{old}: bytes differ from those served before L2")
         elif action in ("hashed", "generated"):
             if not present:
                 absent.append(old)
