@@ -1,0 +1,76 @@
+# M7 pre-launch content production deployment: run 49533944142 (Documentation site, push to main), and live verification of https://isolyn.dev/
+# Commit 88eed3c601d5e4fcb82490ff89020a3efcf8d0a6, fast-forwarded to main from 6a04c21 (PR #22; rule suite 5834915163, pass) at 2026-12-15T11:54:00Z.
+# https://github.com/aamirabid-org/isolyn/actions/runs/49533944142 ; GitHub deployment 8566280100 (github-pages, created 2026-12-15T11:54:23Z).
+# Build and deploy: GitHub-hosted ubuntu-24.04 (x64). Live checks: 2026-12-15 (UTC), macOS host, Python 3.13 standard library
+# (scripts/verify-live-site.py, check-legacy-urls.py --site, crawl-site.py) and Google Chrome 158 (scripts/site-preview.py
+# through a local proxy that passes production responses through unchanged; no axe-core run). No HTTP redirect was followed.
+
+## Build (job 'Build the site', timestamps removed)
+mdbook-v0.5.4-x86_64-unknown-linux-musl.tar.gz: OK
+lychee-x86_64-unknown-linux-musl.tar.gz: OK
+build-site: 5 website pages, 56 documentation pages in the sitemap; old URLs: 90 redirect pages, 3 website pages, 171 documentation files, 1 kept old files, 26 hashed and 2 generated build files kept, 4 exempt
+🔍 6230 Total (in 695ms) 🔗 1846 Unique ✅ 4461 OK 🚫 0 Errors 👻 1769 Excluded
+legacy URLs: exempt, answers 404: /book.toml
+legacy URLs: exempt, answers 404: /searchindex-449b4964.js
+legacy URLs: exempt, answers 404: /toc-7e539e4a.js
+legacy URLs: exempt, answers 404: /toc-e35b3f83.js (listed in LEGACY_URLS.txt)
+legacy URLs: 297 URLs: 171 copy, 4 exempt, 2 generated, 26 hashed, 1 kept, 3 landing, 90 redirect; 215 of the 216 in LEGACY_URLS.txt served, no page refers to an exempt address
+check-site: 61 indexable pages, all in sitemap.xml; 4 noindex pages; 90 redirect pages, all noindex
+legacy URLs: 30 README links at v0.1.0 to docs/, 22 distinct, all resolve; of its 191 files under docs/, 159 are at their path and 32 moved as the manifest records
+build-pages: 573 files in the site
+
+## Deployed artifact
+artifact.tar sha256 14dea30a7738c4ddae69b11d957ca0372407f9f5b70ab4e8be7cd63c4673a72e
+files 572
+# The unpacked files are identical (diff -r) to those of the github-pages artifact of preview run 49532014382 at the same commit,
+# so that preview's axe-core results (only the eight accepted findings) describe the deployed bytes.
+
+## verify-live-site.py (findings and summary)
+artifact: 572 of 572 files answer 200 directly with the artifact's bytes
+sitemap: 61 URLs checked for status, canonical link, title, description and Open Graph data
+social preview: https://isolyn.dev/docs/assets/brand/social-preview.png HTTP 200 image/png, 46035 bytes
+robots.txt: HTTP 200: User-agent: * | Allow: / |  | Sitemap: https://isolyn.dev/sitemap.xml
+favicon.ico: HTTP 200 image/vnd.microsoft.icon
+structured data: SoftwareSourceCode Isolyn 0.1.0, licence https://www.apache.org/licenses/LICENSE-2.0
+structured data url: https://isolyn.dev/ HTTP 200
+structured data codeRepository: https://github.com/aamirabid-org/isolyn HTTP 200
+structured data image: https://isolyn.dev/docs/assets/brand/social-preview.png HTTP 200
+404 check /no-such-page: HTTP 404, website not-found page
+404 check /docs/no-such-page.html: HTTP 404, website not-found page
+404 check /guide/no-such-page.html: HTTP 404, website not-found page
+404 check /assets/no-such-file.png: HTTP 404, website not-found page
+404 check /toc-e35b3f83.js: HTTP 404, website not-found page
+404 check /searchindex-449b4964.js: HTTP 404, website not-found page
+404 check /toc-7e539e4a.js: HTTP 404, website not-found page
+404 check /book.toml: HTTP 404, website not-found page
+redirect http://isolyn.dev/: HTTP 301 -> https://isolyn.dev/
+redirect http://isolyn.dev/docs/: HTTP 301 -> https://isolyn.dev/docs/
+redirect https://www.isolyn.dev/: HTTP 301 -> https://isolyn.dev/
+redirect http://www.isolyn.dev/: HTTP 301 -> https://isolyn.dev/
+redirect https://aamirabid-org.github.io/isolyn/: HTTP 301 -> https://isolyn.dev/
+TLS: TLSv1.3, verified for isolyn.dev by the system trust store; issuer Let's Encrypt YR1; names isolyn.dev, www.isolyn.dev; valid until 2027-03-11
+HSTS header: none
+external https://crates.io/crates/isolyn/0.1.0: HTTP 404
+external https://crates.io/api/v1/crates/isolyn/0.1.0: HTTP 200
+external https://docs.rs/isolyn/0.1.0: HTTP 302 -> /isolyn/0.1.0/isolyn/
+external https://docs.rs/crate/isolyn/0.1.0: HTTP 200
+external https://github.com/aamirabid-org/isolyn/releases/tag/v0.1.0: HTTP 200
+external https://github.com/aamirabid-org/isolyn/blob/v0.1.0/README.md: HTTP 200
+external https://github.com/aamirabid-org/isolyn/discussions: HTTP 200
+external https://github.com/aamirabid-org/isolyn/security/advisories/new: HTTP 302 -> https://github.com/login?return_to=https%3A%2F%2Fgithub.com%2Faamirabid-org%2Fisolyn%2Fsecurity%2Fadvisories%2Fnew
+live site: 0 failures
+
+## check-legacy-urls.py --site https://isolyn.dev (summary)
+legacy URLs: 203 served at their old URL, 90 redirect pages whose targets answer 200, 4 exempt addresses answering 404
+
+## crawl-site.py https://isolyn.dev (summary)
+crawl: 255 URLs served, 0 not
+
+## Production through the pass-through proxy: layout and documentation search
+overflow: 0 of 40 page widths (document width equals viewport width on every page at 360, 768, 1280 and 1920 px)
+query	results	first_result	sidebar_links
+gvisor	30	security/dependencies.html?highlight=gvisor#gvisor	69
+cleanup_failed	22	guide/troubleshooting.html?highlight=cleanup_failed#cleanup_failed-and-degraded-health	69
+quarantine	30	guide/limitations.html?highlight=quarantine#operations	69
+getting started	30	guide/getting-started.html?highlight=getting%20started#getting-started	69
+threat model	30	security/threat-model.html?highlight=threat%20model#threat-model	69

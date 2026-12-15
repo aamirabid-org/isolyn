@@ -306,3 +306,23 @@ Authorized by the owner on 2026-12-15 (UTC), with the L2 final acceptance. Docum
 
 Every run is billed 0 ms (public repository; checked with the runs' timing API). By activity: previews 4 minutes, Required checks 32 minutes. **Pre-launch total so far:** 36 minutes (27 x64, 9 ARM64), so M7 runner use, with the scheduled run, is 1,037, billed $0. The run of the commit that adds this entry, and any merge runs, are added with the next ledger change.
 
+**Remaining pre-launch runs, recorded at closure:**
+
+| Run | Workflow | Commit | Event | Result | x64 min | ARM64 min |
+|---|---|---|---|---|---:|---:|
+| [49529286270](https://github.com/aamirabid-org/isolyn/actions/runs/49529286270) | Documentation site | `8a35ace` | dispatch on `m7-prelaunch-content` | success (preview of the verification record) | 2 | 0 |
+| [49529297637](https://github.com/aamirabid-org/isolyn/actions/runs/49529297637) | Linux verification | `8a35ace` | pull request #22 | success (full scope; every job and the gate) | 26 | 8 |
+| [49532014382](https://github.com/aamirabid-org/isolyn/actions/runs/49532014382) | Documentation site | `88eed3c` | dispatch on `m7-prelaunch-content` | success (preview at the final PR head, after the owner's wording condition; artifact identical to the deployed one) | 2 | 0 |
+| [49532024692](https://github.com/aamirabid-org/isolyn/actions/runs/49532024692) | Linux verification | `88eed3c` | pull request #22 | success (final PR head; full scope; every job and the gate) | 24 | 7 |
+| [49533944142](https://github.com/aamirabid-org/isolyn/actions/runs/49533944142) | Documentation site | `88eed3c` | push | success (merge of PR #22; deploy, Pages deployment 8566280100; [evidence](../benchmarks/m7-prelaunch-deployed-49533944142.log)) | 2 | 0 |
+| [49533944210](https://github.com/aamirabid-org/isolyn/actions/runs/49533944210) | Linux verification | `88eed3c` | push | success (merge of PR #22; every job) | 23 | 8 |
+
+All are billed 0 ms. The runs deferred from `8a35ace` add 36 minutes, which brings M7 to the 1,073 the owner expected. The owner's final wording condition required a new head, and its runs add 33. The merge adds 33.
+
+By activity, the pre-launch work used:
+- previews: 8 minutes;
+- Required checks on the pull request: 97;
+- merge CI and deployment: 33.
+
+**Pre-launch total:** 138 runner minutes (106 x64, 32 ARM64). **M7 runner use** is 1,139 minutes, billed $0. That figure includes the 1-minute scheduled dependency run, which stays outside L2 and the pre-launch work, and the 6 minutes of the L2 acceptance note. Runner minutes are execution time, each job rounded up to a whole minute; billed usage is 0 ms and $0. The runs of the closure pull request that adds this entry are added with the next ledger change.
+

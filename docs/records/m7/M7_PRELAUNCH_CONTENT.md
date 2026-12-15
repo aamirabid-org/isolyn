@@ -13,8 +13,10 @@ of the public content, after formally accepting L2. The review covers:
 It is not an engineering milestone. No engine source, manifest, lockfile,
 workflow, setting, release or DNS changed.
 
-**State: the pull request is open at the pre-merge gate.** It is not merged and
-not deployed. The owner performs the final editorial acceptance. The editing
+**State: closed.** The owner accepted the pre-launch content on 2026-12-15
+(UTC). It was merged and deployed the same day (§9). The original state line
+read: "the pull request is open at the pre-merge gate. It is not merged and not
+deployed." The owner performs the final editorial acceptance. The editing
 was AI-assisted, and this record is not an independent human editorial review.
 
 ## 1. L2 closure
@@ -343,5 +345,103 @@ limitations already say.
 
 ## 8. State
 
-Open at the pre-merge gate as [pull request #22](https://github.com/aamirabid-org/isolyn/pull/22). Not merged and not deployed. L4, L5, M8 and R2 have
-not started, and the R1 research track and its files are untouched.
+Closed. The owner accepted the pre-launch content on 2026-12-15 (UTC), and it
+was merged and deployed the same day (§9).
+
+Out of scope, and not started:
+- L4, L5, M8 and R2;
+- releases, announcements, outreach and search engine submissions;
+- repository topic changes.
+
+The R1 research track and its files were not changed by this work. Starting L4
+needs the owner's explicit authorization.
+
+## 9. Merge, deployment and owner acceptance
+
+**Owner acceptance, 2026-12-15 (UTC).** The owner accepted the pre-merge
+report and authorized the merge, the deployment and this closure. Two
+conditions came with it, both met before the merge:
+- the README screenshots were archived;
+- the wording was checked again (§7, final wording check, commit `88eed3c`).
+
+**Merge.**
+- [Pull request #22](https://github.com/aamirabid-org/isolyn/pull/22) was
+  fast-forwarded to main at `88eed3c` on 2026-12-15T11:54:00Z.
+- Rule suite 5834915163 (`6a04c21` → `88eed3c`) passed. The ruleset is
+  unchanged since 2026-12-12. It requires the Required checks, linear history
+  and no force push or deletion, and it has no bypass actors.
+- No bypass, force push or history rewrite was used.
+
+**Checks at the final head `88eed3c`.**
+- Required checks: run
+  [49532024692](https://github.com/aamirabid-org/isolyn/actions/runs/49532024692),
+  full scope, every job and the gate.
+- Preview: run
+  [49532014382](https://github.com/aamirabid-org/isolyn/actions/runs/49532014382).
+  - 6,230 links, 0 errors.
+  - No overflow.
+  - 5 of 5 searches found results.
+  - Only the eight accepted axe-core findings.
+  - Rollback rehearsal of 18 commits, with all 296 files equal.
+- Post-merge CI: run
+  [49533944210](https://github.com/aamirabid-org/isolyn/actions/runs/49533944210),
+  every job passed.
+
+**Deployment.** Run
+[49533944142](https://github.com/aamirabid-org/isolyn/actions/runs/49533944142)
+produced Pages deployment 8566280100 of `88eed3c`, created
+2026-12-15T11:54:23Z. Its artifact has the same 572 files as the final
+preview's.
+
+**Production verification, 2026-12-15 (UTC)**
+([evidence](../../benchmarks/m7-prelaunch-deployed-49533944142.log)).
+
+| Check | Result |
+|---|---|
+| Served bytes | All 572 deployed files answer 200 with the artifact's exact bytes |
+| Pages and metadata | 61 sitemap URLs, each with its own canonical URL, title, description and Open Graph data. The new titles are live. |
+| Structured data | `SoftwareSourceCode`, Isolyn 0.1.0, Apache-2.0. Every URL it names answers 200. |
+| robots.txt, sitemap.xml, favicon | Served; robots.txt names the sitemap |
+| Not found | Missing paths and the four exempt addresses answer 404 with the website's not-found page |
+| HTTPS and domain | http, www and github.io all answer 301 to `https://isolyn.dev/`. TLS 1.3 with a valid certificate. No HSTS header, an accepted L2 limitation. |
+| Old addresses | 203 served directly and 90 redirect pages, so 215 of the 216 L1 URLs; 4 exemptions answer 404 |
+| Crawl | 255 same-origin URLs from the home page, all 200 |
+| Links and anchors | lychee at build: 0 errors, fragments included |
+| Layout and search | On production, through a pass-through proxy: no overflow at 40 page widths; 5 of 5 documentation searches found results |
+| Content | The home page Wasmtime card, the README-derived diagram and this record's final wording check are live |
+| v0.1.0 README links | All 30 links from the release README resolve |
+| Release and crates.io links | The GitHub release, the README at `v0.1.0`, docs.rs and the crates.io API answer 200. The crates.io web page answers 404 to a non-browser client, as at L2. |
+
+**README on GitHub after the merge.** GitHub's rendering of `README.md` on
+main was captured in light and dark at 1280 px. The text, tables and diagram
+render as they did on the branch.
+
+**Screenshots, kept outside the repository** under
+`isolyn-evidence/m7-prelaunch/`, each folder with `SHA256SUMS` and
+`README.txt`:
+- `github-readme-rendering-pr22-289a30f/`: 7 files from the branch. The
+  README is byte-identical at `88eed3c`.
+- `github-readme-rendering-main-88eed3c/`: 2 files from main.
+
+The 31 L2 production screenshots are unchanged, and all 31 checksums verify.
+
+**Frozen release, rechecked after the merge.**
+- Tag `v0.1.0` → `e58625d`.
+- The six asset digests are unchanged.
+- The crates.io checksum is `09e6b0d3…` and the version is not yanked.
+- No new tag, release or package.
+- `src/`, `Cargo.toml` and `Cargo.lock` are identical to `e58625d`.
+
+**Runner use.** Pre-launch work used 138 minutes (106 x64, 32 ARM64): 8 for
+previews, 97 for Required checks on the pull request, and 33 for merge CI and
+deployment. That brings M7 to 1,139 minutes, including the scheduled run.
+Billed usage is 0 ms and $0. See the [ledger](../../project/actions-ledger.md).
+
+**Limitations that remain.**
+- The L2 limitations accepted on 2026-12-15 still apply.
+- Search indexing is unknown.
+- No screen reader was used, and full WCAG 2.2 AA compliance is not claimed.
+- No physical mobile device was used. The narrowest capture is 500 px in
+  headless Chrome.
+- The R1 advisory's interpretations are AI-generated and not independently
+  human-verified.
