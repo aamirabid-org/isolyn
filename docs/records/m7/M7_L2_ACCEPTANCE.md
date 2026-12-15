@@ -2,7 +2,7 @@
 
 The owner gave L3 final acceptance and authorised L2 on 2026-12-14 (UTC), under the approved [M7 plan](M7_PLAN.md) revision 2, §5 (W2). The authorisation covers implementation and pre-deployment verification only. Production deployment, L4, L5 and M8 are not authorised. L2 closes only after owner acceptance, deployment and live verification.
 
-**State: merged, deployed to `https://isolyn.dev/` and verified live on 2026-12-15 (UTC); at the final acceptance gate.** The owner authorised the merge and production deployment on 2026-12-14 (UTC), on the conditions in §14. L2 is not finally accepted until the owner says so.
+**State: L2 is closed. The owner gave final acceptance on 2026-12-15 (UTC)** (§16). Until then this line read: "State: merged, deployed to `https://isolyn.dev/` and verified live on 2026-12-15 (UTC); at the final acceptance gate. The owner authorised the merge and production deployment on 2026-12-14 (UTC), on the conditions in §14. L2 is not finally accepted until the owner says so."
 
 ## 1. Checkpoint at the start of L2
 
@@ -33,6 +33,8 @@ Investigated, report only; nothing was changed.
 | Dependency security | Not a failure: `cargo deny` and `cargo audit` pass in every full CI run, the latest in 49365153943 on `main`. |
 
 **Interpretation.** One missed occurrence is consistent with GitHub's documented best-effort scheduling, which can delay or drop scheduled runs, especially for a workflow whose schedule is new. From the repository alone this cannot be told apart from a GitHub-side restriction; only GitHub support could say. **Recommendation:** observe the next occurrence, Monday 2026-12-21 06:17 UTC, before changing anything. Dependency policy and the scheduled workflow are unchanged.
+
+**Observation, 2026-12-15 (UTC).** The first `schedule` event was recorded: run [49439094717](https://github.com/aamirabid-org/isolyn/actions/runs/49439094717) on `main` at `4276399`. It was created at 2026-12-15T01:32:13Z, about 19 hours after the Monday 06:17 UTC slot, and `cargo-deny and cargo-audit` passed in 21 seconds. The schedule therefore works, with GitHub's usual delay. Nothing was changed. The owner asked to keep it under observation.
 
 ## 3. Architecture
 
@@ -387,3 +389,36 @@ The home, architecture and security pages now say this. The examples page alread
 Merged at `4276399` and deployed (deployment 8552781513), and verified live (§11). The frozen release was rechecked (§12). Up to and including the deployment, L2 used 145 runner minutes (111 x64, 34 ARM64), for 927 in M7, billed $0. The closure record's own pull request runs are added when they are known ([ledger](../../project/actions-ledger.md)).
 
 **L2 is at the final acceptance gate.** The owner has not yet given final acceptance. L4, L5 and M8 have not started. The R1 research track is untouched.
+
+## 16. Owner final acceptance (2026-12-15 UTC)
+
+The owner formally accepted M7 L2 on 2026-12-15 (UTC), at this checkpoint:
+- implementation: PR #19, revision `4276399`;
+- closure record: PR #20, `main` at `f01651f`;
+- production deployment `8564039423`;
+- frozen release v0.1.0 at `e58625d`;
+- L2 runner use 212 minutes, M7 total 994 minutes, $0.
+
+The website at `https://isolyn.dev/` and the documentation at `https://isolyn.dev/docs/` are accepted. L2 is not to be reopened, and there is to be no further website redesign.
+
+**Limitations accepted as they stand:**
+- the four historical URL exemptions (§6);
+- HTML refresh redirects instead of HTTP redirects, and the loss of the old link's fragment without JavaScript;
+- the 8 minor inherited mdBook findings (§9).
+
+The keyboard limitation is accepted as accessibility technical debt, replacing the earlier conditional acceptance: below 1080 px the documentation sidebar cannot be opened from the keyboard, and the skip link to the documentation index remains the keyboard route. Accessibility improvements are future work, not a reason to reopen L2, and full WCAG 2.2 AA compliance is not claimed.
+
+**Also accepted:**
+- screen-reader operation not verified;
+- Chromium-only screenshots;
+- no HSTS header on the current hosting;
+- search-engine indexing not verified;
+- the weekly dependency schedule under observation (§2);
+- production accessibility resting on byte identity with the scanned artifact.
+
+**Closure administration.**
+- The ledger adds the three runs of the closure record, for 67 minutes. That brings L2 to **212 minutes (163 x64, 49 ARM64)** and M7 to **994 minutes**, billed $0.
+- The scheduled dependency run is counted separately, outside L2.
+- The 31 production screenshots of deployment 8552781513 were copied, with their names, bytes and timestamps, to a durable local directory outside the repository: `~/workspace/rust/isolyn-evidence/m7-l2/production-screenshots-deployment-8552781513/`. All 31 match the SHA-256 values in the [deployment evidence log](../../benchmarks/m7-l2-deployed-49426103838.log). They are not committed or published.
+- The runs of this acceptance note are counted in the next ledger change, so that recording them needs no commit of its own.
+

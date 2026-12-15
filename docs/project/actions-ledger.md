@@ -268,6 +268,19 @@ Authorised by the owner on 2026-12-14 (UTC), from the 782-minute baseline.
 | [49425477253](https://github.com/aamirabid-org/isolyn/actions/runs/49425477253) | Documentation site | `4276399` | dispatch on `m7-l2-website` | cancelled (a duplicate dispatch from a stalled earlier command) | 1 | 0 |
 | [49426103838](https://github.com/aamirabid-org/isolyn/actions/runs/49426103838) | Documentation site | `4276399` | push | success (merge of PR #19; deploy, Pages deployment 8552781513; [evidence](../benchmarks/m7-l2-deployed-49426103838.log)) | 2 | 0 |
 | [49426104101](https://github.com/aamirabid-org/isolyn/actions/runs/49426104101) | Linux verification | `4276399` | push | success (merge of PR #19) | 23 | 9 |
+| [49515607426](https://github.com/aamirabid-org/isolyn/actions/runs/49515607426) | Linux verification | `f01651f` | pull request #20 | success (L2 closure record; every job and the gate) | 22 | 8 |
+| [49517367803](https://github.com/aamirabid-org/isolyn/actions/runs/49517367803) | Documentation site | `f01651f` | push | success (merge of PR #20; deploy, Pages deployment 8564039423) | 2 | 0 |
+| [49517367557](https://github.com/aamirabid-org/isolyn/actions/runs/49517367557) | Linux verification | `f01651f` | push | success (merge of PR #20) | 28 | 7 |
 
-Every L2 run is billed 0 ms (public repository; checked with the runs' timing API). Each job is counted as its duration rounded up to a whole minute. **Running total at the L2 deployment:** 145 runner minutes in L2 (111 x64, 34 ARM64), so 927 in M7 (690 x64, 237 ARM64), $0. The runs of the L2 closure record are added when that record lands.
+Every L2 run is billed 0 ms (public repository; checked with the runs' timing API). Each job is counted as its duration rounded up to a whole minute. At the L2 deployment the total was 145 minutes in L2 and 927 in M7; the three closure-record runs add 67.
+
+**Total at the L2 final acceptance (owner, 2026-12-15 UTC):** 212 runner minutes in L2 (163 x64, 49 ARM64), so **994 in M7 (742 x64, 252 ARM64)**, billed $0.
+
+**Scheduled run, counted outside L2:**
+
+| Run | Workflow | Commit | Event | Result | x64 min | ARM64 min |
+|---|---|---|---|---|---:|---:|
+| [49439094717](https://github.com/aamirabid-org/isolyn/actions/runs/49439094717) | Dependency policy | `4276399` | schedule (created 2026-12-15T01:32:13Z) | success (the first recorded scheduled run) | 1 | 0 |
+
+With it, M7 runner use is 995 minutes, billed $0. The runs of the L2 acceptance note are added with the next ledger change.
 
