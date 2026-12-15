@@ -284,3 +284,25 @@ Every L2 run is billed 0 ms (public repository; checked with the runs' timing AP
 
 With it, M7 runner use is 995 minutes, billed $0. The runs of the L2 acceptance note are added with the next ledger change.
 
+**Runs of the L2 acceptance note (pull request #21), recorded after its merge:**
+
+| Run | Workflow | Commit | Event | Result | x64 min | ARM64 min |
+|---|---|---|---|---|---:|---:|
+| [49524954191](https://github.com/aamirabid-org/isolyn/actions/runs/49524954191) | Linux verification | `6a04c21` | pull request #21 | success (documentation-only scope; the gate) | 2 | 0 |
+| [49525167252](https://github.com/aamirabid-org/isolyn/actions/runs/49525167252) | Documentation site | `6a04c21` | push | success (merge of PR #21; deploy, Pages deployment 8565114706) | 2 | 0 |
+| [49525167477](https://github.com/aamirabid-org/isolyn/actions/runs/49525167477) | Linux verification | `6a04c21` | push | success (merge of PR #21; documentation-only scope) | 2 | 0 |
+
+They add 6 minutes of L2 closure administration, which brings M7 runner use, with the scheduled run, to 1,001 minutes, billed $0. The 994-minute figure accepted at the checkpoint is unchanged.
+
+### M7 pre-launch content
+
+Authorized by the owner on 2026-12-15 (UTC), with the L2 final acceptance. Documentation, website and README only; no benchmark was rerun.
+
+| Run | Workflow | Commit | Event | Result | x64 min | ARM64 min |
+|---|---|---|---|---|---:|---:|
+| [49527236559](https://github.com/aamirabid-org/isolyn/actions/runs/49527236559) | Documentation site | `e2d70ab` | dispatch on `m7-prelaunch-content` | success (preview; 10 axe-core findings: the 8 accepted ones and 2 `empty-table-header`, fixed in `289a30f`) | 2 | 0 |
+| [49527698783](https://github.com/aamirabid-org/isolyn/actions/runs/49527698783) | Documentation site | `289a30f` | dispatch on `m7-prelaunch-content` | success (preview with only the 8 accepted findings; [evidence](../benchmarks/m7-prelaunch-preview-49527698783.log)) | 2 | 0 |
+| [49527701839](https://github.com/aamirabid-org/isolyn/actions/runs/49527701839) | Linux verification | `289a30f` | pull request #22 | success (full scope: the README is in the crate; every job and the gate) | 23 | 9 |
+
+Every run is billed 0 ms (public repository; checked with the runs' timing API). By activity: previews 4 minutes, Required checks 32 minutes. **Pre-launch total so far:** 36 minutes (27 x64, 9 ARM64), so M7 runner use, with the scheduled run, is 1,037, billed $0. The run of the commit that adds this entry, and any merge runs, are added with the next ledger change.
+

@@ -253,9 +253,74 @@ unacceptable claims. CONTRIBUTING and the documentation index link it.
 
 ## 7. Verification
 
-Recorded in §8 after the CI runs complete.
+**Frozen release.** Checked before the first change and again at `289a30f`.
+The tag `v0.1.0` (`a53fdd4`) still points to `e58625d`. The six release assets
+have the digests recorded in the M6 acceptance and release notes. The
+crates.io checksum is `09e6b0d3…` and the version is not yanked. `src/`,
+`Cargo.toml` and `Cargo.lock` are identical to `e58625d`. No file under
+`.github/workflows/` changed.
+
+**Local checks.**
+
+- `python3 scripts/url-migration.py --check`: 297 URLs, manifest up to date.
+- `scripts/check-benchmark-index.py`: 152 files listed.
+- `scripts/test-ci-scope.sh`: passed.
+- `python3 -m py_compile` on the changed scripts: no errors.
+- Prose scan of every changed file: no em dashes; en dashes only in numeric ranges.
+
+**Website and documentation preview.** Run
+[49527698783](https://github.com/aamirabid-org/isolyn/actions/runs/49527698783)
+at `289a30f`, with the same build and preview jobs as L2
+([evidence](../../benchmarks/m7-prelaunch-preview-49527698783.log)):
+
+- lychee: 6,196 links, 0 errors;
+- 215 of the 216 old URLs served, the four exemptions answer 404;
+- 61 indexable pages, all in the sitemap;
+- no horizontal overflow at 360, 768, 1280 or 1920 px;
+- 5 of 5 documentation searches found results;
+- axe-core 4.14.1: only the eight minor `aria-allowed-role` findings accepted at L2;
+- rollback rehearsal: reverting the 16 commits since L2 began gives the
+  pre-L2 tree, with all 296 files equal.
+
+The earlier preview,
+[49527236559](https://github.com/aamirabid-org/isolyn/actions/runs/49527236559)
+at `e2d70ab`, found two more minor `empty-table-header` findings: the README
+table rendered at `/docs/` and the guide's examples table had a blank first
+header. `289a30f` names those columns.
+
+**README on GitHub.** The branch README was rendered by GitHub itself, at
+`github.com/aamirabid-org/isolyn/blob/m7-prelaunch-content/README.md`. It was
+captured in local headless Chrome, signed out, in light and dark color schemes,
+at 1280 px and at 500 px. 500 px is the narrowest viewport headless Chrome
+allows; no phone was used. In those captures:
+
+- the logo, badges and tables render;
+- the architecture diagram follows the color scheme;
+- the tables wrap at 500 px, and wide code blocks scroll horizontally.
+
+The captures are kept locally and are not committed.
+
+**Required checks.** Run
+[49527701839](https://github.com/aamirabid-org/isolyn/actions/runs/49527701839)
+at `289a30f` passed every job and the gate. Because the README is part of the
+packaged crate, the change scope was full:
+
+- standard and adversarial suites on AMD64 and ARM64;
+- minimum Rust and the packaged crate;
+- matched echo;
+- the dependency policy.
+
+**Runner use.** Previews used 4 minutes and the Required checks 32: 36 minutes
+in all (27 x64, 9 ARM64), billed $0. See the
+[ledger](../../project/actions-ledger.md).
+
+**Not verified.**
+
+- No screen reader was used.
+- Search indexing is unknown (§5).
+- GitHub's rendering was captured only in Chrome.
 
 ## 8. State
 
-Open at the pre-merge gate. Not merged and not deployed. L4, L5, M8 and R2 have
+Open at the pre-merge gate as [pull request #22](https://github.com/aamirabid-org/isolyn/pull/22). Not merged and not deployed. L4, L5, M8 and R2 have
 not started, and the R1 research track and its files are untouched.
