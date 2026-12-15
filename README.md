@@ -87,7 +87,7 @@ The two runtimes have different isolation boundaries and enforce limits
 differently. A request that needs a guarantee a runtime cannot give is never
 sent to that runtime.
 
-| | Wasmtime | gVisor |
+| Property | Wasmtime | gVisor |
 |---|---|---|
 | Workloads | WASI Preview 1 command modules | Operator-registered static, non-PIE Linux AMD64 executables |
 | Isolation | In process, with a fresh instance for each execution | A fresh gVisor sandbox for each execution, from OCI bundles that Isolyn generates and requests cannot change |

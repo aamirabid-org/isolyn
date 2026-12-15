@@ -11,7 +11,7 @@ Three complete examples show Isolyn 0.1.0 in realistic integrations. Each one is
 
 > **Experimental.** Isolyn has not been independently security reviewed and is not intended for hostile multi-tenant production use. Read the [limitations](limitations.md) first.
 
-| | [E1: agent tools](../../examples/agent-tools/README.md) | [E2: plugin host](../../examples/plugin-host/README.md) | [E3: job worker](../../examples/job-worker/README.md) |
+| Aspect | [E1: agent tools](../../examples/agent-tools/README.md) | [E2: plugin host](../../examples/plugin-host/README.md) | [E3: job worker](../../examples/job-worker/README.md) |
 |---|---|---|---|
 | Scenario | An agent framework runs registered tools on untrusted input: web pages, documents, model-written patterns | A Rust application calls operator-approved plugins on untrusted documents | A queue worker runs conversion, validation and report jobs, some of which need a separate kernel boundary |
 | Interface | Loopback HTTP, Python standard library client | Rust library (`isolyn = "=0.1.0"`) | Loopback HTTP, Python standard library worker |

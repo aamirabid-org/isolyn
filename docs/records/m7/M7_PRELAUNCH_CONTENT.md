@@ -1,0 +1,261 @@
+# M7 pre-launch content review: corrections, README, website and SEO
+
+<!-- description: The pre-launch review of Isolyn's public content: statistical and security corrections, the README rewrite, website and SEO changes, and the content inventory. -->
+
+**Scope.** On 2026-12-15 (UTC) the owner authorized a final pre-launch review
+of the public content, after formally accepting L2. The review covers:
+- technical accuracy;
+- the root README;
+- the writing style of the website and the documentation;
+- search metadata;
+- consistency across GitHub, the website and the documentation.
+
+It is not an engineering milestone. No engine source, manifest, lockfile,
+workflow, setting, release or DNS changed.
+
+**State: the pull request is open at the pre-merge gate.** It is not merged and
+not deployed. The owner performs the final editorial acceptance. The editing
+was AI-assisted, and this record is not an independent human editorial review.
+
+## 1. L2 closure
+
+The owner accepted L2 on 2026-12-15 (UTC) ([L2 acceptance §16](M7_L2_ACCEPTANCE.md#16-owner-final-acceptance-2026-12-15-utc)).
+- The acceptance note, ledger reconciliation and status updates landed as PR
+  #21, fast-forwarded to `main` at `6a04c21` (rule suite 5833750654, pass).
+- The 31 production screenshots of deployment 8552781513 are preserved outside
+  the repository, with their original names and bytes. All 31 match the
+  SHA-256 values in the deployment evidence log.
+
+## 2. Benchmark correction advisory
+
+The R1 research track's product-facing advisory lists 11 statements. It was
+consulted read-only, and its findings were not taken as verified. Each finding
+was checked against the published pages and recomputed from the samples
+preserved under `docs/benchmarks/`, with
+[`scripts/m5-round-tests.py`](https://github.com/aamirabid-org/isolyn/blob/main/scripts/m5-round-tests.py). The script
+reads only the committed samples and runs no benchmark. Its results:
+- **Extism.** Round-level tests on the 12 workload and session cells give an
+  exact Wilcoxon p of 0.0020 in 10 cells and 0.0039 for csv-to-json in
+  session 1. For csv-to-json in session 2 it is 0.0840: 9 of 10 rounds favored
+  Isolyn, but one round went the other way by 229.9 µs.
+- **nsjail and OpenSandbox.** Every session has five rounds. All 15 rounds per
+  workload went the same way, and the smallest possible two-sided p is 0.0625.
+- **Matched runsc runs.** The six runs that keep their paired samples have
+  medians at 0.978 to 1.011 times direct runsc, with every Wilcoxon p above 0.4
+  over 12 pairs. The M6 run, without paired samples, is 1.018.
+
+The research reanalysis is not public and R1 is still open, so the pages cite
+the preserved data and the script, not the reanalysis. No revised confidence
+interval was published.
+
+| # | Original statement and location | Issue | Evidence | Revised statement | Remaining uncertainty | Result |
+|---|---|---|---|---|---|---|
+| 1 | "The medians' intervals are narrow (typically ±1–3 µs)" (`m5-competitive.md` §1.1; isolyn.dev/docs/performance/m5-competitive.html) | Overstates precision: the 2,000 samples per session are treated as independent | Samples share a round's process and warm-up; between-session spread is 29–93% | The intervals treat samples as independent and understate the uncertainty; original wording quoted in place, dated 2026-12-15 | How much wider round-level intervals are (not published while R1 is open) | Corrected |
+| 2 | §1.2 table, csv-to-json session 2: "Isolyn faster at the median" | Missing qualification | Exact Wilcoxon p = 0.084 over 10 rounds | Cell marked "s2 weak"; §1.2 and §4.9 say 11 of 12 cells are decisive | None beyond the test itself | Qualified |
+| 3 | Isolyn's median "lower than Extism's in every session" (`README.md`, `m5-competitive.md` §4.5, website performance page) | True only for the three sessions measured | 10 of 12 cells unanimous over 10 rounds | "In the three sessions measured … not a general claim" | Behavior on other CPUs and Wasmtime versions | Qualified |
+| 4 | "95% bootstrap intervals, none including zero" (`m5-competitive.md` §2.1 nsjail, §3.1 OpenSandbox) | Five rounds cannot support a 95% claim | Smallest attainable two-sided p is 0.0625 | "All 15 rounds per workload went the same way"; the intervals are described as the range of the rounds; original quoted | None for the direction; magnitudes unchanged | Corrected |
+| 5 | Isolyn "within a few percent of direct runsc" (`README.md`, `m5-competitive.md` §2.1 and §4.9, `benchmarks.md`) | Reads as equivalence | Ratios 0.978–1.018; Wilcoxon p > 0.4 at n = 12 | Median within a few percent in each matched run; no difference statistically detectable; equivalence not tested | The true overhead at this sample size | Qualified (README, website, M5 page) |
+| 6 | Engine throughput "2.9% … 3.1% below" the direct launcher (`benchmarks.md`) | None: already labeled indicative | Three batches per configuration | Unchanged | As stated on the page | No change |
+| 7 | "Verified cleanup and capacity accounting under disconnects, soaks and contention" (`m5-competitive.md` §4.5) | Missing scope | Accounting fields are in memory (`src/engine.rs`, `src/gvisor/launcher.rs`); nothing persists or inspects the host at start | "… within a running engine … after a crash or restart the operator must confirm that the host is clean" | None | Qualified |
+| 8 | Website architecture §5: "its slot stays charged until the engine restarts" | A restart releases the charge without inspecting the host | As #7 | "… while that engine runs. This accounting lives in the running engine's memory. A restarted engine starts with no charged slots and does not inspect the host" | None | Qualified |
+| 9 | README "Confirmed cleanup" | Same boundary as #7; the README also still said "the result is `cleanup_failed`" | `report_json` in `src/cli/wire.rs`; schema `original_outcome` | README states outcome `infrastructure_error`, error code `cleanup_failed`, `original_outcome`, retirement, charged slot and the in-memory boundary | None | Corrected |
+| 10 | M5 cleanup fault verification (`gvisor.md`) | None: deterministic injected faults, no rate | No failure-rate statement anywhere in public content (searched) | Unchanged; the writing guide forbids unmeasured failure rates | None | No change |
+| 11 | nsjail "about 20 times faster"; OpenSandbox "5–9 times faster" | None for magnitude | Per-session medians in the summaries | Unchanged; "in all 15 rounds" added on the website | None | No change |
+
+**More occurrences of the same claims, also corrected:**
+- `m5-competitive.md` §1.2, "Every interval excludes zero …": now gives the round-level result.
+- `m5-competitive.md` §4.9 table, Extism row: "every interval excludes zero" replaced.
+- The website performance page:
+  - the Extism row ("all three sessions");
+  - the OpenSandbox row ("in every session");
+  - the runsc row.
+- The website home, architecture and security pages: the same restart wording as #8.
+- `limitations.md`, `troubleshooting.md`, `threat-model.md` (its "no automatic recovery across process restarts" was ambiguous) and the security verification matrix, row T7: the in-memory boundary.
+
+Historical records under `docs/records/` and `docs/benchmarks/` keep their
+wording.
+
+## 3. Other technical corrections
+
+- **Network and filesystem policy.** The README, home page and security page
+  said network, host filesystem and environment access are denied "unless
+  policy allows it". The execution contract says host filesystem access is
+  always denied, Wasmtime never has sockets, and the only network an operator
+  can enable is gVisor's sandbox-local loopback. All three now say that.
+- **Toolchain.** CONTRIBUTING said "You need Rust 1.100.1". CI develops with
+  1.100.1 and checks the minimum supported version, 1.95. It now says both.
+- **Support channels.** SUPPORT.md did not mention GitHub Discussions, which
+  is enabled. Questions and integration feedback now go there, and the
+  issue-template contact link points to it.
+
+## 4. README
+
+**Before.** The old README was accurate in most places and had working
+commands, but:
+- it repeated the cleanup wording that L2 corrected on the website;
+- it overstated the policy and runsc statements (§2, §3);
+- it did not feature the three verified examples;
+- its quick start built from source, which needs a clone and a long build of
+  `main`, not 0.1.0;
+- it had no status or roadmap section, no badges, and a performance section
+  without the measured table.
+
+**Structure now:**
+1. Introduction.
+2. Why Isolyn.
+3. How it works: the diagram and four steps.
+4. Runtimes, as a table.
+5. Examples, E1 to E3.
+6. Install.
+7. Quick start.
+8. Performance.
+9. Security model and limitations.
+10. Platform support.
+11. Documentation.
+12. Project status.
+13. Contributing and community.
+14. License.
+
+**Changes:**
+- **Badges.** Four, each checked on 2026-12-15:
+  - CI status from GitHub ("Linux verification - passing");
+  - crates.io version (v0.1.0);
+  - docs.rs build (passing);
+  - license (Apache-2.0).
+
+  No tracking, counts or invented status.
+- **Quick start.** Uses the crates.io commands from getting started §2b, which
+  `published.yml` runs against the published crate, and the refusal example
+  that the same workflow checks (exit status 3).
+- **Diagram.** `docs/assets/architecture.svg` is now the website's
+  brand-aligned diagram, with navy and teal colors and a dark-mode style
+  inside the SVG. The path is unchanged, so old links keep working. It uses no
+  scripts or remote resources.
+- **Performance.** A two-row table from the release revision, with
+  conditions, the runsc qualification, compilation cost and the comparisons
+  with their limits.
+- **Kept:** the logo markup, the tagline, the product description, the
+  experimental notice and every installation method.
+
+## 5. Website and search
+
+**Page titles.** Each title was "Page — Isolyn", with an em dash, and the home
+page title was in title case.
+
+| Page | Primary search intent | New title |
+|---|---|---|
+| `/` | What Isolyn is: policy-driven WebAssembly and Linux workload execution | Isolyn: policy-driven execution for WebAssembly and Linux workloads |
+| `/architecture/` | How runtime selection, admission and cleanup work | Isolyn architecture: runtime selection, admission and cleanup |
+| `/examples/` | How to use it from the CLI, HTTP and Rust; agent tools, plugins, jobs | Isolyn examples: CLI, HTTP API, Rust library and integrations |
+| `/performance/` | What it costs over Wasmtime and runsc | Isolyn performance: measured overhead and comparisons |
+| `/security/` | Its isolation boundaries and limits | Isolyn security model and limitations |
+| `/docs/` | The documentation entry point | Isolyn documentation (was "Isolyn - Isolyn") |
+
+**Documentation descriptions.** mdBook pages take their description from the
+first paragraph. Ten pages had a poor one, for example:
+- `/docs/` used the README's link row ("Website · Documentation · Releases …");
+- examples and the security matrix ended in a colon;
+- the M5 comparison started with "Method, pinned versions and limits".
+
+`build-site.py` now accepts a `<!-- description: … -->` comment in a page. The
+ten pages carry one, and `/docs/` gets the product description from the new
+README.
+
+**Structured data.** The JSON-LD description now matches the official product
+description. It has no ratings, reviews, organizations or authors.
+
+**Topics.** The topics come from what the product does, not from keyword
+tools, and each one is covered by the page that owns it:
+- WebAssembly and WASI execution, Wasmtime, and policy-driven runtime
+  selection: the home page and the architecture page;
+- the gVisor sandbox and isolated Linux workloads: the security page and the
+  gVisor guide;
+- registered AI agent tool execution and sandboxed plugins: the examples page,
+  E1 and E2;
+- admission control, resource limits and cleanup verification: the
+  architecture page and the execution contract;
+- measured overhead: the performance page.
+
+No page was added. The developer questions in the authorization are answered
+where they belong. For example, the home page's runtime cards say that
+container images are not supported, and E1 states that model-written code is
+not run.
+
+**Indexing.** Unknown. A domain-restricted web search on 2026-12-15 returned
+no isolyn.dev pages. That does not prove the pages are absent, and nothing was
+submitted to any search engine.
+
+**Recommendations for the owner, not done.** These need separate
+authorization:
+- Google Search Console and Bing Webmaster Tools would confirm crawling and
+  indexing. Both need accounts and a DNS or file verification.
+- The GitHub repository description already matches the product description.
+  The topics could add `policy-engine` or `sandboxing` if the owner wants.
+
+## 6. Editorial review
+
+**Inventory and classification.** "Technical" means a technical correction,
+"editorial" an editorial improvement, "SEO" a search improvement, "OK" already
+satisfactory, and "Protected" historical or protected content that stays
+unchanged.
+
+| Content | Class | Action |
+|---|---|---|
+| `README.md` | Technical, editorial, SEO | Rewritten (§4) |
+| Website `/`, `/architecture/`, `/security/`, `/performance/` | Technical, SEO | Corrections (§2, §3), titles, structured data |
+| Website `/examples/`, `/404.html`, header and footer | Editorial, SEO | Titles, placeholder dashes, spelling |
+| `docs/guide/getting-started.md`, `compatibility.md`, `evaluation-guide.md` | OK; editorial | Dash placeholder and spelling only |
+| `docs/guide/limitations.md`, `troubleshooting.md` | Technical | In-memory accounting |
+| `docs/guide/examples.md` | Editorial, SEO | Spelling, description |
+| `docs/reference/api.md`, `execution-contract.md`, `gvisor.md`, `api-examples.md` | OK; SEO | Descriptions; empty-cell dashes in `api.md` |
+| `docs/architecture/*`, ADRs | OK | None |
+| `docs/security/threat-model.md`, `security-verification.md` | Technical | In-memory accounting |
+| `docs/security/dependencies.md`, `m1-security.md` | OK; editorial | Spelling, with the old anchor kept for historical links |
+| `docs/performance/m5-competitive.md` | Technical | Dated corrections (§2) |
+| `docs/performance/benchmarks.md`, `reproduce.md` | OK; SEO | Description |
+| `docs/project/roadmap.md` | Editorial, SEO | Spelling, description, empty-cell dash |
+| `CONTRIBUTING.md`, `SUPPORT.md`, `SECURITY.md` | Technical (first two) | §3; `SECURITY.md` unchanged |
+| `examples/*/README.md`, `examples/README.md` | OK; editorial | Spelling only |
+| `CHANGELOG.md` | Editorial | An "Unreleased" entry; the 0.1.0 entry kept |
+| `docs/records/**`, `docs/benchmarks/**`, `actions-ledger.md`, `release-checklist.md`, `website-plan.md` | Protected | None |
+| `LICENSE`, `BRAND_LICENSE.md`, `CODE_OF_CONDUCT.md` (Contributor Covenant), JSON schema | Protected | None |
+
+Every file in the table was read or scanned. The automated scans count em and
+en dashes outside code, double hyphens, bold, British spellings and a list of
+marketing words. They found:
+- no marketing vocabulary;
+- no double hyphens used as punctuation;
+- 20 em dashes, all titles or empty table cells, now replaced;
+- en dashes only in numeric ranges, which the writing guide allows.
+
+**Representative changes:**
+
+| Before | After |
+|---|---|
+| "If cleanup fails, the result is `cleanup_failed`, which keeps the original outcome" (README) | "the result reports outcome `infrastructure_error` with error code `cleanup_failed`, and `original_outcome` keeps what the execution did … This accounting is held in memory" |
+| "Policy denies network, host filesystem and environment access unless the operator allows it" | "Guests get no host filesystem, no inherited environment and no external network. The only network an operator can allow is gVisor's sandbox-local loopback." |
+| "within a few percent of calling runsc directly" | "Isolyn's median ranged from 2.2% below to 1.8% above direct runsc … no difference was statistically detectable. Equivalence was not tested." |
+| "New to Isolyn? Start with getting started …" (docs index) | "To try Isolyn, start with getting started …" |
+| `<title>Architecture — Isolyn</title>` | `<title>Isolyn architecture: runtime selection, admission and cleanup</title>` |
+| "Apache-2.0 licence", "behaviour", "authorised" | "Apache-2.0 license", "behavior", "authorized" |
+
+**Writing guide.** [docs/project/writing-guide.md](../../project/writing-guide.md)
+records the description, the voice, the punctuation, the terms, and the
+security, performance and search wording, with examples of acceptable and
+unacceptable claims. CONTRIBUTING and the documentation index link it.
+
+**For the owner's review:**
+- The home page `<h1>` remains the tagline. The product name appears in the
+  eyebrow and the title. Changing the `<h1>` would change the accepted design.
+- Most bold in the guides and examples is list lead-ins, which the guide
+  allows. It was not reduced further.
+- `cancelled` stays in prose wherever it names the outcome.
+
+## 7. Verification
+
+Recorded in §8 after the CI runs complete.
+
+## 8. State
+
+Open at the pre-merge gate. Not merged and not deployed. L4, L5, M8 and R2 have
+not started, and the R1 research track and its files are untouched.
