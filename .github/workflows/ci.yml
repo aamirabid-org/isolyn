@@ -29,6 +29,12 @@ jobs:
       # Runs on every change, including evidence-only pushes.
       - name: Check the evidence index
         run: python3 scripts/check-benchmark-index.py
+      # Every matched runsc dataset is listed with its digest; an unlisted,
+      # missing or changed one fails here instead of leaving the analysis.
+      - name: Check the matched benchmark inventory
+        run: |
+          python3 -I scripts/m5-round-tests.py --check
+          python3 -I scripts/test_m5_round_tests.py
       # The site (website at /, documentation at /docs/) must build; every
       # link and anchor in it must resolve; every address it served before
       # the M7 moves must still answer as docs/records/m7/URL_MIGRATION.tsv

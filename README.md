@@ -183,9 +183,10 @@ AMD64 runner with 4 vCPUs, with both paths in the same job:
 Warm execution reuses a prelinked module but always uses a fresh store. The
 gVisor figure includes bundle preparation, sandbox start, the workload and
 confirmed cleanup. Twelve pairs cannot measure that overhead precisely. Across
-seven matched runs, Isolyn's median ranged from 2.2% below to 1.8% above
-direct runsc. In the six runs whose paired samples are kept, no difference was
-statistically detectable. Equivalence was not tested. The local HTTP service added a median of 113 µs per request over the
+17 historical matched benchmark runs from M2 to M6, Isolyn's median execution
+time ranged from 2.7% below to 5.8% above direct runsc. These runs covered
+different development revisions and execution environments. Statistical
+equivalence was not established. The local HTTP service added a median of 113 µs per request over the
 library. A new process compiles each WebAssembly module again, at 49 to 113 ms
 per module on hosted runners, because 0.1.0 has no persistent compilation
 cache.

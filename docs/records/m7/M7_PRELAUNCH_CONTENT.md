@@ -45,6 +45,9 @@ reads only the committed samples and runs no benchmark. Its results:
 - **Matched runsc runs.** The six runs that keep their paired samples have
   medians at 0.978 to 1.011 times direct runsc, with every Wilcoxon p above 0.4
   over 12 pairs. The M6 run, without paired samples, is 1.018.
+  *Corrected 2026-12-15: this count was incomplete. There are 17 completed
+  matched runs, and the range is 2.69% below to 5.81% above direct runsc; see
+  [§10](#10-correction-matched-runsc-run-count-2026-12-15).*
 
 The research reanalysis is not public and R1 is still open, so the pages cite
 the preserved data and the script, not the reanalysis. No revised confidence
@@ -56,7 +59,7 @@ interval was published.
 | 2 | §1.2 table, csv-to-json session 2: "Isolyn faster at the median" | Missing qualification | Exact Wilcoxon p = 0.084 over 10 rounds | Cell marked "s2 weak"; §1.2 and §4.9 say 11 of 12 cells are decisive | None beyond the test itself | Qualified |
 | 3 | Isolyn's median "lower than Extism's in every session" (`README.md`, `m5-competitive.md` §4.5, website performance page) | True only for the three sessions measured | 10 of 12 cells unanimous over 10 rounds | "In the three sessions measured … not a general claim" | Behavior on other CPUs and Wasmtime versions | Qualified |
 | 4 | "95% bootstrap intervals, none including zero" (`m5-competitive.md` §2.1 nsjail, §3.1 OpenSandbox) | Five rounds cannot support a 95% claim | Smallest attainable two-sided p is 0.0625 | "All 15 rounds per workload went the same way"; the intervals are described as the range of the rounds; original quoted | None for the direction; magnitudes unchanged | Corrected |
-| 5 | Isolyn "within a few percent of direct runsc" (`README.md`, `m5-competitive.md` §2.1 and §4.9, `benchmarks.md`) | Reads as equivalence | Ratios 0.978–1.018; Wilcoxon p > 0.4 at n = 12 | Median within a few percent in each matched run; no difference statistically detectable; equivalence not tested | The true overhead at this sample size | Qualified (README, website, M5 page) |
+| 5 | Isolyn "within a few percent of direct runsc" (`README.md`, `m5-competitive.md` §2.1 and §4.9, `benchmarks.md`) | Reads as equivalence | Ratios 0.978–1.018; Wilcoxon p > 0.4 at n = 12 | Median within a few percent in each matched run; no difference statistically detectable; equivalence not tested | The true overhead at this sample size | Qualified (README, website, M5 page); run count and range corrected 2026-12-15 (§10) |
 | 6 | Engine throughput "2.9% … 3.1% below" the direct launcher (`benchmarks.md`) | None: already labeled indicative | Three batches per configuration | Unchanged | As stated on the page | No change |
 | 7 | "Verified cleanup and capacity accounting under disconnects, soaks and contention" (`m5-competitive.md` §4.5) | Missing scope | Accounting fields are in memory (`src/engine.rs`, `src/gvisor/launcher.rs`); nothing persists or inspects the host at start | "… within a running engine … after a crash or restart the operator must confirm that the host is clean" | None | Qualified |
 | 8 | Website architecture §5: "its slot stays charged until the engine restarts" | A restart releases the charge without inspecting the host | As #7 | "… while that engine runs. This accounting lives in the running engine's memory. A restarted engine starts with no charged slots and does not inspect the host" | None | Qualified |
@@ -236,7 +239,7 @@ marketing words. They found:
 |---|---|
 | "If cleanup fails, the result is `cleanup_failed`, which keeps the original outcome" (README) | "the result reports outcome `infrastructure_error` with error code `cleanup_failed`, and `original_outcome` keeps what the execution did … This accounting is held in memory" |
 | "Policy denies network, host filesystem and environment access unless the operator allows it" | "Guests get no host filesystem, no inherited environment and no external network. The only network an operator can allow is gVisor's sandbox-local loopback." |
-| "within a few percent of calling runsc directly" | "Isolyn's median ranged from 2.2% below to 1.8% above direct runsc … no difference was statistically detectable. Equivalence was not tested." |
+| "within a few percent of calling runsc directly" | "Isolyn's median ranged from 2.2% below to 1.8% above direct runsc … no difference was statistically detectable. Equivalence was not tested." (superseded 2026-12-15, §10) |
 | "New to Isolyn? Start with getting started …" (docs index) | "To try Isolyn, start with getting started …" |
 | `<title>Architecture — Isolyn</title>` | `<title>Isolyn architecture: runtime selection, admission and cleanup</title>` |
 | "Apache-2.0 licence", "behaviour", "authorised" | "Apache-2.0 license", "behavior", "authorized" |
@@ -445,3 +448,57 @@ Billed usage is 0 ms and $0. See the [ledger](../../project/actions-ledger.md).
   headless Chrome.
 - The R1 advisory's interpretations are AI-generated and not independently
   human-verified.
+
+## 10. Correction: matched runsc run count, 2026-12-15
+
+The benchmark correction in §2 and the README and website wording that came
+from it described the matched runsc benchmark incompletely. The statements
+were:
+
+1. **Published at `88eed3c` (§2, §3):** "Across seven matched runs, Isolyn's
+   median ranged from 2.2% below to 1.8% above direct runsc. In the six runs
+   whose paired samples are kept, no difference was statistically
+   detectable." The website said the same of "six earlier matched runs", with
+   the release run at "1.7% above" (1.76%, now rounded to 1.8%).
+2. **Provisional, never published:** an eight-run version (2.6% below to 1.8%
+   above), drafted in the local L4 planning package after the first
+   omission was found.
+3. **Recorded evidence only:** nine runs, 2.7% below to 1.8% above.
+4. **Final:** all 17 completed runs, 2.69% below to 5.81% above.
+
+**Two causes.**
+- `scripts/m5-round-tests.py` found the matched datasets by a filename pattern,
+  `m*-native-linux-amd64-*-matched.csv`. The two datasets without a run ID in their names,
+  `m2-native-linux-amd64.csv` (run 48644320868) and
+  `m3-native-linux-amd64.csv` (run 48663732481), predate the run-ID naming
+  rule and did not match. Both were committed and cited, but were left out of
+  the count without any error.
+- Nine completed runs had their matched samples only in GitHub Actions
+  artifacts. Their datasets had not been committed or summarized in the
+  benchmark documentation. That includes the v0.1.0 run 48844182966, whose
+  medians were recorded but whose pairs were not. The records do not explain
+  why the other eight were not written up.
+
+**Effect.** The published statement understated the observed range. One of
+the unrecorded runs, 48681678003 on M4 development revision `1696e45`,
+measured Isolyn's median 5.81% above direct runsc, with an unadjusted exact
+Wilcoxon p of 0.034. The other 16 within-run tests did not reach nominal
+significance at 0.05.
+
+**Correction.**
+- The nine datasets are committed byte for byte from their artifacts, with
+  runner metadata. Each matches the SHA-256 of a copy taken on 2026-12-15.
+- `docs/benchmarks/m7-native-matched-runsc-inventory.csv` lists the 17 runs
+  with provenance. `docs/benchmarks/m7-native-workflow-runs.csv` accounts for
+  all 48 native workflow runs.
+- The script now names each dataset and its digest. It fails on a missing,
+  changed, malformed or unlisted dataset, and CI runs that check and its
+  tests.
+- The README, the website performance page, `benchmarks.md` (new section
+  "All matched runs, M2 to M6") and `m5-competitive.md` now give the 17-run
+  range.
+- No measurement value was changed. The v0.1.0 release figures (88.8 ms
+  against 87.3 ms) are unchanged.
+
+This correction was prepared in the L4 G-R0 step. It has not been
+independently reviewed.

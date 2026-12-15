@@ -209,6 +209,91 @@ print("median paired difference ms", statistics.median(paired) / 1e6)
 PYTHON
 ```
 
+### All matched runs, M2 to M6
+
+*Added 2026-12-15.* Earlier summaries of this benchmark counted six, then seven
+matched runs. That count was incomplete in two ways. The analysis script found
+its datasets by a filename pattern that missed the two files above without a
+run ID in their names (runs 48644320868 and 48663732481). Separately, nine
+completed runs had kept their samples only in GitHub Actions artifacts and
+were not recorded here. The datasets of all nine are now committed, unchanged,
+and the full count is 17 runs. The earlier summaries understated the observed
+range: the highest Isolyn median relative to direct runsc was 5.81%, not 1.8%.
+
+The matched test completed in 17 of the native workflow's 48 runs. The other 31
+did not produce a matched dataset:
+
+- in 11 failed runs, the native test step failed before the matched test ran;
+- 5 failed runs were nsjail or OpenSandbox comparisons, which skip the native
+  test step;
+- 5 runs were cancelled during checkout or the native build;
+- 10 successful runs used other suites (native soak, nsjail and OpenSandbox
+  comparisons, example E3).
+
+Runs 48697141863 and 48700306392 are included although their workflows failed.
+In both, the matched test passed with all 12 pairs, and the failure came
+afterwards in `concurrent_runsc_benchmark`, a separate test that does not write
+the matched file. The matched test checks every timed call's outcome, exit code
+and exact output before recording it, so a recorded pair is a pair that
+completed on both paths.
+
+All 17 runs use the same harness: the test function is byte-identical at every
+revision (SHA-256 `845e4c1a7d82…`). Each uses the static echo fixture built at
+its revision, one warm-up per path and 12 alternating pairs. The runs differ in
+runner CPU, vCPU count, runsc release and Isolyn revision, so each is reported
+on its own and no estimate is pooled across them.
+
+| Run | Revision | Runner | runsc | Isolyn | Direct runsc | Difference | Exact Wilcoxon p |
+|---|---|---|---|---:|---:|---:|---:|
+| [48644320868](https://github.com/aamirabid-org/isolyn/actions/runs/48644320868) | M2 `24710d4` | AMD EPYC 7763, 2 vCPU | `20261207.1` | 122.363 ms | 125.671 ms | −2.63% | 0.266 |
+| [48650505408](https://github.com/aamirabid-org/isolyn/actions/runs/48650505408) | M2 `61f05c1` | AMD EPYC 9V45, 2 vCPU | `20261207.1` | 90.482 ms | 90.807 ms | −0.36% | 0.910 |
+| [48663732481](https://github.com/aamirabid-org/isolyn/actions/runs/48663732481) | M3 `0af1f84` | AMD EPYC 9V45, 2 vCPU | `20261207.1` | 101.594 ms | 104.400 ms | −2.69% | 0.569 |
+| [48666677742](https://github.com/aamirabid-org/isolyn/actions/runs/48666677742) | M3 `e32afe3` | AMD EPYC 7763, 2 vCPU | `20261207.1` | 127.055 ms | 125.682 ms | +1.09% | 0.424 |
+| [48670765603](https://github.com/aamirabid-org/isolyn/actions/runs/48670765603) | M3 `f902694` | AMD EPYC 9V45, 2 vCPU | `20261207.1` | 106.306 ms | 108.675 ms | −2.18% | 0.622 |
+| [48681678003](https://github.com/aamirabid-org/isolyn/actions/runs/48681678003) | M4 `1696e45` | AMD EPYC 9V74, 2 vCPU | `20261207.1` | 116.364 ms | 109.977 ms | +5.81% | 0.034 |
+| [48683779409](https://github.com/aamirabid-org/isolyn/actions/runs/48683779409) | M4 `6913fdf` | AMD EPYC 7763, 2 vCPU | `20261207.1` | 118.757 ms | 119.928 ms | −0.98% | 0.733 |
+| [48689796628](https://github.com/aamirabid-org/isolyn/actions/runs/48689796628) | M5 `a78ac14` | AMD EPYC 9V45, 2 vCPU | `20261207.3` | 90.376 ms | 91.505 ms | −1.23% | 0.733 |
+| [48691149076](https://github.com/aamirabid-org/isolyn/actions/runs/48691149076) | M5 `f8e45ec` | AMD EPYC 7763, 2 vCPU | `20261207.3` | 119.957 ms | 120.769 ms | −0.67% | 0.424 |
+| [48697141863](https://github.com/aamirabid-org/isolyn/actions/runs/48697141863) | M5 `6363cd6` | Intel Xeon 6975P-C, 2 vCPU | `20261207.3` | 66.022 ms | 65.586 ms | +0.66% | 0.677 |
+| [48700306392](https://github.com/aamirabid-org/isolyn/actions/runs/48700306392) | M5 `5f26f5e` | Intel Xeon 6975P-C, 2 vCPU | `20261207.3` | 75.203 ms | 74.076 ms | +1.52% | 0.266 |
+| [48705306765](https://github.com/aamirabid-org/isolyn/actions/runs/48705306765) | M5 `09c738a` | Intel Xeon 6975P-C, 2 vCPU | `20261207.3` | 74.572 ms | 75.449 ms | −1.16% | 0.733 |
+| [48779087576](https://github.com/aamirabid-org/isolyn/actions/runs/48779087576) | M5 `4a94c23` | Intel Xeon Platinum 8573C, 2 vCPU | `20261207.3` | 100.129 ms | 100.738 ms | −0.61% | 0.677 |
+| [48782848465](https://github.com/aamirabid-org/isolyn/actions/runs/48782848465) | M5 `6764833` | Intel Xeon Platinum 8573C, 2 vCPU | `20261207.3` | 75.412 ms | 74.434 ms | +1.31% | 0.850 |
+| [48813315707](https://github.com/aamirabid-org/isolyn/actions/runs/48813315707) | M6 `20dc650` | AMD EPYC 9V74, 2 vCPU | `20261207.3` | 99.992 ms | 100.292 ms | −0.30% | 0.677 |
+| [48819530941](https://github.com/aamirabid-org/isolyn/actions/runs/48819530941) | M6 `46f25c5` | AMD EPYC 9V74, 2 vCPU | `20261207.3` | 98.105 ms | 98.627 ms | −0.53% | 0.622 |
+| [48844182966](https://github.com/aamirabid-org/isolyn/actions/runs/48844182966) | M6 `e58625d` (v0.1.0) | AMD EPYC 9V74, 4 vCPU | `20261207.3` | 88.821 ms | 87.286 ms | +1.76% | 1.000 |
+
+Across these 17 historical runs, Isolyn's median ranged from 2.69% below to
+5.81% above direct runsc. Sixteen within-run tests did not reach nominal
+statistical significance at the 0.05 threshold. One run, on M4 development
+revision `1696e45`, measured a 5.81% higher median execution time for Isolyn,
+with an unadjusted exact Wilcoxon p-value of 0.034. No adjustment for multiple
+comparisons was applied. These retrospective results do not establish
+statistical equivalence, and results were not pooled across environments.
+
+**Run 48681678003.** On revision `1696e45` (M4 development), an AMD EPYC 9V74
+runner with 2 vCPUs and runsc `20261207.1`, Isolyn's median was 116.364 ms
+against 109.977 ms for direct runsc. The cause of this difference is unknown.
+Its p-value is unadjusted and comes from one of 17 retrospective within-run
+tests of 12 pairs each. The result is not shown to be chance, and it is not
+shown to be a regression either. It does not by itself indicate a persistent
+disadvantage in the release: the next native run, on M4 revision `6913fdf`,
+measured −0.98%, and the run on the v0.1.0 revision measured +1.76%, on
+different runners.
+
+The v0.1.0 figures (88.821 ms and 87.286 ms) measure the release revision
+alone; the 17-run range describes development history across revisions and
+runners. [All 48 workflow runs, with reasons](../benchmarks/m7-native-workflow-runs.csv) ·
+[Inventory of the 17 datasets](../benchmarks/m7-native-matched-runsc-inventory.csv)
+
+Recompute every row, and check that no dataset is missing, changed or
+unlisted:
+
+```sh
+python3 scripts/m5-round-tests.py
+python3 scripts/m5-round-tests.py --check
+```
+
 ## Historical M1 library-only echo smoke run
 
 The December 10, 2026 run used an Apple M1 Pro (10 cores, 32 GB RAM, MacBookPro18,3) on arm64 macOS 27.2.1 (26B131), Rust and Cargo 1.100.1, and Wasmtime and wasmtime-wasi 48.0.11. It used the Cargo bench profile and the default M1 limits. Each call echoed 256 bytes through a fresh store. The already registered module was reused for 20 warm-up calls and 100 sequential samples. Execution elapsed includes store setup, guest execution, output capture and cleanup. The registration sample includes digest verification, compilation and prelinking after engine initialization.

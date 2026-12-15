@@ -21,6 +21,12 @@ Documentation only; no code or behavior change.
   95% intervals excluding zero, the matched runsc comparison no longer reads as
   equivalence, and the weak csv-to-json session is marked. No measurement
   changed.
+- Benchmarks: the matched runsc comparison now covers all 17 completed runs
+  from M2 to M6, not seven. Isolyn's median ranged from 2.7% below to 5.8%
+  above direct runsc across them; the earlier wording understated that range.
+  Nine datasets that existed only as CI artifacts are committed, and the
+  analysis script checks an explicit inventory. The v0.1.0 figures are
+  unchanged.
 - The README, the website copy and the documentation were edited for accuracy
   and consistency.
 

@@ -326,3 +326,23 @@ By activity, the pre-launch work used:
 
 **Pre-launch total:** 138 runner minutes (106 x64, 32 ARM64). **M7 runner use** is 1,139 minutes, billed $0. That figure includes the 1-minute scheduled dependency run, which stays outside L2 and the pre-launch work, and the 6 minutes of the L2 acceptance note. Runner minutes are execution time, each job rounded up to a whole minute; billed usage is 0 ms and $0. The runs of the closure pull request that adds this entry are added with the next ledger change.
 
+
+### M7 L4 G-R0: matched runsc benchmark correction
+
+Authorized by the owner on 2026-12-15 (UTC): correct the matched runsc
+evidence and its wording, up to the pre-merge review. No benchmark was rerun;
+the nine recovered datasets come from existing artifacts.
+
+**Deferred from the pre-launch closure** (the runs of the pull request that
+added the entry above):
+
+| Run | Workflow | Commit | Event | Result | x64 min | ARM64 min |
+|---|---|---|---|---|---:|---:|
+| [49537890778](https://github.com/aamirabid-org/isolyn/actions/runs/49537890778) | Linux verification | `93ec7f3` | pull request #23 | success (documentation-only scope; the gate) | 2 | 0 |
+| [49538033202](https://github.com/aamirabid-org/isolyn/actions/runs/49538033202) | Documentation site | `93ec7f3` | push | success (merge of PR #23; deploy, Pages deployment 8566835649) | 2 | 0 |
+| [49538033456](https://github.com/aamirabid-org/isolyn/actions/runs/49538033456) | Linux verification | `93ec7f3` | push | success (merge of PR #23; documentation-only scope) | 2 | 0 |
+
+All three are billed 0 ms. They bring **M7 runner use** to 1,145 minutes,
+billed $0. The preview and Required checks runs of the G-R0 pull request
+cannot be listed in the commit that starts them. They are reported to the
+owner with the pre-merge report and belong in the next ledger update.

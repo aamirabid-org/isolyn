@@ -1,0 +1,49 @@
+run_id,revision,workflow_conclusion,matched_test,matched_dataset,reason
+48630499888,9f2709dbff061f54c687c54557b5ab562d387b4f,failure,not reached,excluded,the native test step failed in tests/gvisor.rs before the matched test
+48633396762,cc6a15fb63ab4de2514ad36d7e2567be1e9b4069,failure,not reached,excluded,the native test step failed in tests/gvisor.rs before the matched test
+48640670712,6fad9fb85bc86d238d81dce351a74cd3fb8064cf,failure,not reached,excluded,the native test step failed in tests/gvisor.rs before the matched test
+48643136178,ca4c198790f0a94ab516682f19aaaef592faf789,failure,not reached,excluded,the native test step failed in tests/gvisor.rs before the matched test
+48644320868,24710d4275719694e148a744c56c27c4f7172b71,success,passed,included,matched test passed with 12 complete pairs; dataset m2-native-linux-amd64.csv
+48650505408,61f05c1e8c13c6cfd13e9eeb5f2fa954fc3bbfeb,success,passed,included,matched test passed with 12 complete pairs; dataset m2-native-linux-amd64-48650505408-matched.csv
+48663732481,0af1f8406f8a30a3f9869fc8ff6bea692f14945d,success,passed,included,matched test passed with 12 complete pairs; dataset m3-native-linux-amd64.csv
+48666677742,e32afe31768ccacd16ac248214de43c570108d42,success,passed,included,matched test passed with 12 complete pairs; dataset m3-native-linux-amd64-48666677742-matched.csv
+48670765603,f90269438690a136b84fa485725181d0f25c17db,success,passed,included,matched test passed with 12 complete pairs; dataset m3-native-linux-amd64-48670765603-matched.csv
+48681678003,1696e45aba041d9fc97d90a92829fbf4e79d9ee9,success,passed,included,matched test passed with 12 complete pairs; dataset m4-native-linux-amd64-48681678003-matched.csv
+48683779409,6913fdf845933c622d8fe33903180ea16759c34b,success,passed,included,matched test passed with 12 complete pairs; dataset m4-native-linux-amd64-48683779409-matched.csv
+48689796628,a78ac147982ae4949317cb235911028863480690,success,passed,included,matched test passed with 12 complete pairs; dataset m5-native-linux-amd64-48689796628-matched.csv
+48691149076,f8e45ec625407131ef14fc9fa6666f0e5116bbcf,success,passed,included,matched test passed with 12 complete pairs; dataset m5-native-linux-amd64-48691149076-matched.csv
+48693440092,2fb06e601f9f826d304abe01595d66f6009b1622,failure,not reached,excluded,the native test step exited with code 126 before any test ran
+48694609166,5343d7980e596c3ef73ba8a903c6747327c6e3a3,failure,not reached,excluded,a native verification or interface test failed before the matched test
+48696080593,df275c835dd1bc8f831a7a5c74cf7533053f2b43,failure,not reached,excluded,a native verification or interface test failed before the matched test
+48697141863,6363cd66b82a421906032f9fe6ac63bc5edde58f,failure,passed,included,matched test passed with 12 complete pairs; dataset m5-native-linux-amd64-48697141863-matched.csv
+48698071331,00aa311bfb1dffd5469ede5bcdfb09bdc89c1085,failure,not reached,excluded,a native verification or interface test failed before the matched test
+48699336597,0a86b51e165acf3805c294ba2139bf013ba4ac61,failure,not reached,excluded,a native verification or interface test failed before the matched test
+48700306392,5f26f5ea0daca724ea7537fc1db61f0f1585fdc7,failure,passed,included,matched test passed with 12 complete pairs; dataset m5-native-linux-amd64-48700306392-matched.csv
+48702067893,987bf81d56576345743313fbe54adc714f217dc2,failure,not reached,excluded,a native verification or interface test failed before the matched test
+48703249343,0d2e0d55a8ea6f44b7244c2e7f065fcb425fcfcd,failure,not reached,excluded,a native verification or interface test failed before the matched test
+48705306765,09c738a15703e6c5c2081480ab247b6c95944b31,success,passed,included,matched test passed with 12 complete pairs; dataset m5-native-linux-amd64-48705306765-matched.csv
+48751721963,7af1965053619d0ddfe1e5f42f34149e4f2686c2,success,not selected,excluded,native soak run; the native test step was skipped
+48752502543,6c60b14734cd0c138a6b4f7f11f6499f241a626e,failure,not selected,excluded,nsjail comparison run; the native test step was skipped and the comparison failed
+48756606955,ebbd4f891c9efd0fa06092154d80f01911e9f8f6,failure,not selected,excluded,nsjail comparison run; the native test step was skipped and the comparison failed
+48766409159,82b642952c2e90431e5864751edb88ce908ea8ae,success,not selected,excluded,nsjail comparison run; the native test step was skipped
+48767970938,b9f0664b90ced2dcde0412ed2ab87de9e6e35b54,failure,not selected,excluded,OpenSandbox comparison run; OpenSandbox setup failed and the native test step was skipped
+48768014787,b9f0664b90ced2dcde0412ed2ab87de9e6e35b54,cancelled,not run,excluded,"cancelled during checkout or the native build, before any test step"
+48768020714,b9f0664b90ced2dcde0412ed2ab87de9e6e35b54,cancelled,not run,excluded,"cancelled during checkout or the native build, before any test step"
+48768227031,01bb20a36090d018e8b359f037e1a367573f048d,failure,not selected,excluded,nsjail comparison run; the native test step was skipped and the comparison failed
+48768688310,dfefefba5e56df603d4efc922da83db3774dcdd9,failure,not selected,excluded,OpenSandbox comparison run; the comparison failed and the native test step was skipped
+48769633938,e16111103d44f467defa809414a84bbde8ab6d0c,success,not selected,excluded,nsjail comparison run; the native test step was skipped
+48770097451,943a0e153cbdcb09a9dcba182396e0a8b5cd6d15,success,not selected,excluded,OpenSandbox comparison run; the native test step was skipped
+48771418644,943a0e153cbdcb09a9dcba182396e0a8b5cd6d15,success,not selected,excluded,nsjail comparison run; the native test step was skipped
+48771424485,943a0e153cbdcb09a9dcba182396e0a8b5cd6d15,success,not selected,excluded,nsjail comparison run; the native test step was skipped
+48773417036,89ba79dd38a44ad745cf068a8644fbb2a3711a4f,cancelled,not run,excluded,"cancelled during checkout or the native build, before any test step"
+48773422347,89ba79dd38a44ad745cf068a8644fbb2a3711a4f,cancelled,not run,excluded,"cancelled during checkout or the native build, before any test step"
+48773902790,a8db6bf821d36fc5b2af0f5f815327a4014b81f8,success,not selected,excluded,OpenSandbox comparison run; the native test step was skipped
+48773908355,a8db6bf821d36fc5b2af0f5f815327a4014b81f8,success,not selected,excluded,OpenSandbox comparison run; the native test step was skipped
+48773914419,a8db6bf821d36fc5b2af0f5f815327a4014b81f8,success,not selected,excluded,OpenSandbox comparison run; the native test step was skipped
+48779087576,4a94c23d0629f0c63ab5c8d71017b38503ba3ed0,success,passed,included,matched test passed with 12 complete pairs; dataset m5-native-linux-amd64-48779087576-matched.csv
+48782848465,6764833e0016238c2c2488ba1bf828ca71a12570,success,passed,included,matched test passed with 12 complete pairs; dataset m5-native-linux-amd64-48782848465-matched.csv
+48813315707,20dc650aea91a1b20245403f489c5413e3f4894f,success,passed,included,matched test passed with 12 complete pairs; dataset m6-native-linux-amd64-48813315707-matched.csv
+48819343740,9e050d2be3e3cabb94ea9cae9cafe6f926b9debf,cancelled,not run,excluded,"cancelled during checkout or the native build, before any test step"
+48819530941,46f25c59b1c86d749f0e577c63e3a3155b2bed65,success,passed,included,matched test passed with 12 complete pairs; dataset m6-native-linux-amd64-48819530941-matched.csv
+48844182966,e58625db42ca70c1e32530b60c5d4aa2b1941790,success,passed,included,matched test passed with 12 complete pairs; dataset m6-native-linux-amd64-48844182966-matched.csv
+49359663789,daa9e7eed72677abf9c25d61c094251f590e9e1a,success,not selected,excluded,example E3 run; the native test step was skipped

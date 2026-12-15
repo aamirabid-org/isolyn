@@ -257,11 +257,13 @@ gVisor sandbox** (≈5 ms against ≈100 ms), consistently and well outside the
 intervals. Almost all of Isolyn's time is gVisor sandbox startup and
 teardown: the service's own reported execution time is within 0.6 ms of the
 client's (medians 115.9/100.0/96.7 ms server against 116.5/100.6/97.2 ms
-client), and the matched runsc baseline in [BENCHMARKS](benchmarks.md)
-measured Isolyn's median within a few percent of direct runsc through the
-same launcher, with 12 pairs per run. No difference was statistically
-detectable at that sample size, and equivalence was not tested (qualified
-2026-12-15). `isolyn run` adds a further ≈155–170 ms per call for process start,
+client), and across 17 historical matched runs in
+[BENCHMARKS](benchmarks.md#all-matched-runs-m2-to-m6) Isolyn's median ranged
+from 2.7% below to 5.8% above direct runsc through the same launcher, with 12
+pairs per run, on different revisions and runners. One of the 17 within-run
+tests had an unadjusted p-value below 0.05, and statistical equivalence was
+not established (qualified 2026-12-15; run count and range corrected
+2026-12-15, when the earlier count of seven runs was found incomplete). `isolyn run` adds a further ≈155–170 ms per call for process start,
 configuration, artifact digests and worker creation; a resident service
 avoids it.
 
@@ -680,9 +682,10 @@ here has the same isolation boundary *and* the same configuration:
 
 - **Short-lived fresh gVisor execution.** About 96–120 ms per execution over
   HTTP on 2-vCPU hosted runners, the fastest of the gVisor-based paths
-  measured. Its median was within a few percent of direct runsc through the
-  same launcher in each matched run (12 pairs per run); no difference was
-  statistically detectable, and equivalence was not tested ([BENCHMARKS](benchmarks.md#m5-native-concurrency-and-service-overhead)).
+  measured. Across 17 historical matched runs (12 pairs per run), its median
+  ranged from 2.7% below to 5.8% above direct runsc through the same
+  launcher; statistical equivalence was not established (corrected
+  2026-12-15; [BENCHMARKS](benchmarks.md#all-matched-runs-m2-to-m6)).
 - **Small operational footprint.** One binary and one configuration file;
   ≈12.5 MiB resident and no measurable idle CPU.
 - **Explicit capability and resource enforcement.** Capabilities are denied
