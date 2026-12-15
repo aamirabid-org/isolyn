@@ -314,6 +314,27 @@ packaged crate, the change scope was full:
 in all (27 x64, 9 ARM64), billed $0. See the
 [ledger](../../project/actions-ledger.md).
 
+**Final wording check (owner condition, 2026-12-15).** The filesystem,
+network and cleanup statements were checked against the execution contract,
+`gvisor.md` and `src/gvisor/launcher.rs`.
+
+- *Files.* Wasmtime gets no preopened directories. gVisor gets a read-only job
+  root that Isolyn generates, and `mounts` is empty. The README and the home
+  page described both runtimes as having "no host filesystem", as if the
+  mechanism were the same. They now name each runtime's mechanism; the gVisor
+  guest does see a filesystem, but only the generated read-only root.
+- *Network.* The loopback sentence now also says that loopback inside a gVisor
+  sandbox cannot reach the host or any other network. In the native run,
+  guest connections to listeners at 127.0.0.1 and at an address assigned only
+  inside the worker's namespace both failed.
+- *Cleanup.* The cleanup wording already separated the in-memory accounting of
+  a running engine from recovery after a restart everywhere. It was not
+  changed.
+
+These statements describe configured denials. They are not a certified
+guarantee against runtime defects, which the security section and the
+limitations already say.
+
 **Not verified.**
 
 - No screen reader was used.

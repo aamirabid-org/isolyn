@@ -62,10 +62,13 @@ ends to one engine, with the same requests, results and error codes.
 
 1. **Register.** Artifacts are pinned by name and SHA-256 and checked before
    they are compiled or run. A changed artifact is refused.
-2. **Select.** Guests get no host filesystem, no inherited environment and no
-   external network. The only network an operator can allow is gVisor's
-   sandbox-local loopback. A request can narrow the policy but never widen it. Runtimes are tried in the operator's order, and the result
-   records why each one was or was not chosen.
+2. **Select.** Guests get no access to host files, no inherited environment
+   and no external network. Wasmtime gives no preopened directories; gVisor
+   gives a read-only root that Isolyn generates, with no host mounts. The only
+   network an operator can allow is loopback inside a gVisor sandbox, which
+   cannot reach the host or any other network. A request can narrow the
+   policy but never widen it. Runtimes are tried in the operator's order, and
+   the result records why each one was or was not chosen.
 3. **Admit.** A fixed worker pool and a bounded queue. When both are full, the
    request is refused at once with `queue_full`.
 4. **Run and confirm.** Deadline, memory and output limits are enforced as
@@ -92,7 +95,7 @@ sent to that runtime.
 | Workloads | WASI Preview 1 command modules | Operator-registered static, non-PIE Linux AMD64 executables |
 | Isolation | In process, with a fresh instance for each execution | A fresh gVisor sandbox for each execution, from OCI bundles that Isolyn generates and requests cannot change |
 | Limits | Deadline, guest linear memory, output size | Deadline, cgroup v2 memory, CPU and task limits with zero swap, output size |
-| Network and files | No sockets, no host filesystem | No host mounts; sandbox-local loopback only, if the operator opts in |
+| Network and files | No sockets, no preopened directories | Read-only generated root, no host mounts; sandbox-local loopback only, if the operator opts in |
 | Platforms | Linux AMD64 and ARM64; macOS ARM64 for development | Linux AMD64 only, on an operator-prepared root worker with the pinned runsc `20261207.3` |
 | Caveats | Shares the host process. Interruption is cooperative, so native host work can overrun a deadline, and there is no hard limit on host memory. | Needs delegated cgroup v2 and an operator-managed host. Runs no container images and no dynamically linked programs. |
 

@@ -107,7 +107,7 @@ printf 'hello' | isolyn run --config isolyn.toml --workload echo
             <li>WASI Preview 1 command modules</li>
             <li>A fresh instance for every execution</li>
             <li>Deadline, guest linear-memory and output limits</li>
-            <li>No sockets, host filesystem or inherited environment</li>
+            <li>No sockets, preopened directories or inherited environment</li>
             <li>Linux AMD64 and ARM64; macOS ARM64 for development</li>
           </ul>
           <p class="caveat">The guest runs inside the host process. Interruption is cooperative, so host work can overrun a deadline. Memory limits cover the guest's linear memory, not host memory.</p>
