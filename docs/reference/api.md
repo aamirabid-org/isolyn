@@ -1,5 +1,7 @@
 # CLI and local HTTP API
 
+<!-- description: Reference for the isolyn CLI (check, run, serve), the local HTTP API with its JSON schema, error codes and exit statuses, and the TOML configuration. -->
+
 The `isolyn` binary runs operator-registered workloads through the managed engine. It has three commands, and they share one configuration format and one JSON contract:
 
 ```sh
@@ -69,14 +71,14 @@ Every rejection has the shape `{"error": {"code": ..., "message": ...}}`. It may
 | `cancelled` | 503 | 3 | Cancelled while queued |
 | `runtime_unavailable` | 503 | 3 | The selected runtime lost its last healthy worker while queued |
 | `capacity_quarantined` | 503 | 3 | All global capacity is held by executions with unconfirmed cleanup |
-| `not_found` / `method_not_allowed` | 404 / 405 | — | Unknown path, or the wrong method (with `Allow`) |
-| `unsupported_media_type` | 415 | — | `Content-Type` is not `application/json`, optionally with `; charset=utf-8`; or the request has a `Content-Encoding`, or a `Transfer-Encoding` other than `chunked` |
+| `not_found` / `method_not_allowed` | 404 / 405 | HTTP only | Unknown path, or the wrong method (with `Allow`) |
+| `unsupported_media_type` | 415 | HTTP only | `Content-Type` is not `application/json`, optionally with `; charset=utf-8`; or the request has a `Content-Encoding`, or a `Transfer-Encoding` other than `chunked` |
 | `payload_too_large` | 413 | 3 | Body above the limit below |
-| `request_timeout` | 408 | — | The body did not arrive within `body_timeout_ms` |
-| `invalid_host` | 421 | — | `Host` does not name the listener, or the request uses absolute form |
-| `origin_forbidden` | 403 | — | The request carries `Origin`, or a `Sec-Fetch-Site` value other than `none` |
-| `too_many_connections` | 503 | — | Above `max_connections`. The connection is closed. |
-| `shutting_down` | 503 | — | The service is stopping |
+| `request_timeout` | 408 | HTTP only | The body did not arrive within `body_timeout_ms` |
+| `invalid_host` | 421 | HTTP only | `Host` does not name the listener, or the request uses absolute form |
+| `origin_forbidden` | 403 | HTTP only | The request carries `Origin`, or a `Sec-Fetch-Site` value other than `none` |
+| `too_many_connections` | 503 | HTTP only | Above `max_connections`. The connection is closed. |
+| `shutting_down` | 503 | HTTP only | The service is stopping |
 | `internal_error` | 500 | 3 | An unexpected server failure |
 
 These codes appear inside an `ExecutionResult` with `outcome: infrastructure_error`, or as a diagnostic on a completed run: `runtime_error`, `cleanup_failed` (with `original_outcome`), `worker_quarantined` and `backend_error`. `isolyn run` exits 0 when the outcome is `succeeded`, 1 for any other outcome, and 2 for usage or configuration errors.

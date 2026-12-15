@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Performance — Isolyn</title>
+<title>Isolyn performance: measured overhead and comparisons</title>
 <meta name="description" content="Isolyn's measured overhead over direct Wasmtime and direct runsc, the cost of the local HTTP service, and its comparison with Extism, nsjail and OpenSandbox, with the conditions and runs behind each figure.">
 <link rel="canonical" href="https://isolyn.dev/performance/">
 <!--#head-->
@@ -30,8 +30,8 @@
           <thead><tr><th scope="col">Measurement</th><th scope="col">Isolyn</th><th scope="col">Direct</th><th scope="col">Conditions</th></tr></thead>
           <tbody>
             <tr id="wasm"><th scope="row">Warm Wasm execution, p50</th><td class="num">122.3 µs</td><td class="num">121.9 µs (Wasmtime)</td><td>A matched 256-byte echo with the same engine configuration on both paths, a prelinked module, 30 warm-up calls, then 300 samples per path. <a href="https://github.com/aamirabid-org/isolyn/actions/runs/48843753880">Run 48843753880</a>, <a href="/docs/benchmarks/m6-public-baseline-48843753880.log">evidence</a>, <a href="/docs/performance/benchmarks.html#matched-m1-echo-baseline">method</a></td></tr>
-            <tr id="gvisor"><th scope="row">Fresh gVisor sandbox, median</th><td class="num">88.8 ms</td><td class="num">87.3 ms (<code>runsc</code>)</td><td>A static AMD64 echo, 12 fresh sandboxes per path, runsc <code>20261207.3</code> (systrap), root worker in a delegated cgroup. Twelve samples show that Isolyn adds little to <code>runsc</code>; they do not measure the overhead precisely. <a href="https://github.com/aamirabid-org/isolyn/actions/runs/48844182966">Native run 48844182966</a>, <a href="/docs/benchmarks/m6-native-public-48844182966.log">evidence</a>, <a href="/docs/performance/benchmarks.html#matched-native-runsc-baseline">method</a></td></tr>
-            <tr id="http"><th scope="row">Local HTTP service over the library</th><td class="num">+113 µs</td><td class="num">—</td><td>The median of 300 paired per-trial differences, not a difference between two medians. A WASI echo on a persistent connection, with path order rotated each trial and client and server on the same runner. The path medians were 259.0 µs over HTTP and 145.5 µs through the library. <a href="https://github.com/aamirabid-org/isolyn/actions/runs/48843753880">Run 48843753880</a>, <a href="/docs/performance/benchmarks.html#m4-service-overhead">method</a></td></tr>
+            <tr id="gvisor"><th scope="row">Fresh gVisor sandbox, median</th><td class="num">88.8 ms</td><td class="num">87.3 ms (<code>runsc</code>)</td><td>A static AMD64 echo, 12 fresh sandboxes per path, runsc <code>20261207.3</code> (systrap), root worker in a delegated cgroup. Here Isolyn's median was 1.7% above direct <code>runsc</code>; in six earlier matched runs it ranged from 2.2% below to 1.1% above. In those six runs, whose paired samples are kept, no difference was statistically detectable with 12 pairs each. Equivalence was not tested. The samples show that Isolyn adds little to <code>runsc</code>; they do not measure the overhead precisely. <a href="https://github.com/aamirabid-org/isolyn/actions/runs/48844182966">Native run 48844182966</a>, <a href="/docs/benchmarks/m6-native-public-48844182966.log">evidence</a>, <a href="/docs/performance/benchmarks.html#matched-native-runsc-baseline">method</a></td></tr>
+            <tr id="http"><th scope="row">Local HTTP service over the library</th><td class="num">+113 µs</td><td class="num">Not applicable</td><td>The median of 300 paired per-trial differences, not a difference between two medians. A WASI echo on a persistent connection, with path order rotated each trial and client and server on the same runner. The path medians were 259.0 µs over HTTP and 145.5 µs through the library. <a href="https://github.com/aamirabid-org/isolyn/actions/runs/48843753880">Run 48843753880</a>, <a href="/docs/performance/benchmarks.html#m4-service-overhead">method</a></td></tr>
           </tbody>
         </table>
       </div>
@@ -49,9 +49,9 @@
         <table>
           <thead><tr><th scope="col">Compared with</th><th scope="col">Finding</th><th scope="col">What differs</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Extism, fresh instance per call</th><td>Isolyn's median latency was lower for all four workloads in all three sessions. Some of its tail latencies were higher: echo p95 about four times higher, and csv-to-json and order-router p99 higher. Isolyn has no persistent compilation cache.</td><td>Wasmtime 48.0.11 against 50.0.4; WASI command modules against the plugin ABI. Extism's reused-instance mode was faster, but it keeps state between calls.</td></tr>
-            <tr><th scope="row">nsjail 3.6, fresh jail</th><td>nsjail was about 20 times faster: about 5 ms against about 100 ms.</td><td>nsjail runs the guest on the host kernel, here without a seccomp policy. Isolyn runs it under gVisor's user-space kernel. Different isolation classes: this measures cost, not safety.</td></tr>
-            <tr><th scope="row">OpenSandbox on gVisor, fresh sandbox</th><td>Isolyn was 5–9 times faster in every session, with ≈12.5 MiB resident against ≈260 MiB.</td><td>OpenSandbox runs a container image with a shell and an agent and has sessions, file and process APIs. Isolyn runs one static executable.</td></tr>
+            <tr><th scope="row">Extism, fresh instance per call</th><td>Isolyn's median latency was lower for all four workloads in each of the three sessions measured. At the round level the difference was decisive in 11 of the 12 workload and session cells; csv-to-json in one session was weak. This is not a general claim. Some of Isolyn's tail latencies were higher: echo p95 about four times higher, and csv-to-json and order-router p99 higher. Isolyn has no persistent compilation cache.</td><td>Wasmtime 48.0.11 against 50.0.4; WASI command modules against the plugin ABI. Extism's reused-instance mode was faster, but it keeps state between calls.</td></tr>
+            <tr><th scope="row">nsjail 3.6, fresh jail</th><td>nsjail was about 20 times faster, about 5 ms against about 100 ms, in all 15 rounds over three sessions.</td><td>nsjail runs the guest on the host kernel, here without a seccomp policy. Isolyn runs it under gVisor's user-space kernel. Different isolation classes: this measures cost, not safety.</td></tr>
+            <tr><th scope="row">OpenSandbox on gVisor, fresh sandbox</th><td>Isolyn was 5–9 times faster, and all 15 rounds over three sessions went the same way. Isolyn used ≈12.5 MiB resident against ≈260 MiB.</td><td>OpenSandbox runs a container image with a shell and an agent and has sessions, file and process APIs. Isolyn runs one static executable.</td></tr>
           </tbody>
         </table>
       </div>
@@ -65,7 +65,8 @@
         <h2 id="reading">Reading these numbers</h2>
       </div>
       <ul class="measure">
-        <li><strong>Hosted runners vary.</strong> CPU models differ between runs, so compare paths within one run, not across runs.</li>
+        <li><strong>Hosted runners vary.</strong> CPU models differ between runs, so compare paths within one run, not across runs. Session medians of the same system moved by up to 93%.</li>
+            <li><strong>Rounds are the unit.</strong> Samples inside one round share a process and warm-up, so they are not independent. With five rounds per session, as in the nsjail and OpenSandbox comparisons, the evidence is the consistent direction across rounds, not a confidence interval. The <a href="/docs/performance/m5-competitive.html">competitive comparison</a> carries a dated note on this.</li>
         <li><strong>Functional checks are not benchmarks.</strong> Durations printed by the examples and by verification runs, such as the native E3 run, are single observations.</li>
         <li><strong>Fresh is the only mode.</strong> Isolyn has no warm instances or reused sandboxes. Systems that reuse them are faster, and they keep state between calls.</li>
         <li><strong>Reproduce them.</strong> The <a href="/docs/performance/reproduce.html">reproduction guide</a> runs the same harnesses on your own machine or in a fork.</li>

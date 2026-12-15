@@ -99,7 +99,7 @@ The CI run behind each row is listed in the [L3 acceptance record](../../docs/re
 
 The demo then prints `after the calls: ok, in_flight 0, queued 0, quarantined 0`, and `isolyn serve exited with status 0 after SIGTERM`.
 
-**Simulated, and labelled as such in the output.** The last line, `SIMULATED, not produced by this run: cleanup_failed -> alert`, passes a hand-written response through the runner. An example cannot safely make Isolyn fail to confirm cleanup, so this only shows the runner's handling of that response. Real cleanup failures were produced by fault injection on a disposable runner: the native gVisor [cleanup fault runs](../../docs/reference/gvisor.md#m5-cleanup-fault-verification) and run [48782848465](https://github.com/aamirabid-org/isolyn/actions/runs/48782848465).
+**Simulated, and labeled as such in the output.** The last line, `SIMULATED, not produced by this run: cleanup_failed -> alert`, passes a hand-written response through the runner. An example cannot safely make Isolyn fail to confirm cleanup, so this only shows the runner's handling of that response. Real cleanup failures were produced by fault injection on a disposable runner: the native gVisor [cleanup fault runs](../../docs/reference/gvisor.md#m5-cleanup-fault-verification) and run [48782848465](https://github.com/aamirabid-org/isolyn/actions/runs/48782848465).
 
 ### Why `fetch_url` cannot connect
 

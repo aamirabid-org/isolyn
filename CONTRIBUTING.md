@@ -8,7 +8,8 @@ security issues publicly. Follow [SECURITY.md](SECURITY.md) instead.
 
 ## Building
 
-You need Rust 1.100.1, which is pinned in CI.
+CI builds and tests with Rust 1.100.1 and also checks that the crate builds
+with its minimum supported version, Rust 1.95. Use 1.100.1 to match CI.
 
 ```sh
 cargo build --locked                  # library only
@@ -40,7 +41,7 @@ Notes on the tiers:
 
 ## Changes
 
-Keep each change small. Include tests for the behaviour it changes, and cover
+Keep each change small. Include tests for the behavior it changes, and cover
 the failure paths, not only the success path:
 - rejected input;
 - deadlines and cancellation;
@@ -59,7 +60,7 @@ The security model rests on a few rules:
   Record the decision under [docs/architecture/adr](docs/architecture/adr/README.md) when it changes either one.
 
 Add a dependency only when it is clearly needed. Resolved versions are pinned
-in `Cargo.lock`. `cargo-deny` and `cargo-audit` check licences, sources and
+in `Cargo.lock`. `cargo-deny` and `cargo-audit` check licenses, sources and
 advisories (see [docs/security/dependencies.md](docs/security/dependencies.md)).
 
 ## Evidence
@@ -75,6 +76,12 @@ reproduce:
   that verify it; `scripts/check-security-matrix.py` checks that those tests
   exist.
 
+## Documentation and website text
+
+Public text follows the [writing guide](docs/project/writing-guide.md):
+American English, no dashes as punctuation, exact security wording, and
+performance claims tied to a run and its conditions.
+
 ## Commits and pull requests
 
 Use a short imperative subject with a type prefix: `feat:`, `fix:`, `test:`,
@@ -85,11 +92,11 @@ Report the commands you ran and their results in the pull request, including
 any tests you skipped and why. For a runtime-specific failure, include the
 platform, kernel, and the Wasmtime or runsc version.
 
-Do not include secrets, private data or third-party artefacts that you may not
+Do not include secrets, private data or third-party artifacts that you may not
 share.
 
-## Licence
+## License
 
-Isolyn is licensed under [Apache-2.0](LICENSE). Under section 5 of that licence,
-any contribution you intentionally submit is provided under the same licence
+Isolyn is licensed under [Apache-2.0](LICENSE). Under section 5 of that license,
+any contribution you intentionally submit is provided under the same license
 unless you state otherwise.

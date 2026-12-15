@@ -39,6 +39,7 @@ IMAGE_ALT = "Isolyn logo and the tagline One interface. Multiple runtimes."
 # mdBook pages that are not documents in their own right. toc.html, the
 # sidebar frame for readers without JavaScript, is already noindex and is
 # left as mdBook writes it.
+DOCS_HOME_TITLE = "Isolyn documentation"
 NOINDEX_DOCS = {"print.html", "404.html"}
 FRAME = "toc.html"
 
@@ -176,7 +177,17 @@ def docs_pages(book, out):
             main = re.search(r"<main>(.*?)</main>", text, re.S)
             first = relative == "index.html" or (main is not None and main.group(1) == home)
             url = f"{SITE}/docs/" + ("" if first else relative)
-            description = first_paragraph(text) or f"{title}: Isolyn documentation."
+            if first:
+                # mdBook titles the first chapter "Isolyn - Isolyn".
+                old_title = f"<title>{html.escape(title, quote=False)}</title>"
+                if old_title not in text:
+                    raise SystemExit(f"build-site: docs/{relative}: cannot find {old_title}")
+                text = text.replace(old_title, f"<title>{DOCS_HOME_TITLE}</title>", 1)
+                title = DOCS_HOME_TITLE
+            # A page may set its description in a Markdown comment,
+            # <!-- description: ... -->, when its first paragraph is a poor summary.
+            stated = re.search(r"<!-- description: (.*?) -->", main.group(1) if main else "", re.S)
+            description = (" ".join(stated.group(1).split()) if stated else first_paragraph(text)) or f"{title}: Isolyn documentation."
             if '<meta name="description" content="">' not in text:
                 raise SystemExit(f"build-site: docs/{relative}: unexpected description markup")
             text = text.replace('<meta name="description" content="">',

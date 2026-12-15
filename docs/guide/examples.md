@@ -1,5 +1,7 @@
 # Integration examples
 
+<!-- description: Three Isolyn integrations verified in CI: registered tools for AI agents over HTTP, operator-approved plugins in a Rust application, and mixed WebAssembly and gVisor jobs. -->
+
 Three complete examples show Isolyn 0.1.0 in realistic integrations. Each one is a directory under [`examples/`](../../examples/README.md) with its own README covering:
 
 - architecture and prerequisites;
@@ -14,8 +16,8 @@ Three complete examples show Isolyn 0.1.0 in realistic integrations. Each one is
 | Scenario | An agent framework runs registered tools on untrusted input: web pages, documents, model-written patterns | A Rust application calls operator-approved plugins on untrusted documents | A queue worker runs conversion, validation and report jobs, some of which need a separate kernel boundary |
 | Interface | Loopback HTTP, Python standard library client | Rust library (`isolyn = "=0.1.0"`) | Loopback HTTP, Python standard library worker |
 | Runtimes | Wasmtime | Wasmtime | Wasmtime, plus gVisor in `mixed` mode |
-| Real behaviour shown | Deadline expiry on a runaway pattern; truncated output; no network, files or environment for the tool; policy refusal of a tool that wants the network; clean shutdown | Tampered plugin refused; memory, deadline and output limits; fresh instance per call; cancellation; `QueueFull` at the concurrency bound; refusal of an unavailable guarantee | Runtime selection by requirement; refusal when gVisor is required but unavailable; `queue_full` backpressure with requeueing; dead-lettering by outcome; fail-closed start |
-| Simulated (labelled) | `cleanup_failed` handling | none | `cleanup_failed` handling |
+| Real behavior shown | Deadline expiry on a runaway pattern; truncated output; no network, files or environment for the tool; policy refusal of a tool that wants the network; clean shutdown | Tampered plugin refused; memory, deadline and output limits; fresh instance per call; cancellation; `QueueFull` at the concurrency bound; refusal of an unavailable guarantee | Runtime selection by requirement; refusal when gVisor is required but unavailable; `queue_full` backpressure with requeueing; dead-lettering by outcome; fail-closed start |
+| Simulated (labeled) | `cleanup_failed` handling | none | `cleanup_failed` handling |
 | Needs | Rust, Python 3.9+ | Rust 1.95+, crates.io access | Rust, Python 3.9+; for `mixed`, a [prepared gVisor host](../reference/gvisor.md#operator-boundary) |
 | Verified on | CI: Ubuntu 24.04 AMD64 (source and crate) and ARM64 (release archive). By hand: macOS ARM64. | CI: Ubuntu 24.04 AMD64, from crates.io and from source. By hand: macOS ARM64. | `portable`: as E1. `mixed`: Linux AMD64 only, on a prepared gVisor host. Verified natively with the built and the published binary (see below). |
 
@@ -55,7 +57,7 @@ The runs and their results for L3 are in the [L3 acceptance record](../records/m
 
 ## Real and simulated results
 
-Every result an example prints was produced by Isolyn during that run, unless the line starts with `SIMULATED`. Examples cannot safely make Isolyn fail to confirm cleanup, so E1 and E3 pass one hand-written `cleanup_failed` response through their own handling code and label it. The real behaviour comes from fault injection on disposable runners, recorded in [M5 cleanup fault verification](../reference/gvisor.md#m5-cleanup-fault-verification) and run [48782848465](https://github.com/aamirabid-org/isolyn/actions/runs/48782848465).
+Every result an example prints was produced by Isolyn during that run, unless the line starts with `SIMULATED`. Examples cannot safely make Isolyn fail to confirm cleanup, so E1 and E3 pass one hand-written `cleanup_failed` response through their own handling code and label it. The real behavior comes from fault injection on disposable runners, recorded in [M5 cleanup fault verification](../reference/gvisor.md#m5-cleanup-fault-verification) and run [48782848465](https://github.com/aamirabid-org/isolyn/actions/runs/48782848465).
 
 ## What the examples share
 

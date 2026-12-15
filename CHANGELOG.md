@@ -1,11 +1,28 @@
 # Changelog
 
+<!-- description: Changes in each Isolyn release, starting with the 0.1.0 experimental pre-release, and the versioning rules for the Rust API and the HTTP contract. -->
+
 Isolyn follows [Semantic Versioning](https://semver.org/) for 0.x releases:
 - a 0.y release may change the Rust API;
 - a 0.y.z release does not.
 
 The HTTP contract is versioned separately, as `/v1` with its published JSON
 schema.
+
+## Unreleased
+
+Documentation only; no code or behavior change.
+
+- Cleanup failure: the documentation now says plainly that admission and
+  quarantine accounting live in the running engine's memory, and that a
+  restart neither inspects the host nor confirms cleanup.
+- Benchmarks: statistical wording in the competitive comparison and on the
+  website was corrected, with dated notes. Five-round sessions no longer claim
+  95% intervals excluding zero, the matched runsc comparison no longer reads as
+  equivalence, and the weak csv-to-json session is marked. No measurement
+  changed.
+- The README, the website copy and the documentation were edited for accuracy
+  and consistency.
 
 ## 0.1.0
 

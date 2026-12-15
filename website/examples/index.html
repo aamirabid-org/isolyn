@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Examples — Isolyn</title>
+<title>Isolyn examples: CLI, HTTP API, Rust library and integrations</title>
 <meta name="description" content="Use Isolyn from Rust, the CLI or its local HTTP API, and three complete integrations: tools for AI agents, operator-approved Rust plugins and mixed-runtime backend jobs, with where each one is verified.">
 <link rel="canonical" href="https://isolyn.dev/examples/">
 <!--#head-->
@@ -109,14 +109,14 @@ for (name, _, digest) in &amp;artifacts {
         <table>
           <thead><tr><th scope="col">Example</th><th scope="col">Automated (CI)</th><th scope="col">By hand</th><th scope="col">Not verified</th></tr></thead>
           <tbody>
-            <tr><th scope="row">E1</th><td>Linux AMD64 from source and from crates.io; Linux AMD64 and ARM64 from the release archive</td><td>macOS ARM64</td><td>—</td></tr>
+            <tr><th scope="row">E1</th><td>Linux AMD64 from source and from crates.io; Linux AMD64 and ARM64 from the release archive</td><td>macOS ARM64</td><td>Nothing else</td></tr>
             <tr><th scope="row">E2</th><td>Linux AMD64, from crates.io and from source</td><td>macOS ARM64</td><td>Linux ARM64</td></tr>
-            <tr><th scope="row">E3, portable mode</th><td>As E1</td><td>macOS ARM64</td><td>—</td></tr>
-            <tr><th scope="row">E3, mixed mode</th><td>Linux AMD64 with gVisor, with the binary built from <code>main</code> and the published 0.1.0 binary (<a href="https://github.com/aamirabid-org/isolyn/actions/runs/49359663789">run 49359663789</a>)</td><td>—</td><td>Any other platform: gVisor needs Linux AMD64</td></tr>
+            <tr><th scope="row">E3, portable mode</th><td>As E1</td><td>macOS ARM64</td><td>Nothing else</td></tr>
+            <tr><th scope="row">E3, mixed mode</th><td>Linux AMD64 with gVisor, with the binary built from <code>main</code> and the published 0.1.0 binary (<a href="https://github.com/aamirabid-org/isolyn/actions/runs/49359663789">run 49359663789</a>)</td><td>Not done</td><td>Any other platform: gVisor needs Linux AMD64</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="small muted">E1 and E3 also show how they would handle <code>cleanup_failed</code>. That response is hand-written and labelled <code>SIMULATED</code> in their output, because an example cannot safely make cleanup fail. The real behaviour was tested by fault injection, recorded in the <a href="/docs/reference/gvisor.html#m5-cleanup-fault-verification">gVisor cleanup fault verification</a>. Runs and evidence for every row are in the <a href="/docs/records/m7/M7_L3_ACCEPTANCE.html">L3 acceptance record</a>.</p>
+      <p class="small muted">E1 and E3 also show how they would handle <code>cleanup_failed</code>. That response is hand-written and labeled <code>SIMULATED</code> in their output, because an example cannot safely make cleanup fail. The real behaviour was tested by fault injection, recorded in the <a href="/docs/reference/gvisor.html#m5-cleanup-fault-verification">gVisor cleanup fault verification</a>. Runs and evidence for every row are in the <a href="/docs/records/m7/M7_L3_ACCEPTANCE.html">L3 acceptance record</a>.</p>
     </div>
   </section>
 </main>

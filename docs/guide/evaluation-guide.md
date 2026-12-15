@@ -276,7 +276,7 @@ isolyn: configuration rejected: artifact csv-to-json: sha256 digest mismatch
 isolyn: configuration rejected: artifact sleeper: invalid WASI artifact: unsupported host import
 ```
 
-The configuration keys are listed in the [API reference](../reference/api.md#configuration). The example allows two executions at a time and two waiting. This makes saturation easy to reach in [step 10](#10-behaviour-under-load-and-failure).
+The configuration keys are listed in the [API reference](../reference/api.md#configuration). The example allows two executions at a time and two waiting. This makes saturation easy to reach in [step 10](#10-behavior-under-load-and-failure).
 
 ## 5. Run workloads from the CLI
 
@@ -503,7 +503,7 @@ println!("{:?} {}", execution.outcome(), String::from_utf8_lossy(&execution.stdo
 
 M5 added `isolyn::sha256` and runtime-independent accessors on `CompletedExecution`, so an application no longer needs `sha2` or a match on the runtime to read a result.
 
-## 10. Behaviour under load and failure
+## 10. Behavior under load and failure
 
 **Concurrency and admission.** `saturate.py` sends six slow requests at once. Two slots run and two queue. The remaining two are refused immediately instead of waiting in a hidden queue:
 

@@ -1,5 +1,7 @@
 # gVisor native slice
 
+<!-- description: How Isolyn runs static Linux AMD64 executables in a fresh gVisor sandbox: operator requirements, cgroup v2 setup, the launcher, and native verification records. -->
+
 The native worker runs one registered, statically linked Linux AMD64 ELF executable per job through Isolyn's runtime backend interface. Registration accepts digest-verified bytes and retains a private copy. The entrypoint is fixed at `/workload`. Isolyn generates a sandbox bundle and a workload bundle for every execution. Requests provide an artifact name, input, limits and capability requirements. They have no access to launcher arguments, directory paths, mounts, hooks or OCI annotations.
 
 ## Operator boundary

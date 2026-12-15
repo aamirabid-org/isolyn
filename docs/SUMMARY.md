@@ -48,6 +48,7 @@
 - [Contributing](../CONTRIBUTING.md)
 - [Code of conduct](../CODE_OF_CONDUCT.md)
 - [Roadmap](project/roadmap.md)
+- [Writing guide](project/writing-guide.md)
 - [Documentation index](README.md)
 - [v0.1.0 release checklist](project/release-checklist.md)
 - [Website plan](project/website-plan.md)

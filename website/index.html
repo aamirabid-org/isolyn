@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Isolyn — Policy-Driven WebAssembly and Linux Execution Engine</title>
+<title>Isolyn: policy-driven execution for WebAssembly and Linux workloads</title>
 <meta name="description" content="Isolyn runs short-lived, operator-registered WebAssembly and static Linux workloads on Wasmtime or in a fresh gVisor sandbox, behind one interface with explicit limits and deny-by-default policy. Experimental pre-release.">
 <link rel="canonical" href="https://isolyn.dev/">
 <!--#head-->
@@ -12,7 +12,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "Isolyn",
-  "description": "A policy-driven execution engine for short-lived WebAssembly and isolated Linux workloads, with a Rust library, a CLI and a loopback HTTP service.",
+  "description": "A lightweight, policy-driven execution engine for short-lived WebAssembly and isolated Linux workloads, with a Rust library, a CLI and a loopback HTTP service.",
   "url": "https://isolyn.dev/",
   "codeRepository": "https://github.com/aamirabid-org/isolyn",
   "programmingLanguage": "Rust",
@@ -107,7 +107,7 @@ printf 'hello' | isolyn run --config isolyn.toml --workload echo
             <li>WASI Preview 1 command modules</li>
             <li>A fresh instance for every execution</li>
             <li>Deadline, guest linear-memory and output limits</li>
-            <li>No network, host filesystem or environment unless policy allows it</li>
+            <li>No sockets, host filesystem or inherited environment</li>
             <li>Linux AMD64 and ARM64; macOS ARM64 for development</li>
           </ul>
           <p class="caveat">The guest runs inside the host process. Interruption is cooperative, so host work can overrun a deadline. Memory limits cover the guest's linear memory, not host memory.</p>
@@ -144,7 +144,7 @@ printf 'hello' | isolyn run --config isolyn.toml --workload echo
         <div><dt>Output truncation</dt><dd>Output beyond the limit is cut off and flagged as truncated.</dd></div>
         <div><dt>Structured results</dt><dd>One JSON result for the library, CLI and HTTP: outcome, exit code, output, the runtime decision and timings.</dd></div>
         <div><dt>Cleanup-aware capacity</dt><dd>A worker returns to the pool only after its cleanup is confirmed.</dd></div>
-        <div><dt>Worker quarantine</dt><dd>If cleanup cannot be confirmed, the result reports outcome <code>infrastructure_error</code> with error <code>cleanup_failed</code>, and <code>original_outcome</code> keeps what happened first, such as <code>cancelled</code> or <code>timed_out</code>. The worker is retired and never reused. Its admission slot stays charged until the engine is restarted.</dd></div>
+        <div><dt>Worker quarantine</dt><dd>If cleanup cannot be confirmed, the result reports outcome <code>infrastructure_error</code> with error <code>cleanup_failed</code>, and <code>original_outcome</code> keeps what happened first, such as <code>cancelled</code> or <code>timed_out</code>. The worker is retired and never reused, and its admission slot stays charged while that engine runs. This accounting lives in the running engine's memory. A restarted engine starts with no charged slots and does not inspect the host, so inspect and clean the host before restarting.</dd></div>
       </dl>
     </div>
   </section>
@@ -206,7 +206,7 @@ printf 'hello' | isolyn run --config isolyn.toml --workload echo
   <section class="alt" aria-labelledby="security">
     <div class="wrap">
       <div class="notice">
-        <h2 id="security" style="font-size:1.3rem"><strong>Experimental pre-release</strong></h2>
+        <h2 id="security" style="font-size:1.3rem">Experimental pre-release</h2>
         <p>Isolyn 0.1.0 has not been independently security reviewed and is not intended for hostile multi-tenant production use. Its tests are not an audit. The Wasmtime runtime shares the host process, and the HTTP service is a loopback service without authentication.</p>
         <p><a href="/security/">Security model and limitations</a> · <a href="/docs/security/threat-model.html">Threat model</a> · <a href="/docs/project/SECURITY.html">Report a vulnerability</a></p>
       </div>
@@ -217,7 +217,7 @@ printf 'hello' | isolyn run --config isolyn.toml --workload echo
     <div class="wrap">
       <div class="section-head">
         <h2 id="open-source">Open source</h2>
-        <p>Isolyn is developed in public under the Apache-2.0 licence. Releases carry SHA-256 checksums, SBOMs and build provenance.</p>
+        <p>Isolyn is developed in public under the Apache-2.0 license. Releases carry SHA-256 checksums, SBOMs and build provenance.</p>
       </div>
       <ul class="links">
         <li><a href="https://github.com/aamirabid-org/isolyn">GitHub repository</a></li>
@@ -228,7 +228,7 @@ printf 'hello' | isolyn run --config isolyn.toml --workload echo
         <li><a href="https://github.com/aamirabid-org/isolyn/discussions">GitHub Discussions</a></li>
         <li><a href="/docs/project/SUPPORT.html">Support</a></li>
         <li><a href="/docs/project/SECURITY.html">Security policy</a></li>
-        <li><a href="https://github.com/aamirabid-org/isolyn/blob/main/BRAND_LICENSE.md">Brand licence</a></li>
+        <li><a href="https://github.com/aamirabid-org/isolyn/blob/main/BRAND_LICENSE.md">Brand license</a></li>
       </ul>
     </div>
   </section>

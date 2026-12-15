@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Architecture — Isolyn</title>
+<title>Isolyn architecture: runtime selection, admission and cleanup</title>
 <meta name="description" content="How Isolyn registers pinned workloads, selects a runtime by policy and requirements, admits work through a bounded pool, enforces limits on Wasmtime and gVisor, and confirms cleanup before releasing capacity.">
 <link rel="canonical" href="https://isolyn.dev/architecture/">
 <!--#head-->
@@ -67,7 +67,7 @@
         </div>
         <div class="card">
           <h3>5. Cleanup and capacity</h3>
-          <p>A worker returns to the pool only after its runtime confirms cleanup. For gVisor, that means the workload cgroup, runtime state, scratch mounts and files are confirmed gone. If that cannot be confirmed, the result reports outcome <code>infrastructure_error</code> with error <code>cleanup_failed</code>, and <code>original_outcome</code> keeps the execution's own outcome, such as <code>cancelled</code> or <code>timed_out</code>. The worker is quarantined and its slot stays charged until the engine restarts.</p>
+          <p>A worker returns to the pool only after its runtime confirms cleanup. For gVisor, that means the workload cgroup, runtime state, scratch mounts and files are confirmed gone. If that cannot be confirmed, the result reports outcome <code>infrastructure_error</code> with error <code>cleanup_failed</code>, and <code>original_outcome</code> keeps the execution's own outcome, such as <code>cancelled</code> or <code>timed_out</code>. The worker is quarantined and its slot stays charged while that engine runs. This accounting lives in the running engine's memory. A restarted engine starts with no charged slots and does not inspect the host, so inspect and clean the host before restarting.</p>
         </div>
         <div class="card">
           <h3>6. Result</h3>

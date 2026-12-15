@@ -57,6 +57,11 @@ These figures come from hosted runners, and the details are in the
 
 - **Quarantined capacity returns only on restart.** A worker whose cleanup failed
   is never reused. When it stops, `serve` exits non-zero if any worker is quarantined.
+- **Admission accounting is in memory.** Charged and quarantined capacity is
+  tracked by the running engine only. A restarted engine starts with no charged
+  slots and does not inspect the host for leftovers from the previous process,
+  so a restart is not evidence that the host is clean. Inspect it first
+  ([troubleshooting](troubleshooting.md#cleanup_failed-and-degraded-health)).
 - **One engine per host.** Several engine instances on one host do not share
   admission or resource accounting.
 - **A small memory growth to watch.** In the 15-minute native soak, service RSS

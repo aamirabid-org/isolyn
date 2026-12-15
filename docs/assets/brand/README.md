@@ -1,14 +1,14 @@
 # Brand assets
 
 The official Isolyn visual identity, approved by the owner. Use of these files
-and of the name is governed by the [brand licence](../../../BRAND_LICENSE.md), not by
+and of the name is governed by the [brand license](../../../BRAND_LICENSE.md), not by
 the Apache License 2.0 that covers the software.
 
 - **Name:** Isolyn. The wordmark is set in lower case: `isolyn`.
 - **Tagline:** One interface. Multiple runtimes.
 - **Website:** https://isolyn.dev
 
-## Colours
+## Colors
 
 | Name | Hex | Use |
 |---|---|---|
@@ -50,4 +50,4 @@ Where the logo is used in the project:
 - The assets were supplied by the owner on 2026-12-11 and audited before integration:
   - SVGs contain no scripts, external references, embedded images, metadata or generator comments;
   - PNGs carry no text, EXIF or ICC metadata.
-- The wordmark letterforms come from the Inter typeface (SIL Open Font License 1.1), converted to outlines. See the [brand licence](../../../BRAND_LICENSE.md#third-party-notice).
+- The wordmark letterforms come from the Inter typeface (SIL Open Font License 1.1), converted to outlines. See the [brand license](../../../BRAND_LICENSE.md#third-party-notice).

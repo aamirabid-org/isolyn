@@ -1,5 +1,7 @@
 # M5 competitive comparison
 
+<!-- description: Isolyn compared with Extism, nsjail and OpenSandbox on GitHub-hosted runners: latency by isolation class, enforcement, setup cost, and where each system is faster. -->
+
 Method, pinned versions and limits: [M5_C1_COMPETITORS.md](../records/m5/M5_C1_COMPETITORS.md)
 (approved 2026-12-11; §7 governs statistics, lifecycle phases and
 verification). Results are grouped by isolation class and never combined into
@@ -8,6 +10,31 @@ samples are under [benchmarks/](../benchmarks/README.md).
 
 Status: complete for M5. Tier B (Extism, nsjail, OpenSandbox) has three valid
 sessions each. Tier C is deferred and Tier D is qualitative (§5).
+
+> **Statistical wording corrected on 2026-12-15.** Some sentences below
+> overstated the statistical evidence. Each one is corrected in place, and its
+> original wording is quoted beside it. No measurement, magnitude or direction
+> has changed.
+>
+> - **Samples within a round are not independent.** They share one process,
+>   one warm-up and the runner's state at that moment, so rounds are the
+>   independent unit. The per-median intervals in §1.1 treat every sample as
+>   independent and therefore understate the uncertainty.
+> - **Five rounds limit what can be concluded.** The nsjail and OpenSandbox
+>   sessions have five rounds each. With five paired rounds, no two-sided test
+>   can give p below 0.0625, and a bootstrap interval over five values is
+>   essentially their minimum and maximum. "95% intervals, none including zero"
+>   therefore claimed more than the data can support. What the data do show is
+>   that all 15 rounds of each comparison, over three sessions, went the same way.
+> - **One Extism cell is weak.** With rounds as the unit, Isolyn's lower median
+>   holds decisively in 11 of the 12 workload and session cells. The exception
+>   is csv-to-json in session 2: 9 of 10 rounds favored Isolyn, but the exact
+>   Wilcoxon signed-rank p is 0.084, which is not significant at the usual
+>   threshold.
+>
+> [`scripts/m5-round-tests.py`](https://github.com/aamirabid-org/isolyn/blob/main/scripts/m5-round-tests.py)
+> recomputes these round-level checks from the preserved samples. It runs no
+> benchmark. The raw samples, summaries and logs are unchanged.
 
 ## 1. In-process WebAssembly: Isolyn library vs Extism v1.42.0
 
@@ -58,9 +85,11 @@ workload in every session.
 
 95% bootstrap intervals for each median, and the full output, are in
 [m5-competitor-extism-summary.txt](../benchmarks/m5-competitor-extism-summary.txt).
-The medians' intervals are narrow (typically ±1–3 µs); the spread *between*
-sessions is 29–93% and follows the CPU model, so absolute numbers are
-reported per session, not pooled.
+These intervals treat the 2,000 samples of a session as independent. Samples
+in one round are not, so the intervals understate the uncertainty (corrected
+2026-12-15; this sentence read "The medians' intervals are narrow (typically
+±1–3 µs)"). The spread *between* sessions is 29–93% and follows the CPU
+model, so absolute numbers are reported per session, not pooled.
 
 ### 1.2 Paired differences (isolyn/fresh minus extism/fresh)
 
@@ -70,13 +99,17 @@ the same runner and inputs); median and 95% bootstrap interval, µs:
 | Workload | s1 | s2 | s3 | Verdict |
 |---|---|---|---|---|
 | echo | −38.3 [−49.6, −30.2] | −43.1 [−53.0, −30.3] | −48.5 [−62.1, −47.1] | Isolyn faster at the median |
-| csv-to-json | −7.3 [−15.5, −4.6] | −22.3 [−27.9, −9.9] | −63.3 [−73.1, −59.9] | Isolyn faster at the median |
+| csv-to-json | −7.3 [−15.5, −4.6] | −22.3 [−27.9, −9.9] | −63.3 [−73.1, −59.9] | Isolyn faster at the median; s2 weak (exact Wilcoxon p = 0.084 over 10 rounds) |
 | primes | −65.9 [−76.8, −49.5] | −151.6 [−156.5, −130.1] | −80.1 [−84.2, −72.0] | Isolyn faster at the median |
 | order-router | −24.0 [−29.3, −20.2] | −28.8 [−30.6, −26.7] | −43.2 [−46.1, −40.9] | Isolyn faster at the median |
 
-Every interval excludes zero and the direction holds in all three sessions.
-The magnitude varies by a factor of up to 9 between sessions (csv-to-json),
-so only the direction is claimed.
+Every bootstrap interval excludes zero, and the direction holds in all three
+sessions. Under a distribution-free test over the 10 rounds, 11 of the 12
+cells are decisive (p ≤ 0.004); csv-to-json in session 2 is not (p = 0.084).
+(Corrected 2026-12-15; this paragraph previously stopped at "the direction
+holds in all three sessions".) The magnitude varies by a factor of up to 9
+between sessions (csv-to-json), so only the direction is claimed, and only
+for these three sessions.
 
 ### 1.3 Tails: an Isolyn weakness
 
@@ -210,9 +243,12 @@ Earlier failed setups (48752502543, 48756606955) are in the
 | order-router | isolyn_http | 114.9 / 99.7 / 95.8 | 123.7 / 109.0 / 101.1 | 135.3 / 113.3 / 102.6 |
 | order-router | isolyn_cli | 265.3 / 269.6 / 255.9 | 280.1 / 280.6 / 265.6 | 300.0 / 295.9 / 277.5 |
 
-Paired differences of per-round medians (`isolyn_http` minus `nsjail`), with
-95% bootstrap intervals, are 90–114 ms for every workload in every session,
-none including zero ([summary](../benchmarks/m5-competitor-nsjail-summary.txt)).
+Paired differences of per-round medians (`isolyn_http` minus `nsjail`) are
+90–114 ms for every workload in every session, and all 15 rounds per workload
+favor nsjail ([summary](../benchmarks/m5-competitor-nsjail-summary.txt)).
+With five rounds per session, the bootstrap intervals in the summary are
+essentially the range of the rounds (corrected 2026-12-15; this sentence
+read "with 95% bootstrap intervals … none including zero").
 The cross-session spread of medians is 18–20% for `isolyn_http`, 20–38% for
 nsjail and about 5% for `isolyn_cli`.
 
@@ -222,8 +258,10 @@ intervals. Almost all of Isolyn's time is gVisor sandbox startup and
 teardown: the service's own reported execution time is within 0.6 ms of the
 client's (medians 115.9/100.0/96.7 ms server against 116.5/100.6/97.2 ms
 client), and the matched runsc baseline in [BENCHMARKS](benchmarks.md)
-measured Isolyn within a few percent of direct runsc through the same
-launcher. `isolyn run` adds a further ≈155–170 ms per call for process start,
+measured Isolyn's median within a few percent of direct runsc through the
+same launcher, with 12 pairs per run. No difference was statistically
+detectable at that sample size, and equivalence was not tested (qualified
+2026-12-15). `isolyn run` adds a further ≈155–170 ms per call for process start,
 configuration, artifact digests and worker creation; a resident service
 avoids it.
 
@@ -303,7 +341,7 @@ limits `cpu: "1"`, `memory: 64Mi` per sandbox. For runc, every sandbox has a
 deny-all `networkPolicy` enforced by the egress sidecar in `dns+nft` mode.
 For gVisor, OpenSandbox **rejects any `networkPolicy`** ("gVisor does not
 support the nftables rules required by the egress sidecar"), so its sandboxes
-ran without one; this is documented behaviour of the release, recorded here
+ran without one; this is documented behavior of the release, recorded here
 rather than worked around.
 
 Paths:
@@ -366,8 +404,11 @@ HTTP round trip. Command time ends at `execd`'s completion event (§3.3).
 | order-router | OpenSandbox gVisor reused | 10.1 / 7.7 / 7.8 | 12.7 / 9.8 / 9.7 | 14.7 / 10.2 / 11.0 | 100 |
 | order-router | OpenSandbox runc reused | 4.6 / 3.6 / 3.7 | 5.4 / 15.6 / 4.5 | 6.1 / 52.1 / 60.7 | 100 |
 
-Paired differences of per-round medians, fresh sandbox per execution, with
-95% bootstrap intervals, none including zero
+Paired differences of per-round medians, fresh sandbox per execution. All 15
+rounds per workload went the same way. With five rounds per session, the
+bootstrap intervals in the summary are essentially the range of the rounds
+(corrected 2026-12-15; this sentence read "with 95% bootstrap intervals,
+none including zero")
 ([summary](../benchmarks/m5-competitor-opensandbox-summary.txt)):
 
 - OpenSandbox gVisor fresh minus Isolyn: +493 to +497 ms (s1), +726 to
@@ -432,7 +473,7 @@ All findings below reproduced in all four sessions (the three above and the
 excluded run): [s1](../benchmarks/m5-competitor-opensandbox-linux-amd64-48773902790-checks.txt),
 [s2](../benchmarks/m5-competitor-opensandbox-linux-amd64-48773908355-checks.txt),
 [s3](../benchmarks/m5-competitor-opensandbox-linux-amd64-48773914419-checks.txt).
-Each is classified as **enforced**, **configuration behaviour** (works as
+Each is classified as **enforced**, **configuration behavior** (works as
 configured or documented, but differs from Isolyn's limits),
 **unsupported** (the capability is not available in that configuration) or
 **not observed**.
@@ -450,8 +491,8 @@ configured or documented, but differs from Isolyn's limits),
 | 2 MiB of output | streamed until the harness cap (1 MiB) | same | 64 KiB kept, `truncated` flagged | **no output limit**: the cap is the harness's |
 | Sandbox TTL above the server maximum | rejected 400 | rejected 400 | n/a | enforced |
 | Host bind mount `/etc` | rejected 400 (`allowed_host_paths` empty) | rejected 400 | no host mounts exist | enforced |
-| Memory request of 1000Gi | **accepted** (202) | accepted | requests above the ceiling are rejected | configuration behaviour: no per-request ceiling in this configuration; Docker applies the requested value |
-| Unknown request field | **accepted** (202), ignored | accepted | rejected (`invalid_request`) | configuration behaviour: lenient request parsing |
+| Memory request of 1000Gi | **accepted** (202) | accepted | requests above the ceiling are rejected | configuration behavior: no per-request ceiling in this configuration; Docker applies the requested value |
+| Unknown request field | **accepted** (202), ignored | accepted | rejected (`invalid_request`) | configuration behavior: lenient request parsing |
 | Leftover containers after checks and after all rounds | none | none | none | enforced |
 
 None of these is reported as a vulnerability. The gVisor network result is
@@ -544,14 +585,18 @@ launcher. Admission contention (run 48751811594) rejects overload in
   5–9 times faster than OpenSandbox's gVisor profile on the same runsc
   release.
 - Faster than Extism at the median for a fresh Wasm instance on all four
-  workloads in all three sessions.
+  workloads in the three sessions measured; csv-to-json in session 2 is weak
+  (§1.2). This is not a general claim.
 - The only system here that bounds output, and it flags truncation.
 - Rejects unknown request fields and limits above the operator's ceilings.
 - Small footprint: ≈12.5 MiB resident, no idle CPU, one configuration file.
 - No network for guests by construction in both profiles; native guests run
   as UID 65534 with no capabilities.
 - Verified cleanup and capacity accounting under disconnects, soaks and
-  contention.
+  contention, within a running engine. The accounting is held in memory: after
+  a crash or restart the operator must confirm that the host is clean
+  ([troubleshooting](../guide/troubleshooting.md#cleanup_failed-and-degraded-health))
+  (qualified 2026-12-15).
 
 ### 4.6 Isolyn: verified weaknesses
 
@@ -616,7 +661,7 @@ here has the same isolation boundary *and* the same configuration:
 
 | Pair | Measure | Isolyn is | Qualification |
 |---|---|---|---|
-| Wasm vs Extism fresh | Median latency, four workloads | better | Direction held in all three sessions, every interval excludes zero; magnitude varied up to 9× between sessions, so only the direction is claimed; Wasmtime versions differ |
+| Wasm vs Extism fresh | Median latency, four workloads | better | Direction held in all three sessions; decisive at the round level in 11 of 12 cells, weak for csv-to-json in session 2 (§1.2); magnitude varied up to 9× between sessions, so only the direction is claimed; Wasmtime versions differ |
 | | p95 and p99 latency | worse | Echo p95 about 4× higher; csv-to-json and order-router p99 higher; cause not investigated (§1.3) |
 | | Compilation in a new process | worse | No persistent cache: 49–113 ms per module against 2.0–2.4 ms (§1.4) |
 | | Deadline and memory enforcement | comparable | Both enforced at 50 ms and 64 MiB (§1.5) |
@@ -635,8 +680,9 @@ here has the same isolation boundary *and* the same configuration:
 
 - **Short-lived fresh gVisor execution.** About 96–120 ms per execution over
   HTTP on 2-vCPU hosted runners, the fastest of the gVisor-based paths
-  measured, and within a few percent of direct runsc through the same
-  launcher ([BENCHMARKS](benchmarks.md#m5-native-concurrency-and-service-overhead)).
+  measured. Its median was within a few percent of direct runsc through the
+  same launcher in each matched run (12 pairs per run); no difference was
+  statistically detectable, and equivalence was not tested ([BENCHMARKS](benchmarks.md#m5-native-concurrency-and-service-overhead)).
 - **Small operational footprint.** One binary and one configuration file;
   ≈12.5 MiB resident and no measurable idle CPU.
 - **Explicit capability and resource enforcement.** Capabilities are denied

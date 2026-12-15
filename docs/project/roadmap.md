@@ -1,5 +1,7 @@
 # Roadmap
 
+<!-- description: Isolyn's milestones, what each one delivered, and the deferred engineering items in priority order. Planned items are not available until released. -->
+
 One permanent codebase. Benchmark and test as features land. Dates are estimates, not commitments.
 
 | Milestone | Scope | Exit condition |
@@ -11,7 +13,7 @@ One permanent codebase. Benchmark and test as features land. Dates are estimates
 | M4 / weeks 8-9 | CLI and local API | Complete. The library, CLI and loopback HTTP API passed shared conformance and negative-path tests with both runtime profiles, and the service overhead was measured. [Implementation plan](../records/m4/M4_PLAN.md) |
 | M5 / weeks 10-11 | Competitive engineering | Complete; accepted on 2026-12-11. [Acceptance record](#m5-acceptance) · [Plan](../records/m5/M5_PLAN.md) · [Competitive comparison](../performance/m5-competitive.md) · [Security matrix](../security/security-verification.md) |
 | M6 / week 12 | Experimental v0.1.0 | Complete; closed on 2026-12-12. 0.1.0 is published on GitHub (pre-release) and crates.io from release revision `e58625d`. [Acceptance report](../records/m6/M6_ACCEPTANCE.md) · [Plan](../records/m6/M6_PLAN.md) · [Release checklist](release-checklist.md) |
-| M7 | Public launch and adoption | L3 and L2 closed. The [plan](../records/m7/M7_PLAN.md) was approved and L0 authorised on 2026-12-12. Priority 0 ([CI governance](../records/m7/M7_CI_GOVERNANCE.md)) and L1, the documentation reorganisation ([acceptance and pause record](../records/m7/M7_L1_ACCEPTANCE.md)), closed on 2026-12-12. L3, integration examples and developer documentation, was authorised on 2026-12-14, merged on 2026-12-14 and verified natively the same day ([L3 acceptance](../records/m7/M7_L3_ACCEPTANCE.md)); the owner accepted it on 2026-12-14 (UTC) and authorised L2, the website and the move of the documentation under `/docs/`, for implementation and pre-deployment verification ([L2 acceptance](../records/m7/M7_L2_ACCEPTANCE.md)). L2 was merged and deployed to `https://isolyn.dev/` on 2026-12-15 (UTC), under the owner's deployment authorisation, and verified live; the owner gave L2 final acceptance on 2026-12-15 (UTC). Announcements wait for gate L4. |
+| M7 | Public launch and adoption | L3 and L2 closed. The [plan](../records/m7/M7_PLAN.md) was approved and L0 authorized on 2026-12-12. Priority 0 ([CI governance](../records/m7/M7_CI_GOVERNANCE.md)) and L1, the documentation reorganisation ([acceptance and pause record](../records/m7/M7_L1_ACCEPTANCE.md)), closed on 2026-12-12. L3, integration examples and developer documentation, was authorized on 2026-12-14, merged on 2026-12-14 and verified natively the same day ([L3 acceptance](../records/m7/M7_L3_ACCEPTANCE.md)); the owner accepted it on 2026-12-14 (UTC) and authorized L2, the website and the move of the documentation under `/docs/`, for implementation and pre-deployment verification ([L2 acceptance](../records/m7/M7_L2_ACCEPTANCE.md)). L2 was merged and deployed to `https://isolyn.dev/` on 2026-12-15 (UTC), under the owner's deployment authorization, and verified live; the owner gave L2 final acceptance on 2026-12-15 (UTC). Announcements wait for gate L4. |
 
 ## After v0.1.0
 
@@ -21,7 +23,7 @@ Deferred engineering items, in priority order. Each needs owner approval before 
 |---|---|---|---|
 | P1 | Replace the per-execution Wasmtime deadline thread with one persistent timer thread per executor, disarmed synchronously before each execution returns | Spawning and joining the thread is about 40% of the median echo latency and part of the tail (local measurement; [M6 plan §1.1a](../records/m6/M6_PLAN.md#11a-carried-over-engineering-items)). Deferred at G1: the verified deadline mechanism is not changed during M6. | The deadline, cancellation and adversarial suites; new tests showing a stale deadline cannot interrupt the next execution; concurrency and soak regression; a hosted benchmark before and after |
 | P2 | A persistent compilation cache | Every new process recompiles each module, at 49–113 ms per module on hosted runners ([M5 §1.4](../performance/m5-competitive.md#14-setup-and-compilation)) | Cache integrity checked against the artifact digest; benchmarks |
-| — | macOS binaries | Deferred at G1, together with paid Apple signing | A macOS CI job within budget |
+| Unranked | macOS binaries | Deferred at G1, together with paid Apple signing | A macOS CI job within budget |
 
 ## First implementation slice
 

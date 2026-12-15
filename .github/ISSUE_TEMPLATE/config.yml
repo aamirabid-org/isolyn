@@ -3,6 +3,6 @@ contact_links:
   - name: Report a security vulnerability
     url: https://github.com/aamirabid-org/isolyn/security/advisories/new
     about: Report vulnerabilities privately, never in a public issue. See SECURITY.md.
-  - name: Usage questions
-    url: https://github.com/aamirabid-org/isolyn/blob/main/SUPPORT.md
-    about: What support is available and where to ask.
+  - name: Questions and integration feedback
+    url: https://github.com/aamirabid-org/isolyn/discussions
+    about: Ask how to use Isolyn or share feedback from an integration. SUPPORT.md lists every channel.

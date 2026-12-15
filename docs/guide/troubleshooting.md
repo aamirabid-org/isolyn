@@ -74,6 +74,8 @@ What to do:
 2. Inspect it: workload cgroups under the configured parent, mounts and files under the scratch directory, leftover `runsc` processes.
 3. Restart the service only after the host is clean. Removing leftovers does not release the charged slots, by design. `isolyn serve` exits non-zero and reports `quarantined=N` on shutdown.
 
+The charged slots are held in the engine's memory. A restarted engine starts with none and does not look for leftovers from the previous process, so the restart itself proves nothing about the host. The same applies after a crash or a forced stop: inspect the host before starting Isolyn again.
+
 ## Building and installing
 
 - **`cargo install isolyn` builds no binary.** The binary needs the `cli` feature: `cargo install isolyn --version 0.1.0 --locked --features cli`.
