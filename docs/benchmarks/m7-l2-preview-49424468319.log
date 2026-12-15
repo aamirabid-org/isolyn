@@ -1,0 +1,166 @@
+# M7 L2 final pre-merge preview: run 49424468319 (Documentation site, workflow_dispatch on m7-l2-website)
+# Commit 4276399e4cbe4685773f7ea50e37cccdd7a44bd6 (the revision merged to main). Runner: GitHub-hosted ubuntu-24.04 (x64).
+# https://github.com/aamirabid-org/isolyn/actions/runs/49424468319
+# Sections: build and checks; Pages artifact; layout (overflow.tsv); documentation search (search.tsv);
+# accessibility (axe-summary.tsv); rollback rehearsal; preview outputs (preview.tsv).
+# Screenshots and full axe-core results are in the run's site-preview artifact (30-day retention).
+
+## Build and checks (job log excerpts, timestamps removed)
+mdbook-v0.5.4-x86_64-unknown-linux-musl.tar.gz: OK
+lychee-x86_64-unknown-linux-musl.tar.gz: OK
+build-site: 5 website pages, 54 documentation pages in the sitemap; old URLs: 90 redirect pages, 3 website pages, 171 documentation files, 1 kept old files, 26 hashed and 2 generated build files kept, 4 exempt
+🔍 5950 Total (in 404ms) 🔗 1750 Unique ✅ 4298 OK 🚫 0 Errors 👻 1652 Excluded
+legacy URLs: exempt, answers 404: /book.toml
+legacy URLs: exempt, answers 404: /searchindex-449b4964.js
+legacy URLs: exempt, answers 404: /toc-7e539e4a.js
+legacy URLs: exempt, answers 404: /toc-e35b3f83.js (listed in LEGACY_URLS.txt)
+legacy URLs: 297 URLs: 171 copy, 4 exempt, 2 generated, 26 hashed, 1 kept, 3 landing, 90 redirect; 215 of the 216 in LEGACY_URLS.txt served, no page refers to an exempt address
+check-site: 59 indexable pages, all in sitemap.xml; 4 noindex pages; 90 redirect pages, all noindex
+legacy URLs: 30 README links at v0.1.0 to docs/, 22 distinct, all resolve; of its 191 files under docs/, 159 are at their path and 32 moved as the manifest records
+build-pages: 568 files in the site
+
+## Pages artifact (github-pages, unpacked by the preview job)
+artifact.tar sha256 e1637ac01a39f12a6bae95c4728575a6d1eaa3154bd2ca50124c8a6e0d80779d
+files 567
+# The unpacked files are identical (diff -r) to those of the github-pages artifact that run 49426103838 deployed.
+
+## Preview job (step log)
+chrome-headless-shell-linux64.zip: OK
+site-preview: Google Chrome for Testing 159.0.8154.59
+site-preview: horizontal overflow on 0 of 40 page widths
+site-preview: documentation search: 5 of 5 queries found results
+site-preview: 31 screenshots
+site-preview: axe-core 4.14.1: 8 rule violations over 20 page scans
+rollback-rehearsal: reverting 12 commits gives 4b3c47a's tree
+rollback-rehearsal: all 296 files equal the site deployed before L2
+
+## Layout: document width against viewport width
+page	width	document_width	overflow
+/	360	360	no
+/	768	768	no
+/	1280	1280	no
+/	1920	1920	no
+/architecture/	360	360	no
+/architecture/	768	768	no
+/architecture/	1280	1280	no
+/architecture/	1920	1920	no
+/examples/	360	360	no
+/examples/	768	768	no
+/examples/	1280	1280	no
+/examples/	1920	1920	no
+/performance/	360	360	no
+/performance/	768	768	no
+/performance/	1280	1280	no
+/performance/	1920	1920	no
+/security/	360	360	no
+/security/	768	768	no
+/security/	1280	1280	no
+/security/	1920	1920	no
+/404.html	360	360	no
+/404.html	768	768	no
+/404.html	1280	1280	no
+/404.html	1920	1920	no
+/docs/	360	360	no
+/docs/	768	768	no
+/docs/	1280	1280	no
+/docs/	1920	1920	no
+/docs/guide/getting-started.html	360	360	no
+/docs/guide/getting-started.html	768	768	no
+/docs/guide/getting-started.html	1280	1280	no
+/docs/guide/getting-started.html	1920	1920	no
+/docs/guide/limitations.html	360	360	no
+/docs/guide/limitations.html	768	768	no
+/docs/guide/limitations.html	1280	1280	no
+/docs/guide/limitations.html	1920	1920	no
+/docs/performance/benchmarks.html	360	360	no
+/docs/performance/benchmarks.html	768	768	no
+/docs/performance/benchmarks.html	1280	1280	no
+/docs/performance/benchmarks.html	1920	1920	no
+
+## Documentation search (/docs/?search=QUERY after the index loads)
+query	results	first_result	sidebar_links
+gvisor	30	security/dependencies.html?highlight=gvisor#gvisor	62
+cleanup_failed	17	guide/troubleshooting.html?highlight=cleanup_failed#cleanup_failed-and-degraded-health	62
+quarantine	30	guide/limitations.html?highlight=quarantine#operations	62
+getting started	30	guide/getting-started.html?highlight=getting%20started#getting-started	62
+threat model	30	security/threat-model.html?highlight=threat%20model#threat-model	62
+
+## Accessibility: axe-core rule violations, light and dark, 1280 px, axe-core's default rule set. Pages without a row had no violation.
+# axe-core 4.14.1; Google Chrome for Testing 159.0.8154.59
+page	scheme	rule	impact	nodes
+/docs/	light	aria-allowed-role	minor	1
+/docs/	dark	aria-allowed-role	minor	1
+/docs/guide/getting-started.html	light	aria-allowed-role	minor	1
+/docs/guide/getting-started.html	dark	aria-allowed-role	minor	1
+/docs/guide/limitations.html	light	aria-allowed-role	minor	1
+/docs/guide/limitations.html	dark	aria-allowed-role	minor	1
+/docs/performance/benchmarks.html	light	aria-allowed-role	minor	1
+/docs/performance/benchmarks.html	dark	aria-allowed-role	minor	1
+
+## Rollback rehearsal (rollback-rehearsal.txt)
+Preparing worktree (detached HEAD 4276399)
+HEAD is now at 4276399 L2 accessibility: the documentation index link sits in a labelled navigation landmark
+rollback-rehearsal: reverting 12 commits gives 4b3c47a's tree
+ INFO Book building has started
+ INFO Running the html backend
+ INFO HTML book written to `/home/runner/work/_temp/site/book`
+keep-legacy-assets: /toc-e35b3f83.js now serves the current toc-7e539e4a.js
+keep-legacy-assets: 1 old asset names kept
+rollback-rehearsal: all 296 files equal the site deployed before L2
+
+## Preview outputs and SHA-256
+# Google Chrome for Testing 159.0.8154.59
+axe-summary.tsv	e8f487ddfa61719619f854ac0a175d6dcb31a44c226d320f491ac9ad03b41e00
+overflow.tsv	6ed1c9eda85f4e6700828ef0d3403433ea97c38454bbb9587ffffa536fe13a64
+search.tsv	a009df1a37fdb236d347dd4ebcdc8cc4b426ed8970484144f74b90c8b00ba53e
+axe/404-dark.json	3083043b5cc94dc1a8dcab391ca6cc0750815447a7a8f334170f66729fd76fd1
+axe/404-light.json	3083043b5cc94dc1a8dcab391ca6cc0750815447a7a8f334170f66729fd76fd1
+axe/architecture-dark.json	6d12d05fb8f053cae341cd2a52b444bfc87cb2c4d60f605999a0c734d11e6f14
+axe/architecture-light.json	6d12d05fb8f053cae341cd2a52b444bfc87cb2c4d60f605999a0c734d11e6f14
+axe/docs-dark.json	8b6aa938de2bd5d5bee06b3db7fff59ab223d66b962b27be282e97421db30b45
+axe/docs-light.json	8b6aa938de2bd5d5bee06b3db7fff59ab223d66b962b27be282e97421db30b45
+axe/docs_guide_getting-started-dark.json	03c8be0583e5390707cdbe4709f0101b7996017ce4960eab7fac024d6c15449d
+axe/docs_guide_getting-started-light.json	03c8be0583e5390707cdbe4709f0101b7996017ce4960eab7fac024d6c15449d
+axe/docs_guide_limitations-dark.json	d9b72d8371b9be9cc66b512f3ff93e5195914efc0d07be61e59589af7b6a9da0
+axe/docs_guide_limitations-light.json	d9b72d8371b9be9cc66b512f3ff93e5195914efc0d07be61e59589af7b6a9da0
+axe/docs_performance_benchmarks-dark.json	1222a46ea25d9bcf49075d705b017fdf3f2001797f4d301ed74892311621028f
+axe/docs_performance_benchmarks-light.json	1222a46ea25d9bcf49075d705b017fdf3f2001797f4d301ed74892311621028f
+axe/examples-dark.json	2e3b644bf65a534325570607b8e3d452dbcde6bc51539143a532a78c0b6cf7fc
+axe/examples-light.json	2e3b644bf65a534325570607b8e3d452dbcde6bc51539143a532a78c0b6cf7fc
+axe/home-dark.json	b0fcc9280165ede64f3f4ecd634c6b99dad29805c4058a92f43db7584af6bb1a
+axe/home-light.json	b0fcc9280165ede64f3f4ecd634c6b99dad29805c4058a92f43db7584af6bb1a
+axe/performance-dark.json	ec2a9a123e6793bf934cdbeebebeba470d7931b304e718d8fd05bd88d6a9f5a7
+axe/performance-light.json	ec2a9a123e6793bf934cdbeebebeba470d7931b304e718d8fd05bd88d6a9f5a7
+axe/security-dark.json	ad1bfc2610da0d158f4e9f66f1ebc5ac757d79c5ca1dae4c89a4220de01a1b0b
+axe/security-light.json	ad1bfc2610da0d158f4e9f66f1ebc5ac757d79c5ca1dae4c89a4220de01a1b0b
+screenshots/architecture-diagram-dark.png	de86a22efea98fea51e712334ede5e3601959c62940aaf1db9d9fbb4b9130d8e
+screenshots/architecture-diagram-light.png	a9fe82f75401e5a224d03efa89c492f3e7e84c7f9a7869e98f6beb6fdf72ecc7
+screenshots/architecture-page-full.png	6664e91dbdec47b031c06b365226232593a9e2e1df9b2759915ba414a258d7bb
+screenshots/docs-landing-dark.png	17c6a99ece72f0dbb9800b55c6dbd44d55ffcba099a43164080c2f0c52744556
+screenshots/docs-landing-light.png	e2bd95210bb99d69cf3803df7708d40747ccad20b111745099b2c8279f6ede83
+screenshots/docs-mobile-navigation.png	2b8d52a5a5efc4a95a6ddf3f69bcd337f58a200f9da207b164ce42a6527aaa29
+screenshots/docs-page-dark.png	d6f9f42255cbce7e1919b9057ba56abdad3f77646b4a08afa341a250a4c7f39a
+screenshots/docs-page-light.png	2780bf9d8b47da7091162107de23e3e717d421e5008a08463eaa270dc148f2fd
+screenshots/docs-page-mobile.png	26d8b595c8c87122a36c7c2d4081aca442528d02b6b8a08ca55be2d7aff836a0
+screenshots/docs-page-no-javascript.png	1278815bb222d9719538f54285a2d0d846995c00cfe969e37df73a0561489378
+screenshots/examples-code.png	eabe77db541e29bf2b5cf8b888b297e9ee167ce73316df96c3f257e74dc354bb
+screenshots/examples-page-full.png	18e3f7c60aeb76105b088eb741de4928bc2c080f2001021afad64e77babf838b
+screenshots/home-desktop-dark-full.png	0bf670e178fbeb4b71c086154e2175bc483602cc60d6325234d8108b77de2359
+screenshots/home-desktop-dark.png	b77714e53cf314d1ce0016f12ee0de46339ab503a0489b30324f1b3adb84a992
+screenshots/home-desktop-light-full.png	701276dcc3a5f85cb50cd26302bc42d3aa7dbecc85df0f14524b23f15bb9453c
+screenshots/home-desktop-light.png	584589e101d0d710a903eb3e8266bff353a857fa1501d8894a8a8109666f9f6a
+screenshots/home-keyboard-focus.png	ec665f0de27ba16c04320b56a2019757547eeb96d34a1cd1c143ebd61f36ebb6
+screenshots/home-mobile-dark.png	b35e6744bc90582018b8ac6123b290226423f76be3c4259ec280bf8af0537df7
+screenshots/home-mobile-light-full.png	0b11cb4c94ecf9e060be3cb257b5e5301c8bb48fef5e0ac5e77d0d49d63e1d9e
+screenshots/home-mobile-light.png	fba270fab5fa2e2fb16e4ea6a448186fd38ca3deff0c6ae6f43884b4b43bebca
+screenshots/home-mobile-no-javascript.png	fba270fab5fa2e2fb16e4ea6a448186fd38ca3deff0c6ae6f43884b4b43bebca
+screenshots/home-tablet-light-full.png	123cad86d9bc39ecee40f91fff623587b61e62553e461a8f4a712cace22cb691
+screenshots/home-tablet-light.png	1c962cbc6a7565c590b6feaacfbc56f7af8644035bfd02dcf787d1f6c41e8c2e
+screenshots/home-wide-light.png	76b7e2f619aff48b9ea29ade740dc444370e73bcf3254060d455776c9a42fe72
+screenshots/legacy-redirect-no-javascript.png	3b35bc336a2f2026fa86451fd66dd255aae89520476c04e3c3dc57e2175d859d
+screenshots/not-found.png	e20ed91c5d5cfc0be7e0ff2d529145fd5c3cd56fb65c62dd59100e3de3bb0fa0
+screenshots/performance-page-full.png	fe5fcc7ec685467d9e250e8fb12cc0a4d0cde99cd7a8d9782c981c3ad268bb22
+screenshots/performance-page-mobile-full.png	728803d1f65064e055e6c2fe5810683956fe147b5bc1e5119bc834dd4c1c40a9
+screenshots/security-notice-home.png	371867a639375861a2b416ff04a3391d860cac135b865a9ed35839c2547e1c20
+screenshots/security-page-full.png	e9f0cfa05c4de04fbe753d8fbe6391dee6cb8e4f91691d605c770c6034987cf4
+screenshots/security-page-notice.png	ae2294f6ddea92bbefe35d64bb91b8f666e7e4eba9098ba6d454eb1a24fc8096

@@ -2,7 +2,7 @@
 
 The owner gave L3 final acceptance and authorised L2 on 2026-12-14 (UTC), under the approved [M7 plan](M7_PLAN.md) revision 2, §5 (W2). The authorisation covers implementation and pre-deployment verification only. Production deployment, L4, L5 and M8 are not authorised. L2 closes only after owner acceptance, deployment and live verification.
 
-**State: implemented and verified before deployment; at the pre-merge acceptance gate.** Not merged and not deployed.
+**State: merged, deployed to `https://isolyn.dev/` and verified live on 2026-12-15 (UTC); at the final acceptance gate.** The owner authorised the merge and production deployment on 2026-12-14 (UTC), on the conditions in §14. L2 is not finally accepted until the owner says so.
 
 ## 1. Checkpoint at the start of L2
 
@@ -176,6 +176,18 @@ The live check expects a 404 for each exempt address.
 | Accessibility | axe-core 4.14.1 (npm integrity SHA-512 checked) in the same browser, 10 pages, light and dark | **8 violations, all minor and all one rule:** `aria-allowed-role` on mdBook's sidebar toggle (§9). None critical, serious or moderate. The first preview found 40; the fixes are in §9. |
 | Rollback rehearsal | `rollback-rehearsal.sh` | Reverting the 9 L2 commits gives `4b3c47a`'s tree exactly. Building it as that revision's workflow did gives **all 296 files equal to the deployed site**, by SHA-256. |
 
+**Final preview at the merged revision:** run [49424468319](https://github.com/aamirabid-org/isolyn/actions/runs/49424468319), at `4276399`, after the pre-merge conditions (§14). Evidence is in [`m7-l2-preview-49424468319.log`](../../benchmarks/m7-l2-preview-49424468319.log). The results:
+- the same build, link, old-address, README and metadata results, now with 5,950 links and 4,298 OK (0 errors) and the four exempt addresses answering 404;
+- no horizontal overflow;
+- 5 of 5 searches with results;
+- 31 screenshots;
+- axe-core: the same **8 minor `aria-allowed-role` findings** and nothing else;
+- the rollback rehearsal reverted all **12** L2 commits to `4b3c47a`'s tree and rebuilt **296 files equal to the site deployed before L2**.
+
+Its Pages artifact holds exactly the same files, byte for byte, as the one run 49426103838 deployed (`diff -r`).
+
+An intermediate preview, run [49421371315](https://github.com/aamirabid-org/isolyn/actions/runs/49421371315) at `aece916`, found 16 findings: the 8 minor ones and 8 moderate `region` findings from the new documentation skip link. Placing that link in a labelled `<nav>` (`4276399`) removed them.
+
 Local checks on the macOS host, with Python and the installed Google Chrome (no downloaded binary was run):
 - the website build and its checks against the deployed book;
 - `url-migration.py --check`, `check-benchmark-index.py` and `test-ci-scope.sh`;
@@ -190,6 +202,15 @@ Local checks on the macOS host, with Python and the installed Google Chrome (no 
 - **without JavaScript:** a documentation page, the home page at 360 px, and a legacy redirect page.
 
 Narrow widths are rendered in an iframe of exact CSS width, because headless Chrome will not make a window narrower than about 500 px. Pages without JavaScript are rendered in a sandboxed iframe without `allow-scripts`. That capture shows the redirect page's fallback link; it does not show whether the meta refresh fires. Linux renders the system font stack with its own fonts, so text there looks different from macOS or Windows.
+
+**Production captures.** The same 31 captures were taken of `https://isolyn.dev/` on 2026-12-15 (UTC), with the installed Google Chrome 158 on macOS, through a local proxy. The proxy passes each production response through unchanged and adds only the harness page. They show:
+- the home page in light and dark at every width;
+- the architecture diagram in light and dark;
+- a documentation page in light and dark;
+- mobile navigation;
+- the no-JavaScript fallbacks.
+
+They were reviewed and match the preview. They are not committed, to keep 8.3 MB of images out of the repository and the site. Their SHA-256 values are in the [deployment evidence log](../../benchmarks/m7-l2-deployed-49426103838.log). The CI captures of the identical bytes are in the `site-preview` artifact of run 49424468319.
 
 ## 9. Accessibility
 
@@ -239,23 +260,63 @@ Scans ran at 1280 px on 10 pages. The other 49 documentation pages share mdBook'
 - **Engine and release.** No engine, manifest or lockfile change. No new product or website dependency: the build uses the Python standard library.
 - **Settings.** No repository, ruleset, Pages, DNS or environment setting was changed.
 
-## 11. Deployment, post-deployment checks and rollback (proposed; nothing is deployed)
+## 11. Merge, deployment, live verification and rollback
 
-**Deployment**, after owner acceptance only:
-1. Fast-forward `main` to the reviewed pull request head, through the pull request and the "Required checks" gate.
-2. The push to `main` runs `pages.yml`: build, then deploy.
+**Merge.**
+- [PR #19](https://github.com/aamirabid-org/isolyn/pull/19) head `4276399e4cbe4685773f7ea50e37cccdd7a44bd6`.
+- Required checks passed on that exact revision in run [49424469168](https://github.com/aamirabid-org/isolyn/actions/runs/49424469168), with every job successful.
+- `main` was fast-forwarded from `4b3c47a` to `4276399` by a push of that commit. GitHub marked PR #19 merged at 2026-12-15T00:07:41Z.
+- Rule suite 5821362682 recorded the push: actor `aamirabid`, `4b3c47a` → `4276399`, result **pass**.
+- Every rule was evaluated with enforcement active, and each passed: `deletion`, `non_fast_forward`, `required_linear_history`, `required_status_checks` ("Required checks") and secret scanning.
+- Ruleset 29304989 has no bypass actors, and none was used. No force-push, history rewrite, ruleset change, release or tag change was made.
 
-**Post-deployment checks:**
-- `check-legacy-urls.py --site https://isolyn.dev`: every manifest URL answers 200 or, if exempt, 404, and every redirect target answers 200;
-- a crawl with `crawl-site.py https://isolyn.dev/`;
-- a path that does not exist answers 404;
-- `www` and the `github.io` address redirect to the apex;
-- HTTPS is enforced;
-- `sitemap.xml` and `robots.txt` are served;
-- the frozen release is unchanged;
-- one manual social-card check after deployment (plan §5.4).
+**Deployment.**
+- The push ran `pages.yml` as run [49426103838](https://github.com/aamirabid-org/isolyn/actions/runs/49426103838).
+- Build succeeded at 00:08:01Z, with the same check results as the final preview.
+- Deploy succeeded at 00:08:17Z, through `actions/deploy-pages`: artifact 16826637236, `pages_build_version` `4276399`.
+- GitHub deployment 8552781513, environment `github-pages`, status success, URL `https://isolyn.dev/`.
+- Preview was skipped on `main`, as designed.
+- The push CI run on `main`, [49426104101](https://github.com/aamirabid-org/isolyn/actions/runs/49426104101), passed: 9 jobs, all successful.
+- No DNS, hosting, account or setting was changed.
 
-**Rollback:** a pull request that reverts the L2 commits on `main`, through the same gate. The merge deploys the previous site. The rehearsal (§7) shows that this gives back the pre-L2 site, file for file. No force-push and no bypass.
+Evidence: [`m7-l2-deployed-49426103838.log`](../../benchmarks/m7-l2-deployed-49426103838.log).
+
+**Live verification, 2026-12-15 (UTC), from the macOS host with the Python standard library and the installed Google Chrome. No HTTP redirect was followed.**
+
+| Check | Tool | Result |
+|---|---|---|
+| Served bytes | `verify-live-site.py` against the deployed artifact | **567 of 567 files answer 200 directly with the artifact's exact bytes** (SHA-256). These bytes are identical to the final preview's, so its layout, search and axe-core results describe production. |
+| Old addresses | `check-legacy-urls.py --site https://isolyn.dev` | All 297 manifest URLs. **203 served at their old URL** (direct 200), **90 HTML redirect pages** whose targets answer 200, and **4 exempt addresses answering 404**: `/toc-e35b3f83.js`, `/searchindex-449b4964.js`, `/toc-7e539e4a.js`, `/book.toml`. So 215 of the 216 L1 legacy URLs are served, and every URL the site served after L3 is served or redirected, except the four exemptions. |
+| Crawl | `crawl-site.py https://isolyn.dev` | 250 same-origin URLs reachable from the home page, all 200; 0 failures. |
+| Pages and metadata | `verify-live-site.py` | Each of the 59 sitemap URLs answers 200, with its own canonical URL, a title, a description, and Open Graph title, URL and image. The social preview image answers 200 as `image/png` (46,035 bytes). |
+| Structured data | `verify-live-site.py` | The home page's JSON-LD parses: `SoftwareSourceCode`, Isolyn 0.1.0, Apache-2.0. Its `url`, `codeRepository` and `image` answer 200. |
+| robots, sitemap, favicon | `verify-live-site.py` | `robots.txt` allows everything and names `https://isolyn.dev/sitemap.xml`; `sitemap.xml` and `favicon.ico` answer 200. |
+| Not found | `verify-live-site.py` | `/no-such-page`, `/docs/no-such-page.html`, `/guide/no-such-page.html` and `/assets/no-such-file.png` answer **404** with the website's not-found page. So do the four exempt addresses. |
+| Domain | `verify-live-site.py` | `http://isolyn.dev/` and `http://isolyn.dev/docs/` → **301** to HTTPS. `https://www.isolyn.dev/` and `http://www.isolyn.dev/` → 301 to `https://isolyn.dev/`. `https://aamirabid-org.github.io/isolyn/` → 301 to `https://isolyn.dev/`. |
+| TLS | Python `ssl`, system trust store | TLS 1.3. Certificate verified for `isolyn.dev`, from Let's Encrypt, for `isolyn.dev` and `www.isolyn.dev`, valid until 2027-03-11. No HSTS header: GitHub Pages does not send one. |
+| Layout and search | `site-preview.py` through a local pass-through proxy to production, Chrome 158 | No horizontal overflow on 10 pages at 360, 768, 1280 and 1920 px. 5 of 5 documentation searches returned results (`gvisor` 30, `cleanup_failed` 17, `quarantine` 30, "getting started" 30, "threat model" 30). The sidebar has 62 links. |
+| Screenshots | the same | The 31 captures of §8, of production, in light and dark, desktop, tablet and mobile. Their checksums are in the evidence log. |
+
+**Kinds of response.**
+- Direct responses: the 567 artifact files, including the 203 old addresses served in place.
+- HTTP redirects: only GitHub Pages' own 301s. These are the domain redirects above, and the trailing-slash redirect for a directory, such as `/docs` → `/docs/` and `/architecture` → `/architecture/`.
+- HTML refresh redirects: the 90 redirect pages, which answer 200 and redirect in the page.
+
+**Links that need a browser or a login**, reported separately and not counted as failures:
+- `security/advisories/new` answers 302 to the GitHub login;
+- `crates.io/crates/isolyn/0.1.0` answers 404 to a non-browser client, while the crates.io API answers 200 for 0.1.0;
+- `docs.rs/isolyn/0.1.0` answers 302 to the documentation page, which answers 200;
+- GitHub artifact links need a signed-in user.
+
+**Not claimed:**
+- Search-engine indexing: the metadata is valid, but indexing is not verified.
+- The social card's appearance on any platform.
+- A live axe-core scan: the scanned bytes are identical to production.
+
+**Rollback.** A pull request that reverts `4b3c47a..main` through the same gate. The merge redeploys the previous site.
+- Run 49424468319 rehearsed this at `4276399`: 12 commits reverted to `4b3c47a`'s tree, and 296 files equal to the site deployed before L2.
+- The L2 closure record only adds documentation, so a revert would include it too.
+- No force-push, no bypass and no change to the frozen release.
 
 ## 12. Frozen release
 
@@ -265,6 +326,17 @@ Unchanged, checked at the checkpoint (§1):
 - six assets with their digests and original upload times.
 
 `src/`, `Cargo.toml` and `Cargo.lock` are identical to `e58625d` on the L2 branch. No release was made.
+
+**Rechecked after deployment, 2026-12-15 (UTC):**
+- tag `v0.1.0` → tag object `a53fdd4` → `e58625d`;
+- the release is a published pre-release, published 2026-12-11T19:31:51Z;
+- the six asset digests and upload times are unchanged (18:29:44–51Z);
+- both archives match `SHA256SUMS`;
+- `gh attestation verify` passes for both archives, each with one attestation from `release.yml` at `refs/tags/v0.1.0`, `e58625d`;
+- the crates.io checksum is still `09e6b0d3…eb1f`, not yanked;
+- `src/`, `Cargo.toml` and `Cargo.lock` on `main` are identical to `e58625d`.
+
+Nothing was republished or retagged.
 
 ## 13. Limitations and owner decisions
 
@@ -282,6 +354,10 @@ Unchanged, checked at the checkpoint (§1):
 - Changes under `website/` run full CI, because `ci-scope.sh` does not treat them as documentation. Adding them would need a separate decision.
 - The preview artifact expires after 30 days.
 - The weekly dependency schedule (§2) is unresolved.
+- GitHub Pages sends no HSTS header, and the site cannot set one.
+- Search-engine indexing is not verified.
+- The production screenshots come from macOS Chrome 158 and are kept outside the repository (§8).
+- The live accessibility result rests on byte identity with the scanned artifact (§11), not on a scan of production.
 
 ## 14. Pre-merge conditions (owner, 2026-12-14 UTC)
 
@@ -308,4 +384,6 @@ The home, architecture and security pages now say this. The examples page alread
 
 ## 15. State
 
-The pull request is open for review. **Not merged and not deployed.** L2 closes only after owner acceptance, deployment and live verification. L4, L5, M8 and the R0 research track are untouched.
+Merged at `4276399` and deployed (deployment 8552781513), and verified live (§11). The frozen release was rechecked (§12). Up to and including the deployment, L2 used 145 runner minutes (111 x64, 34 ARM64), for 927 in M7, billed $0. The closure record's own pull request runs are added when they are known ([ledger](../../project/actions-ledger.md)).
+
+**L2 is at the final acceptance gate.** The owner has not yet given final acceptance. L4, L5 and M8 have not started. The R1 research track is untouched.

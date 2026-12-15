@@ -1,0 +1,175 @@
+# M7 L2 production deployment: run 49426103838 (Documentation site, push to main), and live verification of https://isolyn.dev/
+# Commit 4276399e4cbe4685773f7ea50e37cccdd7a44bd6, fast-forwarded to main from 4b3c47a (PR #19; rule suite 5821362682, actor aamirabid, pass).
+# https://github.com/aamirabid-org/isolyn/actions/runs/49426103838 ; GitHub deployment 8552781513 (github-pages, success).
+# Build and deploy: GitHub-hosted ubuntu-24.04 (x64). Live checks: 2026-12-15 (UTC), macOS host, Python 3.13 standard library
+# (scripts/verify-live-site.py, check-legacy-urls.py --site, crawl-site.py) and Google Chrome 158 (scripts/site-preview.py
+# through a local proxy that passes production responses through unchanged). No HTTP redirect was followed by the checkers.
+
+## Build (job 'Build the site', timestamps removed)
+mdbook-v0.5.4-x86_64-unknown-linux-musl.tar.gz: OK
+lychee-x86_64-unknown-linux-musl.tar.gz: OK
+build-site: 5 website pages, 54 documentation pages in the sitemap; old URLs: 90 redirect pages, 3 website pages, 171 documentation files, 1 kept old files, 26 hashed and 2 generated build files kept, 4 exempt
+🔍 5950 Total (in 437ms) 🔗 1750 Unique ✅ 4298 OK 🚫 0 Errors 👻 1652 Excluded
+legacy URLs: exempt, answers 404: /book.toml
+legacy URLs: exempt, answers 404: /searchindex-449b4964.js
+legacy URLs: exempt, answers 404: /toc-7e539e4a.js
+legacy URLs: exempt, answers 404: /toc-e35b3f83.js (listed in LEGACY_URLS.txt)
+legacy URLs: 297 URLs: 171 copy, 4 exempt, 2 generated, 26 hashed, 1 kept, 3 landing, 90 redirect; 215 of the 216 in LEGACY_URLS.txt served, no page refers to an exempt address
+check-site: 59 indexable pages, all in sitemap.xml; 4 noindex pages; 90 redirect pages, all noindex
+legacy URLs: 30 README links at v0.1.0 to docs/, 22 distinct, all resolve; of its 191 files under docs/, 159 are at their path and 32 moved as the manifest records
+build-pages: 568 files in the site
+
+## Deploy (job 'Deploy to GitHub Pages', timestamps removed)
+	"artifact_id": 16826637236,
+	"pages_build_version": "4276399e4cbe4685773f7ea50e37cccdd7a44bd6",
+Created deployment for 4276399e4cbe4685773f7ea50e37cccdd7a44bd6, ID: 4276399e4cbe4685773f7ea50e37cccdd7a44bd6
+Reported success!
+Evaluated environment url: https://isolyn.dev/
+
+## Pages artifact (github-pages of this run, downloaded with gh run download)
+artifact.tar sha256 b963206c92635b34b6ff311d87a290fcd38660e16556c72e4c4f8ece7174357a
+files 567
+# The unpacked files are identical (diff -r) to the github-pages artifact of the final preview, run 49424468319.
+
+## Live: served bytes, metadata, 404s, domain and TLS (verify-live-site.py ARTIFACT_DIR)
+artifact: 567 of 567 files answer 200 directly with the artifact's bytes
+sitemap: 59 URLs checked for status, canonical link, title, description and Open Graph data
+social preview: https://isolyn.dev/docs/assets/brand/social-preview.png HTTP 200 image/png, 46035 bytes
+robots.txt: HTTP 200: User-agent: * | Allow: / |  | Sitemap: https://isolyn.dev/sitemap.xml
+favicon.ico: HTTP 200 image/vnd.microsoft.icon
+structured data: SoftwareSourceCode Isolyn 0.1.0, licence https://www.apache.org/licenses/LICENSE-2.0
+structured data url: https://isolyn.dev/ HTTP 200
+structured data codeRepository: https://github.com/aamirabid-org/isolyn HTTP 200
+structured data image: https://isolyn.dev/docs/assets/brand/social-preview.png HTTP 200
+404 check /no-such-page: HTTP 404, website not-found page
+404 check /docs/no-such-page.html: HTTP 404, website not-found page
+404 check /guide/no-such-page.html: HTTP 404, website not-found page
+404 check /assets/no-such-file.png: HTTP 404, website not-found page
+404 check /toc-e35b3f83.js: HTTP 404, website not-found page
+404 check /searchindex-449b4964.js: HTTP 404, website not-found page
+404 check /toc-7e539e4a.js: HTTP 404, website not-found page
+404 check /book.toml: HTTP 404, website not-found page
+redirect http://isolyn.dev/: HTTP 301 -> https://isolyn.dev/
+redirect http://isolyn.dev/docs/: HTTP 301 -> https://isolyn.dev/docs/
+redirect https://www.isolyn.dev/: HTTP 301 -> https://isolyn.dev/
+redirect http://www.isolyn.dev/: HTTP 301 -> https://isolyn.dev/
+redirect https://aamirabid-org.github.io/isolyn/: HTTP 301 -> https://isolyn.dev/
+TLS: TLSv1.3, verified for isolyn.dev by the system trust store; issuer Let's Encrypt YR1; names isolyn.dev, www.isolyn.dev; valid until 2027-03-11
+HSTS header: none
+external https://crates.io/crates/isolyn/0.1.0: HTTP 404
+external https://crates.io/api/v1/crates/isolyn/0.1.0: HTTP 200
+external https://docs.rs/isolyn/0.1.0: HTTP 302 -> /isolyn/0.1.0/isolyn/
+external https://docs.rs/crate/isolyn/0.1.0: HTTP 200
+external https://github.com/aamirabid-org/isolyn/releases/tag/v0.1.0: HTTP 200
+external https://github.com/aamirabid-org/isolyn/blob/v0.1.0/README.md: HTTP 200
+external https://github.com/aamirabid-org/isolyn/discussions: HTTP 200
+external https://github.com/aamirabid-org/isolyn/security/advisories/new: HTTP 302 -> https://github.com/login?return_to=https%3A%2F%2Fgithub.com%2Faamirabid-org%2Fisolyn%2Fsecurity%2Fadvisories%2Fnew
+live site: 0 failures
+
+## Live: every manifest URL (check-legacy-urls.py --site https://isolyn.dev)
+legacy URLs: 203 served at their old URL, 90 redirect pages whose targets answer 200, 4 exempt addresses answering 404
+
+## Live: crawl from the home page (crawl-site.py https://isolyn.dev)
+crawl: 250 URLs served, 0 not
+
+## Live: layout (overflow.tsv, production through the proxy)
+page	width	document_width	overflow
+/	360	360	no
+/	768	768	no
+/	1280	1280	no
+/	1920	1920	no
+/architecture/	360	360	no
+/architecture/	768	768	no
+/architecture/	1280	1280	no
+/architecture/	1920	1920	no
+/examples/	360	360	no
+/examples/	768	768	no
+/examples/	1280	1280	no
+/examples/	1920	1920	no
+/performance/	360	360	no
+/performance/	768	768	no
+/performance/	1280	1280	no
+/performance/	1920	1920	no
+/security/	360	360	no
+/security/	768	768	no
+/security/	1280	1280	no
+/security/	1920	1920	no
+/404.html	360	360	no
+/404.html	768	768	no
+/404.html	1280	1280	no
+/404.html	1920	1920	no
+/docs/	360	360	no
+/docs/	768	768	no
+/docs/	1280	1280	no
+/docs/	1920	1920	no
+/docs/guide/getting-started.html	360	360	no
+/docs/guide/getting-started.html	768	768	no
+/docs/guide/getting-started.html	1280	1280	no
+/docs/guide/getting-started.html	1920	1920	no
+/docs/guide/limitations.html	360	360	no
+/docs/guide/limitations.html	768	768	no
+/docs/guide/limitations.html	1280	1280	no
+/docs/guide/limitations.html	1920	1920	no
+/docs/performance/benchmarks.html	360	360	no
+/docs/performance/benchmarks.html	768	768	no
+/docs/performance/benchmarks.html	1280	1280	no
+/docs/performance/benchmarks.html	1920	1920	no
+
+## Live: documentation search (search.tsv)
+query	results	first_result	sidebar_links
+gvisor	30	security/dependencies.html?highlight=gvisor#gvisor	62
+cleanup_failed	17	guide/troubleshooting.html?highlight=cleanup_failed#cleanup_failed-and-degraded-health	62
+quarantine	30	guide/limitations.html?highlight=quarantine#operations	62
+getting started	30	guide/getting-started.html?highlight=getting%20started#getting-started	62
+threat model	30	security/threat-model.html?highlight=threat%20model#threat-model	62
+
+## Live: production screenshots and SHA-256 (preview.tsv; images kept outside the repository)
+# Google Chrome 158.0.8127.108
+overflow.tsv	6ed1c9eda85f4e6700828ef0d3403433ea97c38454bbb9587ffffa536fe13a64
+search.tsv	a009df1a37fdb236d347dd4ebcdc8cc4b426ed8970484144f74b90c8b00ba53e
+screenshots/architecture-diagram-dark.png	42fa6c6cc663e0d43bec9e3d8b7694c2cbba3002575228d5ad864f2126a6f60a
+screenshots/architecture-diagram-light.png	8b79b77d0857b40a6d94b5a31bdf600ce5b01f5f0495f25cc78febf6f9b54e78
+screenshots/architecture-page-full.png	f8b8529ed1d67817ad36101babf1c09f82ec39b130bdc6fae43cec440e98f082
+screenshots/docs-landing-dark.png	dd766e65046024c4c9570a4f33e82a8ce691406e1162e6c5c3f189dd47a48834
+screenshots/docs-landing-light.png	2b4b001b16ec9461206c24374d4b9b61dcf476413be9164914868a6d8139f2ba
+screenshots/docs-mobile-navigation.png	a8411db73ce3a02b1972612faa1d5819111a3bdb870b19844ed9231dc7dc053b
+screenshots/docs-page-dark.png	b235f3ebc9e7b4265730797d4f686292bb28d38c5230932dd1647d4363b31267
+screenshots/docs-page-light.png	39c0f9fe7cb762d0116862ed00b06e18343473bdf05f16eeda48b9fde46098da
+screenshots/docs-page-mobile.png	0f2477ef33d206c06827cefbd13e4bbfc8d1421502709df2993e681f02a9e078
+screenshots/docs-page-no-javascript.png	474b3c3b59dc29584be0c7c9bc6f4522e7833634dc508c8b5122d4a4ca090ace
+screenshots/examples-code.png	e141dcbcb9b6969b3fa915fd22d727997e273833a712c56109ba874ed5fb9847
+screenshots/examples-page-full.png	5a82cb60d3a63823b28b9262b5604e59d33be6dd3d6ce43329acf1cee235dd82
+screenshots/home-desktop-dark-full.png	dba16e085385fbd582cbcf867a364ff5fb22797f4548c1a5e3d3351f289a3429
+screenshots/home-desktop-dark.png	fbf89bcfafbcbdfd597c960ed35dc6bf7f7bb8341fa6be0939bfef5737b943eb
+screenshots/home-desktop-light-full.png	d0d2a66ddee6d2cbb3903674a5b0b30618bfc1d2340b8fb47a3ba683d2c62c27
+screenshots/home-desktop-light.png	4dc83b6f896eded16c3190aaa217f80a0c64d6d6c29616a6c69dfae0e016c506
+screenshots/home-keyboard-focus.png	4e25d8724f40ec51382109ca1680961300ce6842a17fb4116e06eeb8e1d74292
+screenshots/home-mobile-dark.png	e18dfdea244e660f07c1712d14c22352fcf8afb48a932cb1165c49133b2a97f5
+screenshots/home-mobile-light-full.png	fabf92c3fc54afafd22d7c72c1b5b395377ff1d781feb7e6ae1dd54732762efe
+screenshots/home-mobile-light.png	209e34726b02043e3e1e00e30b617bba4072aef5ea4d1edd337da61a88e6e501
+screenshots/home-mobile-no-javascript.png	209e34726b02043e3e1e00e30b617bba4072aef5ea4d1edd337da61a88e6e501
+screenshots/home-tablet-light-full.png	65fe800ca2fdf891a7b3ec930bfecc58cae4e0854aa78554c89350fd28fc89b3
+screenshots/home-tablet-light.png	e97c45d87f301d0fa81b5aa2980f3cf6b9a258dcdeddc09ceb3fa8f22d388f80
+screenshots/home-wide-light.png	2fa58607788c084780fb53f72bf97604f9995315ea00e8aef91d7464d93bba25
+screenshots/legacy-redirect-no-javascript.png	692fc3813de2e3ea7ec60b0f6245ee1b12c42838883aa7da619a2527495bf12a
+screenshots/not-found.png	cc11ab1ad982354be704498cd774f415f5fb9a01648a1ca6aad418d428a2df87
+screenshots/performance-page-full.png	c200b049d292bfaf8cfb4356e5a248029fd623668727bc952e509a1475a90abe
+screenshots/performance-page-mobile-full.png	3dff0489d11bea04868405b1f762a602d9a6ca7e40fc182c06ec2a30aa60b5b4
+screenshots/security-notice-home.png	1b2f96d9f842f4e6fc67c96c96e5ec22a0197a5672f176d8cfcfe9f035c91de9
+screenshots/security-page-full.png	3d7f8a0e82343ced7303c51ad7e21e858414d8e6031ddccb45a968a2a03c5fc3
+screenshots/security-page-notice.png	f081e079cc76c3db93766c90fe2afa2088dd6546f461e7d98867ff27894a3f38
+
+## Frozen release v0.1.0, rechecked after deployment
+tag v0.1.0 -> tag object a53fdd486154a056fe6bbadcc2d3679835d7fedc -> commit e58625db42ca70c1e32530b60c5d4aa2b1941790
+release: draft=false prerelease=true published=2026-12-11T19:31:51Z
+isolyn-0.1.0-aarch64-unknown-linux-gnu.cdx.json sha256:a05cb713ed09f3537a5eea612db3bfd5ce9a5ed6b6d3014605a3972a1a2d15d2 2026-12-11T18:29:45Z
+isolyn-0.1.0-aarch64-unknown-linux-gnu.tar.gz sha256:da3e60f15c4b7588d42e595e1e9bea9e8901b5dc2a4293222ec1e9cd9fc12852 2026-12-11T18:29:51Z
+isolyn-0.1.0-x86_64-unknown-linux-gnu.cdx.json sha256:115bbc3792db1665ed3896ecf98194b053d82cc95ec457880d6738e362d5936c 2026-12-11T18:29:44Z
+isolyn-0.1.0-x86_64-unknown-linux-gnu.tar.gz sha256:92ca3277e886fb88bb0cf6ce21ccb93b3be6d8805f0e763412c870ac64a5257c 2026-12-11T18:29:50Z
+SHA256SUMS sha256:7d38e401cc2300e775db57584fce8b556df666b41f40b41556553b8466fc5b29 2026-12-11T18:29:44Z
+THIRD_PARTY_LICENSES.txt sha256:d4d00780559cb26bf3a6d08de950e687353f47267fa35413b9c4a95063271bd4 2026-12-11T18:29:44Z
+isolyn-0.1.0-aarch64-unknown-linux-gnu.tar.gz: OK
+isolyn-0.1.0-x86_64-unknown-linux-gnu.tar.gz: OK
+gh attestation verify: both archives verified; 1 attestation each, release.yml@refs/tags/v0.1.0, source digest e58625db42ca70c1e32530b60c5d4aa2b1941790
+crates.io isolyn 0.1.0 checksum 09e6b0d3cb66588346c5807ddee62ddc305029c678cffaffeb441d1650d9eb1f, yanked false
+git diff e58625d 4276399 -- src Cargo.toml Cargo.lock: empty
