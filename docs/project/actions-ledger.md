@@ -346,3 +346,19 @@ All three are billed 0 ms. They bring **M7 runner use** to 1,145 minutes,
 billed $0. The preview and Required checks runs of the G-R0 pull request
 cannot be listed in the commit that starts them. They are reported to the
 owner with the pre-merge report and belong in the next ledger update.
+
+**G-R0 runs, recorded at closure:**
+
+| Run | Workflow | Commit | Event | Result | x64 min | ARM64 min |
+|---|---|---|---|---|---:|---:|
+| [49572598613](https://github.com/aamirabid-org/isolyn/actions/runs/49572598613) | Documentation site | `14b66ff` | dispatch on `g-r0-matched-runsc-evidence` | success (preview; only the 8 accepted axe-core findings) | 2 | 0 |
+| [49572628884](https://github.com/aamirabid-org/isolyn/actions/runs/49572628884) | Linux verification | `14b66ff` | pull request #24 | success (full scope: the README is in the crate; every job and the gate) | 25 | 6 |
+| [49576040915](https://github.com/aamirabid-org/isolyn/actions/runs/49576040915) | Documentation site | `14b66ff` | push | success (merge of PR #24; deploy, Pages deployment 8571975900; [evidence](../benchmarks/m7-gr0-deployed-49576040915.log)) | 2 | 0 |
+| [49576041384](https://github.com/aamirabid-org/isolyn/actions/runs/49576041384) | Linux verification | `14b66ff` | push | success (merge of PR #24; every job) | 25 | 9 |
+
+All four runs are billed 0 ms. The pull request runs add the 33 minutes
+deferred at the pre-merge report, and the merge adds 36.
+
+**G-R0 total:** 69 runner minutes (54 x64, 15 ARM64). **M7 runner use** is
+1,214 minutes, billed $0. The runs of the closure pull request that adds this
+entry belong in the next ledger update.

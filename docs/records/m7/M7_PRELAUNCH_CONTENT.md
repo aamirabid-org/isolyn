@@ -502,3 +502,103 @@ significance at 0.05.
 
 This correction was prepared in the L4 G-R0 step. It has not been
 independently reviewed.
+
+## 11. G-R0 merge, deployment and closure, 2026-12-15
+
+**Owner approval, 2026-12-15 (UTC).** The owner approved the G-R0 pre-merge
+report for scope A, which reports all 17 completed runs and keeps the v0.1.0
+run as the headline. The owner authorized the merge, the deployment and this
+closure.
+
+**Final evidence.**
+- 48 native workflow runs, each with a recorded reason:
+  - 17 completed the matched test;
+  - in 11, the native test step failed before it;
+  - 5 were comparison runs whose native test step was skipped and that then
+    failed;
+  - 5 were cancelled during checkout or the build;
+  - 10 succeeded with other suites.
+- Of the 21 failed or cancelled runs, only the 11 native failures selected
+  the matched test.
+- 204 matched pairs, 12 per run. Nine datasets were recovered from Actions
+  artifacts.
+- Range: 2.69% below to 5.81% above direct runsc.
+- 16 within-run tests did not reach nominal significance at 0.05. One
+  unadjusted p is below 0.05: run 48681678003 at 0.034.
+- No pooled estimate and no equivalence claim.
+
+**Validation.**
+- `scripts/m5-round-tests.py --check` verifies the 17 listed datasets and 9
+  competitor sessions by SHA-256, along with their structure and
+  completeness. It also finds any unlisted matched dataset by its content.
+- `scripts/test_m5_round_tests.py` has 18 tests. One reproduces the
+  original omission.
+- Both run in the Change scope job of every CI run.
+- An independent mid-rank implementation reproduced every p-value. No
+  dataset has ties or zero differences.
+
+**Merge.**
+- [Pull request #24](https://github.com/aamirabid-org/isolyn/pull/24) was
+  fast-forwarded to main at `14b66ff` on 2026-12-15T15:27:13Z.
+- Rule suite 5840431771 (`93ec7f3` → `14b66ff`) passed. Ruleset 29304989 is
+  unchanged since 2026-12-12 and has no bypass actors.
+- No bypass, force push or history rewrite was used.
+
+**Checks at `14b66ff`.**
+- Pull request Required checks: run
+  [49572628884](https://github.com/aamirabid-org/isolyn/actions/runs/49572628884),
+  full scope (the README is in the crate), every job and the gate.
+- Preview: run
+  [49572598613](https://github.com/aamirabid-org/isolyn/actions/runs/49572598613).
+  - 6,437 links, 0 errors.
+  - No overflow.
+  - 5 of 5 searches found results.
+  - Only the eight accepted axe-core findings.
+  - Rollback rehearsal of 20 commits, with all 296 files equal.
+- Post-merge CI: run
+  [49576041384](https://github.com/aamirabid-org/isolyn/actions/runs/49576041384),
+  every job passed.
+
+**Deployment.** Run
+[49576040915](https://github.com/aamirabid-org/isolyn/actions/runs/49576040915)
+produced Pages deployment 8571975900 of `14b66ff`, created
+2026-12-15T15:27:35Z. Its 593 files are identical to the preview's.
+
+**Production verification, 2026-12-15 (UTC)**
+([evidence](../../benchmarks/m7-gr0-deployed-49576040915.log)).
+- Every one of the 593 files answers 200 with the artifact's bytes. The
+  sitemap, canonical links and metadata pass, and genuine 404s and the
+  HTTPS redirects behave as before. The live site check found 0 failures.
+- All 297 old URLs behave as the manifest says, including the four exempt
+  addresses that answer 404.
+- All 30 v0.1.0 README links into `docs/` resolve.
+- Search, layout and the corrected wording all check out on production:
+  - 5 of 5 searches found results;
+  - no horizontal overflow at 40 page widths;
+  - the 17-run wording appears on the performance page (with the release
+    run at 1.8%), in the benchmarks section with all 17 rows and the M4
+    note, in `m5-competitive.md`, in this record, and in the README on
+    GitHub;
+  - both inventories and the recovered datasets are served.
+
+**Release.**
+- v0.1.0 is still at `e58625d`.
+- All six release assets and the crate checksum (`09e6b0d3`) are unchanged.
+  The crate is not yanked, and 0.1.0 is the only version.
+- `src`, `Cargo.toml` and `Cargo.lock` are unchanged.
+- The README inside v0.1.0 keeps its historical wording.
+
+**Remaining limitations.**
+- The cause of the M4 difference is unknown.
+- 12 pairs per run gives low power.
+- The p-values are unadjusted and retrospective.
+- The runs differ in runner, runsc release and revision.
+- Full verification logs and the original artifact zips are kept outside
+  the repository. They have checksums and their Actions artifact digests
+  were verified. The Actions copies expire from 2027-03-10.
+- axe-core was run on the preview, not on production; the bytes are
+  identical.
+- Search engine indexing was not checked.
+
+G-R0 is closed. This correction was prepared and verified in the L4 G-R0
+step and has not been independently reviewed.
