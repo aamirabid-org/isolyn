@@ -114,7 +114,7 @@ D-F are:
 | D-B `/faq/` and `/llms.txt` live, `/faq/` in the sitemap, earlier URLs unchanged | Met. Both return 200. The sitemap went from 61 to 64 URLs: `/faq/` and two records were added and none removed. All 61 earlier URLs return 200. Seven crawler user agents get 200 for `/`, `/faq/` and `/llms.txt` |
 | D-C no new accessibility findings or overflow | Met. Preview 50833174589: 0 of 44 page widths overflow; the same 8 accepted axe-core findings over 22 page scans; lychee 0 errors |
 | D-D visibility baseline and first post-deploy snapshot archived | Met. Baseline of 2026-12-21; post-deploy website checks and the read-only snapshot `snapshot-2026-12-21T155041Z-post-deploy` |
-| D-E Search Console sitemap submitted; Bing done or declined | Met on the owner's statement of 2026-12-21. Indexing is not confirmed; it is recorded from the owner's exports in L5. Indexing is to be requested once more for `/faq/` and `/` now that they are deployed |
+| D-E Search Console sitemap submitted; Bing done or declined | Met on the owner's statement of 2026-12-21. Indexing is not confirmed; it is recorded from the owner's exports in L5. After deployment, the owner requested indexing for `/` and `/faq/` (2026-12-21) |
 | D-F no claim beyond the published release's documentation | Met. The pages name 0.1.1, keep the experimental and not-independently-reviewed notice, and no `0.1.0` remains on `/faq/` |
 
 Rankings, citations and traffic are observed in L5, not required for
