@@ -430,3 +430,37 @@ All seven are billed 0 ms: 61 runner minutes (49 x64, 12 ARM64).
 
 The runs of the pull request that adds this entry, and its merge, go in the
 next ledger update.
+
+### M7 L4 closure (2026-12-21 onwards)
+
+**Deferred from the G-R0 closure:** the runs of pull request #25.
+
+| Run | Workflow | Commit | Event | Result | x64 min | ARM64 min |
+|---|---|---|---|---|---:|---:|
+| [49584444871](https://github.com/aamirabid-org/isolyn/actions/runs/49584444871) | Linux verification | `d5ab965` | pull request #25 | success (documentation-only scope) | 2 | 0 |
+| [49584700163](https://github.com/aamirabid-org/isolyn/actions/runs/49584700163) | Linux verification | `d5ab965` | push | success (merge of pull request #25) | 2 | 0 |
+| [49584700138](https://github.com/aamirabid-org/isolyn/actions/runs/49584700138) | Documentation site | `d5ab965` | push | success (merge of pull request #25; deploy) | 2 | 0 |
+
+**Pull request #34, the scheduled dependency run, and website pull
+request #31 with its merge:**
+
+| Run | Workflow | Commit | Event | Result | x64 min | ARM64 min |
+|---|---|---|---|---|---:|---:|
+| [50826522886](https://github.com/aamirabid-org/isolyn/actions/runs/50826522886) | Linux verification | `0eef2c3` | pull request #34 | success (full scope) | 28 | 6 |
+| [50829234279](https://github.com/aamirabid-org/isolyn/actions/runs/50829234279) | Linux verification | `0eef2c3` | push | success (merge of pull request #34) | 24 | 8 |
+| [50829234070](https://github.com/aamirabid-org/isolyn/actions/runs/50829234070) | Documentation site | `0eef2c3` | push | success (merge of pull request #34; deploy; live site verified, 595 of 595 files) | 2 | 0 |
+| [50829944615](https://github.com/aamirabid-org/isolyn/actions/runs/50829944615) | Dependency policy | `0eef2c3` | schedule | success | 1 | 0 |
+| [50829883426](https://github.com/aamirabid-org/isolyn/actions/runs/50829883426) | Linux verification | `2323a2b` | pull request #31 (rebased) | failure: two links to a record not yet on `main`; fixed in `31c8420` | 2 | 0 |
+| [50829874649](https://github.com/aamirabid-org/isolyn/actions/runs/50829874649) | Documentation site | `2323a2b` | dispatch | failure: the same two links | 1 | 0 |
+| [50833174589](https://github.com/aamirabid-org/isolyn/actions/runs/50833174589) | Documentation site | `31c8420` | dispatch | success (preview: lychee 0 errors, 0 of 44 widths overflow, 8 accepted axe-core findings) | 2 | 0 |
+| [50833186492](https://github.com/aamirabid-org/isolyn/actions/runs/50833186492) | Linux verification | `31c8420` | pull request #31 | success (full scope) | 25 | 8 |
+| [50835219277](https://github.com/aamirabid-org/isolyn/actions/runs/50835219277) | Linux verification | `31c8420` | push | success (merge of pull request #31) | 23 | 8 |
+| [50835219856](https://github.com/aamirabid-org/isolyn/actions/runs/50835219856) | Documentation site | `31c8420` | push | success (merge of pull request #31; deploy; live site verified, 598 of 598 files) | 3 | 0 |
+
+All 13 runs are billed 0 ms: 147 runner minutes (117 x64, 30 ARM64).
+
+**M7 runner use** is 1,578 minutes, billed $0:
+- 1,431 before this entry;
+- these 147.
+
+The runs of the closure pull request go in the next ledger update.

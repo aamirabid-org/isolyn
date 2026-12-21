@@ -1,0 +1,46 @@
+name: Usage report
+description: Tell us how you tried or use Isolyn, what worked and what got in the way.
+labels: ["usage report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Reports from real trials and integrations shape what comes next. Do not include secrets or private data. Report security problems privately, as [SECURITY.md](https://github.com/aamirabid-org/isolyn/blob/main/SECURITY.md) describes.
+  - type: dropdown
+    id: stage
+    attributes:
+      label: How far did you get?
+      options:
+        - Read the documentation only
+        - Ran the quick start or an example
+        - Built a prototype
+        - Integrated it into a project or workflow
+    validations:
+      required: true
+  - type: textarea
+    id: use
+    attributes:
+      label: What you used it for
+      description: The workload, the interface (Rust library, CLI or local HTTP service) and the runtime.
+    validations:
+      required: true
+  - type: textarea
+    id: friction
+    attributes:
+      label: What worked and what got in the way
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link (optional)
+      description: A public project or write-up, if you are happy to share it.
+  - type: dropdown
+    id: consent
+    attributes:
+      label: May we record this report in the adoption record?
+      options:
+        - Yes, with a link to this issue
+        - No
+    validations:
+      required: true

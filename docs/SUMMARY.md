@@ -67,6 +67,8 @@
   - [M7 pre-launch content review](records/m7/M7_PRELAUNCH_CONTENT.md)
   - [M7 security maintenance: 0.1.1](records/m7/M7_SECURITY_MAINTENANCE_0.1.1.md)
   - [M7 L4 website discoverability](records/m7/M7_L4_WEBSITE_DISCOVERABILITY.md)
+  - [M7 L4 acceptance](records/m7/M7_L4_ACCEPTANCE.md)
+  - [M7 adoption record](records/m7/ADOPTION.md)
   - [M6 plan](records/m6/M6_PLAN.md)
   - [M6 acceptance report](records/m6/M6_ACCEPTANCE.md)
   - [G2 release candidate report](records/m6/G2_RELEASE_CANDIDATE.md)

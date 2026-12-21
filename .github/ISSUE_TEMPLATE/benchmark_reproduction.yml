@@ -1,0 +1,56 @@
+name: Benchmark reproduction report
+description: Share the results of rerunning a published benchmark, including results that disagree with ours.
+labels: ["benchmark reproduction"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for rerunning a benchmark. Results that contradict the published numbers are as useful as results that confirm them. [Reproducing the benchmarks](https://isolyn.dev/docs/performance/reproduce.html) lists the commands. Run the native gVisor benchmark only on a disposable machine without credentials or production access.
+  - type: input
+    id: benchmark
+    attributes:
+      label: Benchmark
+      description: Which benchmark you ran, for example the matched echo, the HTTP service or the native gVisor benchmark.
+    validations:
+      required: true
+  - type: input
+    id: revision
+    attributes:
+      label: Isolyn revision
+      description: The release or commit you measured.
+    validations:
+      required: true
+  - type: textarea
+    id: commands
+    attributes:
+      label: Commands
+      description: The exact commands you ran.
+      render: sh
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: The contents of environment.txt, and whether the machine was otherwise idle.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Raw results and summary
+      description: Attach the raw CSV files, not only the summaries, and paste the summary output.
+    validations:
+      required: true
+  - type: dropdown
+    id: consent
+    attributes:
+      label: May we record this report in the repository?
+      description: Accepted reports are recorded as reproductions by others, whatever they show, with a link to this issue.
+      options:
+        - Yes, with my GitHub username
+        - Yes, without my name
+        - No
+    validations:
+      required: true

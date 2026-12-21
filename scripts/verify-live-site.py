@@ -135,13 +135,27 @@ def main():
 
     # 4. Structured data.
     _, _, home = get(f"{base}/")
-    data = json.loads(find(r'<script type="application/ld\+json">(.*?)</script>', home.decode()))
-    print(f"structured data: {data['@type']} {data['name']} {data['version']}, licence {data['license']}")
-    for key in ("url", "codeRepository", "image"):
-        status, _, _ = get(data[key])
-        print(f"structured data {key}: {data[key]} HTTP {status}")
+    block = json.loads(find(r'<script type="application/ld\+json">(.*?)</script>', home.decode()))
+    # One object (L2) or an @graph of WebSite and SoftwareSourceCode (L4).
+    nodes = block.get("@graph", [block])
+    software = [node for node in nodes if node.get("@type") == "SoftwareSourceCode"]
+    if len(software) != 1:
+        fail(f"structured data: {len(software)} SoftwareSourceCode nodes, expected 1")
+        software = []
+    checks = []
+    for data in software:
+        print(f"structured data: {data['@type']} {data['name']} {data['version']}, licence {data['license']}")
+        checks += [(key, data[key]) for key in ("url", "codeRepository", "image")]
+        print(f"structured data sameAs (reported only): {', '.join(data.get('sameAs', []))}")
+    for node in nodes:
+        if node.get("@type") == "WebSite":
+            print(f"structured data: WebSite {node['name']}")
+            checks.append(("WebSite url", node["url"]))
+    for key, url in checks:
+        status, _, _ = get(url)
+        print(f"structured data {key}: {url} HTTP {status}")
         if status != 200:
-            fail(f"structured data {key} {data[key]}: HTTP {status}")
+            fail(f"structured data {key} {url}: HTTP {status}")
 
     # 5. Genuine 404s.
     for path in ("/no-such-page", "/docs/no-such-page.html", "/guide/no-such-page.html",
