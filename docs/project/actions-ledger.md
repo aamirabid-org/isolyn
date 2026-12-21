@@ -362,3 +362,27 @@ deferred at the pre-merge report, and the merge adds 36.
 **G-R0 total:** 69 runner minutes (54 x64, 15 ARM64). **M7 runner use** is
 1,214 minutes, billed $0. The runs of the closure pull request that adds this
 entry belong in the next ledger update.
+
+## M7 L4 website discoverability and security maintenance (2026-12-21)
+
+Runs of the website pull request #31 and the security maintenance pull
+request #32, each reported to the owner at its review gate:
+
+| Run | Workflow | Commit | Event | Result | x64 min | ARM64 min |
+|---|---|---|---|---|---:|---:|
+| [50796373635](https://github.com/aamirabid-org/isolyn/actions/runs/50796373635) | Documentation site | `4f2ba06` | dispatch on `m7-l4-discoverability` | success (preview; only the 8 accepted axe-core findings; no overflow) | 2 | 0 |
+| [50796433684](https://github.com/aamirabid-org/isolyn/actions/runs/50796433684) | Linux verification | `4f2ba06` | pull request #31 | failure: `cargo-deny` and `cargo-audit` on RUSTSEC-2026-0691, 0692 and 0693 against `wasmtime` 48.0.11; every other job passed | 22 | 9 |
+| [50799774477](https://github.com/aamirabid-org/isolyn/actions/runs/50799774477) | Linux verification | `7ec8ca2` | pull request #32 | success (full scope; every job and the gate) | 24 | 9 |
+| [50801405471](https://github.com/aamirabid-org/isolyn/actions/runs/50801405471) | Documentation site | `7ec8ca2` | dispatch on `m7-security-wasmtime-48.0.12` | success (preview; only the 8 accepted axe-core findings) | 2 | 0 |
+
+All four are billed 0 ms: 68 runner minutes (50 x64, 18 ARM64).
+
+**M7 runner use** is 1,288 minutes, billed $0. That is:
+- the 1,214 recorded above;
+- the 6 minutes deferred from closure pull request #25, still to be
+  entered by the L4 closure pull request;
+- these 68.
+
+The run of the commit that adds this entry, and any merge runs, belong in
+the next ledger update.
+

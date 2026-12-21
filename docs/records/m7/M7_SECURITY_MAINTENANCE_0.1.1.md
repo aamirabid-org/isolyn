@@ -97,7 +97,39 @@ on crates.io. Keep that window short.
 
 ## 6. Pull request results
 
-Pending; added when the Required checks complete.
+**PR #32 at `7ec8ca2`:**
+- [Required checks run 50799774477](https://github.com/aamirabid-org/isolyn/actions/runs/50799774477):
+  every job passed. That covers the standard and adversarial suites on AMD64
+  and ARM64, the minimum Rust version, the packaged 0.1.1 crate test and the
+  publication dry run. `cargo-deny` reported "advisories ok, bans ok,
+  licenses ok, sources ok"; `cargo-audit` scanned 207 crate dependencies
+  against 1,667 advisories. Runner use: 24 x64 and 9 ARM64 minutes, billed
+  0 ms.
+- [Pages preview run 50801405471](https://github.com/aamirabid-org/isolyn/actions/runs/50801405471):
+  the full site build passed:
+  - lychee found 0 errors;
+  - `check-site` reported 62 indexable pages, all in the sitemap;
+  - no horizontal overflow on 40 page widths;
+  - only the 8 accepted axe-core findings.
+
+  Runner use: 2 minutes, billed 0 ms.
+
+**Benchmark regression (matched echo):** the run was on an Intel Xeon 6975P-C
+runner, with one earlier baseline run on that CPU. The ratios to the
+baseline:
+- warm execution: +0.9%;
+- cold first run: +5.3%;
+- fresh HTTP: +5.5%;
+- persistent HTTP: +13.0%, in the 10–25% "investigate" band. That band
+  records a notice and does not gate.
+
+The PR #31 run (50796433684), with the unchanged 48.0.11 dependencies, ran
+on an AMD EPYC 9V45 and measured a persistent HTTP ratio of 1.695. The run
+here measured 1.662. With one baseline run per CPU model, the change cannot
+be attributed to Wasmtime 48.0.12, nor ruled out. The update touches no HTTP
+code. The figure is recorded, not claimed as a regression or as no change.
+
+**Native gVisor verification:** not run; it runs only from `main` (§4).
 
 ## 7. Draft release notes for v0.1.1
 
