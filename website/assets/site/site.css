@@ -240,6 +240,7 @@ dl.capabilities {
   margin: 0;
 }
 dl.capabilities div { padding-left: 0.9rem; border-left: 3px solid var(--accent); }
+blockquote { margin: 1rem 0; padding-left: 0.9rem; border-left: 3px solid var(--accent); }
 dl.capabilities dt { font-weight: 650; }
 dl.capabilities dd { margin: 0.15rem 0 0; color: var(--muted); }
 

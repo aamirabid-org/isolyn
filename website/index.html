@@ -3,23 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Isolyn: policy-driven execution for WebAssembly and Linux workloads</title>
-<meta name="description" content="Isolyn runs short-lived, operator-registered WebAssembly and static Linux workloads on Wasmtime or in a fresh gVisor sandbox, behind one interface with explicit limits and deny-by-default policy. Experimental pre-release.">
+<title>Isolyn: one Rust interface for Wasmtime and gVisor workloads</title>
+<meta name="description" content="A Rust library, CLI and local HTTP service that runs WebAssembly on Wasmtime or static Linux executables in gVisor, selected by deny-by-default policy.">
 <link rel="canonical" href="https://isolyn.dev/">
 <!--#head-->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "SoftwareSourceCode",
-  "name": "Isolyn",
-  "description": "A lightweight, policy-driven execution engine for short-lived WebAssembly and isolated Linux workloads, with a Rust library, a CLI and a loopback HTTP service.",
-  "url": "https://isolyn.dev/",
-  "codeRepository": "https://github.com/aamirabid-org/isolyn",
-  "programmingLanguage": "Rust",
-  "runtimePlatform": ["Linux", "macOS"],
-  "license": "https://www.apache.org/licenses/LICENSE-2.0",
-  "version": "0.1.1",
-  "image": "https://isolyn.dev/docs/assets/brand/social-preview.png"
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://isolyn.dev/#website",
+      "name": "Isolyn",
+      "url": "https://isolyn.dev/",
+      "description": "Website and documentation for Isolyn, a lightweight, policy-driven execution engine for short-lived WebAssembly and isolated Linux workloads.",
+      "inLanguage": "en"
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": "https://isolyn.dev/#software",
+      "name": "Isolyn",
+      "description": "A lightweight, policy-driven execution engine for short-lived WebAssembly and isolated Linux workloads, with a Rust library, a CLI and a loopback HTTP service.",
+      "url": "https://isolyn.dev/",
+      "codeRepository": "https://github.com/aamirabid-org/isolyn",
+      "programmingLanguage": "Rust",
+      "runtimePlatform": ["Linux", "macOS"],
+      "license": "https://www.apache.org/licenses/LICENSE-2.0",
+      "version": "0.1.1",
+      "image": "https://isolyn.dev/docs/assets/brand/social-preview.png",
+      "sameAs": [
+        "https://crates.io/crates/isolyn",
+        "https://docs.rs/isolyn/0.1.1",
+        "https://github.com/aamirabid-org/isolyn"
+      ],
+      "isPartOf": {"@id": "https://isolyn.dev/#website"}
+    }
+  ]
 }
 </script>
 </head>
@@ -32,6 +51,7 @@
         <p class="eyebrow">Isolyn</p>
         <h1>One interface. Multiple runtimes.</h1>
         <p class="lead">A lightweight, policy-driven execution engine for short-lived WebAssembly and isolated Linux workloads.</p>
+        <p>Isolyn is a Rust library, a CLI and a local HTTP service. It runs WASI Preview 1 command modules on Wasmtime and static Linux executables in a fresh gVisor sandbox. A request states the guarantees it needs, and Isolyn selects a runtime that meets them or refuses the request.</p>
         <p class="status">Version 0.1.1 is an <a href="/security/">experimental pre-release</a>. It is not stable and has not been independently security reviewed.</p>
         <div class="actions">
           <a class="button primary" href="/docs/guide/getting-started.html">Get started</a>
@@ -70,6 +90,8 @@ printf 'hello' | isolyn run --config isolyn.toml --workload echo
           <p>An operator registers each workload by SHA-256 digest and sets the policy. A request states what it needs. Isolyn picks a runtime that can guarantee it, or refuses the request. Every runtime returns the same result format, and capacity is released only after cleanup is confirmed.</p>
         </div>
       </div>
+      <h3 style="margin-top:1.5rem">Who it is for</h3>
+      <p class="measure">Developers of services that run small, operator-approved functions on untrusted input: tools for an agent framework, plugins in a Rust application, or backend jobs that mix WebAssembly and native Linux work. It is not intended for arbitrary uploaded code, container images, long-running services or hostile multi-tenant production use.</p>
       <p class="measure muted small" style="margin-top:1.25rem">Isolyn uses Wasmtime and gVisor; it does not replace them. Calling them directly gives you more control and avoids Isolyn's overhead. The <a href="/examples/">examples</a> compare the two approaches.</p>
     </div>
   </section>
@@ -97,7 +119,7 @@ printf 'hello' | isolyn run --config isolyn.toml --workload echo
     <div class="wrap">
       <div class="section-head">
         <h2 id="runtimes">Two runtimes, two different boundaries</h2>
-        <p>Each runtime declares what it can guarantee. A request that needs a guarantee a runtime lacks is never sent to that runtime.</p>
+        <p>Each runtime declares what it can guarantee. A request that needs a guarantee a runtime lacks is never sent to that runtime. If no runtime can meet it, the request is refused with <code>no_eligible_runtime</code> and a decision that says why each runtime was not chosen. <a href="/faq/#refusal">Why Isolyn refuses instead of falling back</a></p>
       </div>
       <div class="grid grid-2">
         <div class="card runtime">
@@ -172,7 +194,7 @@ printf 'hello' | isolyn run --config isolyn.toml --workload echo
           <p><a href="/examples/#job-worker">Example E3</a></p>
         </div>
       </div>
-      <p style="margin-top:1.25rem"><a href="/docs/guide/getting-started.html">Getting started</a> · <a href="/docs/guide/examples.html">Integration examples guide</a> · <a href="/docs/guide/troubleshooting.html">Troubleshooting</a> · <a href="/docs/reference/api.html">CLI and HTTP API</a></p>
+      <p style="margin-top:1.25rem"><a href="/docs/guide/getting-started.html">Getting started</a> · <a href="/docs/guide/examples.html">Integration examples guide</a> · <a href="/docs/guide/troubleshooting.html">Troubleshooting</a> · <a href="/docs/reference/api.html">CLI and HTTP API</a> · <a href="/faq/">Questions and answers</a></p>
     </div>
   </section>
 

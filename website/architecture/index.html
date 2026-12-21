@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Isolyn architecture: runtime selection, admission and cleanup</title>
-<meta name="description" content="How Isolyn registers pinned workloads, selects a runtime by policy and requirements, admits work through a bounded pool, enforces limits on Wasmtime and gVisor, and confirms cleanup before releasing capacity.">
+<meta name="description" content="How Isolyn registers pinned workloads, selects Wasmtime or gVisor by policy, admits work through a bounded pool and confirms cleanup before reusing capacity.">
 <link rel="canonical" href="https://isolyn.dev/architecture/">
 <!--#head-->
 </head>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isolyn questions: Wasmtime and gVisor, refusal, platforms and limits</title>
+<meta name="description" content="Direct answers about Isolyn 0.1.1: what it runs, how its Wasmtime and gVisor runtimes differ, why it refuses requests, supported platforms, benchmarks and limits.">
+<link rel="canonical" href="https://isolyn.dev/faq/">
+<!--#head-->
+</head>
+<body>
+<!--#header-->
+<main id="main">
+  <section class="page-hero">
+    <div class="wrap">
+      <p class="eyebrow">Questions</p>
+      <h1>Questions about Isolyn</h1>
+      <p class="lead">Short answers first, then the detail and a link to the page that documents it. Every answer describes the published release, Isolyn 0.1.1, an experimental pre-release.</p>
+    </div>
+  </section>
+
+  <section class="alt" aria-labelledby="what">
+    <div class="wrap"><div class="measure">
+      <h2 id="what">What is Isolyn?</h2>
+      <p>Isolyn is a lightweight, policy-driven execution engine for short-lived WebAssembly and isolated Linux workloads, written in Rust. It runs WASI Preview 1 command modules on Wasmtime, inside the calling process, and static, non-PIE Linux AMD64 executables in a fresh gVisor sandbox for every execution.</p>
+      <p>It ships as a Rust library (<code>isolyn</code> on crates.io), a CLI and a local HTTP service that listens on loopback. All three share one request and result contract. An operator registers each workload by SHA-256 digest and sets the policy. A request names a workload, gives its input and states the guarantees it needs. Isolyn selects a runtime that can meet them, or refuses the request.</p>
+      <p><a href="/architecture/">Architecture</a> · <a href="/docs/reference/execution-contract.html">Execution contract</a></p>
+    </div></div>
+  </section>
+
+  <section aria-labelledby="who">
+    <div class="wrap"><div class="measure">
+      <h2 id="who">Who is it for?</h2>
+      <p>Developers of services that run small, operator-approved functions on untrusted input and want one lifecycle, policy and result format for WebAssembly and native Linux work. The three integration examples show the intended uses:</p>
+      <ul>
+        <li>an agent framework that calls registered WASI tools on untrusted input over the local HTTP API (<a href="/examples/#agent-tools">E1</a>);</li>
+        <li>a Rust application that runs operator-approved plugins through the library (<a href="/examples/#plugin-host">E2</a>);</li>
+        <li>a backend job worker that sends WebAssembly and native Linux jobs through one service (<a href="/examples/#job-worker">E3</a>).</li>
+      </ul>
+      <p>It is not intended for arbitrary uploaded code, container images, long-running services or hostile multi-tenant production use.</p>
+    </div></div>
+  </section>
+
+  <section class="alt" aria-labelledby="runtimes">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="runtimes">How do the Wasmtime and gVisor runtimes differ?</h2>
+        <p>They are different boundaries, and Isolyn does not treat them as equivalent. Wasmtime isolates a WebAssembly module inside the host process. gVisor runs a Linux executable on a user-space kernel in a separate sandbox. Neither is a virtual machine.</p>
+      </div>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Wasmtime and gVisor runtimes compared">
+        <table>
+          <thead><tr><th scope="col">Property</th><th scope="col">Wasmtime runtime</th><th scope="col">gVisor runtime</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Boundary</th><td>WebAssembly isolation inside the host process</td><td>gVisor's user-space kernel in a separate sandbox</td></tr>
+            <tr><th scope="row">Workload</th><td>WASI Preview 1 command module</td><td>Static, non-PIE Linux AMD64 executable</td></tr>
+            <tr><th scope="row">Lifecycle per execution</th><td>A fresh store from a module compiled at registration</td><td>A fresh sandbox from Isolyn-generated OCI bundles, with the pinned <code>runsc</code> release, torn down before the result</td></tr>
+            <tr><th scope="row">Deadline</th><td>Cooperative epoch interruption; synchronous host work can overrun it</td><td>Supervisor-enforced interruption</td></tr>
+            <tr><th scope="row">Memory limit</th><td>Guest linear memory, not host memory</td><td>cgroup v2 memory for the workload, with zero swap</td></tr>
+            <tr><th scope="row">Network and files</th><td>No sockets, no preopened directories, no inherited environment</td><td>Read-only generated root, no host mounts; sandbox-local loopback only, if the operator opts in</td></tr>
+            <tr><th scope="row">Host requirements</th><td>None beyond the calling process</td><td>Linux AMD64, an operator-managed root worker, delegated cgroup v2</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="measure">The two runtimes are measured separately, each against the same runtime used directly. A warm Wasmtime execution took 122.3 µs at p50 through Isolyn against 121.9 µs directly. A fresh gVisor sandbox, including bundle preparation and confirmed cleanup, took a median of 88.8 ms against 87.3 ms through <code>runsc</code> directly. These figures measure different workloads, lifecycles and boundaries, so they are not a speed ranking of the two runtimes. Conditions and runs are on the <a href="/performance/">performance page</a>.</p>
+      <p class="small muted">The full profiles are in the <a href="/docs/reference/execution-contract.html">execution contract</a> and the <a href="/docs/reference/gvisor.html">gVisor operator guide</a>.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="selection">
+    <div class="wrap"><div class="measure">
+      <h2 id="selection">What does policy-driven runtime selection mean?</h2>
+      <p>Each runtime declares what it can guarantee, such as denied network access or a memory limit of a given kind. The operator's policy is deny-by-default: it lists the allowed runtimes in priority order, sets ceilings for deadlines, memory and output, and can add mandatory requirements. A request can narrow the policy but never widen it.</p>
+      <p>For each request Isolyn checks the runtimes in priority order and selects the first one that meets every requirement and limit. The result carries a <code>decision</code> that lists every candidate and why it was or was not chosen, for example <code>disabled_by_policy</code>, <code>unsupported</code> with the unmet requirement, <code>invalid_limits</code> or <code>unavailable</code>. <code>POST /v1/selections</code> returns the decision without running anything.</p>
+      <p><a href="/docs/reference/api.html">CLI, HTTP API and configuration</a></p>
+    </div></div>
+  </section>
+
+  <section class="alt" aria-labelledby="refusal">
+    <div class="wrap"><div class="measure">
+      <h2 id="refusal">Why does Isolyn refuse a request instead of falling back?</h2>
+      <p>A requirement is a guarantee the caller depends on. If Isolyn ran the request on a runtime that cannot provide it, or on the host, the caller would get weaker isolation than it asked for without knowing. So when no runtime can meet a request, Isolyn refuses it before anything runs. It never retries the work on another runtime or on the host.</p>
+      <p>The refusal has a stable error code. In the Rust library it is <code>EngineError::NoEligibleRuntime</code>, which carries the decision. Over HTTP it is status 422 with this shape:</p>
+<pre tabindex="0"><code>{"error": {"code": "no_eligible_runtime",
+           "message": "..."},
+ "decision": {
+   "selected": null,
+   "candidates": [
+     {"runtime": "...", "status": "...",
+      "requirement": "..."}]}}</code></pre>
+      <p><code>requirement</code> appears only for an <code>unsupported</code> candidate. <code>isolyn run</code> prints the same document and exits with status 3, the status for every refusal. A request whose requirement contradicts the operator's is refused earlier, with <code>conflicting_requirements</code> (400).</p>
+      <p><a href="/docs/guide/troubleshooting.html">Troubleshooting refusals and errors</a></p>
+    </div></div>
+  </section>
+
+  <section aria-labelledby="outcomes">
+    <div class="wrap"><div class="measure">
+      <h2 id="outcomes">What happens when a workload fails, times out or is cancelled?</h2>
+      <p>A workload that started always ends with one of six outcomes: <code>succeeded</code>, <code>guest_failed</code>, <code>timed_out</code>, <code>cancelled</code>, <code>resource_exhausted</code> or <code>infrastructure_error</code>. Over HTTP these return status 200; <code>isolyn run</code> exits with 0 for <code>succeeded</code> and 1 for the others. The deadline includes time spent in the queue. Output beyond the limit is discarded and flagged as truncated. When the worker pool and queue are full, a request is refused at once with <code>queue_full</code>.</p>
+      <p>A result is returned only after cleanup. If cleanup cannot be confirmed, the outcome is <code>infrastructure_error</code> with error code <code>cleanup_failed</code>, and <code>original_outcome</code> keeps what happened first. The worker is retired and its slot stays charged while that engine runs. This accounting is in memory, so inspect and clean the host before restarting the engine.</p>
+      <p><a href="/docs/reference/api.html">Outcomes and error codes</a></p>
+    </div></div>
+  </section>
+
+  <section class="alt" aria-labelledby="platforms">
+    <div class="wrap"><div class="measure">
+      <h2 id="platforms">Which platforms are supported?</h2>
+      <ul>
+        <li><strong>Linux AMD64:</strong> Wasmtime and gVisor, both verified in CI. gVisor needs an operator-prepared worker.</li>
+        <li><strong>Linux ARM64:</strong> Wasmtime, verified in CI. gVisor is refused.</li>
+        <li><strong>macOS ARM64:</strong> Wasmtime, for development, built from source. Not tested in CI. gVisor is refused.</li>
+        <li><strong>Windows and macOS AMD64:</strong> untested.</li>
+      </ul>
+      <p>Building needs Rust 1.95 or later. Prebuilt archives for Linux AMD64 and ARM64 need glibc 2.34 or later.</p>
+      <p><a href="/docs/guide/compatibility.html">Platforms and compatibility</a></p>
+    </div></div>
+  </section>
+
+  <section aria-labelledby="install">
+    <div class="wrap"><div class="measure">
+      <h2 id="install">How do I install and try it?</h2>
+      <p>Install the CLI from crates.io with <code>cargo install isolyn --version 0.1.1 --locked --features cli</code>, or download a checksummed archive from the <a href="https://github.com/aamirabid-org/isolyn/releases/tag/v0.1.1">v0.1.1 release</a>. To use the library, add <code>isolyn = "=0.1.1"</code> to your <code>Cargo.toml</code>; the default features are the library only.</p>
+      <p>The <a href="/docs/guide/getting-started.html">getting started guide</a> runs a pinned echo module in a few minutes. The <a href="/docs/guide/evaluation-guide.html">hands-on evaluation guide</a> builds three workloads and exercises limits, refusal and cancellation. API reference: <a href="https://docs.rs/isolyn/0.1.1">docs.rs</a>.</p>
+    </div></div>
+  </section>
+
+  <section class="alt" aria-labelledby="benchmarks">
+    <div class="wrap"><div class="measure">
+      <h2 id="benchmarks">What do the benchmarks show?</h2>
+      <p>They measure the overhead Isolyn adds over using each runtime directly, on GitHub-hosted runners, with both paths in the same job. On the release revision, a fresh gVisor sandbox took a median of 88.8 ms through Isolyn against 87.3 ms through <code>runsc</code> directly, over 12 sandboxes each. Across 17 earlier matched runs, Isolyn's median ranged from 2.7% below to 5.8% above direct <code>runsc</code>; equivalence was not established.</p>
+      <p>They do not show that Isolyn is faster in general. nsjail, which shares the host kernel, started a fresh jail about 20 times faster than Isolyn started a fresh gVisor sandbox, and systems that reuse instances are faster too. Every figure links to its run and raw evidence, and the harnesses can be rerun.</p>
+      <p><a href="/performance/">Performance</a> · <a href="/docs/performance/benchmarks.html">Benchmark methodology</a> · <a href="/docs/performance/reproduce.html">Reproducing the benchmarks</a></p>
+    </div></div>
+  </section>
+
+  <section aria-labelledby="alternatives">
+    <div class="wrap"><div class="measure">
+      <h2 id="alternatives">How does it compare with using Wasmtime, gVisor or other tools directly?</h2>
+      <p>Isolyn uses Wasmtime and gVisor; it does not replace them. Calling either directly gives more control and avoids Isolyn's overhead, but each integration then needs its own artifact checks, limits, admission, result mapping and teardown. Isolyn provides those once, behind one contract.</p>
+      <p>Measured comparisons with Extism, nsjail and OpenSandbox, and their qualifications, are in the <a href="/docs/performance/m5-competitive.html">competitive comparison</a>. Each pair differs in isolation boundary, execution lifecycle or both, so the results compare cost and behavior under stated conditions, not security.</p>
+    </div></div>
+  </section>
+
+  <section class="alt" aria-labelledby="network">
+    <div class="wrap"><div class="measure">
+      <h2 id="network">Can a workload use the network?</h2>
+      <p>Not outside its sandbox. A Wasmtime workload gets no sockets. A gVisor workload can get a sandbox-local loopback interface if the operator opts in, and no other network. Version 0.1.1 has no network allowlist or egress policy, so a tool that needs internet access cannot be granted it.</p>
+    </div></div>
+  </section>
+
+  <section aria-labelledby="limits">
+    <div class="wrap"><div class="measure">
+      <h2 id="limits">Is it ready for production or for untrusted AI-generated code?</h2>
+      <p>No. Isolyn 0.1.1 is an experimental pre-release. It has not been independently security reviewed and is not intended for hostile multi-tenant production use or for running arbitrary AI-generated code. Its tests check named controls; they are not an audit. The Wasmtime runtime shares the host process, and the HTTP service is a loopback service without authentication. The API, configuration and result format may change in any later release.</p>
+      <p><a href="/security/">Security model and limitations</a> · <a href="/docs/guide/limitations.html">Limitations</a> · <a href="/docs/security/threat-model.html">Threat model</a></p>
+    </div></div>
+  </section>
+
+  <section class="alt" aria-labelledby="developed">
+    <div class="wrap"><div class="measure">
+      <h2 id="developed">How was Isolyn developed?</h2>
+      <p>A statement from the founder and maintainer:</p>
+      <blockquote><p>Isolyn was developed with substantial AI assistance. I directed its development, evaluated architectural decisions, and personally reviewed, tested and validated the implementation and results. The source code and supporting evidence are publicly available.</p></blockquote>
+      <p>The evidence includes the <a href="/docs/architecture/adr/README.html">architecture decisions</a>, the <a href="/docs/records/README.html">milestone records</a>, the <a href="/docs/security/security-verification.html">security verification matrix</a> and the <a href="/docs/benchmarks/README.html">raw benchmark evidence</a>. Questions are welcome in <a href="https://github.com/aamirabid-org/isolyn/discussions">GitHub Discussions</a>.</p>
+    </div></div>
+  </section>
+</main>
+<!--#footer-->
+</body>
+</html>

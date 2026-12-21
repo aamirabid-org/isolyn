@@ -93,7 +93,7 @@ frame.src = q.get("u");
 """
 
 LIGHT, DARK = 1, 0
-WEBSITE = ["/", "/architecture/", "/examples/", "/performance/", "/security/", "/404.html"]
+WEBSITE = ["/", "/architecture/", "/examples/", "/performance/", "/security/", "/faq/", "/404.html"]
 DOCS = ["/docs/", "/docs/guide/getting-started.html", "/docs/guide/limitations.html",
         "/docs/performance/benchmarks.html"]
 # name, page, width, height (None: the whole page), scheme, scripts, action, selector
@@ -119,6 +119,8 @@ CAPTURES = [
     ("performance-page-mobile-full", "/performance/", 360, None, LIGHT, True, "", ""),
     ("security-page-notice", "/security/", 1280, 900, LIGHT, True, "", ""),
     ("security-page-full", "/security/", 1280, None, DARK, True, "", ""),
+    ("faq-page-full", "/faq/", 1280, None, LIGHT, True, "", ""),
+    ("faq-page-mobile-full", "/faq/", 360, None, DARK, True, "", ""),
     ("not-found", "/404.html", 1280, 700, LIGHT, True, "", ""),
     ("docs-landing-light", "/docs/", 1280, 900, LIGHT, True, "", ""),
     ("docs-landing-dark", "/docs/", 1280, 900, DARK, True, "", ""),

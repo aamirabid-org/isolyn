@@ -1,0 +1,48 @@
+# Isolyn
+
+> A lightweight, policy-driven execution engine for short-lived WebAssembly and isolated Linux workloads. Isolyn is a Rust library, a CLI and a local HTTP service. It runs WASI Preview 1 command modules on Wasmtime, in process, and static, non-PIE Linux AMD64 executables in a fresh gVisor sandbox per execution. A request states the guarantees it needs; Isolyn selects a runtime that meets them or refuses the request with `no_eligible_runtime`. It never falls back to the host.
+
+Version 0.1.1 is an experimental pre-release, published on 2026-12-21 from commit 73255cd. It is a security maintenance release of 0.1.0 that updates Wasmtime to 48.0.12. It has not been independently security reviewed and is not intended for hostile multi-tenant production use or for running arbitrary AI-generated code. The Wasmtime runtime shares the host process. The gVisor runtime needs Linux AMD64 and an operator-prepared root worker with delegated cgroup v2. License: Apache-2.0.
+
+## Start here
+
+- [Questions and answers](https://isolyn.dev/faq/): what Isolyn is, the two runtimes, refusal, outcomes, platforms, benchmarks and limits
+- [Getting started](https://isolyn.dev/docs/guide/getting-started.html): install 0.1.1 and run a pinned module
+- [Architecture](https://isolyn.dev/architecture/): registration, selection, admission and cleanup
+
+## Reference
+
+- [Execution contract](https://isolyn.dev/docs/reference/execution-contract.html): runtime profiles, limits, requirements, outcomes and error codes
+- [CLI, HTTP API and configuration](https://isolyn.dev/docs/reference/api.html): commands, JSON schema, error codes and exit statuses
+- [gVisor runtime and operator setup](https://isolyn.dev/docs/reference/gvisor.html)
+- [Platforms and compatibility](https://isolyn.dev/docs/guide/compatibility.html)
+- [Troubleshooting](https://isolyn.dev/docs/guide/troubleshooting.html): every refusal and error message, with causes
+- [Rust API on docs.rs](https://docs.rs/isolyn/0.1.1)
+
+## Security and limits
+
+- [Security model and limitations](https://isolyn.dev/security/)
+- [Threat model](https://isolyn.dev/docs/security/threat-model.html)
+- [Security verification matrix](https://isolyn.dev/docs/security/security-verification.html): each threat mapped to its control and tests
+- [Limitations](https://isolyn.dev/docs/guide/limitations.html)
+
+## Performance
+
+- [Measured overhead and comparisons](https://isolyn.dev/performance/)
+- [Benchmark methodology and results](https://isolyn.dev/docs/performance/benchmarks.html)
+- [Competitive comparison with Extism, nsjail and OpenSandbox](https://isolyn.dev/docs/performance/m5-competitive.html)
+- [Reproducing the benchmarks](https://isolyn.dev/docs/performance/reproduce.html)
+- [Raw evidence index](https://isolyn.dev/docs/benchmarks/README.html)
+
+## Examples
+
+- [Examples overview](https://isolyn.dev/examples/)
+- [Integration examples guide](https://isolyn.dev/docs/guide/examples.html): tools for AI agents, Rust plugins and mixed-runtime backend jobs
+
+## Optional
+
+- [Source code](https://github.com/aamirabid-org/isolyn)
+- [Release v0.1.1](https://github.com/aamirabid-org/isolyn/releases/tag/v0.1.1)
+- [crates.io](https://crates.io/crates/isolyn)
+- [Architecture decisions](https://isolyn.dev/docs/architecture/adr/README.html)
+- [Roadmap](https://isolyn.dev/docs/project/roadmap.html)
