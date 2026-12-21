@@ -109,9 +109,15 @@ jobs:
     name: Release download (${{ matrix.runner }})
     runs-on: ${{ matrix.runner }}
     permissions:
+      contents: read
       attestations: read
     timeout-minutes: 10
     steps:
+      # For scripts/verify-release-provenance.sh only; Isolyn is not built.
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+          path: repo
       - name: Download from the public release, verify and run
         shell: bash
         env:
@@ -125,7 +131,16 @@ jobs:
           curl -fsSLO "$base/isolyn-$VERSION-$TARGET.tar.gz"
           curl -fsSLO "$base/SHA256SUMS"
           sha256sum -c SHA256SUMS --ignore-missing
-          gh attestation verify "isolyn-$VERSION-$TARGET.tar.gz" --repo "$REPOSITORY" --source-ref "refs/tags/v$VERSION"
+          # Provenance is bound to the commit the release tag resolves to, the
+          # repository and release.yml, not to the ref the build ran on.
+          sh repo/scripts/verify-release-provenance.sh "$REPOSITORY" "$VERSION" "isolyn-$VERSION-$TARGET.tar.gz"
+          # Negative control: a modified copy of the archive must be refused.
+          cp "isolyn-$VERSION-$TARGET.tar.gz" modified.tar.gz
+          printf 'x' >> modified.tar.gz
+          if sh repo/scripts/verify-release-provenance.sh "$REPOSITORY" "$VERSION" modified.tar.gz; then
+            echo "a modified archive passed provenance verification" >&2
+            exit 1
+          fi
           tar -xzf "isolyn-$VERSION-$TARGET.tar.gz"
           cd "isolyn-$VERSION-$TARGET"
           ./isolyn --version
@@ -190,7 +205,7 @@ jobs:
             "$(command -v isolyn)" --version
           else
             target="$(uname -m)-unknown-linux-gnu"
-            gh attestation verify "isolyn-$VERSION-$target.tar.gz" --repo "$REPOSITORY" --source-ref "refs/tags/v$VERSION"
+            sh scripts/verify-release-provenance.sh "$REPOSITORY" "$VERSION" "isolyn-$VERSION-$target.tar.gz"
             "isolyn-$VERSION-$target/isolyn" --version
           fi
           uname -srm

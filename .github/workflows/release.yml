@@ -3,6 +3,12 @@ name: Release artefacts
 # Builds a release candidate as private workflow artefacts: Linux binaries,
 # third-party notices, CycloneDX SBOMs and SHA-256 checksums. It never creates
 # a tag, a GitHub Release or a package. Publication needs owner approval (G2).
+#
+# Tag before build: dispatch it on the release tag (gh workflow run release.yml
+# --ref vX.Y.Z), which must name the version in Cargo.toml. Any other ref is
+# refused before anything is built, so the provenance names the tag as well as
+# its commit. v0.1.1 was the one exception, built on main at its tagged commit
+# (see docs/records/m7/M7_SECURITY_MAINTENANCE_0.1.1.md).
 on:
   workflow_dispatch:
 
@@ -22,6 +28,16 @@ jobs:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
           persist-credentials: false
+      - name: Require the release tag (tag before build)
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)
+          if [ "$GITHUB_REF" != "refs/tags/v$version" ]; then
+            echo "::error::release.yml runs only on tag v$version (Cargo.toml); this run is on $GITHUB_REF"
+            exit 1
+          fi
+          echo "building v$version from $GITHUB_REF at $GITHUB_SHA"
       - run: rustup toolchain install 1.100.1 --profile minimal
       - name: Install the pinned cargo-about and cargo-cyclonedx
         working-directory: ${{ runner.temp }}

@@ -43,3 +43,35 @@ Before tagging:
 - A documentation link check.
 
 Record the run IDs in the release notes. Preserve the evidence for a potential later SoftwareX submission, without a separate academic workstream.
+
+## Release procedure from 0.1.2 (tag before build)
+
+Adopted on 2026-12-21, after 0.1.1. The `v0.1.0` release above was built
+from its tag. 0.1.1 was built on `main` at `73255cd` before the tag was
+approved, so its provenance names `refs/heads/main` rather than
+`refs/tags/v0.1.1`. Both are bound to their exact commit
+([0.1.1 maintenance record](../records/m7/M7_SECURITY_MAINTENANCE_0.1.1.md)).
+From 0.1.2 onwards:
+
+1. **Release commit on `main`.** The version is set in `Cargo.toml`, the
+   Required checks pass and the native suite passes on that commit.
+2. **Tag.** With the owner's approval, an annotated tag
+   `git tag -a vX.Y.Z <commit> -m "Isolyn X.Y.Z"` is pushed. An existing
+   tag is never moved or deleted.
+3. **Build.** `gh workflow run release.yml --ref vX.Y.Z`. The workflow
+   refuses any ref other than the tag that names the `Cargo.toml` version,
+   before anything is built.
+4. **Verify the candidate:**
+   - checksums and SBOMs;
+   - `scripts/verify-release-provenance.sh` with the repository, the
+     version and each archive. It resolves the tag to its commit, following
+     annotated tags, and requires an attestation for the archive from that
+     commit, this repository, `release.yml` and a GitHub-hosted runner.
+5. **Publish:** the GitHub pre-release with the verified assets, then the
+   crate from a clean checkout of the tag, each with the owner's approval.
+   Published assets are never rebuilt or replaced.
+6. **Verify the published release:** `published.yml` with the version and
+   the crates.io checksum. It applies the same commit-based provenance check.
+
+If the candidate fails after the tag is pushed, the fix ships under the next
+patch version.
