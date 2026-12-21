@@ -2,8 +2,13 @@
 
 <!-- description: Corrective security maintenance in M7: three Wasmtime 48.0.11 advisories, their applicability to Isolyn, the update to 48.0.12, verification, the 0.1.1 release plan and its limits. -->
 
-**Status.** Prepared on 2026-12-21 (UTC) on branch
-`m7-security-wasmtime-48.0.12`, not merged. The owner approved this work on
+**Status (2026-12-21).** The owner accepted PR #32, and it was merged into
+`main` by fast-forward at `73255cd`. Native verification and the release
+candidate passed (§9). v0.1.1 is **not yet tagged or published**; that waits
+at the owner's publication gate (§10).
+
+**History.** Prepared on 2026-12-21 (UTC) on branch
+`m7-security-wasmtime-48.0.12`. The owner approved this work on
 2026-12-21 as corrective maintenance within M7. Merging, tagging and
 publication each need the owner's final approval. M8 remains unauthorized.
 
@@ -176,3 +181,74 @@ either:
 R2's records should note the advisories as a known limitation of the
 measured version. Any measurement of 0.1.1 would be a separate, new
 condition after R2.5, decided by the owner.
+
+## 9. Verification after the merge (2026-12-21)
+
+All runs below are on `main` at `73255cd`.
+
+| Run | Result |
+|---|---|
+| [50803811063](https://github.com/aamirabid-org/isolyn/actions/runs/50803811063), Linux verification (push) | Every job passed, including `cargo-deny`, `cargo-audit` and the packaged 0.1.1 crate |
+| [50803811015](https://github.com/aamirabid-org/isolyn/actions/runs/50803811015), Pages deploy | Deployed. `scripts/verify-live-site.py` first reported one documentation font as HTTP 503, which then answered 200 three times. The full rerun found 595 of 595 files identical and 0 failures |
+| [50803859477](https://github.com/aamirabid-org/isolyn/actions/runs/50803859477), native gVisor verification | 29 tests passed, 0 failed, the same count as the v0.1.0 run 48844182966. runsc `20261207.3`, Linux 7.0 on a 4-vCPU hosted runner |
+| [50805916615](https://github.com/aamirabid-org/isolyn/actions/runs/50805916615), release artefacts | Success: the 0.1.1 release candidate with build provenance (below) |
+
+The native run's matched check printed a median of 55.954 ms through Isolyn
+and 56.357 ms through `runsc` directly, over 12 fresh sandboxes each. It is
+a single run on one runner. It is not compared with any other run and claims
+no change in overhead.
+
+**Release candidate** (artifact `release-candidate-0.1.1` of run
+50805916615), verified locally:
+- All five files match `SHA256SUMS`:
+  - `isolyn-0.1.1-x86_64-unknown-linux-gnu.tar.gz`, `a8e3aeb9…58ab1`;
+  - `isolyn-0.1.1-aarch64-unknown-linux-gnu.tar.gz`, `3a40faaa…c96fb`;
+  - the two CycloneDX 1.5 SBOMs;
+  - `THIRD_PARTY_LICENSES.txt`.
+
+  With `SHA256SUMS` itself, that is the same six-asset set as v0.1.0.
+- Each archive holds `isolyn`, `LICENSE`, `README.md`, `CHANGELOG.md`,
+  `THIRD_PARTY_LICENSES.txt` and the echo example, as in 0.1.0.
+- The SBOMs name `isolyn` 0.1.1, `wasmtime` and `wasmtime-wasi` 48.0.12 and
+  `cranelift-codegen` 0.135.12. No component is 48.0.11. There are 192
+  (x86_64) and 190 (aarch64) components.
+- The workflow checked that each binary reports `isolyn 0.1.1`. The newest
+  glibc symbol version required is `GLIBC_2.34`.
+- `gh attestation verify` succeeded for both archives. The provenance names
+  `.github/workflows/release.yml` at `refs/heads/main` in this repository,
+  run 50805916615.
+
+**Kept as recorded:**
+- the intermittent local failure of
+  `gvisor::launcher::tests::failed_control_command_reports_bounded_stderr`
+  (§4); it passed in every CI run;
+- the persistent HTTP regression notice (§6).
+
+**Unchanged:** the v0.1.0 tag, release and assets, historical benchmarks,
+and the R1 records.
+
+**R2:** the owner directed that R2 keep its pinned 48.0.11 environment, with
+no mixing of versions. The advisory assessment is documented in the research
+workspace, and confirmatory execution waits for a separate research
+decision.
+
+## 10. Publication checklist (owner's gate)
+
+Each step needs the owner's approval. The release builds came from
+`73255cd`, so the tag and the crate use that commit.
+
+1. **Tag** (annotated, as for v0.1.0):
+   `git tag -a v0.1.1 73255cd -m "Isolyn 0.1.1"`, then
+   `git push origin v0.1.1`.
+2. **GitHub pre-release:** create it with the six assets of run 50805916615
+   and the release notes in §7.
+3. **crates.io** (owner, with their token): from a clean checkout of
+   `v0.1.1`, run `cargo publish --locked`, then record the `.crate` SHA-256
+   that crates.io serves.
+4. **Verify** with `published.yml`: `version=0.1.1` and that SHA-256. Its
+   crates.io install jobs take any version. Its README-commands job still
+   asserts 0.1.0 and runs examples pinned to `=0.1.0`, so it fails until
+   the follow-up documentation pull request in §5 step 6 lands. That
+   pull request also updates the website's install commands and its
+   structured data `version`, which still say 0.1.0.
+

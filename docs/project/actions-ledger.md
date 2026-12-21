@@ -383,6 +383,26 @@ All four are billed 0 ms: 68 runner minutes (50 x64, 18 ARM64).
   entered by the L4 closure pull request;
 - these 68.
 
-The run of the commit that adds this entry, and any merge runs, belong in
-the next ledger update.
+**Correction and post-merge runs (2026-12-21).** The commit that added the
+entry above (`73255cd`) was expected to run the documentation-only scope.
+It ran the full scope instead: `scripts/ci-scope.sh` classifies the whole
+pull request diff against `main`, and pull request #32 also changed code.
+That run and the runs after the fast-forward merge of pull request #32:
+
+| Run | Workflow | Commit | Event | Result | x64 min | ARM64 min |
+|---|---|---|---|---|---:|---:|
+| [50801837970](https://github.com/aamirabid-org/isolyn/actions/runs/50801837970) | Linux verification | `73255cd` | pull request #32 | success (full scope, not documentation-only as expected; every job and the gate) | 24 | 8 |
+| [50803811063](https://github.com/aamirabid-org/isolyn/actions/runs/50803811063) | Linux verification | `73255cd` | push | success (merge of pull request #32; every job) | 27 | 6 |
+| [50803811015](https://github.com/aamirabid-org/isolyn/actions/runs/50803811015) | Documentation site | `73255cd` | push | success (merge of pull request #32; deploy; live site verified, 595 of 595 files) | 2 | 0 |
+| [50803859477](https://github.com/aamirabid-org/isolyn/actions/runs/50803859477) | Native gVisor verification | `73255cd` | dispatch | success: 29 native tests passed, 0 failed, the same count as the v0.1.0 run 48844182966 | 5 | 0 |
+| [50805916615](https://github.com/aamirabid-org/isolyn/actions/runs/50805916615) | Release artefacts | `73255cd` | dispatch | success (0.1.1 release candidate with build provenance; not published) | 7 | 3 |
+
+All five are billed 0 ms: 82 runner minutes (65 x64, 17 ARM64).
+
+**M7 runner use** is 1,370 minutes, billed $0:
+- 1,288 before this correction;
+- these 82.
+
+The runs of the pull request that adds this correction, and its merge, go
+in the next ledger update.
 
