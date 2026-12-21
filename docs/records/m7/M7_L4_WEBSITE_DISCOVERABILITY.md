@@ -111,7 +111,8 @@ ranking or citation by any search engine or AI system.
   keeping both sides.
 - The new pages were moved to 0.1.1.
 - The results of the rebased head, its merge and the deployment are
-  recorded in the [L4 acceptance record](M7_L4_ACCEPTANCE.md).
+  recorded in the L4 acceptance record, which the L4 closure pull request
+  adds.
 
 ## 6. Indexing after deployment
 
