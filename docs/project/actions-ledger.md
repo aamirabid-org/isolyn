@@ -406,3 +406,27 @@ All five are billed 0 ms: 82 runner minutes (65 x64, 17 ARM64).
 The runs of the pull request that adds this correction, and its merge, go
 in the next ledger update.
 
+
+**Publication of 0.1.1 and the published-release verification
+(2026-12-21).** These are the runs of pull request #33, then the runs
+after the owner published 0.1.1, on branch `m7-0.1.1-post-release`.
+Tagging, the GitHub release and the crates.io upload used no runner time.
+
+| Run | Workflow | Commit | Event | Result | x64 min | ARM64 min |
+|---|---|---|---|---|---:|---:|
+| [50810904017](https://github.com/aamirabid-org/isolyn/actions/runs/50810904017) | Linux verification | `7bec68b` | pull request #33 | success (documentation-only scope) | 2 | 0 |
+| [50811122240](https://github.com/aamirabid-org/isolyn/actions/runs/50811122240) | Linux verification | `7bec68b` | push | success (merge of pull request #33; documentation-only scope) | 2 | 0 |
+| [50811122324](https://github.com/aamirabid-org/isolyn/actions/runs/50811122324) | Documentation site | `7bec68b` | push | success (merge of pull request #33; deploy) | 2 | 0 |
+| [50822410209](https://github.com/aamirabid-org/isolyn/actions/runs/50822410209) | Published release verification | `24af72d` | dispatch | failure: the 5 crates.io jobs passed; the 6 archive jobs refused the provenance ref `refs/heads/main` (record §12) | 22 | 6 |
+| [50822526297](https://github.com/aamirabid-org/isolyn/actions/runs/50822526297) | Documentation site | `24af72d` | dispatch | success (preview of the 0.1.1 documentation; not deployed) | 2 | 0 |
+| [50825117354](https://github.com/aamirabid-org/isolyn/actions/runs/50825117354) | Release artefacts | `080370e` | dispatch | failure, as intended: the tag-before-build guard refused a branch ref; nothing built | 1 | 0 |
+| [50825109487](https://github.com/aamirabid-org/isolyn/actions/runs/50825109487) | Published release verification | `080370e` | dispatch | success: 11 of 11, commit-based provenance for both archives | 18 | 6 |
+
+All seven are billed 0 ms: 61 runner minutes (49 x64, 12 ARM64).
+
+**M7 runner use** is 1,431 minutes, billed $0:
+- 1,370 before this entry;
+- these 61.
+
+The runs of the pull request that adds this entry, and its merge, go in the
+next ledger update.
