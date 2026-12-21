@@ -44,13 +44,13 @@ python3 examples/agent-tools/agent_demo.py --isolyn target/release/isolyn \
     --config examples/agent-tools/tools/target/wasm32-wasip1/release/isolyn.toml --check
 ```
 
-## Run it with the published 0.1.0 release
+## Run it with the published 0.1.1 release
 
 The tools still build from this directory. Isolyn itself comes from crates.io:
 
 <!-- verify: crate -->
 ```sh
-cargo install isolyn --version 0.1.0 --locked --features cli
+cargo install isolyn --version 0.1.1 --locked --features cli
 (cd examples/agent-tools/tools && cargo build --release --locked --target wasm32-wasip1)
 python3 examples/agent-tools/make-config.py examples/agent-tools/tools/target/wasm32-wasip1/release
 python3 examples/agent-tools/agent_demo.py --isolyn "$(command -v isolyn)" \
@@ -62,18 +62,18 @@ Or from the release archive for Linux AMD64 or ARM64, checked against the publis
 <!-- verify: archive -->
 ```sh
 target="$(uname -m)-unknown-linux-gnu"
-base=https://github.com/aamirabid-org/isolyn/releases/download/v0.1.0
-curl -fsSLO "$base/isolyn-0.1.0-$target.tar.gz"
+base=https://github.com/aamirabid-org/isolyn/releases/download/v0.1.1
+curl -fsSLO "$base/isolyn-0.1.1-$target.tar.gz"
 curl -fsSLO "$base/SHA256SUMS"
 sha256sum -c SHA256SUMS --ignore-missing
-tar -xzf "isolyn-0.1.0-$target.tar.gz"
+tar -xzf "isolyn-0.1.1-$target.tar.gz"
 (cd examples/agent-tools/tools && cargo build --release --locked --target wasm32-wasip1)
 python3 examples/agent-tools/make-config.py examples/agent-tools/tools/target/wasm32-wasip1/release
-python3 examples/agent-tools/agent_demo.py --isolyn "isolyn-0.1.0-$target/isolyn" \
+python3 examples/agent-tools/agent_demo.py --isolyn "isolyn-0.1.1-$target/isolyn" \
     --config examples/agent-tools/tools/target/wasm32-wasip1/release/isolyn.toml --check
 ```
 
-With the GitHub CLI you can also check the archive's build provenance: `gh attestation verify "isolyn-0.1.0-$target.tar.gz" --repo aamirabid-org/isolyn`.
+With the GitHub CLI you can also check the archive's build provenance: `gh attestation verify "isolyn-0.1.1-$target.tar.gz" --repo aamirabid-org/isolyn`.
 
 ## Execution flow
 
@@ -144,8 +144,8 @@ Hand-embedding Wasmtime gives you the sandbox. It leaves the digest checks, epoc
 
 ## What this example does not show
 
-- Running code that a model writes. Isolyn 0.1.0 runs only artifacts registered at startup.
-- Tools that need network access. 0.1.0 has no network allowlists or egress policy, so `web_search` cannot be granted.
+- Running code that a model writes. Isolyn 0.1.1 runs only artifacts registered at startup.
+- Tools that need network access. 0.1.1 has no network allowlists or egress policy, so `web_search` cannot be granted.
 - A real model or provider SDK, streaming, or a multi-step plan.
 - Native tools in a gVisor sandbox. Example [E3](../job-worker/README.md) shows the mixed configuration.
 - Authentication, multi-tenant separation, or exposure beyond loopback.

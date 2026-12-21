@@ -18,7 +18,7 @@
   "programmingLanguage": "Rust",
   "runtimePlatform": ["Linux", "macOS"],
   "license": "https://www.apache.org/licenses/LICENSE-2.0",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "image": "https://isolyn.dev/docs/assets/brand/social-preview.png"
 }
 </script>
@@ -32,7 +32,7 @@
         <p class="eyebrow">Isolyn</p>
         <h1>One interface. Multiple runtimes.</h1>
         <p class="lead">A lightweight, policy-driven execution engine for short-lived WebAssembly and isolated Linux workloads.</p>
-        <p class="status">Version 0.1.0 is an <a href="/security/">experimental pre-release</a>. It is not stable and has not been independently security reviewed.</p>
+        <p class="status">Version 0.1.1 is an <a href="/security/">experimental pre-release</a>. It is not stable and has not been independently security reviewed.</p>
         <div class="actions">
           <a class="button primary" href="/docs/guide/getting-started.html">Get started</a>
           <a class="button" href="/docs/">Documentation</a>
@@ -41,8 +41,8 @@
       </div>
       <div>
         <p class="code-title"><span>Install from crates.io and run a pinned module</span><a href="/docs/guide/getting-started.html#2b-cratesio">Full guide</a></p>
-<pre tabindex="0"><code>cargo install isolyn --version 0.1.0 --locked --features cli
-base=https://raw.githubusercontent.com/aamirabid-org/isolyn/v0.1.0/docs/api/examples
+<pre tabindex="0"><code>cargo install isolyn --version 0.1.1 --locked --features cli
+base=https://raw.githubusercontent.com/aamirabid-org/isolyn/v0.1.1/docs/api/examples
 curl -fsSLO "$base/isolyn.toml"
 curl -fsSLO "$base/echo.wasm"
 isolyn check --config isolyn.toml
@@ -132,7 +132,7 @@ printf 'hello' | isolyn run --config isolyn.toml --workload echo
     <div class="wrap">
       <div class="section-head">
         <h2 id="capabilities">What it does</h2>
-        <p>Each item below is implemented in 0.1.0. The security guarantees among them are mapped to named tests in the <a href="/docs/security/security-verification.html">security verification matrix</a>.</p>
+        <p>Each item below is implemented in 0.1.1. The security guarantees among them are mapped to named tests in the <a href="/docs/security/security-verification.html">security verification matrix</a>.</p>
       </div>
       <dl class="capabilities">
         <div><dt>Policy-driven runtime selection</dt><dd>Runtimes are tried in the operator's priority order, and the result reports why each candidate was or was not chosen.</dd></div>
@@ -163,7 +163,7 @@ printf 'hello' | isolyn run --config isolyn.toml --workload echo
         </div>
         <div class="card">
           <h3>Plugins in a Rust application</h3>
-          <p>A standalone host on <code>isolyn = "=0.1.0"</code> runs operator-approved plugins. It refuses a tampered plugin and shows limits, cancellation and bounded concurrency.</p>
+          <p>A standalone host on <code>isolyn = "=0.1.1"</code> runs operator-approved plugins. It refuses a tampered plugin and shows limits, cancellation and bounded concurrency.</p>
           <p><a href="/examples/#plugin-host">Example E2</a></p>
         </div>
         <div class="card">
@@ -207,7 +207,7 @@ printf 'hello' | isolyn run --config isolyn.toml --workload echo
     <div class="wrap">
       <div class="notice">
         <h2 id="security" style="font-size:1.3rem">Experimental pre-release</h2>
-        <p>Isolyn 0.1.0 has not been independently security reviewed and is not intended for hostile multi-tenant production use. Its tests are not an audit. The Wasmtime runtime shares the host process, and the HTTP service is a loopback service without authentication.</p>
+        <p>Isolyn 0.1.1 has not been independently security reviewed and is not intended for hostile multi-tenant production use. Its tests are not an audit. The Wasmtime runtime shares the host process, and the HTTP service is a loopback service without authentication.</p>
         <p><a href="/security/">Security model and limitations</a> · <a href="/docs/security/threat-model.html">Threat model</a> · <a href="/docs/project/SECURITY.html">Report a vulnerability</a></p>
       </div>
     </div>
@@ -221,7 +221,7 @@ printf 'hello' | isolyn run --config isolyn.toml --workload echo
       </div>
       <ul class="links">
         <li><a href="https://github.com/aamirabid-org/isolyn">GitHub repository</a></li>
-        <li><a href="https://github.com/aamirabid-org/isolyn/releases/tag/v0.1.0">Release v0.1.0</a></li>
+        <li><a href="https://github.com/aamirabid-org/isolyn/releases/tag/v0.1.1">Release v0.1.1</a></li>
         <li><a href="https://crates.io/crates/isolyn">crates.io</a></li>
         <li><a href="https://docs.rs/isolyn">API documentation on docs.rs</a></li>
         <li><a href="/docs/project/CONTRIBUTING.html">Contributing</a></li>

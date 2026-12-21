@@ -2,7 +2,7 @@
 
 <!-- description: Three Isolyn integrations verified in CI: registered tools for AI agents over HTTP, operator-approved plugins in a Rust application, and mixed WebAssembly and gVisor jobs. -->
 
-Three complete examples show Isolyn 0.1.0 in realistic integrations. Each one is a directory under [`examples/`](../../examples/README.md) with its own README covering:
+Three complete examples show Isolyn 0.1.1 in realistic integrations. Each one is a directory under [`examples/`](../../examples/README.md) with its own README covering:
 
 - architecture and prerequisites;
 - commands and expected results;
@@ -14,7 +14,7 @@ Three complete examples show Isolyn 0.1.0 in realistic integrations. Each one is
 | Aspect | [E1: agent tools](../../examples/agent-tools/README.md) | [E2: plugin host](../../examples/plugin-host/README.md) | [E3: job worker](../../examples/job-worker/README.md) |
 |---|---|---|---|
 | Scenario | An agent framework runs registered tools on untrusted input: web pages, documents, model-written patterns | A Rust application calls operator-approved plugins on untrusted documents | A queue worker runs conversion, validation and report jobs, some of which need a separate kernel boundary |
-| Interface | Loopback HTTP, Python standard library client | Rust library (`isolyn = "=0.1.0"`) | Loopback HTTP, Python standard library worker |
+| Interface | Loopback HTTP, Python standard library client | Rust library (`isolyn = "=0.1.1"`) | Loopback HTTP, Python standard library worker |
 | Runtimes | Wasmtime | Wasmtime | Wasmtime, plus gVisor in `mixed` mode |
 | Real behavior shown | Deadline expiry on a runaway pattern; truncated output; no network, files or environment for the tool; policy refusal of a tool that wants the network; clean shutdown | Tampered plugin refused; memory, deadline and output limits; fresh instance per call; cancellation; `QueueFull` at the concurrency bound; refusal of an unavailable guarantee | Runtime selection by requirement; refusal when gVisor is required but unavailable; `queue_full` backpressure with requeueing; dead-lettering by outcome; fail-closed start |
 | Simulated (labeled) | `cleanup_failed` handling | none | `cleanup_failed` handling |
@@ -50,7 +50,7 @@ CI runs the commands from each README's marked blocks exactly as written. E3's `
 | Check | Where | What it runs |
 |---|---|---|
 | Development CI, on every change to the examples or the engine | `ci.yml`, job "Matched echo (linux/amd64)" | The `dev` blocks of all three READMEs against the release build of the change. E2 runs a second time against the checkout's `src/`. E3's `mixed` configuration must refuse to start without the gVisor setup. |
-| Published release | `published.yml`, dispatched | The `crate` blocks with `cargo install isolyn --version 0.1.0`. E2 runs against `isolyn = "=0.1.0"` from crates.io, whose lockfile checksum must equal the published crate's. The `archive` blocks run on AMD64 and ARM64 with the downloaded archive, after its `SHA256SUMS` and attestation checks. |
+| Published release | `published.yml`, dispatched | The `crate` blocks with `cargo install isolyn --version 0.1.1`. E2 runs against `isolyn = "=0.1.1"` from crates.io, whose lockfile checksum must equal the published crate's. The `archive` blocks run on AMD64 and ARM64 with the downloaded archive, after its `SHA256SUMS` and attestation checks. |
 | gVisor | `gvisor-native.yml` with `example: e3`, from `main` only | E3 in `mixed` mode on a fresh hosted VM, inside a delegated systemd service. It runs once with the binary built from `main` and once with the published v0.1.0 binary. Sandbox state must be unchanged afterwards. Passed in [run 49359663789](https://github.com/aamirabid-org/isolyn/actions/runs/49359663789). |
 
 The runs and their results for L3 are in the [L3 acceptance record](../records/m7/M7_L3_ACCEPTANCE.md).
@@ -61,7 +61,7 @@ Every result an example prints was produced by Isolyn during that run, unless th
 
 ## What the examples share
 
-- **Only operator-registered artifacts.** Every workload is built before the service starts and pinned by SHA-256 in the configuration. No example runs code uploaded or generated at request time; Isolyn 0.1.0 cannot.
+- **Only operator-registered artifacts.** Every workload is built before the service starts and pinned by SHA-256 in the configuration. No example runs code uploaded or generated at request time; Isolyn 0.1.1 cannot.
 - **Requirements stated by the caller.** E1 states `network: denied` and `host_filesystem: denied` on every call. E3 states each job's guarantee. A requirement the host cannot meet is refused, never weakened.
 - **Clean shutdown checked.** The HTTP examples finish by checking `/v1/health` for zero in-flight and quarantined capacity. They then require `isolyn serve` to exit 0 after `SIGTERM`.
 

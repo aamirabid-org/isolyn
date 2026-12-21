@@ -50,11 +50,11 @@ python3 examples/job-worker/worker.py --isolyn target/release/isolyn \
     --mode portable --check
 ```
 
-## Run it with the published 0.1.0 release (portable mode)
+## Run it with the published 0.1.1 release (portable mode)
 
 <!-- verify: crate -->
 ```sh
-cargo install isolyn --version 0.1.0 --locked --features cli
+cargo install isolyn --version 0.1.1 --locked --features cli
 (cd examples/workloads && cargo build --release --locked --target wasm32-wasip1)
 python3 examples/job-worker/make-config.py portable examples/workloads/target/wasm32-wasip1/release
 python3 examples/job-worker/worker.py --isolyn "$(command -v isolyn)" \
@@ -67,14 +67,14 @@ Or from the release archive for Linux AMD64 or ARM64, checked against the publis
 <!-- verify: archive -->
 ```sh
 target="$(uname -m)-unknown-linux-gnu"
-base=https://github.com/aamirabid-org/isolyn/releases/download/v0.1.0
-curl -fsSLO "$base/isolyn-0.1.0-$target.tar.gz"
+base=https://github.com/aamirabid-org/isolyn/releases/download/v0.1.1
+curl -fsSLO "$base/isolyn-0.1.1-$target.tar.gz"
 curl -fsSLO "$base/SHA256SUMS"
 sha256sum -c SHA256SUMS --ignore-missing
-tar -xzf "isolyn-0.1.0-$target.tar.gz"
+tar -xzf "isolyn-0.1.1-$target.tar.gz"
 (cd examples/workloads && cargo build --release --locked --target wasm32-wasip1)
 python3 examples/job-worker/make-config.py portable examples/workloads/target/wasm32-wasip1/release
-python3 examples/job-worker/worker.py --isolyn "isolyn-0.1.0-$target/isolyn" \
+python3 examples/job-worker/worker.py --isolyn "isolyn-0.1.1-$target/isolyn" \
     --config examples/workloads/target/wasm32-wasip1/release/job-worker-portable.toml \
     --mode portable --check
 ```
@@ -183,7 +183,7 @@ Doing this directly means owning two lifecycles: Wasmtime instances, and `runsc`
 ## What this example does not show
 
 - A real queue (SQS, Redis, Postgres): `jobs.json` stands in for it.
-- Jobs that need network access, files or secrets. Isolyn 0.1.0 provides none of them.
+- Jobs that need network access, files or secrets. Isolyn 0.1.1 provides none of them.
 - Producing a real `cleanup_failed` (see the simulated label above), or a gVisor worker becoming `runtime_unavailable`.
 - Containers, OCI images or dynamically linked binaries. The native runtime accepts only static, non-PIE AMD64 ELF executables.
 - Scaling beyond one host.

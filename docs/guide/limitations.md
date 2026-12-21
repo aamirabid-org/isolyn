@@ -1,6 +1,6 @@
 # Limitations
 
-This page lists what Isolyn does not do, or does not do well, as of 0.1.0.
+This page lists what Isolyn does not do, or does not do well, as of 0.1.1.
 Each item links to the evidence or the design document behind it.
 
 ## Security

@@ -30,7 +30,7 @@ The application chose `max_in_flight = 2` and `max_queued = 0`: it would rather 
 ## Prerequisites
 
 - Rust 1.95 or later from rustup, with the WASI target: `rustup target add wasm32-wasip1`.
-- Network access to crates.io, to fetch `isolyn 0.1.0` and its dependencies.
+- Network access to crates.io, to fetch `isolyn 0.1.1` and its dependencies.
 - Linux or macOS. Nothing privileged.
 
 ## Run it
@@ -87,7 +87,7 @@ Doing this by hand means writing and testing the epoch deadline thread, the memo
 **What it costs** (measured, with runs)
 
 - **Per call.** On the public-runner baseline (4 vCPU AMD EPYC 9V74), a warm echo took 122.3 µs at p50 through Isolyn and 121.9 µs through direct Wasmtime. [Run 48843753880](https://github.com/aamirabid-org/isolyn/actions/runs/48843753880), [evidence](../../docs/benchmarks/m6-public-baseline-48843753880.log)
-- **Per process.** Every plugin is compiled again for every worker when the application starts, at 49–113 ms per module in a new process on hosted runners. Isolyn 0.1.0 has no persistent compilation cache. [M5 §1.4](../../docs/performance/m5-competitive.md#14-setup-and-compilation)
+- **Per process.** Every plugin is compiled again for every worker when the application starts, at 49–113 ms per module in a new process on hosted runners. Isolyn 0.1.1 has no persistent compilation cache. [M5 §1.4](../../docs/performance/m5-competitive.md#14-setup-and-compilation)
 - **Tails.** Echo p95 was around 1 ms, against 0.21–0.36 ms for Extism's fresh plugin. [M5 §1.3](../../docs/performance/m5-competitive.md#13-tails-an-isolyn-weakness)
 - **Binary size and build time.** Isolyn brings Wasmtime and Cranelift with it. The first release build takes a few minutes.
 

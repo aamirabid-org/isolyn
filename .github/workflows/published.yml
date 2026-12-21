@@ -10,7 +10,7 @@ on:
       version:
         description: Published version to verify, without the leading v
         required: true
-        default: '0.1.0'
+        default: '0.1.1'
       crate_sha256:
         description: Expected SHA-256 of the .crate file downloaded from crates.io
         required: true
@@ -169,7 +169,7 @@ jobs:
         run: |
           set -euo pipefail
           # The READMEs name this version.
-          test "$VERSION" = 0.1.0
+          test "$VERSION" = 0.1.1
           # The getting-started guide first, timed from a clean runner.
           python3 scripts/readme-commands.py docs/guide/getting-started.md "$SOURCE" > "$RUNNER_TEMP/getting-started.sh"
           SECONDS=0
@@ -182,7 +182,7 @@ jobs:
           if [ "$SOURCE" = crate ]; then
             crate=$(ls "$HOME"/.cargo/registry/cache/*/isolyn-"$VERSION".crate)
             echo "$CRATE_SHA256  $crate" | sha256sum -c
-            # E2 depends on isolyn = "=0.1.0"; its lockfile pins the same checksum.
+            # E2 depends on isolyn = "=0.1.1"; its lockfile pins the same checksum.
             locked=$(grep -A3 '^name = "isolyn"$' examples/plugin-host/Cargo.lock)
             grep -qx "checksum = \"$CRATE_SHA256\"" <<< "$locked"
             python3 scripts/readme-commands.py examples/plugin-host/README.md dev > "$RUNNER_TEMP/plugin-host.sh"

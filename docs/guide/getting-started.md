@@ -1,6 +1,6 @@
 # Getting started
 
-This page takes you from nothing to a first execution with Isolyn 0.1.0 in a few minutes. You install the published release, run a pinned WebAssembly workload from the CLI and over HTTP, and read the result. It then points you to the [integration examples](examples.md) and the [hands-on evaluation guide](evaluation-guide.md).
+This page takes you from nothing to a first execution with Isolyn 0.1.1 in a few minutes. You install the published release, run a pinned WebAssembly workload from the CLI and over HTTP, and read the result. It then points you to the [integration examples](examples.md) and the [hands-on evaluation guide](evaluation-guide.md).
 
 > **Experimental.** Isolyn has not been independently security reviewed and is not intended for hostile multi-tenant production use. The Wasmtime runtime shares the host process, and gVisor needs a prepared Linux AMD64 worker. Read the [limitations](limitations.md) and the [threat model](../security/threat-model.md) before relying on it.
 
@@ -21,29 +21,29 @@ The archive contains the binary, a pinned example configuration and its `echo.wa
 <!-- verify: archive -->
 ```sh
 target="$(uname -m)-unknown-linux-gnu"
-base=https://github.com/aamirabid-org/isolyn/releases/download/v0.1.0
-curl -fsSLO "$base/isolyn-0.1.0-$target.tar.gz"
+base=https://github.com/aamirabid-org/isolyn/releases/download/v0.1.1
+curl -fsSLO "$base/isolyn-0.1.1-$target.tar.gz"
 curl -fsSLO "$base/SHA256SUMS"
 sha256sum -c SHA256SUMS --ignore-missing
-tar -xzf "isolyn-0.1.0-$target.tar.gz"
-cd "isolyn-0.1.0-$target"
+tar -xzf "isolyn-0.1.1-$target.tar.gz"
+cd "isolyn-0.1.1-$target"
 ./isolyn --version
 ./isolyn check --config examples/isolyn.toml
 printf 'hello' | ./isolyn run --config examples/isolyn.toml --workload echo
 ```
 
-`sha256sum -c` must print `OK` for the archive. Each archive also has a build provenance attestation, which the GitHub CLI can check: `gh attestation verify "isolyn-0.1.0-$target.tar.gz" --repo aamirabid-org/isolyn`. The SHA-256 of every release file is recorded in the [M6 acceptance report](../records/m6/M6_ACCEPTANCE.md).
+`sha256sum -c` must print `OK` for the archive. Each archive also has a build provenance attestation, which the GitHub CLI can check: `gh attestation verify "isolyn-0.1.1-$target.tar.gz" --repo aamirabid-org/isolyn`. The SHA-256 of every release file is recorded in the [0.1.1 maintenance record](../records/m7/M7_SECURITY_MAINTENANCE_0.1.1.md).
 
 ## 2b. crates.io
 
-The binary is behind the `cli` feature. The first build compiles Wasmtime and takes a few minutes. The example configuration and `echo.wasm` come from the repository at the `v0.1.0` tag. The configuration pins `echo.wasm` by digest, so a different file is refused.
+The binary is behind the `cli` feature. The first build compiles Wasmtime and takes a few minutes. The example configuration and `echo.wasm` come from the repository at the `v0.1.1` tag. The configuration pins `echo.wasm` by digest, so a different file is refused.
 
 <!-- verify: crate -->
 ```sh
-cargo install isolyn --version 0.1.0 --locked --features cli
+cargo install isolyn --version 0.1.1 --locked --features cli
 isolyn --version
 mkdir -p isolyn-start && cd isolyn-start
-base=https://raw.githubusercontent.com/aamirabid-org/isolyn/v0.1.0/docs/api/examples
+base=https://raw.githubusercontent.com/aamirabid-org/isolyn/v0.1.1/docs/api/examples
 curl -fsSLO "$base/isolyn.toml"
 curl -fsSLO "$base/echo.wasm"
 isolyn check --config isolyn.toml
@@ -107,10 +107,10 @@ The response has the same shape as the `isolyn run` result. Stop the service wit
 In a Rust application, depend on the library without the `cli` feature:
 
 ```sh
-cargo add isolyn@=0.1.0
+cargo add isolyn@=0.1.1
 ```
 
-The managed engine takes registered, digest-pinned artifacts, a policy and a bounded worker pool. It returns the same outcomes as the CLI. [`examples/embed.rs`](../../examples/embed.rs) is a short program. Example [E2](../../examples/plugin-host/README.md) is a complete plugin host with its own lockfile. The full API is on [docs.rs](https://docs.rs/isolyn/0.1.0).
+The managed engine takes registered, digest-pinned artifacts, a policy and a bounded worker pool. It returns the same outcomes as the CLI. [`examples/embed.rs`](../../examples/embed.rs) is a short program. Example [E2](../../examples/plugin-host/README.md) is a complete plugin host with its own lockfile. The full API is on [docs.rs](https://docs.rs/isolyn/0.1.1).
 
 ## 6. Run your own workload
 

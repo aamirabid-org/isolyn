@@ -9,7 +9,7 @@ Isolyn follows [Semantic Versioning](https://semver.org/) for 0.x releases:
 The HTTP contract is versioned separately, as `/v1` with its published JSON
 schema.
 
-## 0.1.1 (unreleased)
+## 0.1.1
 
 A security maintenance release. It updates Wasmtime and changes nothing
 else in Isolyn's code, configuration, contract or results. It is still an

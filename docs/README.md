@@ -6,7 +6,7 @@ To try Isolyn, start with [getting started](guide/getting-started.md), then the 
 
 ## Using Isolyn
 
-- [Getting started](guide/getting-started.md): install the published 0.1.0 release and run a first workload from the CLI and over HTTP.
+- [Getting started](guide/getting-started.md): install the published 0.1.1 release and run a first workload from the CLI and over HTTP.
 - [Integration examples](guide/examples.md): agent tools (E1), a Rust plugin host (E2), and a job worker on WebAssembly and gVisor (E3), each verified in CI.
 - [Troubleshooting](guide/troubleshooting.md): real error messages and what to do about each error code.
 - [Hands-on evaluation guide](guide/evaluation-guide.md): build, configure and call Isolyn from the CLI, HTTP, Python, Node.js and Rust.

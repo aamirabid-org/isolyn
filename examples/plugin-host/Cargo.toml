@@ -7,4 +7,4 @@ publish = false
 
 # The published crate, pinned exactly. Cargo.lock pins everything it pulls in.
 [dependencies]
-isolyn = "=0.1.0"
+isolyn = "=0.1.1"

@@ -78,7 +78,7 @@ The charged slots are held in the engine's memory. A restarted engine starts wit
 
 ## Building and installing
 
-- **`cargo install isolyn` builds no binary.** The binary needs the `cli` feature: `cargo install isolyn --version 0.1.0 --locked --features cli`.
+- **`cargo install isolyn` builds no binary.** The binary needs the `cli` feature: `cargo install isolyn --version 0.1.1 --locked --features cli`.
 - **The first build takes minutes.** It compiles Wasmtime and Cranelift. That is expected.
 - **Rust too old.** Isolyn needs Rust 1.95 or later (`rust-version`). Update with `rustup update stable`.
 - **The archive does not run.** The Linux archives need glibc 2.34 or later. They were verified on Ubuntu 22.04 and 24.04, on AMD64 and ARM64. On other distributions, install from crates.io. See [platforms and compatibility](compatibility.md).

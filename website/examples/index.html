@@ -32,7 +32,7 @@
 
       <h3 id="cli">Command line</h3>
       <p class="code-title"><span>From the getting-started guide, run in CI against the published crate</span><a href="/docs/guide/getting-started.html#2b-cratesio">Source</a></p>
-<pre tabindex="0"><code>cargo install isolyn --version 0.1.0 --locked --features cli
+<pre tabindex="0"><code>cargo install isolyn --version 0.1.1 --locked --features cli
 isolyn check --config isolyn.toml
 printf 'hello' | isolyn run --config isolyn.toml --workload echo
 <span class="c"># exit status 0 for succeeded, 1 for another outcome,
@@ -66,7 +66,7 @@ for (name, _, digest) in &amp;artifacts {
     };
     engine.register_workload(name, &amp;[variant])?;
 }</code></pre>
-      <p class="small muted">The API reference for 0.1.0 is on <a href="https://docs.rs/isolyn/0.1.0/isolyn/">docs.rs</a>.</p>
+      <p class="small muted">The API reference for 0.1.1 is on <a href="https://docs.rs/isolyn/0.1.1/isolyn/">docs.rs</a>.</p>
     </div>
   </section>
 
@@ -85,7 +85,7 @@ for (name, _, digest) in &amp;artifacts {
         </div>
         <div class="card" id="plugin-host">
           <h3>E2: Plugins in a Rust application</h3>
-          <p>A standalone Cargo project on <code>isolyn = "=0.1.0"</code> runs operator-approved WASI plugins through the library.</p>
+          <p>A standalone Cargo project on <code>isolyn = "=0.1.1"</code> runs operator-approved WASI plugins through the library.</p>
           <p class="small muted">Observed: a tampered plugin refused by digest, a fresh instance per call, memory, deadline and output limits, cancellation, refusal at the concurrency bound, and refusal of a guarantee the host cannot provide.</p>
           <p><a href="https://github.com/aamirabid-org/isolyn/tree/main/examples/plugin-host">examples/plugin-host</a></p>
         </div>

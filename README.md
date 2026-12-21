@@ -101,14 +101,14 @@ sent to that runtime.
 
 ## Examples
 
-Three complete integrations run in CI against the published 0.1.0 release.
+Three complete integrations run in CI against the published 0.1.1 release.
 Each README explains the problem, the commands, the expected results and what
 the example does not show.
 
 | Example | What it shows | Interface and runtime |
 |---|---|---|
 | [E1: tools for AI agents](examples/agent-tools/README.md) | An agent loop calls operator-registered tools on untrusted input, with deadlines, output limits and a policy refusal for a tool that asks for the network. It does not run code that a model writes. | Local HTTP API with a Python client; Wasmtime |
-| [E2: plugins in a Rust application](examples/plugin-host/README.md) | A Rust host runs operator-approved plugins on untrusted documents. It refuses a tampered plugin and shows limits, cancellation and bounded concurrency. | Rust library (`isolyn = "=0.1.0"`); Wasmtime |
+| [E2: plugins in a Rust application](examples/plugin-host/README.md) | A Rust host runs operator-approved plugins on untrusted documents. It refuses a tampered plugin and shows limits, cancellation and bounded concurrency. | Rust library (`isolyn = "=0.1.1"`); Wasmtime |
 | [E3: mixed-runtime backend jobs](examples/job-worker/README.md) | A queue worker runs WebAssembly and native Linux jobs through one service, chooses the runtime by requirement and requeues on `queue_full`. | Local HTTP API with a Python worker; Wasmtime, plus gVisor on a prepared host |
 
 The [integration examples guide](docs/guide/examples.md) compares them and
@@ -140,7 +140,7 @@ minutes.
 ```sh
 cargo install isolyn --version 0.1.1 --locked --features cli
 mkdir -p isolyn-start && cd isolyn-start
-base=https://raw.githubusercontent.com/aamirabid-org/isolyn/v0.1.0/docs/api/examples
+base=https://raw.githubusercontent.com/aamirabid-org/isolyn/v0.1.1/docs/api/examples
 curl -fsSLO "$base/isolyn.toml"
 curl -fsSLO "$base/echo.wasm"
 isolyn check --config isolyn.toml
@@ -270,7 +270,7 @@ pre-release published as 0.1.0 on 2026-12-11. It updates Wasmtime from
 48.0.11 to 48.0.12 for three upstream advisories and changes nothing else in
 the engine. **Use 0.1.1 instead of 0.1.0:** `cargo audit` reports 0.1.0 as
 vulnerable, and its exact Wasmtime pin cannot be updated by a lockfile
-change. The [changelog](CHANGELOG.md#011-unreleased) gives each advisory and
+change. The [changelog](CHANGELOG.md#011) gives each advisory and
 its applicability. Releases are on [crates.io](https://crates.io/crates/isolyn)
 and as [release archives](https://github.com/aamirabid-org/isolyn/releases).
 Everything described above is implemented in 0.1.1. The `main` branch
