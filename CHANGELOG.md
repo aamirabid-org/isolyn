@@ -9,9 +9,35 @@ Isolyn follows [Semantic Versioning](https://semver.org/) for 0.x releases:
 The HTTP contract is versioned separately, as `/v1` with its published JSON
 schema.
 
-## Unreleased
+## 0.1.1 (unreleased)
 
-Documentation only; no code or behavior change.
+A security maintenance release. It updates Wasmtime and changes nothing
+else in Isolyn's code, configuration, contract or results. It is still an
+experimental pre-release, not independently security reviewed and not
+intended for hostile multi-tenant production use.
+
+### Security
+
+- **Wasmtime 48.0.11 to 48.0.12**, with `wasmtime-wasi` and the crates they
+  depend on (Cranelift 0.135.12, Pulley and Wiggle 48.0.12). No other
+  dependency changed. On 2026-12-17, Wasmtime published three advisories
+  against 48.0.11, all fixed in 48.0.12:
+
+  | Advisory | Severity (upstream) | Affects | Isolyn 0.1.0 |
+  |---|---|---|---|
+  | [GHSA-gcf4-4grr-pjg8](https://github.com/bytecodealliance/wasmtime/security/advisories/GHSA-gcf4-4grr-pjg8), RUSTSEC-2026-0691: nested Wasm entry on an async fiber gets a fresh stack limit | Medium | Component model guests on async fibers with a raised `max_wasm_stack` | Not affected under its stated conditions: Isolyn disables the component model and calls Wasmtime synchronously |
+  | [GHSA-pjcp-54pf-p75p](https://github.com/bytecodealliance/wasmtime/security/advisories/GHSA-pjcp-54pf-p75p), RUSTSEC-2026-0692: Winch `table.copy`, `table.fill` and `table.init` desynchronise the stack pointer | High | The Winch compiler only | Not affected: Isolyn builds Wasmtime with the Cranelift compiler only, so Winch is not compiled in |
+  | [GHSA-2fwf-9c8x-wc25](https://github.com/bytecodealliance/wasmtime/security/advisories/GHSA-2fwf-9c8x-wc25), RUSTSEC-2026-0693: GC on another thread misses Wasm stack roots | Low | Host functions that move their `Caller` or `Store` to another thread during a call | Not affected under its stated conditions: Isolyn's host functions are the WASI Preview 1 synchronous bindings, and each store stays on the thread that runs the execution |
+
+  The applicability assessment comes from reading Isolyn's source and
+  configuration against each advisory's stated conditions. It was not
+  tested with an exploit. Update anyway: `cargo audit` and `cargo deny`
+  report 0.1.0 as vulnerable, and 0.1.0 pins `wasmtime = "=48.0.11"`, so
+  no lockfile update can move it to the fixed version.
+
+### Documentation
+
+No code or behavior change.
 
 - Cleanup failure: the documentation now says plainly that admission and
   quarantine accounting live in the running engine's memory, and that a

@@ -23,7 +23,7 @@ isolated Linux workloads.
 [Releases](https://github.com/aamirabid-org/isolyn/releases) ·
 [Benchmarks](https://isolyn.dev/performance/)
 
-> **Experimental.** Isolyn 0.1.0 is a pre-release. It has not been
+> **Experimental.** Isolyn 0.1.1 is a pre-release. It has not been
 > independently security reviewed and is not intended for hostile multi-tenant
 > production use. Read the [limitations](docs/guide/limitations.md) and the
 > [threat model](docs/security/threat-model.md) before relying on it.
@@ -122,23 +122,23 @@ workloads and calls them from the CLI, HTTP, Python, Node.js and Rust.
 | Method | Platforms | Notes |
 |---|---|---|
 | [Release archive](docs/guide/getting-started.md#2a-release-archive-linux) | Linux AMD64 and ARM64, glibc 2.34 or later | The binary and an example configuration. Each release has SHA-256 checksums, SBOMs and build provenance attestations ([verifying a release](docs/guide/compatibility.md#prebuilt-binaries)). |
-| `cargo install isolyn --version 0.1.0 --locked --features cli` | Linux, macOS | Builds locally with Rust 1.95 or later. The `cli` feature adds the binary. |
-| `cargo add isolyn@=0.1.0` | Linux, macOS | The Rust library. |
-| From source | Linux, macOS | `cargo build --release --locked --features cli` builds the current `main` branch, which may differ from 0.1.0. |
+| `cargo install isolyn --version 0.1.1 --locked --features cli` | Linux, macOS | Builds locally with Rust 1.95 or later. The `cli` feature adds the binary. |
+| `cargo add isolyn@=0.1.1` | Linux, macOS | The Rust library. |
+| From source | Linux, macOS | `cargo build --release --locked --features cli` builds the current `main` branch, which may differ from 0.1.1. |
 
 There is no macOS binary. On macOS, install from crates.io; Wasmtime works
 there and gVisor is refused.
 
 ## Quick start
 
-These commands install 0.1.0 from crates.io and run the example WebAssembly
+These commands install 0.1.1 from crates.io and run the example WebAssembly
 module. They are the commands in
 [getting started](docs/guide/getting-started.md#2b-cratesio), which CI runs
 against the published crate. The first build compiles Wasmtime and takes a few
 minutes.
 
 ```sh
-cargo install isolyn --version 0.1.0 --locked --features cli
+cargo install isolyn --version 0.1.1 --locked --features cli
 mkdir -p isolyn-start && cd isolyn-start
 base=https://raw.githubusercontent.com/aamirabid-org/isolyn/v0.1.0/docs/api/examples
 curl -fsSLO "$base/isolyn.toml"
@@ -188,7 +188,7 @@ time ranged from 2.7% below to 5.8% above direct runsc. These runs covered
 different development revisions and execution environments. Statistical
 equivalence was not established. The local HTTP service added a median of 113 µs per request over the
 library. A new process compiles each WebAssembly module again, at 49 to 113 ms
-per module on hosted runners, because 0.1.0 has no persistent compilation
+per module on hosted runners, because 0.1.1 has no persistent compilation
 cache.
 
 Against other systems, measured in three sessions each on hosted runners,
@@ -265,10 +265,15 @@ Everything else, including the development records, is listed in the
 
 ## Project status
 
-Isolyn 0.1.0 was published on 2026-12-11 as an experimental pre-release, on
-[crates.io](https://crates.io/crates/isolyn) and as
-[release archives](https://github.com/aamirabid-org/isolyn/releases/tag/v0.1.0).
-Everything described above is implemented in that release. The `main` branch
+Isolyn 0.1.1 is a security maintenance release of the experimental
+pre-release published as 0.1.0 on 2026-12-11. It updates Wasmtime from
+48.0.11 to 48.0.12 for three upstream advisories and changes nothing else in
+the engine. **Use 0.1.1 instead of 0.1.0:** `cargo audit` reports 0.1.0 as
+vulnerable, and its exact Wasmtime pin cannot be updated by a lockfile
+change. The [changelog](CHANGELOG.md#011-unreleased) gives each advisory and
+its applicability. Releases are on [crates.io](https://crates.io/crates/isolyn)
+and as [release archives](https://github.com/aamirabid-org/isolyn/releases).
+Everything described above is implemented in 0.1.1. The `main` branch
 has since added documentation, examples and the website, with no change to the
 engine. Isolyn is pre-1.0, so a 0.y release may change the Rust API; changes
 are recorded in the [changelog](CHANGELOG.md).

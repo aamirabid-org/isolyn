@@ -1,6 +1,6 @@
 [package]
 name = "isolyn"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.95"
 license = "Apache-2.0"
@@ -36,8 +36,8 @@ hyper = { version = "1", default-features = false, features = ["http1", "server"
 hyper-util = { version = "0.1", default-features = false, features = ["tokio"], optional = true }
 serde = { version = "1", features = ["derive"], optional = true }
 toml = { version = "0.9", default-features = false, features = ["parse", "serde", "std"], optional = true }
-wasmtime = { version = "=48.0.11", default-features = false, features = ["call-hook", "cranelift"] }
-wasmtime-wasi = { version = "=48.0.11", default-features = false, features = ["p1"] }
+wasmtime = { version = "=48.0.12", default-features = false, features = ["call-hook", "cranelift"] }
+wasmtime-wasi = { version = "=48.0.12", default-features = false, features = ["p1"] }
 
 serde_json = { version = "1", optional = true }
 
