@@ -162,3 +162,55 @@ separate groups. None of them is counted as adoption:
 - **Referrals:** GitHub traffic referrers. The site has no analytics.
 - **Genuine engagement:** questions, reported trials, integrations and
   repeat usage, classified as in the adoption record.
+
+## 8. Search appearance (2026-12-22)
+
+The owner asked for a focused review of how isolyn.dev can appear in
+Google: site name, favicon, description, sitelinks and images. The review
+followed Google Search Central's guidance on site names, favicons,
+sitelinks and the robots meta tag, and compared against one reference site.
+
+**Already in place, no change:**
+- **Favicons:** SVG and ICO (16, 32, 48, 64 px; Google asks for a square
+  multiple of 48 px), linked from every page and fetchable by Googlebot.
+- **Site name:** WebSite structured data on the home page names the site
+  "Isolyn" at `https://isolyn.dev/`, consistent with `og:site_name` and
+  every title.
+- **Pages:** all 64 indexable pages have:
+  - unique titles and descriptions, with no generic or repeated titles;
+  - self-canonical URLs, all in the sitemap;
+  - exactly one H1;
+  - Open Graph metadata with a 1280 × 640 image.
+- **Links:** every target page (Getting started, Documentation,
+  Performance, Security, Examples, FAQ) is linked from the home page with
+  descriptive anchor text.
+
+**Changed** (pull request, after validation):
+- **Image previews:** `<meta name="robots" content="max-image-preview:large">`
+  on every indexable page. It allows large image previews; `check-site.py`
+  now requires it. Noindex pages are unchanged.
+- **Navigation:** "Get started" in the main navigation, linking the
+  existing getting-started guide. It was the only target page not in the
+  navigation.
+- **Descriptions:** the questions and security pages, two target pages,
+  were shortened to 145 and 154 characters, with the same content.
+
+**Not changed, and why:**
+- **Breadcrumb markup:** the site is two levels deep, and Google already
+  derives the displayed path from the URL.
+- **Organization markup:** there is no organization behind the project to
+  describe.
+- **`twitter:image`:** X falls back to `og:image`.
+- **Keywords meta:** search engines ignore it.
+- **Separate landing pages and extra content:** not created.
+
+**What markup cannot do:**
+- Sitelinks are chosen automatically by Google, and there is no markup for
+  them.
+- Site names and favicons appear once Google has recrawled the home page.
+- The bare query `isolyn` is shared with two unrelated products, so a
+  branded result for it depends on Google associating the name with this
+  site.
+
+Nothing here guarantees sitelinks, rankings or an AI Overview. The baseline
+of 2026-12-22 and later observations are kept with the L5 snapshots.

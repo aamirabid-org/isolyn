@@ -36,6 +36,9 @@ INVENTORY = os.path.join(ROOT, "docs", "records", "m7", "L2_URL_INVENTORY.txt")
 SITE = "https://isolyn.dev"
 IMAGE = SITE + "/docs/assets/brand/social-preview.png"
 IMAGE_ALT = "Isolyn logo and the tagline One interface. Multiple runtimes."
+# Lets search engines show a large image preview of an indexable page
+# (Google Search Central, robots meta tag max-image-preview).
+PREVIEW = '<meta name="robots" content="max-image-preview:large">'
 # mdBook pages that are not documents in their own right. toc.html, the
 # sidebar frame for readers without JavaScript, is already noindex and is
 # left as mdBook writes it.
@@ -128,7 +131,7 @@ def website_pages(out):
                 '<link rel="apple-touch-icon" href="/docs/assets/brand/icon-light.png">',
                 '<link rel="stylesheet" href="/assets/site/site.css">',
                 social(title, description, url or SITE + path),
-            ])
+            ] + ([] if noindex else [PREVIEW]))
             nav = header
             current = f'<a href="{path}">'
             if path != "/404.html":
@@ -196,7 +199,7 @@ def docs_pages(book, out):
             if relative in NOINDEX_DOCS:
                 extra = '<meta name="robots" content="noindex">\n' + extra
             else:
-                extra = f'<link rel="canonical" href="{url}">\n' + extra
+                extra = f'<link rel="canonical" href="{url}">\n{PREVIEW}\n' + extra
                 if url not in pages:
                     pages.append(url)
             text = text.replace("<!-- Custom HTML head -->", "<!-- Custom HTML head -->\n" + extra, 1)

@@ -113,6 +113,8 @@ def main():
                     errors.append(f"{relative}: no {prop}")
             if '<meta name="twitter:card" content="summary_large_image">' not in text:
                 errors.append(f"{relative}: no twitter:card summary_large_image")
+            if '<meta name="robots" content="max-image-preview:large">' not in text:
+                errors.append(f"{relative}: no robots max-image-preview:large")
             image = find(r'<meta property="og:image" content="(.*?)">', text) or ""
             if image.startswith(SITE) and not os.path.isfile(local(site, image[len(SITE):])):
                 errors.append(f"{relative}: Open Graph image {image} is not in the site")
