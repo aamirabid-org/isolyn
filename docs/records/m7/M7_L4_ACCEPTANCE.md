@@ -188,6 +188,13 @@ execution is on hold until the owner's research decision.
 - the security maintenance and 0.1.1 publication runs;
 - the website discoverability runs.
 
-The runs of the closure pull request are added with the next ledger update. There is
+The closure pull request #36 was merged by fast-forward at `664d7a1` on
+2026-12-22 after Required checks 51048195396 passed. The post-merge runs
+51050576639 (Linux verification) and 51050577135 (deploy) passed, and
+`verify-live-site.py` found 602 of 602 files identical to the deployed
+artifact, with 0 failures. The labels `benchmark reproduction` and `usage
+report` were created before the pull request, and both issue forms are on
+`main`. Its three runs used 73 minutes, bringing **M7 runner use at the L4
+closure** to 1,723 minutes, billed $0 (ledger). There is
 no new spending. Publication of 0.1.1 to crates.io and GitHub used no runner
 time.

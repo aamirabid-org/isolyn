@@ -475,4 +475,14 @@ These 4 add 72 minutes (55 x64, 17 ARM64), billed 0 ms.
 - 147 for pull requests #25, #34 and #31 and the scheduled run;
 - 72 for pull request #35.
 
-The runs of the closure pull request go in the next ledger update.
+**Closure pull request #36** (`664d7a1`, merged by fast-forward on 2026-12-22):
+
+| Run | Workflow | Commit | Event | Result | x64 min | ARM64 min |
+|---|---|---|---|---|---:|---:|
+| [51048195396](https://github.com/aamirabid-org/isolyn/actions/runs/51048195396) | Linux verification | `664d7a1` | pull request #36 | success (full scope; Required checks) | 28 | 9 |
+| [51050576639](https://github.com/aamirabid-org/isolyn/actions/runs/51050576639) | Linux verification | `664d7a1` | push | success (merge of PR #36) | 26 | 8 |
+| [51050577135](https://github.com/aamirabid-org/isolyn/actions/runs/51050577135) | Documentation site | `664d7a1` | push | success (deploy; live site 602 of 602 files, 0 failures) | 2 | 0 |
+
+These 3 add 73 minutes (56 x64, 17 ARM64), billed $0. **M7 runner use** is
+1,723 minutes, billed $0, at the L4 closure. The runs of this ledger update
+go in the first L5 ledger update.
