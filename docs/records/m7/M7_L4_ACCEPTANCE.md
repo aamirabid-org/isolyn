@@ -25,6 +25,7 @@ summarizes them and links to the public artifacts.
 | 2026-12-21 | Owner accepted PR #32 and approved the merge, native and release verification, and the tag and GitHub pre-release. The owner published the crate to crates.io personally |
 | 2026-12-21 | Owner approved commit-based provenance verification (option 1) and tag before build for future releases ([record §12, §13](M7_SECURITY_MAINTENANCE_0.1.1.md#12-provenance-v010-tag-build-and-v011-main-build)) |
 | 2026-12-21 | Owner completed the Google Search Console and Bing Webmaster Tools submission steps (owner's statement; indexing not yet confirmed). The owner directed recording of the third-party Origin Tech listing as discoverability evidence ([adoption record](ADOPTION.md)), approved A2 as ready for publication (URL to follow), and set the remaining closure steps |
+| 2026-12-22 | Owner requested a search appearance review, then approved pull request #35: large image previews, "Get started" in the navigation and two shorter descriptions. It is the final website discoverability change in L4, unless a verified defect appears ([record §8](M7_L4_WEBSITE_DISCOVERABILITY.md#8-search-appearance-2026-12-22)) |
 | 2026-12-18 | Owner confirmed the external publications (§4). Acknowledged deviations D-1 to D-4 (§2). Approved the two issue templates and labels for local preparation, keeping M7 criterion 5. Accepted the 2026-12-18 catch-up snapshot with its actual timestamp |
 
 ## 2. Deviations from the plan, acknowledged by the owner on 2026-12-18
@@ -117,8 +118,26 @@ D-F are:
 | D-E Search Console sitemap submitted; Bing done or declined | Met on the owner's statement of 2026-12-21. Indexing is not confirmed; it is recorded from the owner's exports in L5. After deployment, the owner requested indexing for `/` and `/faq/` (2026-12-21) |
 | D-F no claim beyond the published release's documentation | Met. The pages name 0.1.1, keep the experimental and not-independently-reviewed notice, and no `0.1.0` remains on `/faq/` |
 
-Rankings, citations and traffic are observed in L5, not required for
-closure.
+**Search appearance, 2026-12-22:** pull request #35 was merged at
+`f0e6387` (Required checks 51028412153) and deployed (51031771436).
+Production checks:
+- `verify-live-site.py`: 598 of 598 files, 0 failures.
+- As Googlebot:
+  - the SVG and ICO favicons and the social preview image return 200;
+  - the WebSite node names "Isolyn";
+  - the seven target pages carry `max-image-preview:large`, a
+    self-canonical URL, a sitemap entry, `og:site_name` "Isolyn" and one
+    H1;
+  - each target page is in the main navigation and linked from the home
+    page.
+- Screenshots at 1280 and 500 px.
+
+The search appearance baseline is kept with the evidence:
+- the bare query `isolyn` is shared with unrelated products;
+- Google screenshots are captured by the owner.
+
+Rankings, citations, sitelinks and traffic are observed in L5, not required
+for closure.
 
 ## 4. Public artifacts
 
@@ -160,7 +179,7 @@ execution is on hold until the owner's research decision.
 
 ## 6. Resources
 
-**M7 runner use:** 1,578 minutes, billed $0, as of 2026-12-21
+**M7 runner use:** 1,650 minutes, billed $0, as of 2026-12-22
 ([actions ledger](../../project/actions-ledger.md)). That figure includes:
 - the 6 minutes deferred from closure PR #25;
 - the security maintenance and 0.1.1 publication runs;

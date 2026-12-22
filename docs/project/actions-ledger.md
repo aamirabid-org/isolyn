@@ -459,8 +459,20 @@ request #31 with its merge:**
 
 All 13 runs are billed 0 ms: 147 runner minutes (117 x64, 30 ARM64).
 
-**M7 runner use** is 1,578 minutes, billed $0:
+**Search appearance, pull request #35 (2026-12-22):**
+
+| Run | Workflow | Commit | Event | Result | x64 min | ARM64 min |
+|---|---|---|---|---|---:|---:|
+| [51028407190](https://github.com/aamirabid-org/isolyn/actions/runs/51028407190) | Documentation site | `f0e6387` | dispatch | success (preview: lychee 0 errors, check-site with the image-preview rule, 0 of 44 widths overflow, 8 accepted axe-core findings) | 2 | 0 |
+| [51028412153](https://github.com/aamirabid-org/isolyn/actions/runs/51028412153) | Linux verification | `f0e6387` | pull request #35 | success (full scope) | 26 | 9 |
+| [51031771584](https://github.com/aamirabid-org/isolyn/actions/runs/51031771584) | Linux verification | `f0e6387` | push | success (merge of pull request #35) | 25 | 8 |
+| [51031771436](https://github.com/aamirabid-org/isolyn/actions/runs/51031771436) | Documentation site | `f0e6387` | push | success (merge of pull request #35; deploy; live site verified, 598 of 598 files) | 2 | 0 |
+
+These 4 add 72 minutes (55 x64, 17 ARM64), billed 0 ms.
+
+**M7 runner use** is 1,650 minutes, billed $0:
 - 1,431 before this entry;
-- these 147.
+- 147 for pull requests #25, #34 and #31 and the scheduled run;
+- 72 for pull request #35.
 
 The runs of the closure pull request go in the next ledger update.
