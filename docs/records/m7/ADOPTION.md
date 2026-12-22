@@ -19,6 +19,7 @@ are reach, not adoption. Maintainer activity, bots and CI are excluded.
 | 2026-12-16 | Planned 24-hour capture | **Missed.** The 14-day traffic window in the next capture covers those days |
 | 2026-12-18 11:55 | [traffic/2026-W51.json](traffic/2026-W51.json) | First capture after the launch, a catch-up for the missed 24-hour capture. Accepted by the owner on 2026-12-18 with its actual timestamp |
 | 2026-12-21 15:50 | [traffic/2026-W52.json](traffic/2026-W52.json) | After 0.1.1 and the website discoverability deployment. Stars 8 (1 maintainer), views 762 (71 unique) in the 14-day window, crates.io 0.1.0 36 and 0.1.1 0 (counts update daily), reverse dependencies 0. Reach only |
+| 2026-12-22 11:10 | Seven-day L5 snapshot | Kept outside the repository. Stars 8, forks 0, views 890 (75 unique) in the 14-day window, crates.io 56 in total (0.1.1: 19), reverse dependencies 0, no outside issues, discussion replies or pull requests. Reach only |
 
 ## Reach (not adoption)
 
@@ -45,6 +46,7 @@ are reach, not adoption. Maintainer activity, bots and CI are excluded.
 | 2026-12-15 19:29 | Rust Users Forum, announcements | [topic 144465](https://users.rust-lang.org/t/144465) | Verified (forum API) |
 | 2026-12-17 14:42 to 15:13 | YouTube explainer and three Shorts | [explainer](https://www.youtube.com/watch?v=wC_7OPq65gU), [1](https://www.youtube.com/shorts/eqhgMbnqXG4), [2](https://www.youtube.com/shorts/p84coG2V9fg), [3](https://www.youtube.com/shorts/l1zRApyHJQA) | Verified (public pages) |
 | 2026-12-18 14:18 | LinkedIn article A1 | [article](https://www.linkedin.com/pulse/why-common-execution-interface-must-hide-security-boundaries-abid-xhe2f/) | Verified (public page) |
+| 2026-12-22 11:04 | LinkedIn article A2 | [article](https://www.linkedin.com/pulse/understanding-cost-fresh-sandbox-execution-aamir-abid-pdy3f/) | Verified (public page); 0 likes and 0 comments at 11:10 |
 | 2026-12-18 11:35 | Hacker News, second Show HN submission | [50950030](https://news.ycombinator.com/item?id=50950030) | Verified (HN API) |
 | Before 2026-12-18 | Reddit r/rust | [post](https://www.reddit.com/r/rust/comments/1yntn23/isolyn_one_rust_api_for_wasm_modules_and_gvisor/), since removed by the moderators under Rule 7, "No Code Dumps" (owner-confirmed) | Existence verified (Reddit oEmbed); time, score, comments and removal owner-confirmed |
 

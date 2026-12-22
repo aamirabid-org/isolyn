@@ -2,8 +2,9 @@
 
 <!-- description: M7 gate L4, the public launch: owner decisions, deviations, the acceptance checklist with the website discoverability criteria, public artifacts, integrity and resources. -->
 
-**Draft for the owner. L4 is not closed.** It closes when the blockers in §3
-are done and verified and the owner accepts this record.
+**Accepted by the owner. L4 closed on 2026-12-22 (UTC).** The owner
+accepted A2 as published and authorized the closure the same day. L5, the
+evaluation period, continues to 2027-01-14 ([adoption record](ADOPTION.md)).
 
 L4 is the only route to public announcement (M7 plan §3). Its planning
 package and raw launch evidence are kept outside the repository. This record
@@ -26,6 +27,7 @@ summarizes them and links to the public artifacts.
 | 2026-12-21 | Owner approved commit-based provenance verification (option 1) and tag before build for future releases ([record §12, §13](M7_SECURITY_MAINTENANCE_0.1.1.md#12-provenance-v010-tag-build-and-v011-main-build)) |
 | 2026-12-21 | Owner completed the Google Search Console and Bing Webmaster Tools submission steps (owner's statement; indexing not yet confirmed). The owner directed recording of the third-party Origin Tech listing as discoverability evidence ([adoption record](ADOPTION.md)), approved A2 as ready for publication (URL to follow), and set the remaining closure steps |
 | 2026-12-22 | Owner requested a search appearance review, then approved pull request #35: large image previews, "Get started" in the navigation and two shorter descriptions. It is the final website discoverability change in L4, unless a verified defect appears ([record §8](M7_L4_WEBSITE_DISCOVERABILITY.md#8-search-appearance-2026-12-22)) |
+| 2026-12-22 | Owner published A2 and approved it. After verification found its AI disclosure shortened in the same way as A1's, the owner accepted A2 as published and authorized the final L4 closure and the continuation of L5 |
 | 2026-12-18 | Owner confirmed the external publications (§4). Acknowledged deviations D-1 to D-4 (§2). Approved the two issue templates and labels for local preparation, keeping M7 criterion 5. Accepted the 2026-12-18 catch-up snapshot with its actual timestamp |
 
 ## 2. Deviations from the plan, acknowledged by the owner on 2026-12-18
@@ -77,16 +79,17 @@ Sources: plan §3 (L4 deliverables), §7.1 to §7.3, §8 and §15 item 4.
 | 6 | Community rules read on the day | Owner's responsibility; owner confirms |
 | 7 | Every claim traceable to evidence | Met for the texts read. The owner accepted the explainer's "Research, benchmarks and limitations" chapter as published on 2026-12-18 |
 | 8 | Long-form posts carry the experimental and not-independently-reviewed notice | Met: HN, forum, LinkedIn ("independent security review still ahead"), YouTube explainer, D1 |
-| 9 | Authorship not presented as exclusively human | Partly met (D-4, acknowledged). The disclosure wording was settled by the owner's decision of 2026-12-18. A1 as served on 2026-12-18 at 14:22 omits its opening words ("was developed with substantial AI assistance. I directed its"), so the page has no AI statement; accepted by the owner as published |
+| 9 | Authorship not presented as exclusively human | Partly met (D-4, acknowledged). The disclosure wording was settled by the owner's decision of 2026-12-18. A1 as served on 2026-12-18 at 14:22 omits its opening words ("was developed with substantial AI assistance. I directed its"), so the page has no AI statement; accepted by the owner as published. A2 as served on 2026-12-22 omits "was developed with substantial AI assistance. I directed" in the same way; accepted by the owner as published on 2026-12-22 |
 | 10 | FAQ | Met by amendment: D1, troubleshooting and limitations |
-| 11 | At least A1 and A2 published (§15.4) | A1 published 2026-12-18 14:18:56, verified; body identical to the approved text, with an added figure. **Blocker:** A2, planned for Dec 21 or 22 |
+| 11 | At least A1 and A2 published (§15.4) | Met. A1 published 2026-12-18 14:18:56, verified; body identical to the approved text, with an added figure. A2 published 2026-12-22 11:04:48, verified: figures, measured values, the 11 references and the notices match the approved text; tables and the numbered list lost their formatting, and the disclosure is shortened (criterion 9) |
 | 12 | Articles name runners and run IDs and state what was not measured | Met in A2; A1 makes no measurement |
 | 13 | Security reports handled privately; launch paused if credible | No report received |
 | 14 | Launch evidence recorded | Met (this record and the adoption record) |
 
-**Blocker before closure:** A2 published and its URL verified.
+No blocker remains. Criteria 4, 5 and 9 are recorded as acknowledged
+deviations or owner acceptances, not as met.
 
-Website pull request #31 is no longer a blocker:
+Website pull request #31 is not a blocker:
 - it was merged at `31c8420` on 2026-12-21 (Required checks 50833186492);
 - it was deployed (50835219856) and verified;
 - the discoverability criteria below are met.
@@ -151,7 +154,7 @@ for closure.
 | YouTube | [explainer](https://www.youtube.com/watch?v=wC_7OPq65gU); Shorts [eqhgMbnqXG4](https://www.youtube.com/shorts/eqhgMbnqXG4), [p84coG2V9fg](https://www.youtube.com/shorts/p84coG2V9fg), [l1zRApyHJQA](https://www.youtube.com/shorts/l1zRApyHJQA) | 2026-12-17 14:42 to 15:13 |
 | Reddit r/rust | [post](https://www.reddit.com/r/rust/comments/1yntn23/isolyn_one_rust_api_for_wasm_modules_and_gvisor/), removed under Rule 7 (announcement eligibility; decision accepted) | Owner-confirmed |
 | A1 | [Why a Common Execution Interface Must Not Hide Security Boundaries](https://www.linkedin.com/pulse/why-common-execution-interface-must-hide-security-boundaries-abid-xhe2f/) | 2026-12-18 14:18 |
-| A2 | Approved 2026-12-18, confirmed ready by the owner 2026-12-21; URL to be added on publication | Planned Dec 21 or 22 |
+| A2 | [Understanding the cost of fresh sandbox execution](https://www.linkedin.com/pulse/understanding-cost-fresh-sandbox-execution-aamir-abid-pdy3f/) | 2026-12-22 11:04 |
 | Release 0.1.1 (security maintenance) | [GitHub pre-release v0.1.1](https://github.com/aamirabid-org/isolyn/releases/tag/v0.1.1); [crates.io 0.1.1](https://crates.io/crates/isolyn/0.1.1) | 2026-12-21 |
 
 Third-party reference, not a publication by the owner: the
@@ -185,6 +188,6 @@ execution is on hold until the owner's research decision.
 - the security maintenance and 0.1.1 publication runs;
 - the website discoverability runs.
 
-This pull request's own runs are added with the next ledger update. There is
+The runs of the closure pull request are added with the next ledger update. There is
 no new spending. Publication of 0.1.1 to crates.io and GitHub used no runner
 time.
